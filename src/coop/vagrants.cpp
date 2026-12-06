@@ -84,6 +84,7 @@ constexpr UINT_PTR kCloseTimer = 0x56A9;
 constexpr UINT kCloseWaitMs = 3000;
 
 void host_spots_tick();
+int hide_firelink_spots();
 
 Settings g_s;
 bool g_installed = false;
@@ -869,11 +870,16 @@ void note_index(int map_index) {
 // standing at the bridge and Petrus's ruin until Firelink's next load (the user's Deck after the crow, 2026-12-05;
 // 59 checks left so in 22 of the uploaded logs). Where no spot enemy is made within kFirelinkSpotWait (Firelink's map
 // not loaded), it is left to Firelink's next load.
+// What the held check moves is only the placing. The hiding is done when the game asks for the check and again for each
+// spot enemy made while it waits (hide_firelink_spots): the check's own hide, so they are never seen standing there,
+// as in every other map (until 2.9.2 they stood in sight for the 1.5 s after every load of Firelink).
 constexpr ULONGLONG kFirelinkCheckDelay = 1500;
 constexpr ULONGLONG kFirelinkSpotWait = 10000;
 volatile LONG g_firelink_waiting = 0;
 ULONGLONG g_firelink_ready_at = 0;
 bool g_firelink_now = false;  // the check that waited, run now
+int g_firelink_hidden_early = 0;  // spot enemies hidden while the check waited (log)
+int g_firelink_hidden_asked = 0;  // of them, when the game asked for the check (during its load)
 
 void __cdecl hk_check(int map_index) {
     {
@@ -882,8 +888,11 @@ void __cdecl hk_check(int map_index) {
         if (!g_arrival_running) g_spent_maps.erase(map_index);  // the game's own check: its spot enemies are new
     }
     if (map_index == kFirelinkIndex && g_spots_in && !g_firelink_now) {
-        InterlockedExchange(&g_firelink_waiting, 1);
+        if (!InterlockedExchange(&g_firelink_waiting, 1)) g_firelink_hidden_early = g_firelink_hidden_asked = 0;
         g_firelink_ready_at = 0;
+        const int now_hidden = hide_firelink_spots();
+        g_firelink_hidden_early += now_hidden;
+        g_firelink_hidden_asked += now_hidden;
         note_index(map_index);
         return;
     }
@@ -1153,6 +1162,9 @@ void tick() {
     const LONG check_index = InterlockedExchange(&g_check_pending, -1);
     if (check_index >= 0) hk_check(static_cast<int>(check_index));
     if (g_firelink_waiting) {
+        // A spot enemy made since the game asked (a load that makes Firelink's characters after its check) is hidden
+        // as the check would have hidden it, before a frame of the world is drawn.
+        if (!game::loading() && game::player()) g_firelink_hidden_early += hide_firelink_spots();
         if (game::loading() || !game::player()) {
             g_firelink_ready_at = 0;
         } else if (!g_firelink_ready_at) {
@@ -1175,10 +1187,13 @@ void tick() {
                 if (g_s.log) {
                     int made_after = 0, hidden_after = 0;
                     firelink_spots(&made_after, &hidden_after);
+                    // Read: "6 made, 6 hidden before the check (...), 6 after" = none stood in sight. A vagrant the
+                    // check places comes out a moment later (its wake), not here.
                     LOG_INFO("[net] Vagrants: Firelink's check, held until its load ended: %s (we are in map %08X, %d "
-                             "held; its spot enemies made %d, hidden %d before the check, %d after)",
+                             "held; Firelink's spot enemies: %d made, %d hidden before the check (%d hidden by us "
+                             "while it waited, %d of them as the game asked for it), %d after)",
                              run ? "run now" : "left to Firelink's next load", here, held(), made, hidden,
-                             hidden_after);
+                             g_firelink_hidden_early, g_firelink_hidden_asked, hidden_after);
                 }
             }
         }
@@ -1231,6 +1246,10 @@ namespace {
 
 constexpr uint32_t kChrByEntity = 0x00D6C360;  // eax = entity id -> character, or 0
 constexpr uint32_t kApplyState = 0x00E32120;   // stdcall(ChrCtrl): puts the character's state flags (+0xC4) in place
+// Set Character Disabled (edi = character, stdcall(disabled)): the controller's bit 0x40 put in place, on disabling the
+// two lists at chr+0x2B8 (0xDCC2C0) and chr+0x2C0 (0x4700A0) emptied, the entity block's bit 0. The check (0xBD428A..
+// 0xBD42C8) hides each spot enemy with this same code, inlined, and then marks it waiting (chr+0x14 = 1).
+constexpr uint32_t kSetDisabled = 0x00E69A40;
 
 uint32_t chr_by_entity(int entity) {
     uint32_t chr = 0;
@@ -1360,6 +1379,48 @@ void host_spots_tick() {
         }
         it = g_woken.erase(it);
     }
+}
+
+// While Firelink's check waits: each of its spot enemies made and not hidden gets the check's own hide (kSetDisabled,
+// then chr+0x14 = 1), as the check gives it when the game runs it in place, so none stands in sight before the check
+// runs. The check then finds it hidden and only makes its record. A spot the host's list shows out (a guest in the
+// host's world, host_spots_tick) is left as it is. Returns how many were hidden now.
+bool hide_spot(uint32_t chr) {
+    __try {
+        __asm {
+            push edi
+            mov edi, chr
+            push 1
+            mov eax, kSetDisabled
+            call eax
+            pop edi
+        }
+        *ptr<uint8_t>(chr + 0x14) = 1;
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        return false;
+    }
+    return spot_hidden(chr);
+}
+
+int hide_firelink_spots() {
+    std::set<int> shown;
+    {
+        std::lock_guard<std::mutex> lock(g_host_lock);
+        for (const Spot& sp : g_host_spots) {
+            if (!(sp.flags & kSpotDead)) shown.insert(sp.entity);
+        }
+    }
+    for (const auto& w : g_woken) shown.insert(w.first);
+    int n = 0;
+    for (int p = 0; p < kPlaceCount; ++p) {
+        for (int k = 0; k < 3; ++k) {
+            const int entity = kSpotBase + 10 * p + k;
+            if (shown.count(entity)) continue;
+            const uint32_t chr = chr_by_entity(entity);
+            if (chr && !spot_hidden(chr) && hide_spot(chr)) ++n;
+        }
+    }
+    return n;
 }
 
 }  // namespace

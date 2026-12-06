@@ -44,5 +44,10 @@ void left_session(const char* why);
 // The ring's animation plays again for the confirmation: an item use it sets off is not the player's (it would use
 // whatever item is selected), so it is swallowed. True when `goods` is.
 bool swallow_use(int32_t goods);
+// We invade, and a cutscene took the co-op players into `map` (the high 16 bits) without us (session.cpp
+// invader_cut_tick, 2026-12-06): a load stands us where one of them stands there, as the bell's way to a far teammate
+// does, and the invasion goes on. 1 on our way, 0 not yet (none of them stands there with a fresh position, or the bell
+// is busy going somewhere), -1 never (we do not invade).
+int follow_cutscene(int map);
 
 }  // namespace coop::knell

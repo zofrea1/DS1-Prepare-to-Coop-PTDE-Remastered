@@ -1710,6 +1710,40 @@ bool swallow_use(int32_t goods) {
     return true;
 }
 
+int follow_cutscene(int map) {
+    if (!session::invader()) return -1;
+    if (g_state == State::Going || g_state == State::Loading || g_state == State::Arriving) return 0;
+    const uint32_t want = static_cast<uint32_t>(map) & 0xFFFF0000u;
+    const spectate::Teammate* to = nullptr;
+    for (const spectate::Teammate& t : people()) {
+        if (!t.alive || t.cutscene || t.loading || !valid_map(t.map) ||
+            (static_cast<uint32_t>(t.map) & 0xFFFF0000u) != want) {
+            continue;
+        }
+        if (t.pos_at <= 0 || now() - t.pos_at > kPosFresh || !std::isfinite(t.pos[0]) || !std::isfinite(t.pos[1]) ||
+            !std::isfinite(t.pos[2])) {
+            continue;
+        }
+        to = &t;
+        break;
+    }
+    if (!to) return 0;
+    // The bell's view on them (an invader may watch): closed for the load.
+    if (g_state == State::View || g_state == State::Opening) close_view("a cutscene took the co-op players away");
+    g_dest = Destination{};
+    g_dest.id = to->id;
+    g_dest.name = to->name;
+    g_dest.map = valid_map(to->floor_map) ? to->floor_map : to->map;
+    std::copy(std::begin(to->pos), std::end(to->pos), g_dest.pos);
+    float angle = 0;
+    game::Vec3 mine{};
+    game::position(&mine, &angle);
+    LOG_INFO("[coop] Death Knell: a cutscene took %s into map %08X; we invade and go with them",
+             narrow(to->name).c_str(), static_cast<uint32_t>(want));
+    load_into(g_dest.map, g_dest.pos, angle, to->name);
+    return 1;
+}
+
 // The arrival takes the place of the game's own rise at the host's bonfire (the game plays 6950 on every guest it
 // places, 0.2 to 0.8 s after the load): no delay of our own (1.5.0 first waited 2 s, standing, which showed). The
 // others' games make our character 0.5 to 0.9 s after we join (the time our player data takes to reach them,

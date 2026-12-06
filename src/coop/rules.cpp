@@ -3501,6 +3501,19 @@ constexpr uint32_t kEventId = 0x28;
 constexpr int kEventsNoMultiplay[] = {11005844, 11015846, 11105846, 11205846, 11215846, 11305846,
                                       11315846, 11405846, 11415846, 11505846, 11510460, 11515846,
                                       11605846, 11600250, 11705846, 11810150};
+// The map events whose cutscene moves the player into another map (Play Cutscene and Warp Player, 2002[04], to another
+// area or block; every one in the maps' scripts): the Undead Asylum's crow both ways, Firelink's way to the Kiln and the
+// Kingseeker's, the Painted World in and out, the Duke's Archives' cell, the Catacombs' and Tomb's coffins, Sen's
+// Fortress's bats, Anor Londo's ways out. They are the co-op players' (2026-12-06): an invader in the Undead Asylum took
+// the crow's nest after the party had flown to Firelink, and its run moved the host and the guest back to the crow's
+// nest at Firelink, while the invader's own game played nothing (vanilla's multiplayer answer); earlier the party's
+// crow had left the invader behind in the Asylum. So a co-op game never takes an invader's run of one (hk_event_sync),
+// an invader's own run of one plays neither its cutscenes nor its warp (hk_cut_play), and a co-op player's run of one
+// takes the invader along as it takes the co-op players (cut_warp_target), the invader's game answering the run's
+// session tests as theirs do (hk_multiplay_test). Two have their network sync off (11020021, 11305000): no run of them
+// reaches another game, and an invader follows those by the session (kCutFollow).
+constexpr int kCrossMapWarps[] = {11020021, 11020351, 11026200, 11100710, 11200006, 11305000, 11310052, 11500210,
+                                  11510230, 11510240, 11606200, 11806200, 11806201, 11810000, 11810150};
 // These act as in single player (lifts and warps the game keeps from multiplayer, e.g. 11020301, 11600200).
 constexpr int kEventsSinglePlayer[] = {11020301, 11200005, 11200006, 11305000, 11510230, 11600200};
 // The lifts an invader may call (2.8.0). An invader's game keeps the vanilla answers (seamless_rules), and these two
@@ -3576,13 +3589,20 @@ bool in_list(const int (&list)[N], int id) {
     return false;
 }
 
+// An invader's game and a warp into another map (kCrossMapWarps): its copy of the event goes as a co-op game's does, so
+// that a co-op player's run of it goes on to the cutscene that takes us along (vanilla's answers end it on a client, or
+// skip the crow's cutscene "in multiplayer"). Its own runs play no cutscene and move no one (hk_cut_play).
+bool invader_follows(int eid) {
+    return g_state.active && g_state.invader && !g_state.leaving && in_list(kCrossMapWarps, eid);
+}
+
 void __fastcall hk_multiplay_test(uint8_t* cond, void* edx, float dt, uint8_t* event) {
     g_multiplay_orig(cond, edx, dt, event);
     if (!g_world_events || !cond || !g_state.active) return;
     uint32_t id = 0xFFFFFFFF;
     if (event) read32(reinterpret_cast<uint32_t>(event) + kEventId, &id);
     const int eid = static_cast<int>(id);
-    if (!seamless_rules()) {
+    if (!seamless_rules() && !invader_follows(eid)) {
         // New Londo's lift has a companion event (11600250) that shows "The contraption does not move" (10010170) to
         // a player in multiplayer standing in its call areas; the co-op games fail its multiplayer tests
         // (kEventsNoMultiplay), and an invader's game now does too: the invader saw it on stepping onto the lift
@@ -3941,6 +3961,25 @@ int remote_player_map(int entity) {
     return -1;
 }
 
+// The session player whose character is "the player" entity of a run (10001 + slot), null when none here has that slot.
+const RemotePlayer* run_player(int entity) {
+    if (!remote_run_player(entity)) return nullptr;
+    const int slot = entity - 10001;
+    for (const RemotePlayer& r : g_remote) {
+        uint32_t s = 0;
+        if (r.known && r.chr && read32(r.chr + 0x410, &s) && static_cast<int>(s) == slot) return &r;
+    }
+    return nullptr;
+}
+bool invader_run_player(int entity) {
+    const RemotePlayer* r = run_player(entity);
+    return r && r->invader;
+}
+bool coop_run_player(int entity) {
+    const RemotePlayer* r = run_player(entity);
+    return r && !r->invader;
+}
+
 void hold_lift_run(uint32_t e, uint32_t type, uint32_t data, uint32_t size);  // one game moves the lift (below)
 
 void __fastcall hk_event_sync(uint8_t* ev, void* edx, uint32_t conn, uint32_t type, uint32_t data, uint32_t size) {
@@ -3965,11 +4004,39 @@ void __fastcall hk_event_sync(uint8_t* ev, void* edx, uint32_t conn, uint32_t ty
                      wait_before, *ptr<uint32_t>(e + 0x34), at, *ptr<uint16_t>(pc), *ptr<int>(e + 0x44));
         }
     }
+    // An invader's game and a warp into another map: what came of each run of it (a co-op player's takes us along; a run
+    // is taken only while our copy waits where theirs did; up to 20 lines).
+    if (saved && invader_follows(*ptr<int>(e + 0x28))) {
+        static int lines = 0;
+        uint32_t sent_wait = 0;
+        if (size >= 4 && data) read32(data, &sent_wait);
+        const int by = *ptr<int>(e + 0x44);
+        const bool took = static_cast<uint32_t>(by) != who || *ptr<uint16_t>(pc) != at;
+        if (++lines <= 20) {
+            LOG_INFO("[coop] Event %d: a run came while we invade (its wait %u, ours %u): %s", *ptr<int>(e + 0x28),
+                     sent_wait, wait_before,
+                     !took ? "not taken (our copy waits elsewhere)"
+                     : coop_run_player(by) ? "taken, a co-op player's: it takes us along"
+                                           : "taken, not a co-op player's: it moves no one");
+        }
+    }
     if (!saved || !g_world_events || !seamless_rules()) return;
     const int by = *ptr<int>(e + 0x44);
     if (!remote_run_player(by)) return;
     if (static_cast<uint32_t>(by) == who && *ptr<uint16_t>(pc) == at) return;  // the packet changed nothing
     const int id = *ptr<int>(e + 0x28);
+    if (invader_run_player(by) && in_list(kCrossMapWarps, id)) {
+        // An invader's run of a warp into another map (kCrossMapWarps): put back, so it plays and changes nothing here.
+        *ptr<uint16_t>(pc) = at;
+        *ptr<uint32_t>(e + 0x44) = who;
+        *ptr<uint32_t>(e + 0x38) = seq;
+        static int lines = 0;
+        if (++lines <= 20) {
+            LOG_INFO("[coop] Event %d: an invader's run (player %d) is not taken here: a warp into another map is the "
+                     "co-op players' to set off", id, by);
+        }
+        return;
+    }
     const int map = event_map(id);
     if (map == -1) {
         note_taken_run(e, type, who);  // not a map's event: taken wherever its player is
@@ -5017,7 +5084,8 @@ void start_cut_wait(int map, int point, int cutscene, int method) {
 // Per frame, game thread.
 void cut_wait_tick() {
     if (!g_cut_wait.active) return;
-    if (!g_state.active || g_state.invader || !game::in_game() || game::loading()) {
+    // An invader's cutscene too (2026-12-06): a co-op player's run of a warp into another map takes it along.
+    if (!g_state.active || g_state.leaving || !game::in_game() || game::loading()) {
         LOG_INFO("[coop] Waiting for map %08X stopped (the session or the map changed)", g_cut_wait.map);
         g_cut_wait.active = false;
         return;
@@ -5113,15 +5181,31 @@ __declspec(naked) void hk_point_lookup() {
 }
 
 int __stdcall cut_warp_target(int entity, int area, int block, int point, int method, int cutscene) {
-    if (!seamless_rules()) return entity;
+    const bool invading = g_state.active && g_state.invader && !g_state.leaving;
+    if (!seamless_rules() && !invading) return entity;
     const int dest = (area << 24) | (block << 16);
     const int here = game::map_id();
     if (here == -1 || (static_cast<uint32_t>(here) & 0xFFFF0000u) == static_cast<uint32_t>(dest)) return entity;
-    if (entity < kLocalPlayerEntity || entity > kLocalPlayerEntity + 10) {
+    if (entity != kLocalPlayerEntity && !remote_run_player(entity)) {
         LOG_INFO("[coop] Cutscene into map %08X for entity %d is left to the game", dest, entity);
         return entity;
     }
-    if (entity == kLocalPlayerEntity) {
+    if (invading) {
+        // A co-op player's run takes the invader along, as it takes the co-op players (2026-12-06); the invader's own
+        // runs of these warps play nothing (hk_cut_play), and any other cutscene of an invader's game is the game's.
+        if (!coop_run_player(entity)) {
+            LOG_INFO("[coop] Cutscene %d into map %08X (entity %d) while we invade: left to the game", cutscene, dest,
+                     entity);
+            return entity;
+        }
+        LOG_INFO("[coop] Cutscene %d into map %08X set off by a co-op player (entity %d): it takes us along (we "
+                 "invade)", cutscene, dest, entity);
+    } else if (invader_run_player(entity)) {
+        // An invader sets off no one's warp (hk_cut_play skips their runs' cutscenes before they get here).
+        LOG_INFO("[coop] Cutscene %d into map %08X set off by an invader (entity %d): it does not take us", cutscene,
+                 dest, entity);
+        return entity;
+    } else if (entity == kLocalPlayerEntity) {
         LOG_INFO("[coop] Cutscene %d takes us to map %08X (point %d): the others follow once we are there", cutscene,
                  dest, point);
     } else {
@@ -5161,9 +5245,77 @@ __declspec(naked) void hk_cut_warp() {
     }
 }
 
+// The cutscenes of an invader's runs (2026-12-06). An invader in the Undead Asylum took the crow's nest; its run
+// reached the co-op games, played the crow's flight there and moved the host and the guest to Firelink. In a co-op game
+// a run whose player is an invader plays none of its cutscenes and moves no one. In an invader's game its own run of a
+// warp into another map (kCrossMapWarps) plays none either, so it stays with the co-op players: only theirs take it
+// along (cut_warp_target). The calls: 2002[03] Play Cutscene to Player (0xBC033C: call 0xD79730, eax = the player
+// entity, stdcall 4 args) and 2002[04] Play Cutscene and Warp Player with 2002[02]'s warp of every player (0xBC0303:
+// call 0xD75190, kCutsceneRequest, stdcall 6 args); the event is esi at both.
+constexpr uint32_t kCutPlaySite = 0x00BC033C;
+constexpr uint32_t kCutPlay = 0x00D79730;
+constexpr uint32_t kCutRequestSite = 0x00BC0303;
+uint32_t g_cut_play_orig = kCutPlay;
+uint32_t g_cut_request_orig = kCutsceneRequest;
+
+bool __stdcall cut_skipped(uint32_t ev, int warp) {
+    if (!ev || !g_state.active) return false;
+    uint32_t id = 0, by = 0;
+    if (!read32(ev + kEventId, &id) || !read32(ev + 0x44, &by)) return false;
+    const int eid = static_cast<int>(id), who = static_cast<int>(by);
+    const char* why = nullptr;
+    if (seamless_rules()) {
+        if (invader_run_player(who)) why = "an invader's run: it moves no co-op player";
+    } else if (invader_follows(eid) && !coop_run_player(who)) {
+        why = "we invade: only a co-op player's run of it takes us";
+    }
+    if (!why) return false;
+    static std::map<int, double> told;
+    static int lines = 0;
+    const double t = seconds();
+    if (told.size() < 64 && t - told[eid] > 10.0 && ++lines <= 40) {
+        told[eid] = t;
+        LOG_INFO("[coop] Event %d: its cutscene%s is skipped here (player %d; %s)", eid, warp ? " and warp" : "", who,
+                 why);
+    }
+    return true;
+}
+
+__declspec(naked) void hk_cut_play() {
+    __asm {
+        pushad
+        push 0
+        push esi
+        call cut_skipped
+        test al, al
+        popad
+        jnz skip
+        jmp dword ptr [g_cut_play_orig]
+    skip:
+        ret 0x10
+    }
+}
+
+__declspec(naked) void hk_cut_request() {
+    __asm {
+        pushad
+        push 1
+        push esi
+        call cut_skipped
+        test al, al
+        popad
+        jnz skip
+        jmp dword ptr [g_cut_request_orig]
+    skip:
+        ret 0x18
+    }
+}
+
 bool install_cut_warp() {
     static const uint8_t k[10] = {0x3D, 0x10, 0x27, 0x00, 0x00, 0x75, 0x03, 0x8B, 0x46, 0x44};
-    return patch_call(kCutWarpSite, k, sizeof(k), reinterpret_cast<void*>(&hk_cut_warp));
+    return patch_call(kCutWarpSite, k, sizeof(k), reinterpret_cast<void*>(&hk_cut_warp)) &&
+           redirect_call(kCutPlaySite, kCutPlay, reinterpret_cast<void*>(&hk_cut_play)) &&
+           redirect_call(kCutRequestSite, kCutsceneRequest, reinterpret_cast<void*>(&hk_cut_request));
 }
 
 // ---------------------------------------------------------------- Black Separation Crystal

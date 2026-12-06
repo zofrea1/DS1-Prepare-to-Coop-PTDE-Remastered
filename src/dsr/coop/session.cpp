@@ -516,6 +516,13 @@ double g_cut_follow_at = 0;
 double g_cut_busy_at = 0;
 bool g_cut_end_told = false;  // the end of our cutscene was logged for this follow
 constexpr double kCutMoveGrace = 20.0;
+// An invader and the co-op players' cutscene into another map (2026-12-06): our copy of the event takes us along
+// (rules.cpp cut_warp_target); when it did not, the Death Knell's load takes us to them once they arrive (kCutFollow,
+// invader_cut_tick). An invader never announces a cutscene of its own: no one follows an invader.
+int g_inv_cut_map = -1;        // the map a co-op player's cutscene took them to, from the map we stand in
+double g_inv_cut_since = 0;    // when we heard
+int g_inv_own_cut_map = -1;    // our own copy's cutscene into a map (taking us along)
+double g_inv_own_cut_at = 0;
 // Where an invader stood when its invasion was accepted, and where a group invasion's guest stood in its host's world
 // when the group went (1.9.0): the way back puts them there instead of at a bonfire, as the game's own summons go back
 // to their sign, so invading does not cost the progress through an area (the user's design). Only a spot on a floor,
@@ -10297,7 +10304,30 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             } else if (from != g_host) {
                 return;
             }
-            if (g_invade || (g_role == Role::Guest && g_step != Step::InWorld)) return;
+            if (g_invade) {
+                // A co-op player's cutscene took them from the map we invade in (2026-12-06): we go with them
+                // (invader_cut_tick), unless our own copy of it has taken us already.
+                const uint32_t here = static_cast<uint32_t>(game::map_id()) & 0xFFFF0000u;
+                if (g_step != Step::InWorld || g_invade_won || g_invade_lost || m.map == -1) return;
+                if (here == static_cast<uint32_t>(m.map)) {
+                    LOG_INFO("[coop] %s arrived in map %08X by cutscene; we are there too (we invade)",
+                             steam::persona(from).c_str(), m.map);
+                    return;
+                }
+                if (m.from == -1 || here != static_cast<uint32_t>(m.from)) {
+                    LOG_INFO("[coop] %s arrived in map %08X by cutscene from map %08X; we invade in %08X and stay",
+                             steam::persona(from).c_str(), m.map, m.from, here);
+                    return;
+                }
+                if (g_inv_cut_map != m.map) {
+                    LOG_INFO("[coop] %s arrived in map %08X by cutscene from our map: we invade and go with them",
+                             steam::persona(from).c_str(), m.map);
+                    g_inv_cut_map = m.map;
+                    g_inv_cut_since = now();
+                }
+                return;
+            }
+            if (g_role == Role::Guest && g_step != Step::InWorld) return;
             {
                 const uint32_t here = static_cast<uint32_t>(game::map_id()) & 0xFFFF0000u;
                 if (m.from != -1 && here != static_cast<uint32_t>(m.from)) {
@@ -11548,7 +11578,13 @@ void anim_sync_log() {
 // other players are told and warped after us. They go to our respawn bonfire when the event put one in that map
 // (the crow sets Firelink Shrine's), else to the cutscene's own point.
 void on_cutscene(int map, int point) {
-    if (g_role == Role::None || g_invade) return;
+    if (g_role == Role::None) return;
+    if (g_invade) {
+        // A co-op player's run takes us along: noted, never announced (invader_cut_tick).
+        g_inv_own_cut_map = map;
+        g_inv_own_cut_at = now();
+        return;
+    }
     g_cut_map = map;
     g_cut_point = point;
     g_cut_from = static_cast<int>(static_cast<uint32_t>(game::map_id()) & 0xFFFF0000u);
@@ -11578,13 +11614,59 @@ int cutscene_bonfire(int map) {
     return -1;
 }
 
+// An invader whose co-op players a cutscene took into another map (kCutFollow): once our own copy of it is over (it
+// takes us along when the run reached us), still elsewhere, we go to one of them by the Death Knell's load.
+void invader_cut_tick() {
+    const bool in_cutscene = rules::cutscene_loading() || rules::cutscene_playing();
+    if (in_cutscene) g_cut_busy_at = now();
+    if (g_inv_cut_map == -1) return;
+    if (!g_invade || g_step != Step::InWorld || g_invade_won || g_invade_lost) {
+        g_inv_cut_map = -1;
+        return;
+    }
+    const int map = g_inv_cut_map;
+    const bool settled = game::in_game() && !game::loading();
+    const uint32_t here = static_cast<uint32_t>(game::map_id()) & 0xFFFF0000u;
+    const int world_map = rules::world_map();
+    if (settled && (here == static_cast<uint32_t>(map) || (world_map != -1 && world_map == map))) {
+        LOG_INFO("[coop] In map %08X with the co-op players (%s): no need to follow", map,
+                 g_inv_own_cut_map == map ? "our cutscene took us along" : "we are there");
+        g_inv_cut_map = -1;
+        return;
+    }
+    const double t = now();
+    if (t - g_inv_cut_since > 120.0) {
+        LOG_INFO("[coop] The co-op players went to map %08X by cutscene 2 minutes ago; we could not follow and stay",
+                 map);
+        g_inv_cut_map = -1;
+        return;
+    }
+    if (!settled || in_cutscene || world::local_dead()) return;
+    // Our own copy's move comes after its cutscene, in place (kCutMoveGrace, as for a co-op player).
+    const double grace = g_inv_own_cut_map == map && t - g_inv_own_cut_at < 180.0 ? kCutMoveGrace : 3.0;
+    if (t - g_cut_busy_at < grace || t - g_inv_cut_since < 2.0) return;
+    const int going = knell::follow_cutscene(map);
+    if (going == 0) return;  // no fresh position of theirs yet
+    g_inv_cut_map = -1;
+    if (going < 0) LOG_INFO("[coop] Following the co-op players into map %08X is not possible: we stay", map);
+}
+
 void cutscene_tick() {
     if (g_role == Role::None || g_invade) {
         g_cut_map = -1;
         g_cut_own_map = -1;
         g_cut_follow_map = -1;
         int map = 0, point = 0;
-        rules::take_failed_cutscene(&map, &point);
+        if (rules::take_failed_cutscene(&map, &point) && g_invade) {
+            LOG_INFO("[coop] Our cutscene into map %08X could not take us (we invade): we go to the co-op players there "
+                     "once they say they arrived", map);
+        }
+        if (g_invade) {
+            invader_cut_tick();
+        } else {
+            g_inv_cut_map = -1;
+            g_inv_own_cut_map = -1;
+        }
         return;
     }
     const bool settled = game::in_game() && !game::loading();

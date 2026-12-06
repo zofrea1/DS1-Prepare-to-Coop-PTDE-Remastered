@@ -10,6 +10,7 @@ It is inspired by Yui's **Seamless Co-op** for Dark Souls Remastered. Nothing of
 
 | Release | Includes |
 | --- | --- |
+| Prepare to Co-op Edition 2.9.1 | DS1 PTDE FPS Unlock 3.3.0; for Remastered, DS1 Remastered FPS Unlock 3.3.0 |
 | Prepare to Co-op Edition 2.9.0 | DS1 PTDE FPS Unlock 3.3.0; for Remastered, DS1 Remastered FPS Unlock 3.3.0 |
 | Prepare to Co-op Edition 2.8.0 | DS1 PTDE FPS Unlock 3.2.0 |
 | Prepare to Co-op Edition 2.7.1 | DS1 PTDE FPS Unlock 3.1.0 |
@@ -32,6 +33,14 @@ It is inspired by Yui's **Seamless Co-op** for Dark Souls Remastered. Nothing of
 | Prepare to Co-op Edition 1.2.0 | DS1 PTDE FPS Unlock 1.8.0 |
 | Prepare to Co-op Edition 1.1.0 | DS1 PTDE FPS Unlock 1.8.0 |
 | Prepare to Co-op Edition 1.0.0 | DS1 PTDE FPS Unlock 1.7.0 |
+
+## What's new in 2.9.1
+
+- **Fixed (Remastered): co-op guests could not take the items in chests and on corpses; only the host could.** Each player takes each item once, in their own world, and the host keeps theirs. In 2.9.0, whenever a part of the map left a guest's game during a session, as it does when the guest moves on from one area to the next (from Firelink Shrine down to New Londo Ruins, for example), the guest's game counted every item still lying there as taken by the guest, so those chests and corpses came up empty for the guest, in the host's world and at home. Now only an item the guest picks up counts. What was lost on 2.9.0 stays lost: the guest's save does not tell those marks from real pickups.
+- **Prepare to Die Edition** gets the same change; its games never showed the problem.
+- **Plays with 2.9.0** (the same co-op protocol; on Prepare to Die Edition with 1.5.0 to 2.9.0). The fix works in each guest's own game, so everyone should update.
+
+The details are in the [2.9.1 release notes](release-notes/v2.9.1.md).
 
 ## What's new in 2.9.0
 
@@ -496,7 +505,7 @@ Remastered's `DSR-Coop-FPS-Unlock.ini` has the same co-op keys, with the same me
 
 ## Known issues
 
-Still open in 2.9.0:
+Still open in 2.9.1:
 
 - **Windows Defender may remove the mod's DLL** (`Trojan:Win32/Bearfoos.A!ml`): a false positive of Defender's machine learning on a new, unsigned DLL. See [Install](#install) to restore it and keep it.
 - **RivaTuner on Windows 11 26H2** (Prepare to Die Edition, a compatibility note): with `DXVK = false`, RivaTuner Statistics Server's Direct3D 9 overlay (also started by MSI Afterburner) makes the game crash at start-up, with or without mods. Keep `DXVK = true` (the default), or set RivaTuner's detection level for `DARKSOULS.exe` to None.

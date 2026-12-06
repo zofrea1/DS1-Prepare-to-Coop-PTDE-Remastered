@@ -803,8 +803,15 @@ void note_index(int map_index) {
 // Firelink was loaded already (a death or a warp there, the hub's usual loads) the spot reserved was the old vagrant
 // enemy's, made again a moment later with its reservation gone: the vagrant was passed on instead of coming. So the
 // check for Firelink waits for the load to end and our character to stand there (kFirelinkCheckDelay), as a check run
-// then did come every time; a load that ends away from Firelink's map leaves it to Firelink's next load.
+// then did come every time. The check is also what hides the spot enemies (the map makes them as any enemy; the check
+// disables each before a vagrant may take it), so it runs wherever Firelink's map is loaded with its characters: in
+// Firelink, in the Undead Burg, and in the maps that load it too, the Asylum during the crow's flight, the Catacombs,
+// New Londo and the Depths. Until 2.9.1 only Firelink and the Burg ran it, and the others left the six spot enemies
+// standing at the bridge and Petrus's ruin until Firelink's next load (the user's Deck after the crow, 2026-12-05;
+// 59 checks left so in 22 of the uploaded logs). Where no spot enemy is made within kFirelinkSpotWait (Firelink's map
+// not loaded), it is left to Firelink's next load.
 constexpr ULONGLONG kFirelinkCheckDelay = 1500;
+constexpr ULONGLONG kFirelinkSpotWait = 10000;
 volatile LONG g_firelink_waiting = 0;
 ULONGLONG g_firelink_ready_at = 0;
 bool g_firelink_now = false;  // the check that waited, run now
@@ -1124,6 +1131,10 @@ void install(const Settings& s) {
                                                          : "no (VagrantCheckOnArrival)");
 }
 
+namespace {
+void firelink_spots(int* made, int* hidden);
+}  // namespace
+
 void tick() {
     if (!g_installed) return;
     if (InterlockedExchange(&g_test_pending, 0)) run_test();
@@ -1135,19 +1146,28 @@ void tick() {
         } else if (!g_firelink_ready_at) {
             g_firelink_ready_at = GetTickCount64() + kFirelinkCheckDelay;
         } else if (GetTickCount64() >= g_firelink_ready_at) {
-            InterlockedExchange(&g_firelink_waiting, 0);
-            // Only where Firelink's map is loaded: Firelink, or the Undead Burg it loads with (the check also lays the
-            // vagrants not yet far enough on its ground, which needs its map).
+            // Only where Firelink's map is loaded: Firelink, the Undead Burg it loads with, or another map that loads
+            // it (its spot enemies are made). The check also lays the vagrants not yet far enough on its ground, which
+            // needs its map.
             const uint32_t here = static_cast<uint32_t>(game::map_id());
-            const bool run = here == 0x0A020000u || here == 0x0A010000u;
-            if (g_s.log) {
-                LOG_INFO("[net] Vagrants: Firelink's check, held until its load ended: %s (we are in map %08X, %d held)",
-                         run ? "run now" : "left to Firelink's next load", here, held());
-            }
-            if (run) {
-                g_firelink_now = true;
-                hk_check(kFirelinkIndex);
-                g_firelink_now = false;
+            int made = 0, hidden = 0;
+            firelink_spots(&made, &hidden);
+            const bool run = here == 0x0A020000u || here == 0x0A010000u || made > 0;
+            if (run || GetTickCount64() >= g_firelink_ready_at + kFirelinkSpotWait) {
+                InterlockedExchange(&g_firelink_waiting, 0);
+                if (run) {
+                    g_firelink_now = true;
+                    hk_check(kFirelinkIndex);
+                    g_firelink_now = false;
+                }
+                if (g_s.log) {
+                    int made_after = 0, hidden_after = 0;
+                    firelink_spots(&made_after, &hidden_after);
+                    LOG_INFO("[net] Vagrants: Firelink's check, held until its load ended: %s (we are in map %08X, %d "
+                             "held; its spot enemies made %d, hidden %d before the check, %d after)",
+                             run ? "run now" : "left to Firelink's next load", here, held(), made, hidden,
+                             hidden_after);
+                }
             }
         }
     }
@@ -1217,6 +1237,21 @@ uintptr_t chr_by_entity(int entity) {
 
 // A spot enemy waits hidden: its entity block's bit 0 ([[chr+0x18]+0x20]; PTDE [[chr+0xC]+0x14]), and its
 // controller's state bit 0x40.
+bool spot_hidden(uintptr_t chr);
+
+// Firelink's spot enemies made now (its map loaded with its characters), and how many of them wait hidden.
+void firelink_spots(int* made, int* hidden) {
+    *made = *hidden = 0;
+    for (int p = 0; p < kPlaceCount; ++p) {
+        for (int k = 0; k < 3; ++k) {
+            const uintptr_t chr = chr_by_entity(kSpotBase + 10 * p + k);
+            if (!chr) continue;
+            ++*made;
+            if (spot_hidden(chr)) ++*hidden;
+        }
+    }
+}
+
 bool spot_hidden(uintptr_t chr) {
     uintptr_t ent = 0;
     uint8_t b = 0;

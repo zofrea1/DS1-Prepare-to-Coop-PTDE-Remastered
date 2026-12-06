@@ -5443,12 +5443,20 @@ void __stdcall note_guest_pickup(uint32_t manager, uint32_t handle) {
     }
 }
 
+// Only a removal that marks the item taken is a pickup: 0xDC76F0's third argument (setFlag) is 1 for the game's own
+// pickups. The removals of a character's items (0xDC7990 from 0xDC7F20, 0xE43F70 and 0xE80400) pass 0: the item
+// leaves the floor and nobody took it, so its flag stays as it is (the game sets it only when setFlag is 1, too).
+// Remastered's area unload goes through such a removal for every treasure of the block; marking those taken emptied
+// the guests' chests and corpses there (2.9.1). The byte only, as the game reads it.
 __declspec(naked) void hk_item_remove() {
     __asm {
         pushad
+        cmp byte ptr [esp + 44], 0  // setFlag
+        je not_taken
         push dword ptr [esp + 40]  // handle
         push dword ptr [esp + 40]  // manager (shifted by the push above)
         call note_guest_pickup
+    not_taken:
         popad
         jmp g_remove_orig
     }

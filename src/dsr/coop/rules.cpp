@@ -5790,8 +5790,15 @@ void note_guest_pickup(uintptr_t manager, uint32_t handle) {
     }
 }
 
+// Only a removal that marks the item taken is a pickup: the third argument (setFlag) is 1 for the game's own pickups
+// (0x3FB17D, and 0x3FDAB0's for a 0x80 item). Remastered's area unload (0x305000) removes every treasure of a block
+// that unloads through 0x3FB220 with 0 (0x305156: xor r8d,r8d), as does the removal of a character's items (0x3FB2A0):
+// the item leaves the floor and nobody took it, so its flag stays as it is (the game sets it only when setFlag is 1,
+// too). Until 2.9.1 every such unload (the join, a load, a death, a warp, walking out of range) marked the block's
+// treasure taken in a co-op guest's own world, and the guest's chests and corpses came up empty. PTDE's unload has the
+// removal inlined (0xE94950), so it never came here. The low byte only: 0x3FB17D sets r8b alone.
 uintptr_t hk_item_remove(uintptr_t manager, uint32_t handle, uintptr_t set_flag, uintptr_t r9) {
-    note_guest_pickup(manager, handle);
+    if (static_cast<uint8_t>(set_flag) != 0) note_guest_pickup(manager, handle);
     return g_remove_orig(manager, handle, set_flag, r9);
 }
 

@@ -3514,6 +3514,14 @@ constexpr int kEventsNoMultiplay[] = {11005844, 11015846, 11105846, 11205846, 11
 // reaches another game, and an invader follows those by the session (kCutFollow).
 constexpr int kCrossMapWarps[] = {11020021, 11020351, 11026200, 11100710, 11200006, 11305000, 11310052, 11500210,
                                   11510230, 11510240, 11606200, 11806200, 11806201, 11810000, 11810150};
+// The events that set off one of those warps from another event: Firelink's nest (11020020: curl up, flag 11025060,
+// stand up; 11020021 warps after 20 s curled). The only one in the maps' scripts: the others wait for boss kills,
+// items and talk flags, or hold their nest in the warp's own event (the Undead Asylum's, 11810150). A co-op game takes
+// no invader's run of one either (2026-12-06): the invader's game took the host's curl-up, then passed the stand-up
+// check at once (its event tested the invader, who stood outside the nest), and the host's game took that run: its
+// nest event went back to the curl-up prompt while the host lay curled, flag 11025060 went off so the warp never came,
+// and pressing the prompt curled the host again. The host could not stand up until the invader left.
+constexpr int kCrossMapWarpParts[] = {11020020};
 // These act as in single player (lifts and warps the game keeps from multiplayer, e.g. 11020301, 11600200).
 constexpr int kEventsSinglePlayer[] = {11020301, 11200005, 11200006, 11305000, 11510230, 11600200};
 // The lifts an invader may call (2.8.0). An invader's game keeps the vanilla answers (seamless_rules), and these two
@@ -3594,6 +3602,36 @@ bool in_list(const int (&list)[N], int id) {
 // skip the crow's cutscene "in multiplayer"). Its own runs play no cutscene and move no one (hk_cut_play).
 bool invader_follows(int eid) {
     return g_state.active && g_state.invader && !g_state.leaving && in_list(kCrossMapWarps, eid);
+}
+
+// An invader's game and a co-op player's run of one of those warps that our copy took (hk_event_sync). Our copy then
+// goes on by itself, and by its cutscenes the event's player (+0x44) can be our own again (10000): the crow's, past
+// its 1-frame wait (2026-12-06 test: the host's run taken at the crow, then its arrival cutscene and warp skipped here
+// as the invader's own, and the session's follow took the invader to Firelink a minute later). For
+// 30 s after taking it, the run's cutscenes and warp are still the co-op player's: they take us along (cut_skipped,
+// cut_warp_target). Cleared on loads.
+struct FollowedRun {
+    int id = 0;  // the event
+    int by = 0;  // the co-op player's run player (10001 + slot)
+    double at = 0;
+};
+std::map<uint32_t, FollowedRun> g_followed_runs;
+constexpr double kFollowedRunSeconds = 30.0;
+
+void note_followed_run(uint32_t ev, int id, int by) {
+    if (g_followed_runs.size() >= 64) g_followed_runs.clear();
+    g_followed_runs[ev] = FollowedRun{id, by, seconds()};
+}
+
+// The co-op player whose run of this event our copy took in the last 30 s, 0 none; `age` its seconds.
+int followed_run(uint32_t ev, double* age = nullptr) {
+    const auto it = g_followed_runs.find(ev);
+    uint32_t id = 0;
+    if (it == g_followed_runs.end() || !read32(ev + kEventId, &id) || static_cast<int>(id) != it->second.id) return 0;
+    const double t = seconds() - it->second.at;
+    if (t > kFollowedRunSeconds || !invader_follows(it->second.id)) return 0;
+    if (age) *age = t;
+    return it->second.by;
 }
 
 void __fastcall hk_multiplay_test(uint8_t* cond, void* edx, float dt, uint8_t* event) {
@@ -4012,10 +4050,12 @@ void __fastcall hk_event_sync(uint8_t* ev, void* edx, uint32_t conn, uint32_t ty
         if (size >= 4 && data) read32(data, &sent_wait);
         const int by = *ptr<int>(e + 0x44);
         const bool took = static_cast<uint32_t>(by) != who || *ptr<uint16_t>(pc) != at;
+        if (took && coop_run_player(by)) note_followed_run(e, *ptr<int>(e + 0x28), by);
         if (++lines <= 20) {
-            LOG_INFO("[coop] Event %d: a run came while we invade (its wait %u, ours %u): %s", *ptr<int>(e + 0x28),
-                     sent_wait, wait_before,
-                     !took ? "not taken (our copy waits elsewhere)"
+            LOG_INFO("[coop] Event %d: a run came while we invade (its wait %u, ours %u; player %d): %s",
+                     *ptr<int>(e + 0x28), sent_wait, wait_before, by,
+                     !took ? (coop_run_player(by) ? "changed nothing (our copy runs that co-op player's run already)"
+                                                  : "not taken (our copy waits elsewhere)")
                      : coop_run_player(by) ? "taken, a co-op player's: it takes us along"
                                            : "taken, not a co-op player's: it moves no one");
         }
@@ -4025,8 +4065,9 @@ void __fastcall hk_event_sync(uint8_t* ev, void* edx, uint32_t conn, uint32_t ty
     if (!remote_run_player(by)) return;
     if (static_cast<uint32_t>(by) == who && *ptr<uint16_t>(pc) == at) return;  // the packet changed nothing
     const int id = *ptr<int>(e + 0x28);
-    if (invader_run_player(by) && in_list(kCrossMapWarps, id)) {
-        // An invader's run of a warp into another map (kCrossMapWarps): put back, so it plays and changes nothing here.
+    if (invader_run_player(by) && (in_list(kCrossMapWarps, id) || in_list(kCrossMapWarpParts, id))) {
+        // An invader's run of a warp into another map (kCrossMapWarps) or of what sets one off (kCrossMapWarpParts:
+        // Firelink's nest): put back, so it plays and changes nothing here.
         *ptr<uint16_t>(pc) = at;
         *ptr<uint32_t>(e + 0x44) = who;
         *ptr<uint32_t>(e + 0x38) = seq;
@@ -5180,7 +5221,7 @@ __declspec(naked) void hk_point_lookup() {
     }
 }
 
-int __stdcall cut_warp_target(int entity, int area, int block, int point, int method, int cutscene) {
+int __stdcall cut_warp_target(int entity, int area, int block, int point, int method, int cutscene, uint32_t ev) {
     const bool invading = g_state.active && g_state.invader && !g_state.leaving;
     if (!seamless_rules() && !invading) return entity;
     const int dest = (area << 24) | (block << 16);
@@ -5191,15 +5232,23 @@ int __stdcall cut_warp_target(int entity, int area, int block, int point, int me
         return entity;
     }
     if (invading) {
-        // A co-op player's run takes the invader along, as it takes the co-op players (2026-12-06); the invader's own
-        // runs of these warps play nothing (hk_cut_play), and any other cutscene of an invader's game is the game's.
-        if (!coop_run_player(entity)) {
+        // A co-op player's run takes the invader along, as it takes the co-op players (2026-12-06), also once our copy
+        // of it names our own player again (followed_run); the invader's own runs of these warps play nothing
+        // (hk_cut_play), and any other cutscene of an invader's game is the game's.
+        double age = 0;
+        const int took = entity == kLocalPlayerEntity ? followed_run(ev, &age) : 0;
+        if (!coop_run_player(entity) && !took) {
             LOG_INFO("[coop] Cutscene %d into map %08X (entity %d) while we invade: left to the game", cutscene, dest,
                      entity);
             return entity;
         }
-        LOG_INFO("[coop] Cutscene %d into map %08X set off by a co-op player (entity %d): it takes us along (we "
-                 "invade)", cutscene, dest, entity);
+        if (took) {
+            LOG_INFO("[coop] Cutscene %d into map %08X: our copy goes on with a co-op player's run (player %d, taken "
+                     "%.1f s ago): it takes us along (we invade)", cutscene, dest, took, age);
+        } else {
+            LOG_INFO("[coop] Cutscene %d into map %08X set off by a co-op player (entity %d): it takes us along (we "
+                     "invade)", cutscene, dest, entity);
+        }
     } else if (invader_run_player(entity)) {
         // An invader sets off no one's warp (hk_cut_play skips their runs' cutscenes before they get here).
         LOG_INFO("[coop] Cutscene %d into map %08X set off by an invader (entity %d): it does not take us", cutscene,
@@ -5221,8 +5270,8 @@ int __stdcall cut_warp_target(int entity, int area, int block, int point, int me
     return kLocalPlayerEntity;
 }
 
-// eax = the instruction's player entity, edx = its point entity, edi = the cutscene, ebp = the playback method;
-// the area and block bytes are at the caller's [esp+0Eh] / [esp+0Fh].
+// eax = the instruction's player entity, edx = its point entity, edi = the cutscene, ebp = the playback method, esi =
+// the event; the area and block bytes are at the caller's [esp+0Eh] / [esp+0Fh].
 __declspec(naked) void hk_cut_warp() {
     __asm {
         cmp eax, 0x2710
@@ -5230,12 +5279,13 @@ __declspec(naked) void hk_cut_warp() {
         mov eax, [esi + 0x44]
     have:
         pushad
+        push esi                               // the event
         push edi                               // cutscene
         push ebp                               // method
         push edx                               // point
-        movzx ecx, byte ptr [esp + 48 + 0x0F]  // block (past pushad, our return address and three arguments)
+        movzx ecx, byte ptr [esp + 52 + 0x0F]  // block (past pushad, our return address and four arguments)
         push ecx
-        movzx ecx, byte ptr [esp + 52 + 0x0E]  // area
+        movzx ecx, byte ptr [esp + 56 + 0x0E]  // area
         push ecx
         push eax
         call cut_warp_target
@@ -5267,6 +5317,16 @@ bool __stdcall cut_skipped(uint32_t ev, int warp) {
     if (seamless_rules()) {
         if (invader_run_player(who)) why = "an invader's run: it moves no co-op player";
     } else if (invader_follows(eid) && !coop_run_player(who)) {
+        double age = 0;
+        const int took = who == kLocalPlayerEntity ? followed_run(ev, &age) : 0;
+        if (took) {
+            static int lines = 0;
+            if (++lines <= 20) {
+                LOG_INFO("[coop] Event %d: its cutscene%s plays here: our copy goes on with a co-op player's run "
+                         "(player %d, taken %.1f s ago; we invade)", eid, warp ? " and warp" : "", took, age);
+            }
+            return false;
+        }
         why = "we invade: only a co-op player's run of it takes us";
     }
     if (!why) return false;
@@ -9582,6 +9642,7 @@ void tick() {
     if (game::loading() && !g_gains.empty()) g_gains.clear();  // a load frees the characters
     if (game::loading() && !g_mirroring_events.empty()) g_mirroring_events.clear();
     if (game::loading() && !g_taken_runs.empty()) g_taken_runs.clear();
+    if (game::loading() && !g_followed_runs.empty()) g_followed_runs.clear();
     if (game::loading() && g_lift_held.at) g_lift_held = {};  // the lift's copy is made again after a load
     // The same for the events whose NPC step did not line up: a load frees them, and a later run at the same address
     // would be taken for one (its end not marked done at home; Grok d6d05cb9). Nor are they kept past the session.

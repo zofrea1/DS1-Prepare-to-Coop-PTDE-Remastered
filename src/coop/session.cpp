@@ -36,6 +36,7 @@
 #include "version.h"
 #include "../title.h"
 #include "../shared/protocol.h"
+#include "../shared/levelcap.h"
 #include "../shared/pullitems.h"
 
 #define WIN32_LEAN_AND_MEAN
@@ -250,6 +251,21 @@ constexpr const wchar_t* kMsgNoInvaders = L"That world takes no invaders right n
 constexpr const wchar_t* kMsgNoWorldInvade = L"No world can take an invader right now: {}";
 constexpr const wchar_t* kMsgNoWorldJoin = L"No world can take you right now: {}";
 constexpr const wchar_t* kMsgNextOpens = L"The next one takes invaders again in {}";
+// The level limit (src/shared/levelcap.h): our soul level is too high for that world (its host's answer, or the only
+// world found), for every world open now, or for some of them; the second line says what to do. A group's lead hears
+// who is too high; a blade of the Darkmoon the same of the worlds that call for one.
+constexpr const wchar_t* kMsgLevelThat = L"Your soul level is too high for that world: it takes invaders up to soul level {}";
+constexpr const wchar_t* kMsgLevelThese =
+    L"Your soul level is too high for the worlds open now: they take invaders up to soul level {}";
+constexpr const wchar_t* kMsgLevelUseThat = L"Use a lower-level character to invade that world";
+constexpr const wchar_t* kMsgLevelUseThese = L"Use a lower-level character to invade these worlds";
+constexpr const wchar_t* kMsgLevelSome =
+    L"The worlds too low in level for you take invaders up to soul level {}. Use a lower-level character for them";
+constexpr const wchar_t* kMsgLevelGroup = L"Too high in soul level for the worlds open now: {}";
+constexpr const wchar_t* kMsgLevelGroupUse = L"They take invaders up to soul level {}. Invade with lower-level characters";
+constexpr const wchar_t* kMsgBladeLevel =
+    L"Your soul level is too high to aid the worlds under invasion now: they take blades up to soul level {}";
+constexpr const wchar_t* kMsgBladeLevelUse = L"Use a lower-level character to answer their call";
 constexpr const wchar_t* kMsgJoinRetry = L"The connection fell through. Trying again...";
 constexpr const wchar_t* kMsgTryAnother = L"Trying another world...";
 constexpr const wchar_t* kMsgReturnHome = L"Returning to your world...";
@@ -329,6 +345,9 @@ struct Pending {
     bool protector = false;       // 2.8.0: a blade of the Darkmoon (HelloMore.protector)
     bool forest = false;          // 2.8.0: a Forest Hunter's summon (HelloMore.forest)
     bool arrival = false;         // after 2.8.0: can be stood at our bonfire (HelloMore.arrival, kArrivalBonfire)
+    int soul_level = 0;           // the level limit (level_cap): the hello's
+    int vow = 0;                  // the joiner's covenant (HelloMore3.vow; 0 from an older game)
+    bool knows_level = false;     // HelloMore3.level_rule: told kLevelTooHigh (an older joiner kRefused)
 };
 
 struct RestPoint {
@@ -400,6 +419,11 @@ struct Refusals {
     int quiet = 0;  // a group's ask that had no answer in kGroupAskWait (not "loading or fallen": they never said)
     int older = 0, newer = 0;  // worlds of another version in the search's list (an older or a newer protocol)
     double open_at = 0;  // the soonest a world on cooldown takes invaders again (now())
+    // The level limit (kLevelTooHigh): the worlds too low in level for us, the highest soul level the most lenient of
+    // them takes, and who of us is above it (a group's lead: names and soul levels).
+    int level = 0;
+    int level_cap = 0;
+    std::wstring level_who;
 };
 Refusals g_refusals;
 // Guest: this world's join has had its one retry (retry_join).
@@ -2911,24 +2935,54 @@ std::string why_full(uint64_t lobby) {
     return b;
 }
 
-// The soul levels of our world's co-op players, ours first, for invaders' level matching (1.7.0, kLevelPull):
-// "ptdesc_levels" = "45,52". Written when it changes (a level-up, a guest coming or going), checked every second.
+// The soul levels of our world's co-op players, ours first: the host and the co-op guests, not a blade of the
+// Darkmoon (who comes and goes with an invasion; counted, a strong blade would raise the level limit for the
+// invaders after it). For invaders' level matching (1.7.0, kLevelPull) and the level limit (levelcap.h).
+std::vector<int> world_levels() {
+    std::vector<int> out;
+    const int own = game::soul_level();
+    if (own > 0) out.push_back(own);
+    const std::vector<party::Remote> members = party::remotes();
+    for (const auto& p : g_peers) {
+        if (!coop_member(p, members) || p.protector || p.soul_level <= 0) continue;
+        out.push_back(p.soul_level);
+    }
+    return out;
+}
+
+// Our sin (the game's count; a Blade of the Darkmoon who invades a host with sin has the blades' level window).
+int own_sin() {
+    const uint32_t pgd = game::player_game_data();
+    return pgd ? *reinterpret_cast<const int*>(pgd + 0xEC) : 0;
+}
+
+// The level limit (src/shared/levelcap.h): the highest soul level our world takes from an invader, or from a blade of
+// the Darkmoon (`blade`: one coming to our aid, or one invading us while we have sin); 0 no limit (InvaderLevelGap
+// off, or no level known yet).
+int world_level_cap(bool blade) {
+    const std::vector<int> levels = world_levels();
+    const int top = levels.empty() ? 0 : *std::max_element(levels.begin(), levels.end());
+    return levelcap::cap(top, levelcap::window(g_cfg.invader_level_gap, blade));
+}
+
+// "ptdesc_levels" = "45,52" (world_levels) and the level limit's gap, "ptdesc_lvgap" = "20" (or "off"), for the
+// invaders' searches. Written when they change (a level-up, a guest coming or going), checked every second.
 void publish_world_levels() {
     static uint64_t lobby = 0;
     static std::string last;
     if (!g_lobby) return;
-    const int own = game::soul_level();
-    std::string s = own > 0 ? std::to_string(own) : std::string();
-    const std::vector<party::Remote> members = party::remotes();
-    for (const auto& p : g_peers) {
-        if (!coop_member(p, members) || p.soul_level <= 0) continue;
+    std::string s;
+    for (int v : world_levels()) {
         if (!s.empty()) s += ',';
-        s += std::to_string(p.soul_level);
+        s += std::to_string(v);
     }
-    if (s.empty() || (lobby == g_lobby && s == last)) return;
+    if (s.empty()) return;
+    const std::string gap = levelcap::gap_text(g_cfg.invader_level_gap);
+    if (lobby == g_lobby && s + "/" + gap == last) return;
     lobby = g_lobby;
-    last = s;
+    last = s + "/" + gap;
     steam::set_lobby_data(g_lobby, "ptdesc_levels", s.c_str());
+    steam::set_lobby_data(g_lobby, "ptdesc_lvgap", gap.c_str());
 }
 
 // Host: players in the session we have not heard from (see kLostQuiet). The game's own session lets them go by
@@ -3092,6 +3146,24 @@ void host_answer(const Pending& p) {
         LOG_INFO("[coop] A blade of the Darkmoon knocked: %s (%d invader(s) here, %d blade(s), DarkmoonProtectors %d)",
                  w.status == kOk ? "let in" : "turned away", invaders_here(0), protectors_here(p.from),
                  g_cfg.darkmoon_protectors);
+    }
+    // The level limit (src/shared/levelcap.h): an invader, or a blade of the Darkmoon, whose soul level is above what
+    // our world takes. A Blade of the Darkmoon invading us while we have sin has the blades' window, as one coming to
+    // our aid does. Before InvasionCooldown and a boss fight, which pass: this holds while our world's levels do. The
+    // invader's search passes over such a world already (level_fits); this is for an older invader (kRefused), and for
+    // levels that changed since the search read them.
+    uint32_t level_cap = 0;
+    if (w.status == kOk && (p.invade || p.protector)) {
+        const bool blade = p.protector || (p.vow == covenant::kDarkmoon && own_sin() > 0);
+        const int cap = world_level_cap(blade);
+        if (cap > 0 && p.soul_level > cap) {
+            level_cap = static_cast<uint32_t>(cap);
+            w.status = p.knows_level ? kLevelTooHigh : kRefused;
+            LOG_INFO("[coop] %s knocked at soul level %d: refused, our world takes %s up to soul level %d "
+                     "(InvaderLevelGap %s%s)", p.protector ? "A blade of the Darkmoon" : "An invader", p.soul_level,
+                     p.protector ? "blades" : "invaders", cap, levelcap::gap_text(g_cfg.invader_level_gap).c_str(),
+                     blade ? ", the blades' window" : "");
+        }
     }
     // Both editions in one world need every game in it to have cross-play (2.9.0). A PTDE game of 2.8.0 or older
     // (g_pre_cross) neither makes a Remastered player a member of its game's session nor reads kGameFrame, so the two
@@ -3325,7 +3397,7 @@ void host_answer(const Pending& p) {
     WelcomeMore2 more2{};
     WelcomeMore& more = more2.more;
     more.w = w;
-    more.wait_s = wait;
+    more.wait_s = w.status == kLevelTooHigh ? level_cap : wait;
     more2.game = kGamePtde;
     more2.arrival = arrival;
     more2.join_type = p.invade ? -2 : -1;
@@ -4181,7 +4253,8 @@ void host_tick() {
 
 // ---------------------------------------------------------------- guest
 void guest_send_hello() {
-    HelloMore2 more2{};
+    HelloMore3 more3{};
+    HelloMore2& more2 = more3.more2;
     HelloMore& more = more2.more;
     more.max_players = static_cast<uint8_t>(g_cfg.max_players);
     Hello& h = more.hello;
@@ -4196,8 +4269,8 @@ void guest_send_hello() {
     strncpy_s(h.version, g_version.c_str(), _TRUNCATE);
     steam::accept(g_host);
     // A Remastered host (its lobby's edition) hears protocol 10 and our game, with its own translation tables'
-    // version echoed (it refuses another). A PTDE host gets the hello it always had, or with our CrossPlay off
-    // HelloMore2 saying so (2.9.0, cross_off): it keeps us apart from Remastered players in its world.
+    // version echoed (it refuses another). A PTDE host reads our game too (kGamePtde, xplay 0), and with our CrossPlay
+    // off cross_off saying so (2.9.0): it keeps us apart from Remastered players in its world.
     more2.game = kGamePtde;
     more2.cross_off = g_cfg.cross_play ? 0 : 1;
     g_knock_waits = 0;
@@ -4206,12 +4279,13 @@ void guest_send_hello() {
         h.protocol = kProtocolCrossPlay;
         more2.xplay = static_cast<uint16_t>(
             std::strtoul(steam::lobby_data(g_lobby, kLobbyKeyXplay).c_str(), nullptr, 10));
-        send_to(g_host, more2);
-    } else if (!g_cfg.cross_play) {
-        send_to(g_host, more2);
-    } else {
-        send_to(g_host, more);
     }
+    // The level limit (levelcap.h): our covenant, and that we know kLevelTooHigh. Every hello is a HelloMore3 from
+    // then on; a PTDE host before it reads the part it knows (up to the limit a PTDE host heard only HelloMore from a
+    // PTDE joiner with CrossPlay on; a 2.9.0 host reads HelloMore2's kGamePtde and cross_off 0 as that).
+    more3.vow = static_cast<uint8_t>(covenant::vow());
+    more3.level_rule = 1;
+    send_to(g_host, more3);
     ++g_hello_tries;
     set_step(Step::Hello);
 }
@@ -4260,6 +4334,47 @@ int invasion_level() {
         }
     }
     return sl;
+}
+
+// The level limit (src/shared/levelcap.h) from the joiner's side: whether a world's lobby takes us, as an invader (a
+// group's lead: every player of the group) or as a blade of the Darkmoon. Its strongest co-op player comes from
+// "ptdesc_levels", its gap from "ptdesc_lvgap": a host from before the limit publishes none, and its world gets the
+// least, so the rule holds in every world. A blade coming to a world's aid (g_protect), and a Blade of the Darkmoon
+// invading a host with sin ("ptdesc_sin"), have the blades' window. A world that publishes no levels is left to its
+// host's answer. When we do not fit: `cap`, the highest soul level it takes from the strongest of us above it, and
+// `who`, those above it with their soul levels.
+bool level_fits(uint64_t lobby, int* cap, std::wstring* who) {
+    const std::vector<int> levels = lobby_levels(lobby);
+    if (levels.empty()) return true;
+    const int top = *std::max_element(levels.begin(), levels.end());
+    const int gap = levelcap::gap_from_lobby(steam::lobby_data(lobby, "ptdesc_lvgap"));
+    const bool sin = steam::lobby_data(lobby, "ptdesc_sin") == "1";
+    struct Player {
+        std::wstring name;
+        int sl;
+        int vow;
+    };
+    std::vector<Player> us{{own_name(), game::soul_level(), covenant::vow()}};
+    if (g_group.lead) {
+        for (uint64_t id : g_group.members) {
+            if (id == steam::self()) continue;
+            if (const PeerInfo* p = find_peer(id)) us.push_back({shown_name(*p), p->soul_level, p->vow});
+        }
+    }
+    int worst = 0;
+    std::wstring names;
+    for (const Player& o : us) {
+        const bool blade = g_protect || (o.vow == covenant::kDarkmoon && sin);
+        const int c = levelcap::cap(top, levelcap::window(gap, blade));
+        if (c <= 0 || o.sl <= c) continue;
+        if (o.sl > worst) {
+            worst = o.sl;
+            if (cap) *cap = c;
+        }
+        names += (names.empty() ? L"" : L", ") + o.name + L" (soul level " + std::to_wstring(o.sl) + L")";
+    }
+    if (who) *who = names;
+    return worst == 0;
 }
 
 // The worlds we invaded lately (the user's request, 2026-11-25): for kRecentInvasion seconds after our invasion of a
@@ -4407,8 +4522,16 @@ int knock_limit(bool busy) { return !can_try_another() ? (busy ? 32 : 8) : busy 
 void join_world(uint64_t lobby);
 
 // A world of this search could not take us (`status`, a WelcomeStatus; `wait_s` for kCooldown), counted in `r`.
-void note_refusal_to(Refusals& r, uint32_t status, uint32_t wait_s) {
+void note_refusal_to(Refusals& r, uint32_t status, uint32_t wait_s, const std::wstring& who = std::wstring()) {
     switch (status) {
+        case kLevelTooHigh:
+            // wait_s: the highest soul level that world takes.
+            ++r.level;
+            if (static_cast<int>(wait_s) >= r.level_cap) {
+                r.level_cap = static_cast<int>(wait_s);
+                if (!who.empty()) r.level_who = who;
+            }
+            break;
         case kCooldown: {
             ++r.cooldown;
             const double at = now() + wait_s;
@@ -4422,7 +4545,9 @@ void note_refusal_to(Refusals& r, uint32_t status, uint32_t wait_s) {
     }
 }
 
-void note_refusal(uint32_t status, uint32_t wait_s) { note_refusal_to(g_refusals, status, wait_s); }
+void note_refusal(uint32_t status, uint32_t wait_s, const std::wstring& who = std::wstring()) {
+    note_refusal_to(g_refusals, status, wait_s, who);
+}
 
 std::wstring minutes_seconds(int s) {
     wchar_t b[16];
@@ -4434,14 +4559,32 @@ std::wstring minutes_seconds(int s) {
 // loading or fallen), the player is told that, with the wait until the first world on cooldown opens; else `fallback`.
 void finish_search(const wchar_t* fallback) {
     const Refusals r = g_refusals;
-    const int worlds = r.cooldown + r.boss + r.full + r.busy + r.refused;
+    const int worlds = r.cooldown + r.boss + r.full + r.busy + r.refused + r.level;
     const int wait = r.cooldown && r.open_at > 0 ? std::max(1, static_cast<int>(std::ceil(r.open_at - now()))) : 0;
     if (worlds > 0) {
         LOG_INFO("[coop] No world could take us: %d invaded recently (the next takes invaders in %d s), %d in a boss "
-                 "fight, %d full, %d busy, %d refused", r.cooldown, wait, r.boss, r.full, r.busy, r.refused);
+                 "fight, %d full, %d busy, %d refused, %d too low in level for us (the most lenient takes up to soul "
+                 "level %d)", r.cooldown, wait, r.boss, r.full, r.busy, r.refused, r.level, r.level_cap);
     }
     if (worlds + r.older + r.newer == 0) {
         finish(fallback);
+    } else if (r.level == worlds && r.older + r.newer == 0) {
+        // Only the level limit kept us out: what that world, or the most lenient of these, takes, and what to do.
+        const std::wstring cap = std::to_wstring(r.level_cap);
+        const bool one = worlds == 1;
+        std::wstring line, use;
+        if (g_protect) {
+            line = fmt(kMsgBladeLevel, cap);
+            use = kMsgBladeLevelUse;
+        } else if (g_group.lead && g_group.members.size() > 1 && !r.level_who.empty()) {
+            line = fmt(kMsgLevelGroup, r.level_who);
+            use = fmt(kMsgLevelGroupUse, cap);
+        } else {
+            line = fmt(one ? kMsgLevelThat : kMsgLevelThese, cap);
+            use = one ? kMsgLevelUseThat : kMsgLevelUseThese;
+        }
+        finish(line);
+        say(use);
     } else if (worlds == 1 && r.older + r.newer == 0) {
         finish(r.cooldown ? fmt(kMsgCooldown, minutes_seconds(wait))
                : r.boss   ? std::wstring(kMsgBossFight)
@@ -4460,10 +4603,12 @@ void finish_search(const wchar_t* fallback) {
         add(r.busy, L"loading or fallen");
         const bool invade = g_invade;  // finish clears it
         add(r.refused, invade ? L"closed to invaders" : L"refused");
+        add(r.level, L"too low in level for you");
         add(r.older, L"on an older version");
         add(r.newer, L"on a newer version");
         finish(fmt(invade ? kMsgNoWorldInvade : kMsgNoWorldJoin, parts));
         if (wait) say(fmt(kMsgNextOpens, minutes_seconds(wait)));
+        if (r.level) say(fmt(kMsgLevelSome, std::to_wstring(r.level_cap)));
     }
 }
 
@@ -4544,6 +4689,16 @@ void join_world(uint64_t pick) {
 // The most worlds of one search named in the log (a search returns up to 50).
 constexpr int kWorldsLogged = 12;
 
+// A Forest Hunter's search (the Cat Covenant Ring): a world whose host stands in the forest (g_forest_map), and the
+// host named, if one is (g_forest_host).
+bool forest_quarry(uint64_t l) {
+    if (steam::lobby_data(l, "ptdesc_map") != g_forest_map) return false;
+    if (g_forest_host.empty()) return true;
+    std::string name = steam::lobby_data(l, "ptdesc_name");
+    for (char& c : name) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    return name.find(g_forest_host) != std::string::npos;
+}
+
 // What a guest search is, for the test guard's lines (test_worlds, test_search_held).
 const char* search_what() {
     if (g_protect) return "A blade's search";
@@ -4621,6 +4776,29 @@ void issue_search() {
                 finish(g_protect_quiet ? L"" : kMsgBladeNone);
                 return;
             }
+            // The level limit: a world whose co-op players are far below us is left to other blades (10% + 60 levels
+            // above its strongest, or its host's gap if wider: levelcap.h).
+            int blade_cap = 0;
+            found.erase(std::remove_if(found.begin(), found.end(),
+                                       [&](uint64_t l) {
+                                           int cap = 0;
+                                           if (level_fits(l, &cap, nullptr)) return false;
+                                           blade_cap = std::max(blade_cap, cap);
+                                           note_world(l, "takes blades up to soul level " + std::to_string(cap));
+                                           return true;
+                                       }),
+                        found.end());
+            if (found.empty()) {
+                LOG_INFO("[coop] Every world that calls for a blade takes blades only up to soul level %d (ours %d)",
+                         blade_cap, game::soul_level());
+                if (g_protect_quiet) {
+                    finish(L"");
+                } else {
+                    finish(fmt(kMsgBladeLevel, std::to_wstring(blade_cap)));
+                    say(kMsgBladeLevelUse);
+                }
+                return;
+            }
             say(kMsgBladeCalled);
         }
         // Sessions of another Prepare to Co-op version cannot be joined or invaded: they are set apart and,
@@ -4673,11 +4851,24 @@ void issue_search() {
             // A 1.6.0 host's world at its invader limit ("ptdesc_inv_room" 0) is passed over the same way; an older
             // host says nothing of it, and its answer decides.
             std::vector<uint64_t> open;
-            int cooling = 0, fighting = 0, full = 0;
+            int cooling = 0, fighting = 0, full = 0, high = 0;
             for (uint64_t l : found) {
                 const uint32_t until = static_cast<uint32_t>(
                     std::strtoul(steam::lobby_data(l, "ptdesc_cooldown").c_str(), nullptr, 10));
-                if (t && until > t) {
+                // The level limit first: it holds while the world's levels do, where a cooldown or a boss fight
+                // passes. A Forest Hunter's search counts only the forest's worlds (the others are left out below).
+                int cap = 0;
+                std::wstring who;
+                if (!level_fits(l, &cap, &who)) {
+                    if (!g_forest || forest_quarry(l)) {
+                        note_refusal(kLevelTooHigh, static_cast<uint32_t>(cap), who);
+                        ++high;
+                        note_world(l, "takes invaders up to soul level " + std::to_string(cap) + " (its gap " +
+                                          levelcap::gap_text(levelcap::gap_from_lobby(
+                                              steam::lobby_data(l, "ptdesc_lvgap"))) +
+                                          "): " + utf8(who) + " above it");
+                    }
+                } else if (t && until > t) {
                     note_refusal(kCooldown, until - t);
                     ++cooling;
                     note_world(l, "invaded recently (takes invaders again in " + std::to_string(until - t) + " s)");
@@ -4695,9 +4886,10 @@ void issue_search() {
                     note_world(l, places.empty() ? std::string("open") : "open (" + places + " invader place(s))");
                 }
             }
-            if (cooling || fighting || full) {
+            if (cooling || fighting || full || high) {
                 LOG_INFO("[coop] Worlds passed over: %d invaded recently (InvasionCooldown), %d in a boss fight, %d with "
-                         "as many invaders as they take", cooling, fighting, full);
+                         "as many invaders as they take, %d too low in level for us (InvaderLevelGap)", cooling,
+                         fighting, full, high);
             }
             if (open.empty()) {
                 // None of our version can take us now (2026-11-25: DarKevin's world on cooldown beside Confusion's of
@@ -4729,15 +4921,7 @@ void issue_search() {
         }
         if (g_invade && g_forest) {
             // The Cat Covenant Ring: only a world whose host is in the forest.
-            const std::string map = g_forest_map, host = g_forest_host;
-            found.erase(std::remove_if(found.begin(), found.end(),
-                                       [&map, &host](uint64_t l) {
-                                           if (steam::lobby_data(l, "ptdesc_map") != map) return true;
-                                           if (host.empty()) return false;
-                                           std::string name = steam::lobby_data(l, "ptdesc_name");
-                                           for (char& c : name) c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-                                           return name.find(host) == std::string::npos;
-                                       }),
+            found.erase(std::remove_if(found.begin(), found.end(), [](uint64_t l) { return !forest_quarry(l); }),
                         found.end());
             if (found.empty()) {
                 finish(L"");
@@ -4851,6 +5035,15 @@ void guest_on_welcome(const Welcome& w, uint32_t wait_s, uint8_t arrival) {
         note_refusal(w.status, 0);
         if (try_next_world(why)) return;
         finish_search(g_cfg.cross_play ? kMsgCrossPlayOffTheirs : kMsgCrossPlayOffOurs);
+        return;
+    }
+    if (w.status == kLevelTooHigh) {
+        // The level limit: our soul level is above what that world takes now (wait_s, its highest).
+        LOG_INFO("[coop] The host refused us: its world takes %s up to soul level %u, and ours is %d",
+                 g_protect ? "blades" : "invaders", wait_s, game::soul_level());
+        note_refusal(w.status, wait_s, own_name() + L" (soul level " + std::to_wstring(game::soul_level()) + L")");
+        if (try_next_world("too low in level for us")) return;
+        finish_search(kMsgNoOne);
         return;
     }
     if (w.status != kOk) {
@@ -7135,6 +7328,12 @@ int group_max_players() {
 std::wstring group_none_line() {
     const Refusals& r = g_group.refusals;
     const bool solo = g_group.members.size() <= 1;
+    // Only the level limit kept us out: as finish_search says it (a group names who is too high).
+    const int others = r.cooldown + r.boss + r.full + r.busy + r.quiet + r.refused + g_group.older;
+    if (r.level > 0 && others == 0) {
+        if (!solo && !r.level_who.empty()) return fmt(kMsgLevelGroup, r.level_who);
+        return fmt(r.level == 1 ? kMsgLevelThat : kMsgLevelThese, std::to_wstring(r.level_cap));
+    }
     std::wstring parts;
     auto add = [&parts](int n, const wchar_t* what) {
         if (n > 0) parts += (parts.empty() ? L"" : L", ") + std::to_wstring(n) + L" " + what;
@@ -7145,9 +7344,21 @@ std::wstring group_none_line() {
     add(r.busy, L"loading or fallen");
     add(r.quiet, L"not answering");
     add(r.refused, L"closed to invaders");
+    add(r.level, L"too low in level for you");
     add(g_group.older, L"on an older version");
     if (parts.empty()) return solo ? kMsgGroupNoneSolo : kMsgGroupNone;
     return fmt(solo ? kMsgGroupNoneSoloWhy : kMsgGroupNoneWhy, parts);
+}
+
+// The level limit's second line after group_none_line's, what to do; empty when no world was too low in level.
+std::wstring group_level_use() {
+    const Refusals& r = g_group.refusals;
+    if (r.level <= 0) return std::wstring();
+    const std::wstring cap = std::to_wstring(r.level_cap);
+    const int others = r.cooldown + r.boss + r.full + r.busy + r.quiet + r.refused + g_group.older;
+    if (others > 0) return fmt(kMsgLevelSome, cap);
+    if (g_group.members.size() > 1 && !r.level_who.empty()) return fmt(kMsgLevelGroupUse, cap);
+    return r.level == 1 ? kMsgLevelUseThat : kMsgLevelUseThese;
 }
 
 // The search is over without a world, or called off: the others hear it, and our world takes invaders again
@@ -7211,7 +7422,12 @@ void group_list() {
             }
             const uint32_t until =
                 static_cast<uint32_t>(std::strtoul(steam::lobby_data(l, "ptdesc_cooldown").c_str(), nullptr, 10));
-            if (t && until > t) {
+            // The level limit first, as for one invader (issue_search): every player of the group must fit.
+            int cap = 0;
+            std::wstring who;
+            if (!level_fits(l, &cap, &who)) {
+                note_refusal_to(g_group.refusals, kLevelTooHigh, static_cast<uint32_t>(cap), who);
+            } else if (t && until > t) {
                 note_refusal_to(g_group.refusals, kCooldown, until - t);
             } else if (!takes) {
                 note_refusal_to(g_group.refusals, kBossFight, 0);
@@ -7223,10 +7439,14 @@ void group_list() {
         }
         const Refusals& r = g_group.refusals;
         LOG_INFO("[coop] Group invasion: %zu world(s) found, %zu with room for our %d; passed over %d of an older "
-                 "version, %d invaded recently, %d in a boss fight, %d without room, %d that take no invaders",
-                 found.size(), open.size(), size, g_group.older, r.cooldown, r.boss, r.full, closed);
+                 "version, %d invaded recently, %d in a boss fight, %d without room, %d that take no invaders, %d too "
+                 "low in level for us (the most lenient takes up to soul level %d: %s above it)",
+                 found.size(), open.size(), size, g_group.older, r.cooldown, r.boss, r.full, closed, r.level,
+                 r.level_cap, r.level_who.empty() ? "-" : utf8(r.level_who).c_str());
         if (open.empty()) {
+            const std::wstring use = group_level_use();
             group_search_over(group_none_line(), "no world has room for us");
+            if (!use.empty()) say(use);
             return;
         }
         g_group.worlds = open;
@@ -7242,7 +7462,9 @@ void group_ask_next() {
     }
     g_group.ask_pending = false;
     if (g_group.worlds.empty() || g_group.asks >= kMaxWorldTries) {
+        const std::wstring use = group_level_use();
         group_search_over(group_none_line(), "no world said yes");
+        if (!use.empty()) say(use);
         return;
     }
     const uint64_t pick = pick_invade_world(g_group.worlds);
@@ -7268,7 +7490,8 @@ void group_ask_next() {
         // 2.9.0: the group's editions behind the ask (GroupAskMore), and to a Remastered host the protocol our hello
         // speaks with it (guest_send_hello). Up to 2.9.0's test builds the ask said 9 there and was refused as another
         // version (answer 4), and a Remastered group's ask here the same.
-        GroupAskMore more{};
+        GroupAskMore2 more2{};
+        GroupAskMore& more = more2.more;
         GroupAskMsg& m = more.ask;
         fill_header(&m, kGroupAsk);
         m.protocol = g_protocol;
@@ -7288,8 +7511,19 @@ void group_ask_next() {
                 more.apart |= bit;
             }
         }
+        // The level limit (levelcap.h): each player's soul level and whether they are a Blade of the Darkmoon, so the
+        // asked host turns the group away before any of us comes if one of us is above what its world takes.
+        more2.level_rule = 1;
+        for (int i = 0; i < m.count; ++i) {
+            const uint64_t id = g_group.members[i];
+            const PeerInfo* p = id == steam::self() ? nullptr : find_peer(id);
+            const int sl = id == steam::self() ? game::soul_level() : p ? p->soul_level : 0;
+            const int vow = id == steam::self() ? covenant::vow() : p ? p->vow : 0;
+            more2.levels[i] = static_cast<uint16_t>(std::max(0, std::min(0xFFFF, sl)));
+            if (vow == covenant::kDarkmoon) more2.darkmoon |= static_cast<uint8_t>(1u << i);
+        }
         steam::accept(g_group.asking_host);
-        send_to(g_group.asking_host, more);
+        send_to(g_group.asking_host, more2);
         LOG_INFO("[coop] Group invasion: asked %s for %u invader place(s)", steam::persona(g_group.asking_host).c_str(),
                  m.count);
     });
@@ -7380,6 +7614,19 @@ void group_go() {
     g_leave_to_invade = false;
 }
 
+// The level limit: the players of our group above `cap`, with their soul levels ("Zofrea2 (soul level 120)").
+std::wstring group_above(int cap) {
+    std::wstring names;
+    for (uint64_t id : g_group.members) {
+        const PeerInfo* p = id == steam::self() ? nullptr : find_peer(id);
+        const int sl = id == steam::self() ? game::soul_level() : p ? p->soul_level : 0;
+        if (sl <= cap) continue;
+        const std::wstring name = id == steam::self() ? own_name() : p ? shown_name(*p) : std::wstring(L"?");
+        names += (names.empty() ? L"" : L", ") + name + L" (soul level " + std::to_wstring(sl) + L")";
+    }
+    return names;
+}
+
 void group_on_answer(uint64_t from, const GroupAnswerMsg& m) {
     if (!g_group.lead || g_group.phase != GroupPhase::Searching || !g_group.asking || from != g_group.asking_host) {
         return;
@@ -7393,7 +7640,8 @@ void group_on_answer(uint64_t from, const GroupAnswerMsg& m) {
     if (m.status == kVersion) {
         ++g_group.older;
     } else {
-        note_refusal_to(g_group.refusals, m.status, m.wait_s);
+        note_refusal_to(g_group.refusals, m.status, m.wait_s,
+                        m.status == kLevelTooHigh ? group_above(static_cast<int>(m.wait_s)) : std::wstring());
     }
     group_ask_next();
 }
@@ -7426,7 +7674,25 @@ uint32_t group_editions(const GroupAskMore& m) {
 // Host: another world's group asks for places (kGroupAsk). The same checks as a knock (host_answer), with the invader
 // limit and MaxPlayers for the whole group; a yes holds the places for kGroupHoldFor. No answer while we cannot say
 // (no session): the asker's wait runs out.
-void group_on_ask(uint64_t from, const GroupAskMore& more) {
+// The level limit for a group's ask (GroupAskMore2): the highest soul level our world takes from the first of its
+// players above it (`over`: that player's), 0 when all of them fit or the ask names no levels (an older asker: each
+// hello is checked as it comes). A Blade of the Darkmoon among them has the blades' window while we have sin.
+uint32_t group_level_cap(const GroupAskMore2& m, int* over) {
+    const int count = std::max(1, std::min<int>(m.more.ask.count, kGroupMax));
+    for (int i = 0; i < count; ++i) {
+        const int sl = m.levels[i];
+        if (sl <= 0) continue;
+        const int cap = world_level_cap(((m.darkmoon >> i) & 1) && own_sin() > 0);
+        if (cap > 0 && sl > cap) {
+            *over = sl;
+            return static_cast<uint32_t>(cap);
+        }
+    }
+    return 0;
+}
+
+void group_on_ask(uint64_t from, const GroupAskMore2& more2) {
+    const GroupAskMore& more = more2.more;
     if (g_role != Role::Host || g_step != Step::Hosting) return;
     const GroupAskMsg& m = more.ask;
     char v[sizeof(m.version) + 1] = {};
@@ -7442,12 +7708,21 @@ void group_on_ask(uint64_t from, const GroupAskMore& more) {
     // A world whose own group is searching takes invaders and groups too: the places a yes holds call its own search
     // off (group_refusal), so the group coming in finds it there.
     const uint32_t editions = group_editions(more);
+    // The level limit (levelcap.h): a player of the group above what our world takes turns the whole group away.
+    int level_over = 0;
+    const uint32_t level_cap = group_level_cap(more2, &level_over);
     if (!same_version(them) || compare_versions(them.mod, kGroupVersion) < 0) {
         a.status = kVersion;
     } else if (editions != kOk) {
         a.status = editions;
     } else if (!invaders_allowed()) {
         a.status = kRefused;
+    } else if (level_cap > 0) {
+        a.status = more2.level_rule == 1 ? kLevelTooHigh : kRefused;
+        a.wait_s = level_cap;
+        LOG_INFO("[coop] %s's group has a player at soul level %d: refused, our world takes invaders up to soul level "
+                 "%u (InvaderLevelGap %s)", steam::persona(from).c_str(), level_over, level_cap,
+                 levelcap::gap_text(g_cfg.invader_level_gap).c_str());
     } else if (now() < g_invade_open_at) {
         a.status = kCooldown;
         a.wait_s = static_cast<uint32_t>(std::ceil(g_invade_open_at - now()));
@@ -9014,6 +9289,13 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
                                            [from](const Pending& q) { return q.from == from; }),
                             g_pending.end());
             Pending pending{from, m.invade != 0, now(), compare_versions(them.mod, kRefusalsVersion) >= 0};
+            pending.soul_level = m.soul_level;
+            if (size >= sizeof(HelloMore3)) {
+                HelloMore3 more3{};
+                std::memcpy(&more3, data, sizeof(more3));
+                pending.vow = more3.vow;
+                pending.knows_level = more3.level_rule == 1;
+            }
             if (size >= sizeof(HelloMore)) {
                 HelloMore more{};
                 std::memcpy(&more, data, sizeof(more));
@@ -9993,11 +10275,13 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
         // Group invasions (1.6.0).
         case kGroupAsk: {
             // From 2.9.0 GroupAskMore; an older ask is from a PTDE game older than 2.9.0, as a hello without `arrival`.
-            GroupAskMore m{};
+            // Behind it GroupAskMore2 (the level limit); an ask from before it names no levels (level_rule 0).
+            GroupAskMore2 m2{};
+            GroupAskMore& m = m2.more;
             if (size < sizeof(m.ask)) return;
-            std::memcpy(&m, data, size < sizeof(m) ? size : sizeof(m));
+            std::memcpy(&m2, data, size < sizeof(m2) ? size : sizeof(m2));
             if (size < sizeof(m)) m.apart = 0xFF;
-            group_on_ask(from, m);
+            group_on_ask(from, m2);
             break;
         }
         case kGroupAnswer: {
@@ -11390,6 +11674,7 @@ void configure(const Config& cfg) {
     g_cfg.max_players = std::max(2, std::min(kMaxSessionPlayers, g_cfg.max_players));
     g_cfg.net_rate = std::max(netrate::kVanilla, std::min(netrate::kMax, g_cfg.net_rate));
     g_cfg.invasion_cooldown_s = std::max(0, std::min(10 * 60, g_cfg.invasion_cooldown_s));
+    g_cfg.invader_level_gap = levelcap::clamp_gap(g_cfg.invader_level_gap);
     g_cfg.extra_invaders = std::max(1, std::min(kMaxSessionPlayers, g_cfg.extra_invaders));
     g_key = password_key(g_cfg.password);
     if (cfg.test_protocol > 0) g_protocol = static_cast<uint32_t>(cfg.test_protocol);

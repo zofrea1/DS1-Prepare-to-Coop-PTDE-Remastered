@@ -26,6 +26,9 @@ struct Config {
     bool covenant_summons = true;  // CovenantSummons: as a Forest Hunter or a Blade of the Darkmoon we are summoned
     bool covenant_items = true;    // CovenantItems: the covenant's weight in an invader's pick (and the orbs, coop.cpp)
     int invasion_cooldown_s = 180; // InvasionCooldown: after an invasion of our world, no other invader for this long
+    // InvaderLevelGap (src/shared/levelcap.h): an invader's soul level may be at most 10% plus this many levels above
+    // our world's strongest co-op player (20 at the least, -1 no limit); a blade of the Darkmoon's 10% plus 60 or this.
+    int invader_level_gap = 20;
     // ExtraInvaders (1.6.0): our world takes at most its co-op players (the host and the guests) plus this many invaders
     // at once; 1 at the least.
     int extra_invaders = 1;

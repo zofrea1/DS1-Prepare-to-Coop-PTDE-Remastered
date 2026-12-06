@@ -144,6 +144,10 @@ enum MsgType : uint8_t {
 // (HelloMore2.cross_off) and a player of the other edition is in the world, or the joiner is of the other edition
 // and a player in the world turned it off. Every joiner it can reach knows cross-play, so is 2.9.0 or later; its own
 // CrossPlay setting tells it which of the two it was.
+// kLevelTooHigh: the joiner's soul level is above what the world takes (an invader's, a blade of the Darkmoon's, or a
+// group's player's: level_cap), and WelcomeMore.wait_s (GroupAnswerMsg.wait_s) says the highest soul level the world
+// takes. Only a joiner whose hello (HelloMore3.level_rule) or ask (GroupAskMore2.level_rule) says it knows the rule is
+// sent it; an older one gets kRefused, as with the other refusals.
 enum WelcomeStatus : uint32_t {
     kOk = 0,
     kFull = 1,
@@ -154,6 +158,7 @@ enum WelcomeStatus : uint32_t {
     kCooldown = 6,
     kEditionMix = 7,
     kCrossPlayOff = 8,
+    kLevelTooHigh = 9,
 };
 // The first version whose invaders know kBossFight and kCooldown.
 constexpr const char* kRefusalsVersion = "1.3.0";
@@ -718,6 +723,15 @@ struct HelloMore2 {
                         // other edition, fellow guests included (host_answer, kCrossPlayOff)
     uint16_t xplay;     // D48: the Remastered build's translation tables' version (a PTDE build echoes its peer's)
 };
+// Behind HelloMore2, from the level limit on (an older host reads the part it knows; every hello from then on is a
+// HelloMore3, a PTDE one to a PTDE host too, with game kGamePtde and xplay 0 there).
+struct HelloMore3 {
+    HelloMore2 more2;
+    uint8_t vow;         // the joiner's covenant (covenant.h): a Blade of the Darkmoon invading a host with sin has
+                         // the blades' wider level window (level_cap)
+    uint8_t level_rule;  // 1: the joiner knows kLevelTooHigh
+    uint8_t spare[2];
+};
 // Welcome from protocol 10, behind WelcomeMore (D3). After 2.8.0 a PTDE host sends it to PTDE joiners too, for
 // `arrival` (a 2.8.0 joiner reads the WelcomeMore part).
 // Where the joiner stands: kArrivalPoint, on the welcome's point (map, pos, angle); kArrivalBonfire, where its game
@@ -750,6 +764,15 @@ struct GroupAskMore {
     uint8_t apart;       // bit i: ask.ids[i] never shares a world with the other edition: its CrossPlay is off, or it
                          // is a PTDE game older than 2.9.0 (a host's g_cross_off, PTDE's g_pre_cross)
 };
+// Behind GroupAskMore, from the level limit on: the group's soul levels and covenants, so the asked host turns away a
+// group with a player above its level limit before any of them comes (group_on_ask, level_cap). An older ask has
+// none: each player's hello is checked as it comes.
+struct GroupAskMore2 {
+    GroupAskMore more;
+    uint8_t level_rule;         // 1: the asker knows kLevelTooHigh
+    uint8_t darkmoon;           // bit i: ask.ids[i] is a Blade of the Darkmoon (covenant.h kDarkmoon)
+    uint16_t levels[kGroupMax];  // ask.ids[i]'s soul level (0 not known)
+};
 #pragma pack(pop)
 
 // ---------------------------------------------------------------- sizes (the wire must never change by accident)
@@ -759,6 +782,8 @@ static_assert(kHelloV1Size == 81, "Hello 1.0.0");
 static_assert(sizeof(HelloMore) == 101, "HelloMore");
 static_assert(sizeof(HelloMore2) == 105, "HelloMore2");
 static_assert(sizeof(GroupAskMore) == 94, "GroupAskMore");
+static_assert(sizeof(HelloMore3) == 109, "HelloMore3");
+static_assert(sizeof(GroupAskMore2) == 112, "GroupAskMore2");
 static_assert(sizeof(Welcome) == 553, "Welcome");
 static_assert(sizeof(WelcomeMore) == 557, "WelcomeMore");
 static_assert(sizeof(WelcomeMore2) == 573, "WelcomeMore2");

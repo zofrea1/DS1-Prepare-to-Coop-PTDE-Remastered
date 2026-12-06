@@ -38,6 +38,7 @@
 #include "updates.h"
 #include "vanillamp.h"
 #include "visible.h"
+#include "../shared/levelcap.h"
 #include "farenemies.h"
 #include "world.h"
 #include "netlog.h"
@@ -561,6 +562,10 @@ void menu_cooldown(const char* v) {
     g_menu_cfg.invasion_cooldown_s = static_cast<int>(std::atof(v) * 60.0 + 0.5);
     menu_apply();
 }
+void menu_level_gap(const char* v) {
+    g_menu_cfg.invader_level_gap = levelcap::parse_gap(v);
+    menu_apply();
+}
 void menu_overhead(const char* v) {
     g_menu_cfg.overhead_display = std::atoi(v);
     menu_apply();
@@ -600,6 +605,9 @@ const SettingsMenuChoice kMenuPlayers[] = {{"8", L"8"},   {"12", L"12"}, {"16", 
 const SettingsMenuChoice kMenuOnOff[] = {{"true", L"On"}, {"false", L"Off"}};
 const SettingsMenuChoice kMenuCooldown[] = {{"3", L"3 minutes"}, {"5", L"5 minutes"}, {"10", L"10 minutes"},
                                             {"0", L"Off"}, {"1", L"1 minute"}, {"2", L"2 minutes"}};
+const SettingsMenuChoice kMenuLevelGap[] = {{"20", L"10% + 20 levels"}, {"30", L"10% + 30 levels"},
+                                            {"40", L"10% + 40 levels"}, {"60", L"10% + 60 levels"},
+                                            {"100", L"10% + 100 levels"}, {"off", L"No limit"}};
 const SettingsMenuChoice kMenuOverhead[] = {{"5", L"Name, level, ping, smoothing"}, {"4", L"Name, level and ping"},
                                             {"2", L"Name and level"}, {"1", L"Name and ping"},
                                             {"3", L"Name and deaths"}, {"0", L"Name only"}};
@@ -619,6 +627,9 @@ const SettingsMenuRow kMenuRows[] = {
      menu_invaders, false, kMenuHost},
     {"InvasionCooldown", L"Invasion cooldown", L"After an invasion of your world, no other invader can come in for "
      L"this long.", kMenuCooldown, _countof(kMenuCooldown), menu_cooldown, false, kMenuHost},
+    {"InvaderLevelGap", L"Invaders' soul level", L"How far above your world's strongest co-op player an invader's "
+     L"soul level may be. A blade of the Darkmoon may be 10% + 60 levels above, or this if more.", kMenuLevelGap,
+     _countof(kMenuLevelGap), menu_level_gap, false, kMenuHost},
     {"OverheadPlayerDisplay", L"Health bars over players", L"What the floating health bar over another co-op player "
      L"shows besides the name.", kMenuOverhead, _countof(kMenuOverhead), menu_overhead, false, L"Applies at once"},
     {"FootIkPlayers", L"Players' feet on the ground", L"The other players' characters place their feet on stairs and "
@@ -755,6 +766,7 @@ void coop_install(const CoopConfig& config) {
     cfg.covenant_summons = g_cfg.covenant_summons;
     cfg.covenant_items = g_cfg.covenant_items;
     cfg.invasion_cooldown_s = g_cfg.invasion_cooldown_s;
+    cfg.invader_level_gap = g_cfg.invader_level_gap;
     cfg.extra_invaders = g_cfg.extra_invaders;
     cfg.seal_boss_fogs = g_cfg.seal_boss_fogs;
     cfg.death_debuffs = g_cfg.death_debuffs;
@@ -801,6 +813,13 @@ void coop_install(const CoopConfig& config) {
                  "(InvasionCooldown)", g_cfg.invasion_cooldown_s / 60, g_cfg.invasion_cooldown_s % 60);
     } else {
         LOG_INFO("[coop] Invasion cooldown: off (InvasionCooldown)");
+    }
+    if (g_cfg.invader_level_gap < 0) {
+        LOG_INFO("[coop] Invaders' soul level: no limit (InvaderLevelGap off)");
+    } else {
+        LOG_INFO("[coop] Invaders' soul level: at most 10%% + %d above this world's strongest co-op player, a blade of "
+                 "the Darkmoon's 10%% + %d (InvaderLevelGap)", g_cfg.invader_level_gap,
+                 levelcap::window(g_cfg.invader_level_gap, true));
     }
     if (g_cfg.allow_invaders) {
         const int extra = std::max(1, std::min(coop::session::kMaxSessionPlayers, g_cfg.extra_invaders));

@@ -39,6 +39,10 @@ struct CoopConfig {
     // Host: after an invasion of the world ends, no other invader comes in for this long (InvasionCooldown, in minutes
     // in the INI: 0 to 10).
     int invasion_cooldown_s = 180;
+    // Host: the level limit (InvaderLevelGap; src/shared/levelcap.h): an invader's soul level may be at most 10% plus
+    // this many levels above the world's strongest co-op player (20 at the least; -1, off: no limit). A blade of the
+    // Darkmoon's at most 10% plus 60, or this if more.
+    int invader_level_gap = 20;
     // 1.6.0, host: the world takes at most its co-op players (the host and the guests) plus this many invaders at once
     // (ExtraInvaders; 1 at the least, so never fewer than N + 1).
     int extra_invaders = 1;

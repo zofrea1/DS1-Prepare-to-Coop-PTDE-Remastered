@@ -4,6 +4,8 @@
 
 #include "settings.h"  // the FPS Unlock's INI reader
 
+#include "shared/levelcap.h"  // InvaderLevelGap's values (both editions)
+
 #include <cctype>
 #include <cstdlib>
 #include <cstring>
@@ -33,6 +35,9 @@ CoopConfig coop_config_load(const wchar_t* dll_path) {
             // Minutes, fractions allowed (1.5 = 90 s), 0 to 10.
             const double minutes = std::atof(val.c_str());
             c.invasion_cooldown_s = minutes <= 0 ? 0 : minutes >= 10 ? 600 : static_cast<int>(minutes * 60 + 0.5);
+        } else if (key == "invaderlevelgap") {
+            // 10% plus this many soul levels above the world's strongest co-op player; 20 at the least, off: none.
+            c.invader_level_gap = levelcap::parse_gap(val);
         } else if (key == "extrainvaders") {
             c.extra_invaders = std::atoi(val.c_str());  // 1 at the least (session.cpp)
         } else if (key == "sealbossfogsduringinvasions") {

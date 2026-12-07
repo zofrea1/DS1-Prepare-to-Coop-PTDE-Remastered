@@ -13111,6 +13111,45 @@ void reconfigure(const Config& cfg) {
     g_reconfig_pending = true;
 }
 
+// The settings a host reads at the moment it decides something, or sends its guests every second: in use at once in
+// a session too (3.1.0; up to 3.0.0 only at its end, so turning invaders on meant closing the world and opening it
+// again). The lobby follows AllowInvaders within a second (host_invasions_open), the knock and a group's ask read
+// the limits as they come, the state message carries the rest to the guests, and a change of what the world is open
+// to is said to everyone (host_tell_open, guest_tell_open). An invader already here stays until the invasion ends.
+// The password, MaxPlayers, the Crimson Blossoms and shared drops are part of the session as it was opened, and wait.
+void live_settings(const Config& cfg) {
+    Config was = g_cfg;
+    g_cfg.allow_invaders = cfg.allow_invaders;
+    g_cfg.invasion_bonus = cfg.invasion_bonus;
+    g_cfg.invasion_rewards = cfg.invasion_rewards;
+    g_cfg.invasion_cooldown_s = std::max(0, std::min(10 * 60, cfg.invasion_cooldown_s));
+    g_cfg.invader_level_gap = levelcap::clamp_gap(cfg.invader_level_gap);
+    g_cfg.extra_invaders = std::max(1, std::min(kMaxSessionPlayers, cfg.extra_invaders));
+    g_cfg.darkmoon_protectors = cfg.darkmoon_protectors;
+    g_cfg.seal_boss_fogs = cfg.seal_boss_fogs;
+    g_cfg.vicinity_scaling = cfg.vicinity_scaling;
+    g_cfg.bloody_mary = cfg.bloody_mary;
+    g_bloody_on = cfg.bloody_mary;
+    g_cfg.net_rate = std::max(netrate::kVanilla, std::min(netrate::kMax, cfg.net_rate));
+    const bool changed =
+        was.allow_invaders != g_cfg.allow_invaders || was.invasion_bonus != g_cfg.invasion_bonus ||
+        was.invasion_rewards != g_cfg.invasion_rewards || was.invasion_cooldown_s != g_cfg.invasion_cooldown_s ||
+        was.invader_level_gap != g_cfg.invader_level_gap || was.extra_invaders != g_cfg.extra_invaders ||
+        was.darkmoon_protectors != g_cfg.darkmoon_protectors || was.seal_boss_fogs != g_cfg.seal_boss_fogs ||
+        was.vicinity_scaling != g_cfg.vicinity_scaling || was.bloody_mary != g_cfg.bloody_mary ||
+        was.net_rate != g_cfg.net_rate;
+    if (!changed) return;
+    // A cooldown turned off, or shortened, opens the world to invaders no later than the new one would.
+    if (g_cfg.invasion_cooldown_s < was.invasion_cooldown_s && g_invade_open_at > now() + g_cfg.invasion_cooldown_s) {
+        g_invade_open_at = now() + g_cfg.invasion_cooldown_s;
+    }
+    LOG_INFO("[coop] Settings page: in use at once in this session (invaders %s, invasion bonus %s, cooldown %d s, "
+             "level gap %s, %d extra invader(s), %d blade(s), Bloody Mary %s, vicinity scaling %s, %d updates a second)",
+             g_cfg.allow_invaders ? "allowed" : "off", g_cfg.invasion_bonus ? "on" : "off", g_cfg.invasion_cooldown_s,
+             levelcap::gap_text(g_cfg.invader_level_gap).c_str(), g_cfg.extra_invaders, g_cfg.darkmoon_protectors,
+             g_cfg.bloody_mary ? "on" : "off", g_cfg.vicinity_scaling ? "on" : "off", g_cfg.net_rate);
+}
+
 // The game thread: the settings page's changes.
 void reconfigure_tick() {
     Config cfg;
@@ -13134,6 +13173,8 @@ void reconfigure_tick() {
                 g_cov_probing = false;
             }
         }
+        // In a session of our own rules (not free play, whose rules are fixed): what can change at once does.
+        if (in_session() && !g_free.own_kept && !g_free.member) live_settings(cfg);
         if (in_session()) return;  // the rest when the session ends
         // (Free play, 3.1.0: until the title screen. In its world the world's rules are in use, not ours, and
         // between two worlds a new Password would make the next world a private one with the vault still armed.)

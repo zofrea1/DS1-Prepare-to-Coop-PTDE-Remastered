@@ -865,6 +865,7 @@ constexpr uint32_t kFindPlayer = 0x00E3D930;   // stdcall(WorldChrMan, member by
 constexpr uint32_t kMemberSize = 0x24;         // the session's member ids, [SessMan+0x100, +0x104)
 constexpr double kPosDrainMost = 15.0;         // after our world first runs again after the load
 constexpr double kPosDrainNoRun = 60.0;        // our world did not run again after the load (back at the title)
+constexpr double kPosDrainNoChr = 120.0;       // still no character of ours after the reload began (the title)
 constexpr double kPosNameWait = 1.0;           // a member's line waits this long for its character's player
 constexpr int kPosMembers = 80;                // more than a session holds (MaxPlayers 64 and one to spare)
 // Positions, first positions, actions, health reports, damage, bids, hand-outs.
@@ -1065,18 +1066,25 @@ void pos_drain_tick() {
             g_pos_draining = true;
         }
         g_pos_drain_loading = true;
+        // A load that ends with no character of ours (back at the title) leaves nothing to drop. loading() is true
+        // the whole time there is no character, the title included, so the stop is made here. It was a branch below
+        // that needed the load over with no character, which loading() rules out: the drop went on into the next
+        // world's first net updates (Grok review, 2026-12-06).
+        if (t - g_pos_drain_armed_at > kPosDrainNoChr) {
+            int total = 0;
+            for (const int n : g_pos_dropped) total += n;
+            LOG_INFO("[coop] The world started over: no character of ours %.0f s after the reload began (back at the "
+                     "title); %d enemy update(s) dropped, none from now on", kPosDrainNoChr, total);
+            g_pos_drain_armed = false;
+            g_pos_drain_loading = false;
+            g_pos_draining = false;
+        }
     } else if (g_pos_drain_loading && game::player()) {
         g_pos_drain_armed = false;
         g_pos_drain_loading = false;
         g_pos_load_end = t;
     } else if (!g_pos_drain_loading && t - g_pos_drain_armed_at > 30.0) {
         g_pos_drain_armed = false;  // no load came
-    } else if (g_pos_drain_loading && t - g_pos_drain_armed_at > 120.0) {
-        // The load ended with no character of ours (back at the title): nothing is left to drop. Without this the
-        // drop went on in the next run's net updates, with no load end to count a member's character back from.
-        g_pos_drain_armed = false;
-        g_pos_drain_loading = false;
-        g_pos_draining = false;
     }
 }
 

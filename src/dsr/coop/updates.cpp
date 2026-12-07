@@ -34,9 +34,8 @@ namespace {
 constexpr wchar_t kHost[] = L"api.github.com";
 constexpr wchar_t kPath[] = L"/repos/zofrea1/DS1-Prepare-to-Coop-PTDE-Remastered/releases/latest";
 constexpr wchar_t kReleasesPage[] = L"github.com/zofrea1/DS1-Prepare-to-Coop-PTDE-Remastered/releases";
-// PTDE: nexusmods.com/darksouls/mods/1980. Remastered's Nexus page is not set (D76: the user's call at release): the
-// notice names GitHub alone until it is set here.
-constexpr wchar_t kNexusPage[] = L"";
+// The notice names NexusMods first, then GitHub. PTDE's page: nexusmods.com/darksouls/mods/1980.
+constexpr wchar_t kNexusPage[] = L"nexusmods.com/darksoulsremastered/mods/1607";
 // This game's zip, after the version (package_release.bat). From v2.9.0 one release holds both games' zips (D76): a
 // newer release counts only when it carries this game's, so one made for PTDE alone announces nothing here.
 constexpr char kAssetPrefix[] = "Prepare-to-Coop-v";
@@ -250,14 +249,9 @@ void tick() {
             return;
         }
         const std::wstring latest = text::widen(g_latest), current = text::widen(g_ours);
-        if constexpr (kNexusPage[0] != 0) {
-            overlay::set_notice({L"Prepare to Co-op Edition " + latest + L" is available",
-                                 L"You have " + current + L". Download the new version from GitHub or NexusMods:",
-                                 kReleasesPage, kNexusPage});
-        } else {
-            overlay::set_notice({L"Prepare to Co-op Edition " + latest + L" is available",
-                                 L"You have " + current + L". Download the new version from GitHub:", kReleasesPage});
-        }
+        overlay::set_notice({L"Prepare to Co-op Edition " + latest + L" is available",
+                             L"You have " + current + L". Download the new version from NexusMods or GitHub:",
+                             kNexusPage, kReleasesPage});
         g_shown = true;
     }
 }

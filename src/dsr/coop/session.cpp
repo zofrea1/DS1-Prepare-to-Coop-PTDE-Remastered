@@ -4363,7 +4363,10 @@ void publish_covenant_data() {
 // uses: h the host, c a co-op guest, b a blade of the Darkmoon, i an invader (a Forest Hunter or an indicted invader
 // too): "h3,c0,c7,i4". "ptdesc_ng": our NG cycle, 0 the first playthrough. "ptdesc_fights": "<invaders arrived>
 // <invaders fallen> <our team's defeats>" since the world opened (g_fights_arrived ...).
-std::string world_vows(const std::vector<party::Remote>& members) {
+// "ptdesc_plv" (3.1.0): every player's soul level, in ptdesc_vows' order and with its role letters, 0 a level not
+// known yet: "h45,c52,c60,i58". ptdesc_levels stays the co-op players' alone (the invaders' searches read it), so
+// this is where an invader's or a blade's level shows.
+std::string world_vows(const std::vector<party::Remote>& members, std::string* levels) {
     constexpr int kNoSlot = 1000;
     std::vector<std::pair<int, const PeerInfo*>> others;
     for (uint64_t id : g_admitted) {
@@ -4377,10 +4380,15 @@ std::string world_vows(const std::vector<party::Remote>& members) {
     }
     std::stable_sort(others.begin(), others.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
     std::string s = "h" + std::to_string(covenant::vow());
+    *levels = "h" + std::to_string((std::max)(0, game::soul_level()));
     for (const auto& o : others) {
+        const char role = o.second->invader ? 'i' : o.second->protector ? 'b' : 'c';
         s += ',';
-        s += o.second->invader ? 'i' : o.second->protector ? 'b' : 'c';
+        s += role;
         s += std::to_string(o.second->vow);
+        *levels += ',';
+        *levels += role;
+        *levels += std::to_string((std::max)(0, o.second->soul_level));
     }
     return s;
 }
@@ -4407,21 +4415,24 @@ void fights_tick(const std::vector<party::Remote>& members) {
 
 void publish_world_census() {
     static uint64_t lobby = 0;
-    static std::string last_vows, last_ng, last_fights;
+    static std::string last_vows, last_levels, last_ng, last_fights;
     if (!g_lobby || !game::in_game()) return;
     const std::vector<party::Remote> members = party::remotes();
     fights_tick(members);
-    const std::string vows = world_vows(members);
+    std::string levels;
+    const std::string vows = world_vows(members, &levels);
     const std::string ng = std::to_string(game::ng_cycle());
     char b[48];
     std::snprintf(b, sizeof(b), "%d %d %d", g_fights_arrived, g_fights_fallen, g_fights_lost);
     const std::string fights = b;
     const bool fresh = lobby != g_lobby;
     if (fresh || vows != last_vows) steam::set_lobby_data(g_lobby, "ptdesc_vows", vows.c_str());
+    if (fresh || levels != last_levels) steam::set_lobby_data(g_lobby, "ptdesc_plv", levels.c_str());
     if (fresh || ng != last_ng) steam::set_lobby_data(g_lobby, "ptdesc_ng", ng.c_str());
     if (fresh || fights != last_fights) steam::set_lobby_data(g_lobby, "ptdesc_fights", fights.c_str());
     lobby = g_lobby;
     last_vows = vows;
+    last_levels = levels;
     last_ng = ng;
     last_fights = fights;
 }

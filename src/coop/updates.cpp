@@ -33,6 +33,7 @@ namespace {
 constexpr wchar_t kHost[] = L"api.github.com";
 constexpr wchar_t kPath[] = L"/repos/zofrea1/DS1-Prepare-to-Coop-PTDE-Remastered/releases/latest";
 constexpr wchar_t kReleasesPage[] = L"github.com/zofrea1/DS1-Prepare-to-Coop-PTDE-Remastered/releases";
+// The notice names NexusMods first, then GitHub. Remastered's page: nexusmods.com/darksoulsremastered/mods/1607.
 constexpr wchar_t kNexusPage[] = L"nexusmods.com/darksouls/mods/1980";
 // This game's zip, after the version (package_release.bat). From v2.9.0 one release holds both games' zips (D76): a
 // newer release counts only when it carries this game's, so one made for Remastered alone announces nothing here
@@ -248,8 +249,8 @@ void tick() {
         }
         const std::wstring latest = text::widen(g_latest), current = text::widen(g_ours);
         overlay::set_notice({L"Prepare to Co-op Edition " + latest + L" is available",
-                             L"You have " + current + L". Download the new version from GitHub or NexusMods:",
-                             kReleasesPage, kNexusPage});
+                             L"You have " + current + L". Download the new version from NexusMods or GitHub:",
+                             kNexusPage, kReleasesPage});
         g_shown = true;
     }
 }

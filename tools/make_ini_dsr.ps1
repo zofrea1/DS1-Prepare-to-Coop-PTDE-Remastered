@@ -77,6 +77,13 @@ $template = Replace-Once $template (
     "# Prepare to Die Edition's zip), and say so on the title screen when there is one (it goes away`n" +
     "# once a character is loaded). One small request to api.github.com; nothing else is sent.`n" +
     "# false = no check.")
+# Remastered only: its message scene is shorter than PTDE's.
+$template = Replace-Once $template "`nBonfireAnimations = true`n" (
+    "`nBonfireAnimations = true`n`n" +
+    "# The messages at the bottom of the screen (the game's own and Prepare to Co-op's) stay as long`n" +
+    "# as on Prepare to Die Edition: 2.2 seconds a showing. Remastered's own menu file shows each for`n" +
+    "# 1.7 seconds, which is short for a long line. false = Remastered's own length.`n" +
+    "MessagesPtdeSpeed = true`n")
 # D76: Remastered's logs are filed apart from PTDE's.
 $template = Replace-Once $template (
     "# they are (letters, digits, - and _; anything else becomes _). Empty = this PC's name.`n") (

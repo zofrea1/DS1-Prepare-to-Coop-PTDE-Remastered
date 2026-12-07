@@ -119,6 +119,8 @@ CoopConfig coop_config_load(const wchar_t* dll_path) {
             std::strncpy(c.upload_logs_to, val.c_str(), sizeof(c.upload_logs_to) - 1);
         } else if (key == "uploadlogsname") {
             std::strncpy(c.upload_logs_name, val.c_str(), sizeof(c.upload_logs_name) - 1);
+        } else if (key == "messagesptdespeed") {
+            c.messages_ptde_speed = settings_parse_bool(val);
         } else if (key == "gamenetlog") {
             c.game_net_log = settings_parse_bool(val);
         } else if (key == "networkeventlog") {

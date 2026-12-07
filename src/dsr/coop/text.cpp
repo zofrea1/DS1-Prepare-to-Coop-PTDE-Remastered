@@ -14,6 +14,7 @@
 #include <windows.h>
 
 #include <algorithm>
+#include <atomic>
 #include <cstdio>
 #include <cwchar>
 #include <deque>
@@ -51,6 +52,12 @@ constexpr uintptr_t kLineStride = 0x30;     // PTDE 0x20: a DLString (PTDE an MS
 // also moves a channel on before its count when the channel's next line is waiting (0x708960); PTDE's did not.
 constexpr uintptr_t kBoxRotateSite = 0x7080A2;  // PTDE 0x00FA847A
 constexpr uintptr_t kBoxRotate = 0x708830;      // PTDE 0x00510AD0
+// The two calls in the message window's code (+707F50) that start a showing: scene "F22" of menu.drb at rate 1.0.
+// Remastered's menu.drb makes that scene 100 frames long (1.67 s at its 60 a second); PTDE's makes it 130 (2.17 s).
+constexpr uintptr_t kBoxPlaySiteA = 0x70811E;
+constexpr uintptr_t kBoxPlaySiteB = 0x708159;
+constexpr uintptr_t kBoxPlay = 0xEDD5A0;  // PTDE 0x00780100
+constexpr float kBoxPtdeRate = 100.0f / 130.0f;
 std::deque<std::pair<std::wstring, int>> g_our_lines;  // text, how many times to show it
 SRWLOCK g_our_lines_lock = SRWLOCK_INIT;  // the box may be run apart from show()'s thread
 constexpr size_t kOurLinesKept = 12;
@@ -335,6 +342,13 @@ int times_for(const std::wstring& text, int repeats) {
     return times;
 }
 
+// MessagesPtdeSpeed: a showing played slower, so that it takes as long as PTDE's.
+std::atomic<float> g_box_rate{1.0f};
+uintptr_t box_play(void* dialog, void* scene, const void* label, float rate, int from) {
+    using Fn = uintptr_t (*)(void*, void*, const void*, float, int);
+    return reinterpret_cast<Fn>(va(kBoxPlay))(dialog, scene, label, rate * g_box_rate.load(std::memory_order_relaxed), from);
+}
+
 // One call moves every channel on with one count. Each channel's current line gets its own: the call takes the
 // largest, and a channel whose line wants fewer showings and has had them gets its count (+0xA, the showings so far
 // once the call adds this one) raised so that the call moves it on now. Remastered has four channels (PTDE two).
@@ -394,6 +408,16 @@ bool install() {
         } else if (!redirect_call(kBoxRotateSite, kBoxRotate, reinterpret_cast<const void*>(&box_rotate))) {
             LOG_ERROR("[coop] Action box rotation at +%llX does not match this build (%s): our messages show three times",
                       static_cast<unsigned long long>(kBoxRotateSite), last_error());
+        }
+        if (g_box_ok) {
+            const bool a = redirect_call(kBoxPlaySiteA, kBoxPlay, reinterpret_cast<const void*>(&box_play));
+            const bool b = redirect_call(kBoxPlaySiteB, kBoxPlay, reinterpret_cast<const void*>(&box_play));
+            if (!a || !b) {
+                LOG_ERROR("[coop] Message showing calls at +%llX / +%llX do not match this build (%s): messages keep "
+                          "Remastered's length (MessagesPtdeSpeed)",
+                          static_cast<unsigned long long>(kBoxPlaySiteA),
+                          static_cast<unsigned long long>(kBoxPlaySiteB), last_error());
+            }
         }
     }
     {
@@ -474,6 +498,10 @@ std::wstring widen(const std::string& utf8) {
     std::wstring w(n, L'\0');
     MultiByteToWideChar(CP_UTF8, 0, utf8.c_str(), static_cast<int>(utf8.size()), &w[0], n);
     return w;
+}
+
+void set_messages_ptde_speed(bool on) {
+    g_box_rate.store(on ? kBoxPtdeRate : 1.0f, std::memory_order_relaxed);
 }
 
 void set_seamless_active(bool active) {

@@ -32,6 +32,9 @@ std::wstring widen(const std::string& utf8);
 // ("You are being summoned...", "Phantom X summoned", ...), and the modal boxes about phantoms returning home
 // or being sent home. Called every frame by the session.
 void set_seamless_active(bool active);
+// MessagesPtdeSpeed: each showing of a message (the box at the bottom of the screen, the game's own lines and ours)
+// lasts 2.17 s as on PTDE, not Remastered's 1.67 s. Any time, any thread.
+void set_messages_ptde_speed(bool on);
 // Every frame on the game thread: opens an information box the game asked for and nothing claimed.
 void tick();
 // For the state probe: whether notices are filtered and a box is held back.

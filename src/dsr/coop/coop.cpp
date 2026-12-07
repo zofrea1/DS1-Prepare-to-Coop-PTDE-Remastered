@@ -651,6 +651,9 @@ void menu_rewards(const char* v) {
     g_menu_cfg.invasion_rewards = on(v);
     menu_apply();
 }
+void menu_messages_speed(const char* v) {
+    coop::text::set_messages_ptde_speed(on(v));
+}
 void menu_seal_fogs(const char* v) {
     g_menu_cfg.seal_boss_fogs = on(v);
     menu_apply();
@@ -759,6 +762,9 @@ const SettingsMenuRow kMenuRows[] = {
      L"(closed, or open with nobody in it), you are summoned when a world calls for your covenant, as wearing the "
      L"covenant's ring did. Off: as with the ring taken off.", kMenuOnOff, _countof(kMenuOnOff),
      menu_covenant_summons, false, L"Applies at once"},
+    {"MessagesPtdeSpeed", L"Messages stay as long as on PTDE",
+     L"Each showing of a message at the bottom of the screen lasts 2.2 seconds, as on Prepare to Die Edition. Off: "
+     L"Remastered's 1.7 seconds.", kMenuOnOff, _countof(kMenuOnOff), menu_messages_speed, false, L"Applies at once"},
 };
 }  // namespace
 
@@ -817,6 +823,9 @@ std::string coop_install(const CoopConfig& config) {
     coop::rules::set_guest_world_events(g_cfg.guest_world_events);
     LOG_INFO("[coop] Guests run the world's events in their own game: %s", g_cfg.guest_world_events ? "yes" : "no (host only)");
     const bool texts = coop::text::install();
+    coop::text::set_messages_ptde_speed(g_cfg.messages_ptde_speed);
+    LOG_INFO("[coop] Messages stay on screen: %s (MessagesPtdeSpeed)",
+             g_cfg.messages_ptde_speed ? "2.17 s a showing, as on PTDE" : "1.67 s a showing, Remastered's own");
     const bool world = coop::world::install();
     // NPC phantoms named by another game's handle (packets 48 and 49): without these a guest's game crashes on a
     // host's summon whose map it has not loaded.

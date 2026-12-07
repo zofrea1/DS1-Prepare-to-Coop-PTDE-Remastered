@@ -94,6 +94,7 @@ meeting place and a PvP ground, and you never quite know what you will find in i
 | Boss fogs during invasions | open |
 | Dried Fingers | never in effect; an invader's search weighs this world 0.5 (`kFreePlayShelter`), as a Way of White host's |
 | Item discovery | +300 (`kBonusFree`), whatever `InvasionDiscoveryBonus` says |
+| Cursed Pendant | always in effect (`free_curse`: the host's curse for as long as the world is open) |
 | Network rate | 60 a second up to 8 players, 30 to 16, 20 to 32, 15 above |
 | Cross-play | as always: both editions share the world |
 

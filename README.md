@@ -405,6 +405,7 @@ Prepare to Co-op 1.5.0 changes the co-op protocol: its players play only with pl
 | Enemies and bosses | the default scaling (`EnemyHealthScaling` and the rest at their defaults), by vicinity |
 | Dried Fingers | never in effect: an invader's search finds this world half as often as another, as a host's in the Way of White |
 | Item discovery | +300 for everyone in free play |
+| Cursed Pendant | always in effect: black phantoms in every area that has them |
 | Travel | each player's own: a bonfire warp, a Homeward Bone or the Darksign takes only the player who used it |
 | Network rate | 60 a second up to 8 players, 30 up to 16, 20 up to 32, 15 above |
 

@@ -284,7 +284,7 @@ constexpr const wchar_t* kMsgGuestBonus = L"This world is open to invaders: you 
 constexpr const wchar_t* kMsgGuestInvaders = L"This world is open to invaders";
 constexpr const wchar_t* kMsgGuestOffer = L"This world is closed to invaders: no item discovery bonus here";
 constexpr const wchar_t* kMsgGuestCoop = L"This world is closed to invaders";
-constexpr const wchar_t* kMsgFreeBonus = L"Free play: everyone here has +300 item discovery";
+constexpr const wchar_t* kMsgFreeBonus = L"Free play: this world is cursed, and everyone here has +300 item discovery";
 constexpr const wchar_t* kMsgFreeInvaded =
     L"This is the free play world: anyone may walk in, and nothing its players do here is saved";
 // The rest that ends an invasion (3.1.0, set_rest_state).
@@ -1086,6 +1086,7 @@ const Importance kImportance[] = {
     {kMsgGuestBonus, 2},
     {kMsgGuestOffer, 2},
     {kMsgFreeInvaded, 2},
+    {kMsgFreeBonus, 2},
     {kMsgBoneBy, 2},
     {kMsgDarksignBy, 2},
     {kMsgMiracleBy, 2},
@@ -1965,6 +1966,7 @@ void medal_tick() {
     }
 }
 
+bool free_curse();  // below: the free play world we host is always cursed
 void apply_curse();
 void curse_for(double seconds, const std::wstring& by, bool indicted);
 
@@ -2267,7 +2269,9 @@ void curse_tick() {
     LOG_INFO("[coop] The curse laid on our world has passed%s", g_own_curse ? " (the Cursed Pendant's stays)" : "");
     if (!g_own_curse) {
         say(kMsgCursePassed);
-        if (home) {
+        if (free_curse()) {
+            // the free play world's own curse holds: its phantoms stay
+        } else if (home) {
             rules::end_disasters(false);
         } else {
             g_curse_end_owed = true;
@@ -2551,7 +2555,7 @@ void respawn_signal(uint32_t phase) {
 // world. Deciding by the world and not by the role keeps the host's curse out of a joiner's own world in the
 // seconds between the host's answer and the warp, and ours out of the host's world on the way home.
 void apply_curse() {
-    const bool own = g_own_curse || curse_end() > now();
+    const bool own = g_own_curse || curse_end() > now() || free_curse();
     rules::state().infection = game::own_world() ? own : g_host_curse;
 }
 
@@ -2770,6 +2774,11 @@ bool free_in() { return g_free.member; }
 
 // The session we host or are in is the free play world, and we are one of its co-op players.
 bool free_world_now() { return g_free.world && g_role != Role::None && !g_invade && !g_protect; }
+// The free play world is cursed for as long as it is open, as by the Cursed Pendant (the user, 2026-12-07: black
+// phantoms in every area that has them, against the crowd and its +300 item discovery). It is one of the world's
+// fixed rules: the pendant does nothing there (coop.cpp), and the curse is the host's, so its guests have it from
+// the host's state as any host's curse. Nothing of it is kept: free play ends at the title screen, unsaved.
+bool free_curse() { return g_free.world && g_role == Role::Host; }
 
 // A free play world's lobby (ours, one we knock on, one a search found).
 bool free_lobby(uint64_t lobby) { return lobby && steam::lobby_data(lobby, kLobbyKeyFree) == "1"; }
@@ -3433,6 +3442,7 @@ void host_open_lobby() {
             // No Dried Fingers there (up to the 3.1.0 test builds they were always in effect): it would draw the
             // invaders away from everyone else's worlds. An invader's search finds it half as often as another
             // world instead (kFreePlayShelter), and it has no invasion cooldown.
+            apply_curse();
             if (!g_free.told_open) host_tell_open(true);
             LOG_INFO("[coop] Free play: the free play world is open (born %u, key %s)", g_free.born,
                      free_key().c_str());

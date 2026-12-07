@@ -31,7 +31,8 @@ bool install();
 // NetworkSmoothing in ms (0 .. kMaxSmoothing): the margin for late updates above the game's own rate.
 void set_smoothing(int ms);
 // DynamicSmoothing: each other player's character and each enemy copy gets its own margin from how evenly its updates
-// come (25 ms .. kMaxSmoothing; NetworkSmoothing is where it starts). Off: NetworkSmoothing for all.
+// come (25 ms .. kMaxSmoothing; NetworkSmoothing is where it starts), an enemy's also from the late updates of the
+// character of the game that sends it. Off: NetworkSmoothing for all.
 void set_dynamic(bool on);
 // The smoothing in ms that a character's network manipulator (chr+0x2C of another player's character, or of an
 // enemy another game moves) is drawn with now, -1 when none (the game's own rate, or no update lately).
@@ -49,8 +50,12 @@ struct CopyStats {
     int stalls_slow = 0; // of them, taken in a slow frame of ours (the stand was inside our own hitch)
     int max_gap_ms = 0;  // the longest gap since the last read
     int tail_ms = 0;     // a player's late tail now (the latest an update came lately, decaying)
+    int link_ms = 0;     // an enemy: the late tail of its sender's character, which its smoothing covers too
 };
 bool copy_stats(uintptr_t manip, CopyStats* out);
+// The character of the player whose game sent the last position update of an enemy copy (its network manipulator),
+// 0 when none is known since the last load.
+uintptr_t copy_sender(uintptr_t manip);
 // Another player's character: every update its game took since the last call (which resets it), standing or moving.
 // copy_stats' updates count only those it moved to (one where it already stands skips the jump test). -1 when the
 // manipulator has no sample.

@@ -1997,6 +1997,61 @@ void handoff_tick() {
     }
 }
 
+// Which game sends the updates of each enemy near us that another game moves (netrate::copy_sender: the player whose
+// position packet named it last), and when that changes. In the 2026-12-06 invasion of a two-player world, a skeleton
+// near the invader stood and jumped, and the log could not say whether it went between the two co-op games: the
+// hand-off lines above tell only "this game" from "another game", and their 40 had been spent in earlier worlds.
+// A line per change within kSenderNear, kSenderLines a session; every change is counted in the 30 s line below. Two
+// games sending for one enemy at once (both take it as theirs for a moment at a hand-out) show as changes to and fro.
+constexpr float kSenderNear = 40.0f;
+constexpr int kSenderLines = 60;
+std::map<uintptr_t, uintptr_t> g_near_sender;  // an enemy near us -> its sender's character
+int g_sender_lines = 0;
+int g_sender_changes = 0;  // since the last 30 s line
+
+void sender_tick() {
+    if (!g_active || game::loading()) {
+        g_near_sender.clear();
+        return;
+    }
+    static double last = 0;  // ten times a second: a change that lasts is seen, and the walk stays cheap
+    if (now() - last < 0.1) return;
+    last = now();
+    game::Vec3 me{};
+    if (!game::position(&me, nullptr)) return;
+    if (g_near_sender.size() > 2048) g_near_sender.clear();
+    each_enemy([&](uintptr_t chr) {
+        uintptr_t current = 0, net_ai = 0;
+        game::Vec3 at{};
+        if (!read_ptr(chr + 0x70, &current) || !read_ptr(chr + 0x578, &net_ai) || !current || current != net_ai ||
+            hp(chr) <= 0 || !game::chr_position(chr, &at)) {
+            g_near_sender.erase(chr);
+            return;
+        }
+        const float dx = at.x - me.x, dy = at.y - me.y, dz = at.z - me.z;
+        const uintptr_t sender = netrate::copy_sender(net_ai);
+        if (!sender || dx * dx + dy * dy + dz * dz > kSenderNear * kSenderNear) {
+            g_near_sender.erase(chr);
+            return;
+        }
+        auto [it, added] = g_near_sender.emplace(chr, sender);
+        if (added || it->second == sender) return;
+        const uintptr_t was = it->second;
+        it->second = sender;
+        ++g_sender_changes;
+        if (g_sender_lines >= kSenderLines) return;
+        ++g_sender_lines;
+        std::string from = "?", to = "?";
+        session::remote_player_down(was, &from);
+        session::remote_player_down(sender, &to);
+        uint32_t entity = 0;
+        read32(chr + 0x2B0, &entity);
+        LOG_INFO("[coop] Enemy %llX (entity %d), %.0f m from us: its updates come from %s's game now (until now %s's)",
+                 static_cast<unsigned long long>(chr), static_cast<int>(entity), std::sqrt(dx * dx + dy * dy + dz * dz),
+                 to.c_str(), from.c_str());
+    });
+}
+
 void enemy_stall_tick() {
     static double last = 0;
     static int lines = 0;
@@ -2005,7 +2060,9 @@ void enemy_stall_tick() {
     const double window = last > 0 ? now() - last : 0;
     last = now();
     if (read_at.size() > 1024) read_at.clear();
-    int copies = 0, updates = 0, stalls = 0, longest = 0, smooth = 0, stalling = 0;
+    const int changes = g_sender_changes;
+    g_sender_changes = 0;
+    int copies = 0, updates = 0, stalls = 0, longest = 0, smooth = 0, stalling = 0, link = 0;
     each_enemy([&](uintptr_t chr) {
         uintptr_t current = 0, net_ai = 0;
         uint32_t team = 0;
@@ -2027,13 +2084,15 @@ void enemy_stall_tick() {
         if (st.stalls > 0) ++stalling;
         if (st.max_gap_ms > longest) longest = st.max_gap_ms;
         smooth += st.smoothing_ms;
+        link += st.link_ms;
     });
     if (!copies) return;
     ++lines;
     LOG_INFO("[coop] Enemy copies other games move, within 40 m, last %.0f s: %d copies, %.1f updates a second each, "
-             "%d stalls (%.1f a copy every 10 s, %d copies with any), longest gap %d ms, smoothing %d ms on average",
+             "%d stalls (%.1f a copy every 10 s, %d copies with any), longest gap %d ms, smoothing %d ms on average "
+             "(their senders' late tail %d ms); %d changes of sender",
              window, copies, updates / window / copies, stalls, stalls * 10.0 / window / copies, stalling, longest,
-             smooth / copies);
+             smooth / copies, link / copies, changes);
 }
 
 void enemy_hp_tick() {
@@ -3549,6 +3608,7 @@ void tick() {
     pos_drain_tick();
     owed_tick();
     handoff_tick();
+    sender_tick();
     const uintptr_t me = game::player();
     const bool alive = me && hp(me) > 0;
     if (me && g_was_alive && !alive) {
@@ -3747,6 +3807,9 @@ void set_session(bool active, bool invader, bool invader_present) {
         text::show(L"The boss fogs are sealed while an invader is in this world");
     }
     if (!invader_present || !active) g_fog_told = false;
+    // Each session (a join, an invasion) gets its own hand-off and sender lines: the 2026-12-06 invader had spent the
+    // hand-off lines' 40 in earlier worlds by the time a skeleton stood and jumped in the fifth.
+    if (active && !g_active) g_handoff_lines = g_sender_lines = 0;
     g_active = active;
     g_invader = invader;
     g_invader_present = invader_present;

@@ -211,6 +211,7 @@ struct Track {
     uint16_t stalls_slow = 0;  // of them, taken in a slow frame of ours (the stand was inside our own hitch)
     float max_gap = 0;
     float speed = 0;
+    double link = 0;  // an enemy: the late tail of the character of the game that sends its updates (sender_tail)
 };
 constexpr int kTracks = 512;
 Track g_tracks[kTracks];
@@ -242,6 +243,115 @@ Track* track(uint32_t manip, bool make) {
         }
     }
     return nullptr;
+}
+
+// ---------------------------------------------------------------- which game sends each enemy copy's updates
+// An enemy copy's smoothing followed only the jitter of its own updates. The late tail (the latest an update came
+// lately) was the players' alone, because an enemy's updates come in rounds (8 enemies a packet, a packet every other
+// frame): with more than 8 in the sender's round, each enemy's gaps are uneven by design, and a tail of its own would
+// take that for a late link. But a link that delivers in bursts delays both alike. On 2026-12-06 a PTDE invader in a
+// two-player Remastered world saw a skeleton stand and jump: its copy stalled 3 to 8 times every 10 s (gaps to 600 ms)
+// with its smoothing at the 25 ms floor, while the character of the game that most likely moved it came over the same
+// link with gaps to 161 ms and a late tail of 32 to 42 ms, which that character's smoothing covered. So an enemy copy's
+// smoothing also covers the late tail of the character of the game that sent its last update: the same link, measured
+// on a stream of even gaps.
+// The sender: the position receive (0xE556F0) pops each member's packets of type 3 (0x60 bytes: 8 records of {u32 net
+// handle, -1 for none; packed position; rotation}) with 0xD2A9B0 at 0xE55754 (eax 0x60, ecx the buffer,
+// stdcall(SessMan, member, 3)). The member is an entry of the session's list [SessMan+0x100, +0x104), and 0xE3D930
+// finds its character here (the pop takes nothing from a member without one). Each handle in a packet is noted with
+// that character; a copy's network manipulator holds its handle at +0x230. world.cpp logs which game's updates an
+// enemy near us follows when that changes.
+constexpr uint32_t kPosPopSite = 0x00E55754;
+constexpr uint32_t kPopPacket = 0x00D2A9B0;
+constexpr uint32_t kFindPlayer = 0x00E3D930;  // stdcall(WorldChrMan, member id by value) -> PlayerIns or 0, ret 0x28
+constexpr uint32_t kMemberCopy = 0x006F80F0;  // thiscall(dst, const src*), ret 4: a member id, as the game copies one
+constexpr int kPosRecord = 12;
+constexpr uint32_t kCopyHandle = 0x230;  // NetAIManipulator: its net handle (page << 11 | index)
+constexpr uint32_t kChrMover = 0x2C;     // a character's manipulator now (another player's: its network one)
+uint32_t g_sender[0x10000];              // by net handle: the character of the player whose game sent its last update
+bool g_senders = false;                  // the pop is hooked
+bool g_senders_cleared = false;          // ... and the list emptied for this load
+uint32_t g_find_member = 0, g_find_chr = 0;  // the last member looked up and its character, in frame g_find_frame
+double g_find_frame = -1;
+
+int pop_packet(uint32_t bytes, void* buf, uint32_t sess, uint32_t member, uint32_t kind) {
+    int n = 0;
+    __asm {
+        push kind
+        push member
+        push sess
+        mov eax, bytes
+        mov ecx, buf
+        mov edx, kPopPacket
+        call edx
+        mov n, eax
+    }
+    return n;
+}
+
+uint32_t member_player(uint32_t member) {
+    if (member == g_find_member && g_find_frame == g_frame_clock) return g_find_chr;
+    uint32_t wcm = 0, chr = 0;
+    if (!read32(game::kWorldChrManVar, &wcm) || !wcm) return 0;
+    __asm {
+        sub esp, 0x24
+        mov ecx, esp
+        push member
+        mov eax, kMemberCopy
+        call eax
+        push wcm
+        mov eax, kFindPlayer
+        call eax
+        mov chr, eax
+    }
+    g_find_member = member;
+    g_find_chr = chr;
+    g_find_frame = g_frame_clock;
+    return chr;
+}
+
+int __stdcall pos_pop(uint32_t bytes, void* buf, uint32_t sess, uint32_t member, uint32_t kind) {
+    const int n = pop_packet(bytes, buf, sess, member, kind);
+    if (n < kPosRecord || !buf || !member) return n;
+    const uint32_t chr = member_player(member);
+    if (!chr) return n;
+    const uint8_t* p = static_cast<const uint8_t*>(buf);
+    for (int o = 0; o + kPosRecord <= n; o += kPosRecord) {
+        uint32_t h = 0;
+        std::memcpy(&h, p + o, sizeof(h));
+        if (h != 0xFFFFFFFFu) g_sender[h & 0xFFFF] = chr;
+    }
+    return n;
+}
+
+// The game's call: eax the size, ecx the buffer, stdcall(SessMan, member, type) -> bytes.
+__declspec(naked) void hk_pos_pop() {
+    __asm {
+        push dword ptr [esp + 12]
+        push dword ptr [esp + 12]
+        push dword ptr [esp + 12]
+        push ecx
+        push eax
+        call pos_pop
+        ret 12
+    }
+}
+
+uint32_t sender_of(uint32_t manip) {
+    uint32_t h = 0;
+    return g_senders && manip && read32(manip + kCopyHandle, &h) ? g_sender[h & 0xFFFF] : 0;
+}
+
+// The late tail of the sender's character, decayed to now as it decays at each of its updates: a player standing
+// still has no update that moves their character, and none is noted (player_snap_c).
+double sender_tail(uint32_t manip) {
+    const uint32_t chr = sender_of(manip);
+    uint32_t mover = 0;
+    if (!chr || !read32(chr + kChrMover, &mover) || !mover) return 0.0;
+    const Track* t = track(mover, false);
+    if (!t || t->enemy || t->last <= 0) return 0.0;
+    const double since = g_clock - t->last;
+    return since > 0 ? t->tail * std::exp(-since * 0.6931471805599453 / kTailHalfLife) : t->tail;
 }
 
 // An update taken for `manip` `gap` s after the one before: the jitter, the smoothing and this update's cover.
@@ -289,8 +399,11 @@ Track* note_update(uint32_t manip, double gap, double slack, bool enemy) {
         t->smooth = g_smooth;
     } else {
         double want = kJitterGain * t->jitter + kJitterFloor;
-        // (Players' copies: the enemies' rounds have uneven gaps of their own, and their smoothing was tuned on its own.)
-        if (!enemy && t->tail + kJitterFloor > want) want = t->tail + kJitterFloor;
+        // The late tail: a player's own; an enemy's, its sender's character's (above, "which game sends each enemy
+        // copy's updates"), as its own rounds have uneven gaps by design.
+        if (enemy) t->link = sender_tail(manip);
+        const double tail = enemy ? t->link : t->tail;
+        if (tail + kJitterFloor > want) want = tail + kJitterFloor;
         const double cap = kMaxSmoothing / 1000.0;
         want = want < kDynMin ? kDynMin : want > cap ? cap : want;
         const double dt = g < 0.5 ? g : 0.5;
@@ -1299,6 +1412,9 @@ bool install() {
     if (!send) LOG_ERROR("[coop] Network rate: the player update's reload did not match this build");
     if (!g_floor) LOG_ERROR("[coop] Network rate: the player update's send test did not match this build");
     if (!g_snap) LOG_ERROR("[coop] Network rate: the jump test toward updates did not match this build");
+    // Optional: without it an enemy copy's smoothing follows its own jitter only, as before.
+    g_senders = redirect_call(kPosPopSite, kPopPacket, reinterpret_cast<void*>(&hk_pos_pop));
+    if (!g_senders) LOG_ERROR("[coop] Network rate: the enemy position receive did not match this build");
     return g_turn && g_newest && g_cover && send && g_floor && g_snap;
 }
 
@@ -1330,6 +1446,7 @@ bool copy_stats(uint32_t manip, CopyStats* out) {
     out->stalls_slow = t->stalls_slow;
     out->max_gap_ms = static_cast<int>(t->max_gap * 1000.0f + 0.5f);
     out->tail_ms = static_cast<int>(t->tail * 1000.0 + 0.5);
+    out->link_ms = static_cast<int>(t->link * 1000.0 + 0.5);
     t->updates = 0;
     t->jumps = 0;
     t->stalls = 0;
@@ -1337,6 +1454,8 @@ bool copy_stats(uint32_t manip, CopyStats* out) {
     t->max_gap = 0;
     return true;
 }
+
+uint32_t copy_sender(uint32_t manip) { return sender_of(manip); }
 
 double since_update(uint32_t manip) {
     const Track* t = manip ? track(manip, false) : nullptr;
@@ -1385,6 +1504,13 @@ void send_report(int rate) {
 }
 
 void tick(int rate) {
+    // A load makes the characters again: the senders noted before it are gone.
+    if (game::loading()) {
+        if (!g_senders_cleared) std::memset(g_sender, 0, sizeof(g_sender));
+        g_senders_cleared = true;
+    } else {
+        g_senders_cleared = false;
+    }
     resend_tick();
     rearm_tick();
     // Our frames, for the jitter estimate (note_update): the length of the last one and a mean of the usual ones.

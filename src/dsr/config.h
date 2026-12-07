@@ -50,6 +50,7 @@ struct CoopConfig {
     // Host: while an invader is in the world, the boss fogs stay shut for the host and the guests (off by default:
     // vanilla shuts them only for covenant invaders, see world.cpp).
     bool seal_boss_fogs = false;
+    bool invasion_bonus = true;  // InvasionDiscoveryBonus
     // Each death in a session adds a Crimson Blossom (up to five), lowering maximum HP until anyone in the session
     // rests or the whole team falls (on by default since 1.1.0).
     bool death_debuffs = true;

@@ -42,6 +42,8 @@ CoopConfig coop_config_load(const wchar_t* dll_path) {
             c.extra_invaders = std::atoi(val.c_str());  // 1 at the least (session.cpp)
         } else if (key == "sealbossfogsduringinvasions") {
             c.seal_boss_fogs = settings_parse_bool(val);
+        } else if (key == "invasiondiscoverybonus") {
+            c.invasion_bonus = settings_parse_bool(val);
         } else if (key == "bloodymary") {
             c.bloody_mary = settings_parse_bool(val);
         } else if (key == "deathdebuffs") {

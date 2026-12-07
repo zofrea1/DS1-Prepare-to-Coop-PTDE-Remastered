@@ -1932,6 +1932,42 @@ bool __cdecl hk_has_party() {
     return reinterpret_cast<Fn>(kHasParty)();
 }
 
+// The bonfire's own call of it. 3.1.0: once an invader has been in the world three minutes (rest_open, the host's
+// word) the bonfires work again for the host and the co-op guests, and their rest sends the invaders home
+// (session.cpp set_rest_state). The game's rule about foes nearby (hk_bonfire_foes) is untouched: no rest in a fight.
+// Talk scripts keep the rule above for as long as the invader is here.
+bool __cdecl hk_has_party_bonfire() {
+    if (seamless_rules()) return g_state.invader || (g_state.invader_present && !g_state.rest_open);
+    using Fn = bool(__cdecl*)();
+    return reinterpret_cast<Fn>(kHasParty)();
+}
+
+// ---------------------------------------------------------------- the invasion bonus
+// Item discovery, 0xEA51E0: eax the player's special effects, xmm1 the soft humanity -> xmm0, 1.0 for the status
+// screen's 100 (the humanity's curve, plus 2.0 with special effect state 0x42, the Covetous Gold Serpent Ring's).
+// Every reader goes through it: the drop rolls (0xDC9FC0, which jumps here, and 0xDC868F, 0xDC9210, 0xDCA902) and the
+// status screens (0xC740A0, 0xC74385, 0xC74D99). The invasion bonus (session.cpp host_bonus) adds 0.5 behind it,
+// what the first soft Humanity gives. Nothing but the game's own code runs between the caller and the original, and
+// no register but xmm0 differs after it: its callers pass and keep values in registers of their own choosing.
+constexpr uint32_t kDiscovery = 0x00EA51E0;
+void* g_discovery_orig = nullptr;
+float g_discovery_add = 0.0f;
+
+__declspec(naked) void hk_discovery() {
+    __asm {
+        call dword ptr [g_discovery_orig]
+        addss xmm0, dword ptr [g_discovery_add]
+        ret
+    }
+}
+
+bool install_discovery() {
+    // xorps xmm2,xmm2 ; push edi ; mov edi,eax
+    static const uint8_t k[6] = {0x0F, 0x57, 0xD2, 0x57, 0x8B, 0xF8};
+    g_discovery_orig = detour(kDiscovery, k, sizeof(k), reinterpret_cast<void*>(&hk_discovery));
+    return g_discovery_orig != nullptr;
+}
+
 // ---------------------------------------------------------------- NPCs are people, not ghosts
 // A map's character (made by 0xE5B620, or by 0xE66090 for those built like a player: Oscar, Solaire) becomes a
 // wandering ghost (chr type 4: a phantom with NpcParam's ghostModelId, never hit) when NpcParam's
@@ -6222,6 +6258,7 @@ int awake_boss() {
 }
 
 State& state() { return g_state; }
+void set_discovery_bonus(bool on) { g_discovery_add = on ? 0.5f : 0.0f; }
 
 bool disasters_active() {
     for (int id : kDisasterFlags) {
@@ -9033,7 +9070,9 @@ int install() {
         failed += install_one("a cutscene's map is loaded for it",
                               redirect_call(site, kWorldResUpdate, reinterpret_cast<void*>(&hk_world_res_update)));
     }
-    failed += install_one("bonfire party check", redirect_call(0x00D58AE4, kHasParty, reinterpret_cast<void*>(&hk_has_party)));
+    failed += install_one("bonfire party check",
+                          redirect_call(0x00D58AE4, kHasParty, reinterpret_cast<void*>(&hk_has_party_bonfire)));
+    failed += install_one("item discovery (the invasion bonus)", install_discovery());
     failed += install_one("bonfire foes check",
                           redirect_call(kBonfireFoesSite, kBonfireFoes, reinterpret_cast<void*>(&hk_bonfire_foes)));
     for (uint32_t site : kLockOnSites) {

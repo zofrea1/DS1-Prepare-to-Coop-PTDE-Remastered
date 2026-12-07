@@ -2011,10 +2011,42 @@ bool hk_has_party() {
     if (seamless_rules()) return g_state.invader || g_state.invader_present;
     return game_fn<bool (*)()>(kHasParty)();
 }
+
+// The bonfire's own call of it. 3.1.0: once an invader has been in the world three minutes (rest_open, the host's
+// word) the bonfires work again for the host and the co-op guests, and their rest sends the invaders home
+// (session.cpp set_rest_state). The game's rule about foes nearby is untouched: no rest in a fight. Talk scripts
+// keep the rule above for as long as the invader is here.
+bool hk_has_party_bonfire() {
+    if (seamless_rules()) return g_state.invader || (g_state.invader_present && !g_state.rest_open);
+    return game_fn<bool (*)()>(kHasParty)();
+}
+
+// The invasion bonus. Item discovery, 0x2E2920 (PTDE 0xEA51E0): xmm0 the soft humanity, rdx the player's special
+// effects -> xmm0, 1.0 for the status screen's 100 (the humanity's curve, plus 2.0 with special effect state 0x42,
+// the Covetous Gold Serpent Ring's). Its three callers all pass through here: the drop roll's 0x3F51E0 (PTDE 0xDC9FC0) and
+// 0x3F5240 (the figure for a given humanity) jump to it, and 0x2E29F4 calls it. The invasion bonus (session.cpp
+// host_bonus) adds 0.5 behind it, what the first soft Humanity gives.
+constexpr uintptr_t kDiscovery = 0x2E2920;  // PTDE 0x00EA51E0
+void* g_discovery_orig = nullptr;
+float g_discovery_add = 0.0f;
+
+float hk_discovery(float humanity, void* effects) {
+    return reinterpret_cast<float (*)(float, void*)>(g_discovery_orig)(humanity, effects) + g_discovery_add;
+}
 }  // namespace
 
+bool install_discovery() {
+    // sub rsp,48h ; movaps [rsp+30h],xmm6 ; mov rcx,rdx ; movaps [rsp+20h],xmm7
+    static const uint8_t k[17] = {0x48, 0x83, 0xEC, 0x48, 0x0F, 0x29, 0x74, 0x24, 0x30,
+                                  0x48, 0x8B, 0xCA, 0x0F, 0x29, 0x7C, 0x24, 0x20};
+    g_discovery_orig = detour(kDiscovery, k, sizeof(k), reinterpret_cast<void*>(&hk_discovery));
+    return hooked(g_discovery_orig != nullptr, kDiscovery);
+}
+
+void discovery_bonus_impl(bool on) { g_discovery_add = on ? 0.5f : 0.0f; }
+
 bool install_has_party_bonfire() {
-    return hooked(redirect_call(kHasPartyBonfire, kHasParty, reinterpret_cast<const void*>(&hk_has_party)),
+    return hooked(redirect_call(kHasPartyBonfire, kHasParty, reinterpret_cast<const void*>(&hk_has_party_bonfire)),
                   kHasPartyBonfire);
 }
 
@@ -4916,6 +4948,7 @@ int install_first_half() {
     failed += install_one("guest's own items", install_items() == 0);
     failed += install_one("guest's own item and conversation flags", install_flag_store());
     failed += install_one("bonfire party check", install_has_party_bonfire());
+    failed += install_one("item discovery (the invasion bonus)", install_discovery());
     failed += install_one("bonfire foes check", install_bonfire_foes());
     failed += install_one("lock-on (friendly fire)", install_lock_on() == 0);
     failed += install_one("HavePartyMember (deaths)", install_have_party_member());
@@ -6550,6 +6583,7 @@ int awake_boss() {
 }
 
 State& state() { return g_state; }
+void set_discovery_bonus(bool on) { discovery_bonus_impl(on); }
 
 bool disasters_active() {
     for (int id : kDisasterFlags) {

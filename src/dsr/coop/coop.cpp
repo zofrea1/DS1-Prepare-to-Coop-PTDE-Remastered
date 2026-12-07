@@ -627,6 +627,10 @@ void menu_invaders(const char* v) {
     g_menu_cfg.allow_invaders = on(v);
     menu_apply();
 }
+void menu_invasion_bonus(const char* v) {
+    g_menu_cfg.invasion_bonus = on(v);
+    menu_apply();
+}
 void menu_cooldown(const char* v) {
     g_menu_cfg.invasion_cooldown_s = static_cast<int>(std::atof(v) * 60.0 + 0.5);
     menu_apply();
@@ -694,6 +698,8 @@ const SettingsMenuRow kMenuRows[] = {
      L"together.", kMenuPlayers, _countof(kMenuPlayers), menu_max_players, false, kMenuPlayersWhen},
     {"AllowInvaders", L"Invaders", L"Others may invade your session as evil spirits.", kMenuOnOff, _countof(kMenuOnOff),
      menu_invaders, false, kMenuHost},
+    {"InvasionDiscoveryBonus", L"Invasion bonus", L"While your world is open to invaders, you and your co-op players "
+     L"have +50 item discovery.", kMenuOnOff, _countof(kMenuOnOff), menu_invasion_bonus, false, kMenuHost},
     {"InvasionCooldown", L"Invasion cooldown", L"After an invasion of your world, no other invader can come in for "
      L"this long.", kMenuCooldown, _countof(kMenuCooldown), menu_cooldown, false, kMenuHost},
     {"InvaderLevelGap", L"Invaders' soul level", L"How far above your world's strongest co-op player an invader's "
@@ -873,6 +879,7 @@ std::string coop_install(const CoopConfig& config) {
     cfg.invader_level_gap = g_cfg.invader_level_gap;
     cfg.extra_invaders = g_cfg.extra_invaders;
     cfg.seal_boss_fogs = g_cfg.seal_boss_fogs;
+    cfg.invasion_bonus = g_cfg.invasion_bonus;
     cfg.death_debuffs = g_cfg.death_debuffs;
     cfg.bloody_mary = g_cfg.bloody_mary;
     cfg.vicinity_scaling = g_cfg.vicinity_scaling;
@@ -932,6 +939,8 @@ std::string coop_install(const CoopConfig& config) {
         LOG_INFO("[coop] Invaders at once: as many as this world's co-op players (the host and the guests) plus %d "
                  "(ExtraInvaders%s)", extra, extra != g_cfg.extra_invaders ? ", raised to the least" : "");
     }
+    LOG_INFO("[coop] Item discovery bonus while this world is open to invaders: %s (InvasionDiscoveryBonus)",
+             g_cfg.invasion_bonus ? "+50 for the host and its co-op players" : "off");
     LOG_INFO("[coop] Boss fogs while an invader is in this world: %s (SealBossFogsDuringInvasions)",
              g_cfg.seal_boss_fogs ? "shut for the host and the guests" : "open, as in vanilla");
     LOG_INFO("[coop] Network updates when hosting: %d a second (NetworkTickRate; guests use their host's); smoothing "

@@ -33,6 +33,8 @@ struct Config {
     // at once; 1 at the least.
     int extra_invaders = 1;
     bool seal_boss_fogs = false;   // SealBossFogsDuringInvasions: the boss fogs stay shut while an invader is here
+    bool invasion_bonus = true;    // InvasionDiscoveryBonus: +50 item discovery for the host and its co-op players
+                                   // while the world is open to invaders (3.1.0)
     // Enemy health, damage, posture, boss health, damage, posture scaling (percent per extra player): the host's
     // go to its guests (world::set_host_scaling).
     int scaling[6] = {40, 0, 25, 115, 0, 40};

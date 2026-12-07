@@ -273,7 +273,23 @@ constexpr const wchar_t* kMsgTryAnother = L"Trying another world...";
 constexpr const wchar_t* kMsgReturnHome = L"Returning to your world...";
 constexpr const wchar_t* kMsgHostClosed = L"The host closed their world. Returning to your world...";
 constexpr const wchar_t* kMsgWorldClosed = L"Your world is closed. Guests return to their worlds";
-constexpr const wchar_t* kMsgWorldOpen = L"Your world is open";
+// What our world is open to, and the item discovery bonus for taking invaders (InvasionDiscoveryBonus, 3.1.0).
+constexpr const wchar_t* kMsgOpenBonus =
+    L"Your world is open to co-operators and invaders: +50 item discovery for you and your party";
+constexpr const wchar_t* kMsgOpenInvaders = L"Your world is open to co-operators and invaders";
+constexpr const wchar_t* kMsgOpenOffer =
+    L"Your world is open to co-operators only. Allow invaders for +50 item discovery for you and your party";
+constexpr const wchar_t* kMsgOpenCoop = L"Your world is open to co-operators only";
+constexpr const wchar_t* kMsgGuestBonus = L"This world is open to invaders: you have +50 item discovery here";
+constexpr const wchar_t* kMsgGuestInvaders = L"This world is open to invaders";
+constexpr const wchar_t* kMsgGuestOffer = L"This world is closed to invaders: no item discovery bonus here";
+constexpr const wchar_t* kMsgGuestCoop = L"This world is closed to invaders";
+// The rest that ends an invasion (3.1.0, set_rest_state).
+constexpr const wchar_t* kMsgRestSoonInvader = L"In one minute the host's party may rest at a bonfire to send you home";
+constexpr const wchar_t* kMsgRestOpenInvader = L"The host's party may now rest at a bonfire to send you home";
+constexpr const wchar_t* kMsgRestOpen = L"You may now rest at a bonfire, while out of combat, to end the invasion";
+constexpr const wchar_t* kMsgRestSends = L"The bonfire's rest sends the invaders home";
+constexpr const wchar_t* kMsgRestInvader = L"The host's party rested at a bonfire. Returning to your world...";
 constexpr const wchar_t* kMsgTeamRespawn = L"Waiting for the other players...";  // a team wipe (1.1.0)
 constexpr const wchar_t* kMsgMateBossFight = L"{} is fighting a boss: no resting or travel until it is decided";
 constexpr const wchar_t* kMsgTravelAsked = L"{} is taking everyone to a bonfire";
@@ -287,7 +303,6 @@ constexpr const wchar_t* kMsgTravelBusy = L"The host cannot travel right now";
 constexpr const wchar_t* kMsgTripBusy = L"No travel right now";
 constexpr const wchar_t* kMsgTravelTimedOut = L"The host did not close the menu: no travel";
 constexpr const wchar_t* kMsgTravelOld = L"The host's game cannot travel for guests (Prepare to Co-op 1.2.0 can)";
-constexpr const wchar_t* kMsgKeysLent = L"Key items the host also holds are with you in this world";
 constexpr const wchar_t* kMsgFellJoining = L"You fell before reaching the other world: the join is called off";
 // 1.6.0, group invasions.
 constexpr const wchar_t* kMsgGroupSearch = L"Looking for a world your group of {} can invade...";
@@ -520,6 +535,11 @@ double g_follow_at = 0;
 bool g_bone_owed = false;
 int g_host_net_rate = 0;  // guest: the host's NetworkTickRate (StateMore), 0 not heard
 bool g_host_seal_fogs = false;  // guest: the host's SealBossFogsDuringInvasions (StateMore)
+int g_host_bonus = 0;           // guest: the host's StateMore7.bonus (kBonusOff from an older host)
+int g_rest_state = 0;           // StateMore7.rest: the host's count, a guest's and an invader's copy (set_rest_state)
+int g_open_told = -1;           // host: what the last "your world is open to" line said (host_tell_open; -1 none yet)
+uint64_t g_guest_told_lobby = 0;  // guest: the world whose invasion line was said, and what it said (guest_tell_open)
+int g_guest_told = -1;
 bool g_host_scaling = false;    // guest: the host's scaling is in use (world::set_host_scaling)
 // A cutscene is taking us into another map (rules, Play Cutscene and Warp Player): announced once we are there.
 int g_cut_map = -1;
@@ -1054,6 +1074,14 @@ const Importance kImportance[] = {
     {kMsgBladeCalled, 2},
     {kMsgForestCalled, 2},
     {kMsgDarksignInvader, 2},
+    {kMsgRestInvader, 2},
+    {kMsgRestSoonInvader, 2},
+    {kMsgRestOpenInvader, 2},
+    {kMsgRestOpen, 2},
+    {kMsgOpenBonus, 2},
+    {kMsgOpenOffer, 2},
+    {kMsgGuestBonus, 2},
+    {kMsgGuestOffer, 2},
     {kMsgBoneBy, 2},
     {kMsgDarksignBy, 2},
     {kMsgMiracleBy, 2},
@@ -2656,6 +2684,73 @@ bool free_on() {
     return g_free_on && (g_free.own_kept ? g_free.own.password : g_cfg.password).empty() && freeplay::available();
 }
 
+// ---------------------------------------------------------------- the invasion bonus, and the rest that ends an invasion
+// 3.1.0. InvasionDiscoveryBonus (the host's, on by default): while its world is open to invaders, the host and its
+// co-op players have +50 item discovery, what one soft Humanity gives and nothing else of it (rules.cpp adds it to
+// the game's own figure, so drops and the status screen both have it). Not in the free play world.
+int host_bonus() {
+    if (!g_cfg.invasion_bonus || g_free.world) return kBonusOff;
+    return invaders_allowed() ? kBonusOn : kBonusIdle;
+}
+
+bool discovery_bonus_now() {
+    if (g_role == Role::Host) return g_step == Step::Hosting && host_bonus() == kBonusOn;
+    return g_role == Role::Guest && !g_invade && g_step == Step::InWorld && g_host_bonus == kBonusOn;
+}
+
+// Host: what our world is open to and the bonus for it, said as it opens (`opened`) and again when either changes.
+void host_tell_open(bool opened) {
+    if (g_free.world) return;
+    const bool invaders = invaders_allowed();
+    const int bonus = host_bonus();
+    const int kind = (invaders ? 4 : 0) + bonus;
+    if (!opened && (g_open_told < 0 || kind == g_open_told)) return;
+    g_open_told = kind;
+    say(invaders ? (bonus == kBonusOn ? kMsgOpenBonus : kMsgOpenInvaders)
+                 : (bonus == kBonusIdle ? kMsgOpenOffer : kMsgOpenCoop));
+    LOG_INFO("[coop] Our world is open to co-op players%s; item discovery bonus %s (InvasionDiscoveryBonus)",
+             invaders ? " and invaders" : " only", bonus == kBonusOn ? "+50 for us and our co-op players"
+             : bonus == kBonusIdle ? "none while invaders are off" : "off");
+}
+
+// A co-op guest: the same about the host's world, once it stands there and again when the host changes either.
+void guest_tell_open(bool invaders) {
+    if (g_step != Step::InWorld || g_invade || g_free.member) return;
+    const int kind = (invaders ? 4 : 0) + g_host_bonus;
+    if (g_guest_told_lobby == g_lobby && kind == g_guest_told) return;
+    g_guest_told_lobby = g_lobby;
+    g_guest_told = kind;
+    say(invaders ? (g_host_bonus == kBonusOn ? kMsgGuestBonus : kMsgGuestInvaders)
+                 : (g_host_bonus == kBonusIdle ? kMsgGuestOffer : kMsgGuestCoop));
+    LOG_INFO("[coop] The host's world is %s to invaders; item discovery bonus here: %s", invaders ? "open" : "closed",
+             g_host_bonus == kBonusOn ? "+50" : "none");
+}
+
+// The rest that ends an invasion (StateMore7.rest; the host counts, everyone else takes its word). Bonfires are out
+// of use to the co-op players while an invader is in the world, and with every boss fog open to walk through an
+// invader could hold a world for as long as it liked. Once one has been here kRestOpenAfter the bonfires work again
+// for the host and the co-op guests (rules.cpp; out of a fight only, by the game's own rule about foes nearby), and
+// any rest of theirs sends every invader home, as the Darksign does (send_invaders_home). The invaders are told a
+// minute before and when the time has come, the co-op players when it has.
+constexpr double kRestSoonAfter = 120.0;
+constexpr double kRestOpenAfter = 180.0;
+
+void set_rest_state(int rest) {
+    if (rest == g_rest_state) return;
+    g_rest_state = rest;
+    rules::state().rest_open = rest == kRestOpen;
+    if (rest == kRestClosed) return;
+    const bool invader = g_role == Role::Guest && g_invade;
+    if (invader) {
+        say(rest == kRestSoon ? kMsgRestSoonInvader : kMsgRestOpenInvader);
+    } else if (rest == kRestOpen) {
+        say(kMsgRestOpen);
+    }
+    LOG_INFO("[coop] An invader has been in this world for %s: %s", rest == kRestSoon ? "two minutes" : "three minutes",
+             rest == kRestSoon ? "in a minute a co-op player's rest at a bonfire ends the invasion"
+                               : "a co-op player's rest at a bonfire now sends every invader home");
+}
+
 bool free_in() { return g_free.member; }
 
 // The session we host or are in is the free play world, and we are one of its co-op players.
@@ -2708,6 +2803,7 @@ Config free_config(const Config& own) {
     c.invader_level_gap = -1;                // no level limit
     c.extra_invaders = kMaxSessionPlayers;   // as many invaders as fit
     c.seal_boss_fogs = false;
+    c.invasion_bonus = false;                // nothing found there is kept
     static const int kScaling[6] = {100, 0, 50, 175, 0, 50};
     std::copy(std::begin(kScaling), std::end(kScaling), c.scaling);
     c.death_debuffs = true;
@@ -3278,7 +3374,7 @@ void host_open_lobby() {
             g_free.heir = false;
             g_free.reminded = now();
         } else if (!g_open_quiet) {
-            say(kMsgWorldOpen);
+            host_tell_open(true);
         }
         g_open_quiet = false;
     });
@@ -4664,20 +4760,24 @@ uint64_t bone_missing() {
 
 // Host: the Darksign sends every invader home first (message 29; a 1.2.0 invader ignores it and gets the host's
 // goodbye 5 s later, which it takes as the session's end). An invader sent home this way neither wins nor loses.
+// 3.1.0: a co-op player's rest at a bonfire does the same once an invader has been here three minutes (`rest`,
+// set_rest_state); an invader of an older version reads it as the Darksign's.
 std::vector<std::pair<uint64_t, double>> g_sent_home;  // invaders told to go, and when
 
-void send_invaders_home() {
+void send_invaders_home(bool rest = false) {
     Simple m{};
     fill_header(&m, kSentHome);
+    m.value = rest ? kSentByRest : 0;
     int n = 0;
     for (uint64_t id : g_admitted) {
         if (!peer_is_invader(id)) continue;
         send_to(id, m);
         g_sent_home.push_back({id, now()});
-        LOG_INFO("[coop] Darksign: %s, the invader, is sent home", steam::persona(id).c_str());
+        LOG_INFO("[coop] %s: %s, the invader, is sent home", rest ? "A rest at a bonfire" : "Darksign",
+                 steam::persona(id).c_str());
         ++n;
     }
-    if (n) say(kMsgDarksignSends);
+    if (n) say(rest ? kMsgRestSends : kMsgDarksignSends);
 }
 
 void sent_home_tick() {
@@ -4841,7 +4941,8 @@ void host_tick() {
     if (now() - g_last_state > 1.0) {
         g_last_state = now();
         const auto& st = rules::state();
-        StateMore6 more6{};
+        StateMore7 more7{};
+        StateMore6& more6 = more7.more6;
         StateMore5& more5 = more6.more5;
         StateMore4& more4 = more5.more4;
         StateMore3& more3 = more4.more3;
@@ -4889,7 +4990,13 @@ void host_tick() {
         more6.vicinity = host_vicinity() ? 1 : 0;
         rules::state().invader_present = invader;
         g_host_coop_players = coop;
-        broadcast(more6);
+        // The rest that ends an invasion, and the invasion bonus (StateMore7).
+        const double here = invader && g_invader_since > 0 ? now() - g_invader_since : 0;
+        more7.rest = here >= kRestOpenAfter ? kRestOpen : here >= kRestSoonAfter ? kRestSoon : kRestClosed;
+        more7.bonus = static_cast<uint8_t>(host_bonus());
+        set_rest_state(more7.rest);
+        host_tell_open(false);
+        broadcast(more7);
     }
 }
 
@@ -6332,10 +6439,9 @@ void guest_carry_keys(const std::vector<int32_t>& held) {
         LOG_INFO("[coop] Key item %d is with us in the host's world: %s", id,
                  gained ? "gained here, back after a load" : "ours, and the host's world has it too");
     }
-    if (lent_now && !g_keys_lent_told) {
-        g_keys_lent_told = true;
-        say(kMsgKeysLent);
-    }
+    // (Up to 3.0.0 the guest was told once that the host's key items were with it; what it is told on arrival now is
+    // whether the world takes invaders, guest_tell_open.)
+    if (lent_now) g_keys_lent_told = true;
     if (given) g_keys_seen = items::key_items();
 }
 
@@ -6806,7 +6912,9 @@ void looks_tick() {
         if (g_invader_since == 0) g_invader_since = now();
     } else {
         g_invader_since = 0;
+        set_rest_state(kRestClosed);
     }
+    rules::set_discovery_bonus(discovery_bonus_now());
     std::vector<rules::ChrLook> looks;
     const int mine = own_look();
     if (const uint32_t me = game::player()) {
@@ -10139,6 +10247,13 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             rules::state().invader_present = m.invader_present != 0;
             g_host_coop_players = m.coop_players ? m.coop_players : 1;
             apply_host_rules(m.world_rules, m.infection != 0, m.taunt != 0);
+            {
+                StateMore7 more7{};
+                const bool has = as(&more7);
+                g_host_bonus = has ? more7.bonus : kBonusOff;
+                set_rest_state(has && m.invader_present ? more7.rest : kRestClosed);
+                guest_tell_open(m.allow_invaders != 0);
+            }
             StateMore more{};
             if (as(&more) && more.net_rate != g_host_net_rate) {
                 g_host_net_rate = more.net_rate;
@@ -10443,6 +10558,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             if (g_role == Role::None || !as(&m)) return;
             if (g_role == Role::Host) {
                 // a guest rested: reset here and tell the other guests (with the rest's id)
+                if (g_rest_state == kRestOpen && !peer_is_invader(from)) send_invaders_home(true);
                 bloody_reset("a guest rested");
                 host_lizards_back("a guest's rest");
                 Simple r{};
@@ -10451,6 +10567,8 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
                 broadcast(r, true, from);
             } else if (from != g_host) {
                 return;
+            } else if (g_rest_state == kRestOpen && !g_invade) {
+                say(kMsgRestSends);
             }
             g_rest_id = m.value;
             world::remote_rest();
@@ -10980,16 +11098,21 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
         }
         case kSentHome: {
             if (from != g_host || g_role != Role::Guest || !g_invade) return;
+            Simple why{};
+            const bool by_rest = as(&why) && why.value == kSentByRest;  // 3.1.0: a co-op player's rest, not the Darksign
+            const wchar_t* sent_line = by_rest ? kMsgRestInvader : kMsgDarksignInvader;
             if (world::local_dead()) {
                 // Fallen and spectating another invader: the death goes ahead and takes us home, and the invasion has
                 // no outcome (no "failed", no Humanity for the co-op team).
                 g_invade_lost = true;
                 spectate::trip_release();
-                say(kMsgDarksignInvader);
-                LOG_INFO("[coop] The host's Darksign while we were down: our death goes ahead and takes us home");
+                say(sent_line);
+                LOG_INFO("[coop] %s while we were down: our death goes ahead and takes us home",
+                         by_rest ? "A co-op player's rest at a bonfire" : "The host's Darksign");
                 break;
             }
-            guest_go_home(kMsgDarksignInvader, "the host's Darksign sent us home");
+            guest_go_home(sent_line, by_rest ? "a co-op player's rest at a bonfire sent us home"
+                                             : "the host's Darksign sent us home");
             break;
         }
         case kDropped: {
@@ -11235,6 +11358,13 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
 }
 
 void send_rest() {
+    // Three minutes into an invasion our rest ends it (set_rest_state): the host sends the invaders home, at its own
+    // rest here and at a guest's when it hears of it (kRest).
+    if (g_role == Role::Host && g_rest_state == kRestOpen) {
+        send_invaders_home(true);
+    } else if (g_role == Role::Guest && !g_invade && g_step == Step::InWorld && g_rest_state == kRestOpen) {
+        say(kMsgRestSends);
+    }
     if (g_role == Role::Host) {
         bloody_reset("we rested");
         host_lizards_back("our rest");

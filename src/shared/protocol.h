@@ -74,7 +74,8 @@ enum MsgType : uint8_t {
     kTravelAnswer = 26,  // 1.2.0, host -> that guest: the travel waits for the host's menu, or why it cannot go
     kNpcPhantoms = 27,   // 1.3.0, host -> guests and invaders: the NPC phantoms in the host's party (summons.cpp)
     kHurtList = 28,      // 1.3.0: my world's hurt enemies, to a fallen teammate (as kDeadList; deadlist.cpp)
-    kSentHome = 29,      // 1.3.0, host -> an invader: the host's Darksign sends you home (no outcome)
+    kSentHome = 29,      // 1.3.0, host -> an invader: the host's Darksign sends you home (no outcome); 3.1.0: value
+                         // kSentByRest, a co-op player's rest at a bonfire does
     kWorldGlobals = 30,  // 1.3.0, host -> a co-op guest: the host's world state below the map flags (flags 0-1999)
     kAnimDone = 31,      // 1.3.0, anyone -> all (through the host): an event's animation on a character I move ended
     kHomewardAsk = 32,   // 1.3.0, co-op guest -> host: my Homeward Bone, Darksign or Homeward miracle (Simple: its
@@ -248,6 +249,24 @@ struct StateMore5 {
 struct StateMore6 {
     StateMore5 more5;
     uint8_t vicinity;
+};
+// 3.1.0, behind StateMore6. `rest`: an invader has been in the world long enough for a rest to end the invasion.
+// Bonfires are out of use to the co-op players while an invader is here; from kRestOpen on they work again (out of a
+// fight, by the game's own rule), and the host sends every invader home at a co-op player's rest (kSentHome with
+// kSentByRest). kRestSoon a minute before, for the invaders' notice. `bonus`: the host's InvasionDiscoveryBonus.
+// An older host leaves both 0: no rest while an invader is here, no bonus.
+constexpr uint8_t kRestClosed = 0;
+constexpr uint8_t kRestSoon = 1;
+constexpr uint8_t kRestOpen = 2;
+constexpr uint8_t kBonusOff = 0;   // the host's InvasionDiscoveryBonus is off
+constexpr uint8_t kBonusIdle = 1;  // on, but the world takes no invaders: no bonus
+constexpr uint8_t kBonusOn = 2;    // on, and the world is open to invaders: +50 item discovery for its co-op players
+constexpr uint32_t kSentByRest = 1;  // kSentHome's value (0: the Darksign)
+struct StateMore7 {
+    StateMore6 more6;
+    uint8_t rest;
+    uint8_t bonus;
+    uint8_t spare[2];
 };
 struct Info {
     Header h;
@@ -815,6 +834,7 @@ static_assert(sizeof(WelcomeMore) == 557, "WelcomeMore");
 static_assert(sizeof(WelcomeMore2) == 573, "WelcomeMore2");
 static_assert(sizeof(StateMsg) == 20, "StateMsg");
 static_assert(sizeof(StateMore6) == 37, "StateMore6");
+static_assert(sizeof(StateMore7) == 41, "StateMore7");
 static_assert(sizeof(Info) == 141, "Info");
 static_assert(sizeof(InfoMore) == 149, "InfoMore");
 static_assert(sizeof(InfoMore2) == 153, "InfoMore2");

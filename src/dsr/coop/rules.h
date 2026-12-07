@@ -21,6 +21,8 @@ struct State {
     bool leaving = false;     // we are leaving on purpose: the game's own leave code may run
     bool closing = false;     // host: the session is being disbanded; the guests are on their way out
     bool invader_present = false;  // an invader is in the session (vanilla multiplayer limits apply)
+    bool rest_open = false;        // ... for three minutes: the bonfires work again, and a rest ends the invasion
+                                   // (3.1.0; the host's word, session.cpp set_rest_state)
     bool teammate_boss_fight = false;  // a living co-op teammate has a boss gauge up: no rest, no travel
     bool team_invasion = false;  // we invade, undecided, another invader stands: our fall waits (spectate.cpp)
     int own_chr_type = -1;    // guest: our chr type at home (0 human, 8 hollow)
@@ -35,6 +37,8 @@ struct State {
 };
 
 State& state();
+// The invasion bonus (3.1.0, session.cpp): +50 item discovery on top of the game's own figure while it is on.
+void set_discovery_bonus(bool on);
 // The Cursed Pendant's curse is lifted, or a curse of a previous game left disasters in the saved flags: the maps'
 // disasters end. Every map's disaster flag is cleared and the current map's black phantoms die, as the game's own
 // events do when a disaster ends. cursed_here: the current map was cursed while we were in it, whatever its flag

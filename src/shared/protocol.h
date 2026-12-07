@@ -666,6 +666,9 @@ constexpr const char* kLobbyKeyExtras = "ptdesc_extras";
 // search joins the oldest free play world with room, and the host of a younger one closes it for the older.
 constexpr const char* kLobbyKeyFree = "ptdesc_free";
 constexpr const char* kLobbyKeyBorn = "ptdesc_born";
+// The free play world's host counts this up every few seconds: a world whose count stands still has lost its host
+// (Steam keeps a lobby, with its data, for as long as a player is in it).
+constexpr const char* kLobbyKeyBeat = "ptdesc_beat";
 constexpr const char* kFreePlayDomain = "prepare-to-coop/free-play/1";
 
 // Message types, after kLizardsBack (62). D49: cross assumed 63 for GameFrame.

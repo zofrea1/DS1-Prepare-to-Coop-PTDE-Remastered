@@ -1499,7 +1499,9 @@ The design, its reasons and its open questions are in [FREE-PLAY.md](FREE-PLAY.m
 - **Membership** (`g_free.member`) starts when a join is accepted or the world is opened and ends only at the
   title screen (`free_at_title`). Between the two a player is in the world or between worlds (`free_tick`:
   a search every 8 s, and a world of their own at their turn, 8 s for each co-op player with a lower Steam id).
-  The host of the younger of two worlds closes it for the older (`free_merge_tick`).
+  The host of the younger of two worlds closes it for the older (`free_merge_tick`). A lobby that outlived its
+  host is hidden by a host who leaves (`free_hide_lobby`), told by its owner on entering (`free_orphan`), and
+  told by its standing count for the merge (`ptdesc_beat`).
 - **The vault** (src/shared/vault.h; hooked by each edition's freeplay.cpp) is armed with the membership. It takes
   the game's `CreateFileW` calls that could write a file named `DRAKS0005*`, and its `MoveFileW` and `DeleteFileW`
   calls on one, to `<save>.freeplay`, a copy made at the first such call; reads go to the real file. It keeps the

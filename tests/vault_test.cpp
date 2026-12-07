@@ -229,6 +229,68 @@ void test_nothing_written() {
     CHECK(again.files == 0);
 }
 
+// Two spellings of the save (its whole path, and its name from its folder) are one file with one scratch file.
+void test_spellings() {
+    clean();
+    const std::wstring save = in_dir(L"DRAKS0005.co2");
+    CHECK(put(save, "home"));
+    wchar_t was[MAX_PATH];
+    GetCurrentDirectoryW(MAX_PATH, was);
+    SetCurrentDirectoryW(g_dir.c_str());
+    CHECK(vault::arm());
+    CHECK(game_write(save, "free one"));
+    CHECK(game_write(L"DRAKS0005.co2", "free two"));  // the same file: the scratch file is not made afresh
+    CHECK(get(save + L".freeplay") == "free two");
+    CHECK(game_write(L".\\DRAKS0005.co2", "free three", OPEN_EXISTING));
+    CHECK(get(save + L".freeplay") == "free three");
+    CHECK(get(save) == "home");
+    const vault::Report r = vault::disarm();
+    CHECK(r.files == 1 && r.changed == 0 && r.redirected == 3);
+    CHECK(get(save) == "home");
+    SetCurrentDirectoryW(was);
+}
+
+// A save another program holds open (unreadable) at the check is left alone: not moved, nothing put over it.
+void test_unreadable_at_check() {
+    clean();
+    const std::wstring save = in_dir(L"DRAKS0005.co2");
+    CHECK(put(save, "home"));
+    CHECK(vault::arm());
+    CHECK(game_write(save, "free"));
+    const HANDLE held = CreateFileW(save.c_str(), GENERIC_READ, 0, nullptr, OPEN_EXISTING, 0, nullptr);  // no sharing
+    CHECK(held != INVALID_HANDLE_VALUE);
+    const vault::Report r = vault::disarm();
+    CloseHandle(held);
+    CHECK(r.files == 1 && r.changed == 0 && r.unread == 1 && r.restored == 0);
+    CHECK(get(save) == "home");
+    CHECK(!there(save + L".freeplay-changed"));
+    CHECK(!there(save + L".freeplay"));
+    CHECK(get(save + L".before-freeplay") == "home");
+}
+
+// The vault's own files are never taken for a save, whatever follows their suffix; and a call made from inside the
+// vault (the lock's holder) goes straight through.
+void test_own_files_and_calls() {
+    CHECK(!vault::is_save(L"C:\\x\\DRAKS0005.sl2.before-freeplay.kept-1f"));
+    CHECK(!vault::is_save(L"DRAKS0005.sl2.freeplay.tmp"));
+    CHECK(vault::is_save(L"DRAKS0005.sl2.tmp"));
+    clean();
+    const std::wstring save = in_dir(L"DRAKS0005.co2");
+    CHECK(put(save, "home"));
+    CHECK(vault::arm());
+    {
+        vault::Hold hold(vault::state());
+        // As the system calling back into a hook under the vault's lock: no second lock, no redirection.
+        const HANDLE h = vault::hk_create(save.c_str(), GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ, nullptr,
+                                          OPEN_EXISTING, 0, nullptr);
+        CHECK(h != INVALID_HANDLE_VALUE);
+        CloseHandle(h);
+    }
+    const vault::Report r = vault::disarm();
+    CHECK(r.files == 0 && r.redirected == 0);
+    CHECK(get(save) == "home" && !there(save + L".freeplay"));
+}
+
 }  // namespace
 
 int main() {
@@ -249,6 +311,9 @@ int main() {
     test_leak_is_undone();
     test_no_save_yet();
     test_nothing_written();
+    test_spellings();
+    test_unreadable_at_check();
+    test_own_files_and_calls();
     clean();
     RemoveDirectoryW(g_dir.c_str());
     std::printf("%d checks, %d failed\n", g_checks, g_failed);

@@ -106,8 +106,9 @@ change the world's rules.
 - A rest resets the world for everyone, as in any session.
 - The Ominous Tome is each co-op player's duel switch. Two players who both switched it on can hurt and lock on to
   each other. Everyone sees a line when a player raises or lowers their hand.
-- The Cursed Pendant, the Dried Fingers, the Chaos Eye Orb (the host's group invasion included) and the covenants'
-  orbs and summons are not available to the players in free play.
+- The Cursed Pendant, the Dried Fingers, the Chaos Eye Orb (the host's group invasion included), the Eye of Death
+  and the covenants' orbs and summons are not available to the players in free play. (The Eye of Death's curse and
+  its price, a world that must stay open, are kept outside the save file and would outlast free play.)
 - The map events whose cutscene moves the party to another map (the Asylum's crow and the like) still move
   everyone, as in any session: only travel by bonfire, bone, miracle and Darksign is each player's own.
 - Steam achievements are not unlocked in free play.
@@ -130,11 +131,23 @@ When the host leaves or is lost, every co-op guest:
 1. goes home (their own world as their game holds it, free play state and all),
 2. searches for a free play world every few seconds, joining one as soon as it is found,
 3. opens one themselves when none is found by their turn. The turn is by Steam id: the lowest of the players who
-   were in the world goes first, each next one eight seconds later (the sixth and later share the last turn).
+   were in the world goes first, each next one eight seconds later (from the seventh on they share the last turn).
+   The turns count from the moment the players left the world, not from each one's arrival home, so a slow load
+   does not make two worlds: a player who comes home after their turn looks first, and joins what is there.
 
 The host who opened the newer of two free play worlds closes it once the older one has room for all of its
 players, and everyone moves over the same way. The host looks every 30 seconds, and moves only when two looks in a
-row found the same older world (a lobby whose host has just left lingers in Steam's lists for a moment).
+row found the same older world with its host alive in between.
+
+**A world's lobby outlives its host.** Steam keeps a lobby, with everything it says, for as long as one player is
+in it, and hands it to one of them. Three things keep a dead world from being taken for a live one:
+
+- A host who leaves (the orb, Quit Game, a merge) takes the free play marks off the lobby first, so no search
+  finds it.
+- A host whose game crashed cannot. A player who enters such a lobby sees that its owner is not the host it names,
+  passes it over from then on, and counts it as no world (so the next one can be opened).
+- Every host counts up a number in its lobby every ten seconds (`ptdesc_beat`). The merge moves only to a world
+  whose number moved between two looks.
 
 ### Testing without meeting players
 
@@ -161,7 +174,11 @@ every real player away at its door while their searches kept finding it.
 | --- | --- |
 | Crash, Alt+F4, power cut in free play | The real save was never written. The scratch file is deleted at the next start. |
 | Quit Game in free play | The game's save on the way out goes to the scratch file; the title screen puts the vault away. |
-| Host quits, crashes or loses the connection | Succession. |
+| Host quits, crashes or loses the connection | Succession. The dead world's lobby is hidden by a host who quits, and recognised by its owner when the host crashed. |
+| The host's lobby is lost and made anew (Steam reconnect) | The world keeps its birth time, so it stays the oldest. |
+| Only a free play world of another protocol version is open | It is not ours: the search counts it as none, and our version opens its own. |
+| A join is called off (Abyssal Eye Orb during the search) | Not tried again. |
+| The world we opened as successor fails to open | Tried again after 30 seconds, searching meanwhile. |
 | Two players create at the same moment | Both worlds exist for up to half a minute; the younger closes. |
 | The world is full | The search treats it as absent: the player may open a second one, which merges back when there is room. |
 | A player with `FreePlay = false` or an older version | Has no room for 64, so cannot join; their passwordless joins never see the free play world (its key is its own). As an invader they are told the world is full. |

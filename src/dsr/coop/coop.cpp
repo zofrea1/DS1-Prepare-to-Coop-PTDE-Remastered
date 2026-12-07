@@ -181,6 +181,7 @@ int can_use(int32_t id) {
             case items::kTaunt:
             case items::kInfection:
             case items::kInvade:
+            case 109:  // the Eye of Death: its curse and its price (a world that must stay open) outlast the session
                 return 0;
             case 102: case 111: case 113: case 114:  // the covenants' orbs, when they work through the mod
                 if (g_cfg.covenant_items) return 0;

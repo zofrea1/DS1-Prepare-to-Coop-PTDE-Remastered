@@ -64,6 +64,10 @@ struct State {
     std::atomic<bool> armed{false};
     std::atomic<unsigned> redirected{0};  // writing calls sent to the scratch file since the vault was armed
     std::atomic<unsigned> refused{0};     // writing calls refused (the scratch copy could not be made)
+    // The thread that holds `lock` (0: none). On Remastered the hooks sit on the system's functions themselves, so a
+    // system call the vault makes with the lock held (CopyFileW) may come back through a hook on the same thread: such
+    // a call is the vault's own and goes straight through.
+    std::atomic<DWORD> busy{0};
     std::mutex lock;                      // the rest
     std::vector<Entry> entries;
     std::vector<std::wstring> swept;  // saves whose stale scratch file was looked for (once a run)
@@ -75,11 +79,25 @@ inline State& state() {
     return s;
 }
 
+// The vault's lock, with its holder named for the hooks (State::busy).
+struct Hold {
+    State& s;
+    std::lock_guard<std::mutex> guard;
+    explicit Hold(State& st) : s(st), guard(st.lock) { s.busy.store(GetCurrentThreadId(), std::memory_order_release); }
+    ~Hold() { s.busy.store(0, std::memory_order_release); }
+    Hold(const Hold&) = delete;
+    Hold& operator=(const Hold&) = delete;
+};
+
+// This thread is inside the vault: its file calls are the vault's own.
+inline bool own_call(const State& s) { return s.busy.load(std::memory_order_acquire) == GetCurrentThreadId(); }
+
 // What disarm() found.
 struct Report {
     int files = 0;     // save-named files the vault redirected
     int changed = 0;   // real files that changed while armed (set aside, the copy put back)
     int restored = 0;  // of those, copies put back
+    int unread = 0;    // real files that could not be read for the check (left as they are)
     unsigned redirected = 0;
     unsigned refused = 0;
 };
@@ -97,12 +115,29 @@ inline bool ends_with(const wchar_t* s, const wchar_t* suffix) {
     return n >= m && _wcsicmp(s + n - m, suffix) == 0;
 }
 
-// The game's save file (or a file it keeps beside it under the same name), and none of the vault's own.
+inline bool contains(const wchar_t* s, const wchar_t* part) {
+    const size_t n = std::wcslen(s), m = std::wcslen(part);
+    for (size_t i = 0; i + m <= n; ++i) {
+        if (_wcsnicmp(s + i, part, m) == 0) return true;
+    }
+    return false;
+}
+
+// The game's save file (or a file it keeps beside it under the same name), and none of the vault's own (the scratch
+// file, the copy, a changed file set aside, a copy kept: each has one of the two suffixes somewhere in its name).
 inline bool is_save(const wchar_t* path) {
     if (!path || !*path) return false;
     const wchar_t* name = file_name(path);
     if (_wcsnicmp(name, kSaveStem, _countof(kSaveStem) - 1) != 0) return false;
-    return !ends_with(name, kScratchSuffix) && !ends_with(name, kCopySuffix) && !ends_with(name, kChangedSuffix);
+    return !contains(name, kScratchSuffix) && !contains(name, kCopySuffix);
+}
+
+// A path as the vault keys it: full, so that two spellings of one file ("DRAKS0005.sl2" from the save's folder and
+// its whole path) are one entry with one scratch file.
+inline std::wstring full_path(const wchar_t* path) {
+    wchar_t buf[1024];
+    const DWORD n = GetFullPathNameW(path, static_cast<DWORD>(_countof(buf)), buf, nullptr);
+    return n > 0 && n < _countof(buf) ? std::wstring(buf, n) : std::wstring(path);
 }
 
 // An open that could change the file.
@@ -128,7 +163,7 @@ inline void note_locked(State& s, const std::string& line) {
 // The lines the hooks left for the log, for the game thread.
 inline std::vector<std::string> notes() {
     State& s = state();
-    std::lock_guard<std::mutex> lock(s.lock);
+    Hold hold(s);
     std::vector<std::string> out;
     out.swap(s.notes);
     return out;
@@ -171,13 +206,17 @@ inline bool exists(const std::wstring& path) { return GetFileAttributesW(path.c_
 // real file stays out of reach either way.
 inline bool scratch_for(const wchar_t* path, bool want_copy, std::wstring* scratch) {
     State& s = state();
-    std::lock_guard<std::mutex> lock(s.lock);
-    *scratch = std::wstring(path) + kScratchSuffix;
+    Hold hold(s);
+    const std::wstring full = full_path(path);
+    *scratch = full + kScratchSuffix;
+    // Put away between the caller's look at `armed` and here (the title screen): the scratch file would outlive this
+    // free play, so the call is refused instead. The game's saves on the way out are long done by then.
+    if (!s.armed.load(std::memory_order_acquire)) return false;
     for (const Entry& e : s.entries) {
-        if (_wcsicmp(e.path.c_str(), path) == 0) return true;
+        if (_wcsicmp(e.path.c_str(), full.c_str()) == 0) return true;
     }
     Entry e;
-    e.path = path;
+    e.path = full;
     e.existed = exists(e.path);
     if (s.del) s.del(scratch->c_str());  // a scratch file left from another run is not this one's
     if (e.existed) {
@@ -212,12 +251,13 @@ inline bool scratch_for(const wchar_t* path, bool want_copy, std::wstring* scrat
 // deleted, once a run for each save the game opens.
 inline void sweep(const wchar_t* path) {
     State& s = state();
-    std::lock_guard<std::mutex> lock(s.lock);
+    Hold hold(s);
+    const std::wstring full = full_path(path);
     for (const std::wstring& p : s.swept) {
-        if (_wcsicmp(p.c_str(), path) == 0) return;
+        if (_wcsicmp(p.c_str(), full.c_str()) == 0) return;
     }
-    if (s.swept.size() < 16) s.swept.push_back(path);
-    const std::wstring scratch = std::wstring(path) + kScratchSuffix;
+    if (s.swept.size() < 16) s.swept.push_back(full);
+    const std::wstring scratch = full + kScratchSuffix;
     if (exists(scratch) && s.del && s.del(scratch.c_str())) {
         note_locked(s, "a scratch file left from an earlier free play was deleted (" + narrow(scratch) + ")");
     }
@@ -227,6 +267,7 @@ inline void sweep(const wchar_t* path) {
 inline HANDLE WINAPI hk_create(LPCWSTR name, DWORD access, DWORD share, LPSECURITY_ATTRIBUTES security,
                                DWORD disposition, DWORD flags, HANDLE model) {
     State& s = state();
+    if (own_call(s)) return s.create(name, access, share, security, disposition, flags, model);
     if (is_save(name)) {
         if (!s.armed.load(std::memory_order_acquire)) {
             sweep(name);
@@ -246,6 +287,7 @@ inline HANDLE WINAPI hk_create(LPCWSTR name, DWORD access, DWORD share, LPSECURI
 
 inline BOOL WINAPI hk_move(LPCWSTR from, LPCWSTR to) {
     State& s = state();
+    if (own_call(s)) return s.move(from, to);
     const bool save_from = is_save(from), save_to = is_save(to);
     if ((save_from || save_to) && s.armed.load(std::memory_order_acquire)) {
         std::wstring a = from ? from : L"", b = to ? to : L"";
@@ -262,6 +304,7 @@ inline BOOL WINAPI hk_move(LPCWSTR from, LPCWSTR to) {
 
 inline BOOL WINAPI hk_delete(LPCWSTR name) {
     State& s = state();
+    if (own_call(s)) return s.del(name);
     if (is_save(name) && s.armed.load(std::memory_order_acquire)) {
         std::wstring scratch;
         if (!scratch_for(name, false, &scratch)) {
@@ -293,7 +336,7 @@ inline bool arm() {
     if (!ready()) return false;
     if (s.armed.load()) return true;
     {
-        std::lock_guard<std::mutex> lock(s.lock);
+        Hold hold(s);
         s.entries.clear();
     }
     s.redirected.store(0);
@@ -311,13 +354,24 @@ inline Report disarm() {
     if (!s.armed.exchange(false)) return r;
     r.redirected = s.redirected.load();
     r.refused = s.refused.load();
-    std::lock_guard<std::mutex> lock(s.lock);
+    Hold hold(s);
     for (const Entry& e : s.entries) {
         ++r.files;
         uint64_t size = 0, hash = 0;
         const bool there = exists(e.path);
-        const bool same = there == e.existed && (!there || (fingerprint(e.path, &size, &hash) && size == e.size &&
-                                                              hash == e.hash));
+        const bool read = there && fingerprint(e.path, &size, &hash);
+        const std::wstring scratch = e.path + kScratchSuffix;
+        if (there && !read) {
+            // Not readable now (another program has it open): that is no sign of a change, and a file that cannot be
+            // read is not one to move. It is left as it is, with the copy beside it.
+            ++r.unread;
+            note_locked(s, "the save file " + narrow(e.path) + " could not be read for the check after free play "
+                               "(error " + std::to_string(GetLastError()) + "): left as it is; the copy kept when "
+                               "free play began is " + narrow(e.path + kCopySuffix));
+            if (exists(scratch)) s.del(scratch.c_str());
+            continue;
+        }
+        const bool same = there == e.existed && (!there || (size == e.size && hash == e.hash));
         if (!same) {
             ++r.changed;
             const std::wstring changed = e.path + kChangedSuffix, copy = e.path + kCopySuffix;
@@ -329,14 +383,22 @@ inline Report disarm() {
             // Only over a file that is out of the way: never a copy on top of a save that could not be set aside.
             const bool back = aside && e.existed && e.copy && CopyFileW(copy.c_str(), e.path.c_str(), TRUE) != 0;
             if (back) ++r.restored;
+            // Not put back: the copy is the only good save left, and the next free play would write its own copy
+            // over it. It moves to a name of its own, which nothing here touches again.
+            std::wstring kept = copy;
+            if (!back && e.existed && e.copy) {
+                wchar_t tag[32];
+                swprintf_s(tag, L".kept-%llx", static_cast<unsigned long long>(GetTickCount64()));
+                kept = copy + tag;
+                if (!s.move(copy.c_str(), kept.c_str())) kept = copy;
+            }
             note_locked(s, "THE SAVE FILE CHANGED DURING FREE PLAY: " + narrow(e.path) +
                                (there ? (aside ? " was set aside as " + narrow(changed) : " could not be set aside")
                                       : std::string(" is gone")) +
                                (back ? ", and the copy kept when free play began was put back"
-                                     : e.existed ? ", and the copy kept when free play began is " + narrow(copy)
+                                     : e.existed ? ", and the copy kept when free play began is " + narrow(kept)
                                                  : std::string(" (there was none before free play)")));
         }
-        const std::wstring scratch = e.path + kScratchSuffix;
         if (exists(scratch)) s.del(scratch.c_str());
     }
     s.entries.clear();

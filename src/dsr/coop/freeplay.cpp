@@ -131,8 +131,8 @@ void disarm(const char* why) {
     const vault::Report r = vault::disarm();
     tick();
     LOG_INFO("[coop] Free play: the vault is put away (%s): %u writing call(s) of the game went to the scratch file%s, "
-             "%d save file(s) checked, %d changed", why, r.redirected,
-             r.refused ? (", " + std::to_string(r.refused) + " refused").c_str() : "", r.files, r.changed);
+             "%d save file(s) checked, %d changed, %d not readable for the check", why, r.redirected,
+             r.refused ? (", " + std::to_string(r.refused) + " refused").c_str() : "", r.files, r.changed, r.unread);
     if (r.changed) {
         LOG_ERROR("[coop] Free play: %d save file(s) changed while the vault was armed; %d put back from the copy "
                   "kept when free play began (the changed file is beside it, .freeplay-changed)", r.changed,

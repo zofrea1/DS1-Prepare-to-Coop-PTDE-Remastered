@@ -407,7 +407,7 @@ Prepare to Co-op 1.5.0 changes the co-op protocol: its players play only with pl
 | Travel | each player's own: a bonfire warp, a Homeward Bone or the Darksign takes only the player who used it |
 | Network rate | 60 a second up to 8 players, 30 up to 16, 20 up to 32, 15 above |
 
-**The Ominous Tome is your duel switch** there. Use it to raise your hand for a duel, and again to lower it; everyone is told. Two co-op players who both raised theirs can lock on to and hurt each other, and nobody else is touched. The Dried Fingers, the Cursed Pendant and the Chaos Eye Orb do nothing in free play.
+**The Ominous Tome is your duel switch** there. Use it to raise your hand for a duel, and again to lower it; everyone is told. Two co-op players who both raised theirs can lock on to and hurt each other, and nobody else is touched. The Dried Fingers, the Cursed Pendant, the Chaos Eye Orb and the Eye of Death do nothing in free play.
 
 **Getting out.** The Abyssal Eye Orb (or Ctrl+F3), or Quit Game, takes you to the title screen, where free play ends and Continue loads your character as you left it before free play. Anyone may leave at any time, the host too.
 

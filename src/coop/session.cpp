@@ -284,6 +284,9 @@ constexpr const wchar_t* kMsgGuestBonus = L"This world is open to invaders: you 
 constexpr const wchar_t* kMsgGuestInvaders = L"This world is open to invaders";
 constexpr const wchar_t* kMsgGuestOffer = L"This world is closed to invaders: no item discovery bonus here";
 constexpr const wchar_t* kMsgGuestCoop = L"This world is closed to invaders";
+constexpr const wchar_t* kMsgFreeBonus = L"Free play: everyone here has +300 item discovery";
+constexpr const wchar_t* kMsgFreeInvaded =
+    L"This is the free play world: anyone may walk in, and nothing its players do here is saved";
 // The rest that ends an invasion (3.1.0, set_rest_state).
 constexpr const wchar_t* kMsgRestSoonInvader = L"In one minute the host's party may rest at a bonfire to send you home";
 constexpr const wchar_t* kMsgRestOpenInvader = L"The host's party may now rest at a bonfire to send you home";
@@ -1082,6 +1085,7 @@ const Importance kImportance[] = {
     {kMsgOpenOffer, 2},
     {kMsgGuestBonus, 2},
     {kMsgGuestOffer, 2},
+    {kMsgFreeInvaded, 2},
     {kMsgBoneBy, 2},
     {kMsgDarksignBy, 2},
     {kMsgMiracleBy, 2},
@@ -2687,25 +2691,32 @@ bool free_on() {
 // ---------------------------------------------------------------- the invasion bonus, and the rest that ends an invasion
 // 3.1.0. InvasionDiscoveryBonus (the host's, on by default): while its world is open to invaders, the host and its
 // co-op players have +50 item discovery, what one soft Humanity gives and nothing else of it (rules.cpp adds it to
-// the game's own figure, so drops and the status screen both have it). Not in the free play world.
+// the game's own figure, so drops and the status screen both have it). The free play world always has it, and 250
+// more (kBonusFree, +300): nothing found there is kept, and it should be a world worth walking into.
 int host_bonus() {
-    if (!g_cfg.invasion_bonus || g_free.world) return kBonusOff;
+    if (g_free.world) return kBonusFree;
+    if (!g_cfg.invasion_bonus) return kBonusOff;
     return invaders_allowed() ? kBonusOn : kBonusIdle;
 }
 
-bool discovery_bonus_now() {
-    if (g_role == Role::Host) return g_step == Step::Hosting && host_bonus() == kBonusOn;
-    return g_role == Role::Guest && !g_invade && g_step == Step::InWorld && g_host_bonus == kBonusOn;
+int discovery_bonus_now() {
+    int bonus = kBonusOff;
+    if (g_role == Role::Host && g_step == Step::Hosting) bonus = host_bonus();
+    if (g_role == Role::Guest && !g_invade && g_step == Step::InWorld) bonus = g_host_bonus;
+    return bonus == kBonusFree ? kBonusFreePoints : bonus == kBonusOn ? kBonusPoints : 0;
 }
 
 // Host: what our world is open to and the bonus for it, said as it opens (`opened`) and again when either changes.
 void host_tell_open(bool opened) {
-    if (g_free.world) return;
     const bool invaders = invaders_allowed();
     const int bonus = host_bonus();
     const int kind = (invaders ? 4 : 0) + bonus;
     if (!opened && (g_open_told < 0 || kind == g_open_told)) return;
     g_open_told = kind;
+    if (bonus == kBonusFree) {
+        say(kMsgFreeBonus);
+        return;
+    }
     say(invaders ? (bonus == kBonusOn ? kMsgOpenBonus : kMsgOpenInvaders)
                  : (bonus == kBonusIdle ? kMsgOpenOffer : kMsgOpenCoop));
     LOG_INFO("[coop] Our world is open to co-op players%s; item discovery bonus %s (InvasionDiscoveryBonus)",
@@ -2715,11 +2726,15 @@ void host_tell_open(bool opened) {
 
 // A co-op guest: the same about the host's world, once it stands there and again when the host changes either.
 void guest_tell_open(bool invaders) {
-    if (g_step != Step::InWorld || g_invade || g_free.member) return;
+    if (g_step != Step::InWorld || g_invade) return;
     const int kind = (invaders ? 4 : 0) + g_host_bonus;
     if (g_guest_told_lobby == g_lobby && kind == g_guest_told) return;
     g_guest_told_lobby = g_lobby;
     g_guest_told = kind;
+    if (g_host_bonus == kBonusFree || g_free.member) {
+        if (g_host_bonus == kBonusFree) say(kMsgFreeBonus);
+        return;
+    }
     say(invaders ? (g_host_bonus == kBonusOn ? kMsgGuestBonus : kMsgGuestInvaders)
                  : (g_host_bonus == kBonusIdle ? kMsgGuestOffer : kMsgGuestCoop));
     LOG_INFO("[coop] The host's world is %s to invaders; item discovery bonus here: %s", invaders ? "open" : "closed",
@@ -2803,7 +2818,6 @@ Config free_config(const Config& own) {
     c.invader_level_gap = -1;                // no level limit
     c.extra_invaders = kMaxSessionPlayers;   // as many invaders as fit
     c.seal_boss_fogs = false;
-    c.invasion_bonus = false;                // nothing found there is kept
     static const int kScaling[6] = {100, 0, 50, 175, 0, 50};
     std::copy(std::begin(kScaling), std::end(kScaling), c.scaling);
     c.death_debuffs = true;
@@ -3330,7 +3344,7 @@ void host_open_lobby() {
         steam::set_lobby_data(lobby, "ptdesc_invade", invaders_allowed() ? "1" : "0");
         g_invade_open = invaders_allowed();
         steam::set_lobby_data(lobby, "ptdesc_taunt", "0");  // stays 0: see kFingersWeight
-        steam::set_lobby_data(lobby, "ptdesc_fingers", g_free.world ? "1" : "0");
+        steam::set_lobby_data(lobby, "ptdesc_fingers", "0");  // the free play world too: see kFreePlayShelter
         if (g_free.world) {
             // 3.1.0: the free play world says so, and when it was born (the older of two is the one that stays).
             // (A lobby made anew for the same world, host_lobby_watch, keeps the world's birth: with a new one the
@@ -3365,8 +3379,10 @@ void host_open_lobby() {
         set_step(Step::Hosting);
         LOG_INFO("[coop] Hosting a co-op session (lobby %016llx)", static_cast<unsigned long long>(lobby));
         if (g_free.world) {
-            // The Dried Fingers are always in effect there: invaders find this world first.
-            st.taunt = true;
+            // No Dried Fingers there (up to the 3.1.0 test builds they were always in effect): it would draw the
+            // invaders away from everyone else's worlds. An invader's search finds it half as often as another
+            // world instead (kFreePlayShelter), and it has no invasion cooldown.
+            if (!g_free.told_open) host_tell_open(true);
             LOG_INFO("[coop] Free play: the free play world is open (born %u, key %s)", g_free.born,
                      free_key().c_str());
             if (!g_free.told_open) say(g_free.heir ? kMsgFreeHeir : kMsgFreeOpened);
@@ -5195,6 +5211,9 @@ uint64_t pick_invade_world(const std::vector<uint64_t>& all) {
     int fingers = 0, in_range = 0, unknown = 0, pulled = 0;
     constexpr double kCovenantPull = 4.0;        // a covenant's quarry, against any other world
     constexpr double kWayOfWhiteShelter = 0.5;   // a host in the Way of White
+    constexpr double kFreePlayShelter = 0.5;     // the free play world (3.1.0): as a host in the Way of White, so it
+                                                 // does not draw the invaders from the worlds players keep; it has
+                                                 // no cooldown, so a search that passed the others over ends there
     for (uint64_t l : found) {
         const bool f = steam::lobby_data(l, "ptdesc_fingers") == "1" || steam::lobby_data(l, "ptdesc_taunt") == "1";
         const double gap = level_gap(sl, lobby_levels(l));
@@ -5218,6 +5237,7 @@ uint64_t pick_invade_world(const std::vector<uint64_t>& all) {
             }
             if (steam::lobby_data(l, "ptdesc_vow") == "1") weight.back() *= kWayOfWhiteShelter;
         }
+        if (free_lobby(l)) weight.back() *= kFreePlayShelter;
         // The Gravelord Servant whose curse lies on our world: found first, as their sign was in the game.
         if (g_curse_by && g_curse_until > now() && lobby_host(l) == g_curse_by) {
             weight.back() *= kCovenantPull * 4.0;
@@ -6320,6 +6340,10 @@ void guest_arrived() {
         int defeat = g_host_coop_players;
         say_on_arrival(tag_first_sentence(
             fmt(g_forest ? kMsgForestMission : kMsgBreakInMission, std::to_wstring(defeat)), host_edition_tag()));
+        if (free_lobby(g_lobby)) {
+            say_on_arrival(kMsgFreeInvaded);
+            LOG_INFO("[coop] The world we invade is the free play world");
+        }
         if (forced_open()) say_on_arrival(fmt(kMsgForcedWaits, minutes_seconds(forced_left())));
     } else {
         say_on_arrival(tag_first_sentence(g_protect ? kMsgBladeMission : kMsgGuestMission, host_edition_tag()));

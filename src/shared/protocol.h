@@ -261,6 +261,9 @@ constexpr uint8_t kRestOpen = 2;
 constexpr uint8_t kBonusOff = 0;   // the host's InvasionDiscoveryBonus is off
 constexpr uint8_t kBonusIdle = 1;  // on, but the world takes no invaders: no bonus
 constexpr uint8_t kBonusOn = 2;    // on, and the world is open to invaders: +50 item discovery for its co-op players
+constexpr uint8_t kBonusFree = 3;  // the free play world: +300 (the 50, and 250 for the world nothing is kept from)
+constexpr int kBonusPoints = 50;
+constexpr int kBonusFreePoints = 300;
 constexpr uint32_t kSentByRest = 1;  // kSentHome's value (0: the Darksign)
 struct StateMore7 {
     StateMore6 more6;

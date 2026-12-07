@@ -92,7 +92,8 @@ meeting place and a PvP ground, and you never quite know what you will find in i
 | Enemy and boss scaling | the defaults (100/0/50 and 175/0/50), scaled by vicinity |
 | Crimson Blossoms, Bloody Marys, shared drops, invasion rewards | on (the defaults) |
 | Boss fogs during invasions | open |
-| Dried Fingers | always in effect (invaders find this world first) |
+| Dried Fingers | never in effect; an invader's search weighs this world 0.5 (`kFreePlayShelter`), as a Way of White host's |
+| Item discovery | +300 (`kBonusFree`), whatever `InvasionDiscoveryBonus` says |
 | Network rate | 60 a second up to 8 players, 30 to 16, 20 to 32, 15 above |
 | Cross-play | as always: both editions share the world |
 

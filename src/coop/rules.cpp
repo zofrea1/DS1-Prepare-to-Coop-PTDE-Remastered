@@ -6258,7 +6258,7 @@ int awake_boss() {
 }
 
 State& state() { return g_state; }
-void set_discovery_bonus(bool on) { g_discovery_add = on ? 0.5f : 0.0f; }
+void set_discovery_bonus(int points) { g_discovery_add = static_cast<float>(points) / 100.0f; }
 
 bool disasters_active() {
     for (int id : kDisasterFlags) {

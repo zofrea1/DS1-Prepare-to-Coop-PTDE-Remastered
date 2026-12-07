@@ -37,7 +37,7 @@ struct State {
 
 State& state();
 // The invasion bonus (3.1.0, session.cpp): +50 item discovery on top of the game's own figure while it is on.
-void set_discovery_bonus(bool on);
+void set_discovery_bonus(int points);  // 50: +50 (0 none)
 // The Cursed Pendant's curse is lifted, or a curse of a previous game left disasters in the saved flags: the maps'
 // disasters end. Every map's disaster flag is cleared and the current map's black phantoms die, as the game's own
 // events do when a disaster ends. cursed_here: the current map was cursed while we were in it, whatever its flag

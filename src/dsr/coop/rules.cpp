@@ -2043,7 +2043,7 @@ bool install_discovery() {
     return hooked(g_discovery_orig != nullptr, kDiscovery);
 }
 
-void discovery_bonus_impl(bool on) { g_discovery_add = on ? 0.5f : 0.0f; }
+void discovery_bonus_impl(int points) { g_discovery_add = static_cast<float>(points) / 100.0f; }
 
 bool install_has_party_bonfire() {
     return hooked(redirect_call(kHasPartyBonfire, kHasParty, reinterpret_cast<const void*>(&hk_has_party_bonfire)),
@@ -6583,7 +6583,7 @@ int awake_boss() {
 }
 
 State& state() { return g_state; }
-void set_discovery_bonus(bool on) { discovery_bonus_impl(on); }
+void set_discovery_bonus(int points) { discovery_bonus_impl(points); }
 
 bool disasters_active() {
     for (int id : kDisasterFlags) {

@@ -3178,6 +3178,32 @@ constexpr const wchar_t* kMsgFreeHereOnePw =
 constexpr const wchar_t* kMsgFreeEmptyPw =
     L"Free play: no free play world is open. Clear your password on the settings page to open one";
 
+// An invader sent home (the Darksign, or a rest at a bonfire three minutes in): the line said as the trip starts is
+// soon under the loading screen (user test, 2026-12-07: under a second on screen), so why is said once more at home.
+std::wstring g_home_line;
+double g_home_line_at = 0;  // (not said after a minute: a quit to the title on the way)
+constexpr const wchar_t* kMsgRestHome = L"The host's party rested at a bonfire: the invasion is over";
+constexpr const wchar_t* kMsgDarksignHome = L"The Darksign was used in that world: the invasion is over";
+
+void home_line_tick() {
+    static double standing_since = 0;
+    if (g_home_line.empty()) return;
+    if (now() - g_home_line_at > 60.0) {
+        g_home_line.clear();
+        return;
+    }
+    if (g_role != Role::None || g_step != Step::Idle || !game::in_game() || game::loading() || game::loading_screen() ||
+        !game::player() || !game::own_world()) {
+        standing_since = 0;
+        return;
+    }
+    if (standing_since == 0) standing_since = now();
+    if (now() - standing_since < 1.0) return;
+    standing_since = 0;
+    say(g_home_line, 2);
+    g_home_line.clear();
+}
+
 void free_notice_tick() {
     static unsigned told_for = ~0u;
     static double standing_since = 0;
@@ -11746,6 +11772,8 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
                          by_rest ? "A co-op player's rest at a bonfire" : "The host's Darksign");
                 break;
             }
+            g_home_line = by_rest ? kMsgRestHome : kMsgDarksignHome;
+            g_home_line_at = now();
             guest_go_home(sent_line, by_rest ? "a co-op player's rest at a bonfire sent us home"
                                              : "the host's Darksign sent us home");
             break;
@@ -13509,6 +13537,7 @@ void tick() {
     loop_phase_tick();
     looks_tick();
     free_notice_tick();
+    home_line_tick();
     peer_attributes_tick();
     vagrant_show_tick();
     bullet_aim_tick();

@@ -6,10 +6,13 @@ Play all of **Dark Souls: Prepare to Die Edition** or **Dark Souls: Remastered**
 
 It is inspired by Yui's **Seamless Co-op** for Dark Souls Remastered. Nothing of that mod is used: its behaviour was studied and written again for Prepare to Die Edition's engine, with the same items, rules and session behaviour wherever the engine allows. Since 2.9.0 Prepare to Co-op runs on Remastered too: Prepare to Die Edition's design, ported to Remastered's engine, so both editions play the same way. On Remastered it is a separate mod from Seamless Co-op; use one at a time (see [Requirements](#requirements)).
 
+**See who is playing:** the [activity page](https://zors.dev/ptc/) shows the worlds open right now, by area, soul level and covenant. All of it is read from Steam's public lobby list through the Steamworks API, the same list every player's game searches; no names, Steam ids, passwords or anything else sensitive is published.
+
 **Prepare to Co-op includes the DS1 FPS Unlock.** For Prepare to Die Edition, its `xinput1_3.dll` is the [DS1 FPS Unlock](https://github.com/zofrea1/DS1-FPS-Unlock-PTDE-Remastered) for Prepare to Die Edition plus the co-op, built into one file, and its `PTDE-Coop-FPS-Unlock.ini` holds the settings of both. For Remastered, its `dinput8.dll` is the Remastered FPS Unlock plus the co-op, with `DSR-Coop-FPS-Unlock.ini`. If you have Prepare to Co-op, you have the FPS Unlock: do not install both. The co-op works with the FPS unlock on or off (`FPSUnlock`).
 
 | Release | Includes |
 | --- | --- |
+| Prepare to Co-op Edition 3.1.0 | DS1 PTDE FPS Unlock 3.3.0; for Remastered, DS1 Remastered FPS Unlock 3.3.0 |
 | Prepare to Co-op Edition 3.0.0 | DS1 PTDE FPS Unlock 3.3.0; for Remastered, DS1 Remastered FPS Unlock 3.3.0 |
 | Prepare to Co-op Edition 2.9.1 | DS1 PTDE FPS Unlock 3.3.0; for Remastered, DS1 Remastered FPS Unlock 3.3.0 |
 | Prepare to Co-op Edition 2.9.0 | DS1 PTDE FPS Unlock 3.3.0; for Remastered, DS1 Remastered FPS Unlock 3.3.0 |
@@ -35,10 +38,17 @@ It is inspired by Yui's **Seamless Co-op** for Dark Souls Remastered. Nothing of
 | Prepare to Co-op Edition 1.1.0 | DS1 PTDE FPS Unlock 1.8.0 |
 | Prepare to Co-op Edition 1.0.0 | DS1 PTDE FPS Unlock 1.7.0 |
 
-## What's new in 3.1.0 (in development)
+## What's new in 3.1.0
 
 - **Free play** (`FreePlay`, both editions): one world for everyone, with no password. With no `Password` set, the Blessed Eye Orb and the Crystal Eye Orb look for the free play world and join it; when none is open, the orb offers to open it. The world holds 64 players, always takes invaders, and runs on fixed rules, whoever hosts it. **Nothing done there is saved**: the souls, the items, the deaths and the bosses stay in free play, and your character is as it was when you come back from the title screen. See [Free play](#free-play) below.
-- **Plays with 3.0.0** (the same co-op protocol). Free play itself needs 3.1.0 with `FreePlay` on in every game in the world.
+- **A rest ends an invasion that has gone on for three minutes**: the host and the co-op guests may rest at a bonfire again, out of combat, and any rest sends every invader home. Invaders are told at two minutes and at three.
+- **+50 item discovery while your world is open to invaders**, for you and your co-op players (`InvasionDiscoveryBonus`). The free play world has +300.
+- **More on the settings page**: Invaders at once, Blades of the Darkmoon, Invasion rewards and Boss fogs shut during invasions join the Co-op tab, and the invasion settings, Bloody Mary, vicinity scaling and the network rate now apply at once in an open world.
+- **Remastered: messages stay on screen as long as on Prepare to Die Edition** (2.2 seconds a showing, not 1.7; `MessagesPtdeSpeed`).
+- **An activity page**: [zors.dev/ptc](https://zors.dev/ptc/) shows the worlds open now and how busy the last days were, from Steam's public lobby list. No names, Steam ids or passwords are published.
+- **Plays with 3.0.0 and 2.9.x** (the same co-op protocol; on Prepare to Die Edition with 1.5.0 and later). Free play itself needs 3.1.0 with `FreePlay` on in every game in the world.
+
+The details are in the [3.1.0 release notes](release-notes/v3.1.0.md).
 
 ## What's new in 3.0.0
 
@@ -561,7 +571,7 @@ Remastered's `DSR-Coop-FPS-Unlock.ini` has the same co-op keys, with the same me
 
 ## Known issues
 
-Still open in 3.0.0:
+Still open in 3.1.0:
 
 - **Windows Defender may remove the mod's DLL** (`Trojan:Win32/Bearfoos.A!ml`): a false positive of Defender's machine learning on a new, unsigned DLL. See [Install](#install) to restore it and keep it.
 - **RivaTuner on Windows 11 26H2** (Prepare to Die Edition, a compatibility note): with `DXVK = false`, RivaTuner Statistics Server's Direct3D 9 overlay (also started by MSI Afterburner) makes the game crash at start-up, with or without mods. Keep `DXVK = true` (the default), or set RivaTuner's detection level for `DARKSOULS.exe` to None.

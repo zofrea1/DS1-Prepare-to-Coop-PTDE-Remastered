@@ -3157,7 +3157,7 @@ void free_exit_tick() {
 
 // With FreePlay on, a player who has just come into the game is told how many are in the free play world, or that
 // none is open, and how to get there: with the orb, or by clearing the password first (the user, 2026-12-07). Once
-// for each time the game is entered from the title screen, a few seconds after the character stands, while no session
+// for each time the game is entered from the title screen, three seconds after the character stands, while no session
 // runs. The count is the fullest free play world's of our version.
 constexpr const wchar_t* kMsgFreeHere = L"Free play: {} players are in the free play world. Use the Crystal Eye Orb to join";
 constexpr const wchar_t* kMsgFreeHereOne = L"Free play: 1 player is in the free play world. Use the Crystal Eye Orb to join";
@@ -3180,7 +3180,7 @@ void free_notice_tick() {
         return;
     }
     if (standing_since == 0) standing_since = now();
-    if (now() - standing_since < 6.0) return;
+    if (now() - standing_since < 3.0) return;
     told_for = entry;
     std::vector<std::pair<std::string, std::string>> filters;
     filters.push_back({kLobbyKeyFree, "1"});
@@ -3197,11 +3197,11 @@ void free_notice_tick() {
                  most, found.size(), pw ? "set: it must be cleared to go there" : "empty: the orbs go there");
         if (g_role != Role::None || g_free.member) return;
         if (most <= 0) {
-            say(pw ? kMsgFreeEmptyPw : kMsgFreeEmpty);
+            say(pw ? kMsgFreeEmptyPw : kMsgFreeEmpty, 2);  // twice: a long line
         } else if (most == 1) {
-            say(pw ? kMsgFreeHereOnePw : kMsgFreeHereOne);
+            say(pw ? kMsgFreeHereOnePw : kMsgFreeHereOne, 2);
         } else {
-            say(fmt(pw ? kMsgFreeHerePw : kMsgFreeHere, std::to_wstring(most)));
+            say(fmt(pw ? kMsgFreeHerePw : kMsgFreeHere, std::to_wstring(most)), 2);
         }
     });
 }

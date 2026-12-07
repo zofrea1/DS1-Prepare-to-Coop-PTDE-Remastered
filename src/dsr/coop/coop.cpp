@@ -639,6 +639,22 @@ void menu_level_gap(const char* v) {
     g_menu_cfg.invader_level_gap = levelcap::parse_gap(v);
     menu_apply();
 }
+void menu_extra_invaders(const char* v) {
+    g_menu_cfg.extra_invaders = std::atoi(v);
+    menu_apply();
+}
+void menu_protectors(const char* v) {
+    g_menu_cfg.darkmoon_protectors = std::max(0, std::atoi(v));
+    menu_apply();
+}
+void menu_rewards(const char* v) {
+    g_menu_cfg.invasion_rewards = on(v);
+    menu_apply();
+}
+void menu_seal_fogs(const char* v) {
+    g_menu_cfg.seal_boss_fogs = on(v);
+    menu_apply();
+}
 void menu_overhead(const char* v) {
     g_menu_cfg.overhead_display = std::atoi(v);
     menu_apply();
@@ -681,6 +697,11 @@ const SettingsMenuChoice kMenuCooldown[] = {{"3", L"3 minutes"}, {"5", L"5 minut
 const SettingsMenuChoice kMenuLevelGap[] = {{"20", L"10% + 20 levels"}, {"30", L"10% + 30 levels"},
                                             {"40", L"10% + 40 levels"}, {"60", L"10% + 60 levels"},
                                             {"100", L"10% + 100 levels"}, {"off", L"No limit"}};
+const SettingsMenuChoice kMenuOffOn[] = {{"false", L"Off"}, {"true", L"On"}};
+const SettingsMenuChoice kMenuExtraInvaders[] = {{"1", L"Co-op players + 1"}, {"2", L"Co-op players + 2"},
+                                                 {"3", L"Co-op players + 3"}, {"4", L"Co-op players + 4"},
+                                                 {"8", L"Co-op players + 8"}, {"64", L"As many as fit"}};
+const SettingsMenuChoice kMenuProtectors[] = {{"2", L"2"}, {"3", L"3"}, {"4", L"4"}, {"0", L"None"}, {"1", L"1"}};
 const SettingsMenuChoice kMenuOverhead[] = {{"5", L"Name, level, ping, smoothing"}, {"4", L"Name, level and ping"},
                                             {"2", L"Name and level"}, {"1", L"Name and ping"},
                                             {"3", L"Name and deaths"}, {"0", L"Name only"}};
@@ -705,6 +726,16 @@ const SettingsMenuRow kMenuRows[] = {
     {"InvaderLevelGap", L"Invaders' soul level", L"How far above your world's strongest co-op player an invader's "
      L"soul level may be. A blade of the Darkmoon may be 10% + 60 levels above, or this if more.", kMenuLevelGap,
      _countof(kMenuLevelGap), menu_level_gap, false, kMenuHost},
+    {"ExtraInvaders", L"Invaders at once", L"How many invaders your world takes at the same time: as many as its "
+     L"co-op players (you and your guests), plus this many.", kMenuExtraInvaders, _countof(kMenuExtraInvaders),
+     menu_extra_invaders, false, kMenuHost},
+    {"DarkmoonProtectors", L"Blades of the Darkmoon", L"How many blades of the Darkmoon may come to your aid while "
+     L"an invader is in your world.", kMenuProtectors, _countof(kMenuProtectors), menu_protectors, false, kMenuHost},
+    {"InvasionRewards", L"Invasion rewards", L"Humanity for the side that wins an invasion of your world: the "
+     L"invader, or you and your co-op players.", kMenuOnOff, _countof(kMenuOnOff), menu_rewards, false, kMenuHost},
+    {"SealBossFogsDuringInvasions", L"Boss fogs shut during invasions", L"While an invader is in your world, boss "
+     L"fog stays shut for you and your guests, so a fight with an invader cannot be ended by walking into a boss.",
+     kMenuOffOn, _countof(kMenuOffOn), menu_seal_fogs, false, kMenuHost},
     {"OverheadPlayerDisplay", L"Health bars over players", L"What the floating health bar over another co-op player "
      L"shows besides the name.", kMenuOverhead, _countof(kMenuOverhead), menu_overhead, false, L"Applies at once"},
     {"FootIkPlayers", L"Players' feet on the ground", L"The other players' characters place their feet on stairs and "

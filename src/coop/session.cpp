@@ -8261,12 +8261,16 @@ std::wstring group_refusal(std::vector<uint64_t>* guests) {
 }
 
 // The least any game of the group holds: the world we invade needs room in every one of them.
-int group_max_players() {
-    int least = g_cfg.max_players;
+// to_free: the ask goes to the free play world. There each game reports the room it was started with (own_room, 64
+// with FreePlay on whatever MaxPlayers says), so the ask says that too: with the INI's MaxPlayers (8 by default) every
+// default group was answered full while a lone invader walked in (Grok review, 2026-12-07).
+int group_max_players(bool to_free) {
+    int least = to_free ? std::min(kMaxSessionPlayers, players::max_players()) : g_cfg.max_players;
     for (uint64_t id : g_group.members) {
         if (id == steam::self()) continue;
         const PeerInfo* p = find_peer(id);
-        least = std::min(least, p && p->max_players > 0 ? p->max_players : 4);
+        const int theirs = p && p->max_players > 0 ? p->max_players : 4;
+        least = std::min(least, to_free && p && p->knows_free ? std::max(theirs, kMaxSessionPlayers) : theirs);
     }
     return least;
 }
@@ -8448,7 +8452,7 @@ void group_ask_next() {
             m.protocol = kProtocolCrossPlay;
         }
         strncpy_s(m.version, g_version.c_str(), _TRUNCATE);
-        m.max_players = static_cast<uint8_t>(group_max_players());
+        m.max_players = static_cast<uint8_t>(group_max_players(g_free_on && free_lobby(lobby)));
         m.count = static_cast<uint8_t>(std::min<size_t>(g_group.members.size(), kGroupMax));
         more.game = kGamePtde;
         for (int i = 0; i < m.count; ++i) {
@@ -10265,6 +10269,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             p->protector = pending.protector;
             p->forest = pending.forest;
             p->max_players = pending.max_players;
+            p->knows_free = pending.knows_free;
             if (cross || pending.arrival) {
                 g_pre_cross.erase(from);
             } else {

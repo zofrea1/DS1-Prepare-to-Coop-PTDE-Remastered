@@ -30,6 +30,7 @@ struct State {
                               // (1.4.0: allies hostile and locked on to)
     bool taunt = false;       // Dried Fingers: invaders find this world first
     bool infection = false;   // Cursed Pendant: the world we are in counts as pure black World Tendency
+    bool duel = false;        // free play (3.1.0): our duel switch is on (the Ominous Tome there; wanted_team)
     int host_map = -1;        // guest: the host's map as last reported (kept while the host's game loads)
 };
 
@@ -258,6 +259,7 @@ struct RemotePlayer {
     bool known = false;    // matched to a session player
     bool invader = false;  // that player invades
     bool friendly_fire = false;  // their game puts invaders on the invader team in each other's games (2.8.0)
+    bool duel = false;     // free play (3.1.0): a co-op player of the free play world whose duel switch is on
     bool host = false;     // that player hosts (we are a guest)
     int map = -1;          // the map that player last reported standing in (-1 unknown)
     bool away = false;     // their game plays a cutscene or loads (kReportCutscene / kReportLoading): nobody's to hit

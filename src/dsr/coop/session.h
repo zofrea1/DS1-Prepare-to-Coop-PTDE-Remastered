@@ -39,6 +39,10 @@ struct Config {
     // level, ping and the smoothing their character is drawn with.
     int overhead_display = 5;
     int max_players = 4;  // MaxPlayers (2 .. kMaxSessionPlayers), no more than the game holds (players.cpp)
+    // 3.1.0 (docs/FREE-PLAY.md): with no password, the orbs mean free play (FreePlay).
+    bool free_play = false;
+    // Hidden test key FreePlayRealm: a free play of this realm's own, apart from the players' (session.cpp free_key).
+    std::string free_realm;
     int net_rate = 6;     // NetworkTickRate: the session's updates a second (netrate.h), sent to the others
     bool share_items = true;  // ShareDroppedItems (itemshare.cpp): the host's decides for its session
     bool cross_play = true;   // D72: players of the other game in our world, and we in theirs (always: config.h, U1)
@@ -96,6 +100,7 @@ struct PeerInfo {
     double floor_at = 0;
     std::string mod;              // their Prepare to Co-op version, from their hello (a host's guests and invaders)
     uint8_t caps = 0;             // what their game does (2.8.0, InfoMore4.caps; session.cpp kCap...), 0 older
+    bool caps_heard = false;      // an Info of theirs came this session (a change of kCapDuel after it is news)
     uint8_t vow = 0;              // their covenant (2.8.0, InfoMore4.vow; covenant.h), 0 none or older
     bool protector = false;       // a blade of the Darkmoon who came to an invaded world's aid (2.8.0)
     bool forest = false;          // a Forest Hunter summoned to invade (2.8.0, HelloMore.forest)
@@ -169,6 +174,18 @@ void invade();       // Chaos Eye Orb; while hosting (1.6.0), the whole party in
 // a teammate down, ...).
 bool group_invade_open();
 void leave();        // Abyssal Eye Orb
+// ---- free play (3.1.0, docs/FREE-PLAY.md)
+// The Blessed Eye Orb or the Crystal Eye Orb with no password and FreePlay on: looks for the free play world and joins
+// it, offers to open it when there is none, and opens it when used again while that offer stands. False when the orb
+// is not free play's (a password is set, FreePlay is off, or the save vault is not available): the caller goes on to
+// host() or join().
+bool free_entry();
+// We are in free play: from our join's welcome or our opening of the world until the title screen. Nothing reaches
+// the save file meanwhile (freeplay.cpp), in the world and between two worlds alike.
+bool free_member();
+// The session we host, or are a co-op guest of, is the free play world: every player travels on their own, and the
+// world's rules are free play's.
+bool free_world();
 void close_world();  // the host's Black Separation Crystal: every other player goes home, the session ends
 void cycle_rules();  // Ominous Tome: none -> allies hostile -> teams -> none
 void taunt();        // Dried Fingers

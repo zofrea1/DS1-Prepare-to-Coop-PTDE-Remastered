@@ -3,6 +3,7 @@
 #include "session.h"
 
 #include "achievements.h"
+#include "freeplay.h"
 #include "deadlist.h"
 #include "drops.h"
 #include "game.h"
@@ -71,6 +72,7 @@ void knock_heard(uint64_t from);
 // and none is made while none is named.
 void test_worlds(std::vector<uint64_t>* found, const char* what);  // leaves the named hosts' worlds (all, off a test)
 bool test_search_held(const char* what);  // a test machine with no host named: true, in the log (search nothing)
+bool test_free_realm_missing();           // a test machine without a FreePlayRealm of its own (3.1.0): true, in the log
 bool test_knock_refused(uint64_t from);   // a test machine: a knock from a player the test did not name
 
 namespace {
@@ -2584,10 +2586,530 @@ void note_invasion_over();  // below
 
 void test_forget(uint64_t id);  // below (infohold)
 
+// ---------------------------------------------------------------- free play (3.1.0, docs/FREE-PLAY.md)
+// The one world without a password. With FreePlay on and no Password, the Blessed Eye Orb and the Crystal Eye Orb look
+// for it (free_entry): its lobby is a world lobby like any other, so invaders and blades of the Darkmoon find it as
+// they find every world, with free play's own key in "ptdesc_key" (free_key: no password's), kLobbyKeyFree and its
+// birth time (kLobbyKeyBorn). The oldest one with room is joined; with none, the player may open it (free_open), and
+// the world then runs on free play's rules (free_config), not the player's own, which come back when it closes.
+//
+// Nothing done there is saved (freeplay.cpp, the vault): it is armed when our join is welcomed or we open the world,
+// and put away only at the title screen (free_at_title), because the game's memory holds the free play character and
+// world from then on and only a load of the save brings the real ones back. So a player is "in free play"
+// (g_free.member) from that moment until the title screen, in the world or between two worlds, and every way out of
+// it is the title screen: the Abyssal Eye Orb leaves the session and then asks the game for it (free_exit_tick).
+//
+// The world outlives its host by succession. When it closes under its guests (the host left, quit or was lost), each
+// goes home as from any session and is between worlds: still in free play, searching every few seconds
+// (free_tick), joining the next world as soon as one is found, and opening it when none is found by their turn
+// (kFreeTurn apart, in the order of the Steam ids of the co-op players who were there). Two free play worlds at once
+// (two openings in the same seconds) end with the younger one's host closing it for the older (free_merge_tick).
+//
+// In the world every player travels on their own (rules.cpp hk_bonfire_warp, free_homeward), and the Ominous Tome is
+// each co-op player's duel switch (free_duel_toggle, kCapDuel). Outside invaders, groups and blades are visitors: not
+// in free play, their games save as in any invasion.
+constexpr double kFreeOffer = 60.0;         // "use the orb again to open one" stands this long
+constexpr double kFreeRetryFor = 90.0;      // a first join that found the world busy is tried again for this long
+constexpr double kFreeRetryEvery = 6.0;     // that often
+constexpr double kFreeRejoinAfter = 4.0;    // between worlds: the first search this long after the session ended
+constexpr double kFreeRejoinEvery = 8.0;    // and then this often
+constexpr double kFreeTurn = 8.0;           // between worlds: a player's turn to open the next world comes this long
+constexpr int kFreeTurnsMost = 6;           // after the one before them (at most this many turns of waiting)
+constexpr double kFreeMergeEvery = 30.0;    // host: how often we look for an older free play world
+constexpr double kFreeMergeAge = 20.0;      // not before our own world is this old (lobby lists lag a few seconds)
+constexpr double kFreeYieldWait = 120.0;    // a host who closed its world for an older one opens none for this long
+constexpr double kFreeRemindEvery = 900.0;  // "nothing is saved", this often
+constexpr double kFreeTitleWait = 25.0;     // the title screen should have come this long after it was asked for
+
+constexpr const wchar_t* kMsgFreeSearch = L"Looking for the free play world";
+constexpr const wchar_t* kMsgFreeNone = L"No free play world is open. Use the orb again to open one";
+constexpr const wchar_t* kMsgFreeFull = L"The free play world is full. Use the orb again to open another";
+constexpr const wchar_t* kMsgFreeOpened = L"The free play world is open. Nothing done here is saved";
+constexpr const wchar_t* kMsgFreeArrived = L"Free play: nothing done here is saved. The Abyssal Eye Orb leaves";
+constexpr const wchar_t* kMsgFreeBetween = L"The free play world closed. Looking for the next one";
+constexpr const wchar_t* kMsgFreeHeir = L"The free play world is yours now. The others are on their way";
+constexpr const wchar_t* kMsgFreeLeave = L"Leaving free play for the title screen. Nothing was saved";
+constexpr const wchar_t* kMsgFreeQuit = L"Choose Quit Game to finish leaving free play. Nothing is saved";
+constexpr const wchar_t* kMsgFreeRemind = L"Free play: nothing is saved. The Abyssal Eye Orb leaves for the title screen";
+constexpr const wchar_t* kMsgFreeMerge = L"An older free play world has room. Everyone moves there";
+constexpr const wchar_t* kMsgFreeNot = L"Not in free play";
+constexpr const wchar_t* kMsgFreeNoVault = L"Free play is not available: the save file could not be protected";
+constexpr const wchar_t* kMsgFreeDuelOn = L"You are open to duels. Use the Ominous Tome again to stand down";
+constexpr const wchar_t* kMsgFreeDuelOff = L"You stand down from duels";
+constexpr const wchar_t* kMsgFreeDuelTheirs = L"{} is open to duels";
+constexpr const wchar_t* kMsgFreeDuelTheirsOff = L"{} stands down from duels";
+
+struct Free {
+    bool member = false;     // we are in free play: nothing is saved, until the title screen
+    bool world = false;      // the session we host or have joined (welcomed) is the free play world
+    bool search = false;     // the join now running looks for the free play world
+    bool quiet = false;      // and says nothing of how it went (a search between worlds, a retry)
+    bool exit = false;       // the Abyssal Eye Orb: out of the world, then to the title screen
+    bool yielding = false;   // host: we close our world for an older one (free_merge_tick), and stay in free play
+    bool open_now = false;   // between worlds: our search found no world and it is our turn: open one (next tick)
+    bool duel = false;       // our duel switch (the Ominous Tome)
+    bool heir = false;       // host: we opened this world as the next one of a free play that was going on
+    bool own_kept = false;   // `own` holds the player's settings while we host the free play world on its own rules
+    Config own;
+    int rank = 0;            // between worlds: how many of the world's co-op players open one before us
+    int rank_seen = -1;      // that count as taken when our trip home from the world began (-1: not taken)
+    uint32_t born = 0;       // host: our world's birth, as its lobby says
+    double opened_at = 0;    // host: when we opened it (our clock)
+    double offer_until = 0;  // the offer to open the world stands until then (the orbs ask yes or no meanwhile)
+    double retry_until = 0;  // a first join is tried again until then
+    double next_try = 0;     // the next search of ours (a retry, or between worlds)
+    double create_at = 0;    // between worlds: our turn to open the next world (0: not home since the world closed)
+    double left_at = 0;      // exit: when the session ended
+    double title_at = 0;     // exit: when the title screen was asked for (0 not yet)
+    double told_at = 0;      // exit: when the player was last told to choose Quit Game
+    double reminded = 0;     // when "nothing is saved" was last said
+    double merge_next = 0;   // host: the next look for an older world
+    uint64_t merge_seen = 0;  // host: the older world with room the last look found (it must be found twice)
+    int merge_gen = 0;       // that search (a newer one, or a session ended, drops its answer)
+    double no_player_since = 0;  // without the title movie's hook: how long we have had no character
+};
+Free g_free;
+bool g_free_on = false;       // FreePlay (configure)
+std::string g_free_realm;     // FreePlayRealm (configure; a hidden test key): free play's key is this realm's own
+double g_free_disarm_at = 0;  // the vault is put away then (free_at_title), 0: not waiting
+constexpr double kFreeDisarmAfter = 3.0;
+
+void guest_search();     // below
+void host_open_lobby();  // below
+std::string describe_world(uint64_t lobby);  // below
+int session_room(int joiner_max, uint64_t except, int* in_session);  // below
+
+// Free play's lobby key: FNV-1a over its own domain (protocol.h), in a password key's form.
+// FreePlayRealm (a hidden test key) makes it a key of that realm's own: games with the same realm have a free play of
+// their own, which no other game's search finds (tests, without the players' free play world noticing them).
+std::string free_key() {
+    uint64_t h = 1469598103934665603ULL;
+    std::string s = kFreePlayDomain;
+    if (!g_free_realm.empty()) s += "/" + g_free_realm;
+    for (unsigned char c : s) {
+        h ^= c;
+        h *= 1099511628211ULL;
+    }
+    return hex64(h);
+}
+
+// The orbs mean free play: FreePlay is on, no password is set (the player's own, while free play's rules are in
+// g_cfg), and the save file can be kept out of the game's reach.
+bool free_on() {
+    return g_free_on && (g_free.own_kept ? g_free.own.password : g_cfg.password).empty() && freeplay::available();
+}
+
+// The session we host or are in is the free play world, and we are one of its co-op players.
+bool free_world_now() { return g_free.world && g_role != Role::None && !g_invade && !g_protect; }
+
+// A free play world's lobby (ours, one we knock on, one a search found).
+bool free_lobby(uint64_t lobby) { return lobby && steam::lobby_data(lobby, kLobbyKeyFree) == "1"; }
+
+uint32_t lobby_born(uint64_t lobby) {
+    return static_cast<uint32_t>(std::strtoul(steam::lobby_data(lobby, kLobbyKeyBorn).c_str(), nullptr, 10));
+}
+
+// A world's host by its lobby's "ptdesc_host" (2.8.0; 0 from an older host).
+uint64_t lobby_host(uint64_t lobby) {
+    return std::strtoull(steam::lobby_data(lobby, "ptdesc_host").c_str(), nullptr, 10);
+}
+
+// The older of two free play worlds: the earlier birth, then the lower host id. One that says no birth is the younger.
+bool free_older(uint32_t born_a, uint64_t host_a, uint32_t born_b, uint64_t host_b) {
+    if ((born_a != 0) != (born_b != 0)) return born_a != 0;
+    if (born_a != born_b) return born_a < born_b;
+    return host_a < host_b;
+}
+
+// A found world's players and the players it holds ("ptdesc_counts", world_counts). False when it says neither.
+bool lobby_fill(uint64_t lobby, int* in_session, int* room) {
+    int v[7] = {};
+    const std::string s = steam::lobby_data(lobby, "ptdesc_counts");
+    if (sscanf_s(s.c_str(), "%d %d %d %d %d %d %d", &v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6]) < 6) {
+        return false;
+    }
+    *in_session = v[0];
+    *room = v[5];
+    return true;
+}
+
+// The players our game says it holds, in a hello and in our status: MaxPlayers (what our own worlds take), and in the
+// free play world, or knocking on it as an invader or a blade, what the game was started with room for (players.cpp;
+// 64 with FreePlay on), since that world takes only games with room for everyone it holds.
+int own_room() { return free_lobby(g_lobby) ? std::min(kMaxSessionPlayers, players::max_players()) : g_cfg.max_players; }
+
+// The free play world's rules, whatever its host's settings say. Each game's own choices stay (how it draws the
+// others, its covenant summons, cross-play, the test keys).
+Config free_config(const Config& own) {
+    Config c = own;
+    c.allow_invaders = true;
+    c.invasion_rewards = true;
+    c.darkmoon_protectors = 4;
+    c.invasion_cooldown_s = 0;
+    c.invader_level_gap = -1;                // no level limit
+    c.extra_invaders = kMaxSessionPlayers;   // as many invaders as fit
+    c.seal_boss_fogs = false;
+    static const int kScaling[6] = {100, 0, 50, 175, 0, 50};
+    std::copy(std::begin(kScaling), std::end(kScaling), c.scaling);
+    c.death_debuffs = true;
+    c.bloody_mary = true;
+    c.vicinity_scaling = true;
+    c.max_players = std::min(kMaxSessionPlayers, players::max_players());
+    c.net_rate = netrate::kMax;
+    c.share_items = true;
+    return c;
+}
+
+// Every game sends its player to every other, so the traffic grows with the square of the players: the free play
+// world's rate steps down as it fills.
+int free_net_rate(int players) { return players <= 8 ? 60 : players <= 16 ? 30 : players <= 32 ? 20 : 15; }
+
+void free_search(bool quiet) {
+    g_role = Role::Guest;
+    g_invade = false;
+    g_protect = false;
+    g_free.search = true;
+    g_free.quiet = quiet;
+    g_free.open_now = false;
+    if (!quiet) say(kMsgFreeSearch);
+    LOG_INFO("[coop] Free play: searching for the free play world%s", g_free.member ? " (between worlds)" : "");
+    guest_search();
+}
+
+// Opens the free play world: our own world, on free play's rules, from here on with nothing saved.
+void free_open(const char* why) {
+    if (g_role != Role::None || !game::in_game() || !game::own_world()) return;
+    if (test_free_realm_missing()) {
+        // A test machine would open the players' free play world, and then turn every one of them away at its door
+        // (test_knock_refused): their searches would keep finding it instead of opening their own.
+        say(L"A test machine: free play needs a FreePlayRealm of its own in the INI");
+        g_free.open_now = false;
+        g_free.offer_until = 0;
+        items::set_free_confirm(false);
+        return;
+    }
+    if (!freeplay::arm("we open the free play world")) {
+        say(kMsgFreeNoVault);
+        return;
+    }
+    const bool heir = g_free.member;
+    g_free.member = true;
+    g_free.world = true;
+    g_free.search = false;
+    g_free.open_now = false;
+    g_free.offer_until = 0;
+    g_free.retry_until = 0;
+    items::set_free_confirm(false);
+    if (!g_free.own_kept) {
+        g_free.own = g_cfg;
+        g_free.own_kept = true;
+    }
+    configure(free_config(g_free.own));
+    world::set_host_scaling(g_cfg.scaling);
+    g_host_scaling = true;
+    itemshare::set_enabled(true);
+    LOG_INFO("[coop] Free play: opening the free play world (%s): %d players, invaders always, no cooldown, no level "
+             "limit, the default scaling; our own settings are put away until it closes", why, g_cfg.max_players);
+    g_role = Role::Host;
+    g_open_quiet = true;
+    g_free.heir = heir;
+    host_open_lobby();
+}
+
+// A search for the free play world found none (`full`: only full ones).
+void free_none(bool full) {
+    if (g_free.member) {
+        // Between worlds: our turn to open the next one, or another look in a few seconds.
+        const bool turn = g_free.create_at > 0 && now() >= g_free.create_at;
+        LOG_INFO("[coop] Free play: no free play world found%s; %s", full ? " with room" : "",
+                 turn ? "it is our turn to open one" : "our turn to open one has not come");
+        finish(L"");
+        g_free.open_now = turn;
+        return;
+    }
+    LOG_INFO("[coop] Free play: no free play world is open%s: the player may open one (for %.0f s)",
+             full ? " with room" : "", kFreeOffer);
+    g_free.retry_until = 0;  // (before finish: nothing to try again, the offer stands instead)
+    finish(full ? kMsgFreeFull : kMsgFreeNone);
+    g_free.offer_until = now() + kFreeOffer;
+    items::set_free_confirm(true);
+}
+
+// What a session's end means for free play, read before finish() clears the session.
+struct FreeEnd {
+    bool search = false;    // a search for the free play world was running
+    bool world = false;     // the session was the free play world's
+    bool host = false;      // and we hosted it
+    bool quiet = false;     // the end's line is not shown (a search between worlds, a retry)
+    bool versions = false;  // only worlds of another version were found
+    int rank = 0;           // the world's co-op players with a lower Steam id than ours (the host not counted)
+};
+
+// The free play world's co-op players with a lower Steam id than ours, its host not counted: they open the next world
+// before us. Taken while they are still heard: after the trip home (a load) every one of them has been silent for
+// longer than any limit here.
+int free_rank() {
+    int rank = 0;
+    const uint64_t me = steam::self();
+    for (const auto& p : g_peers) {
+        if (p.id == g_host || p.id == me || p.invader || p.protector || now() - p.last_seen > 15.0) continue;
+        if (p.id < me) ++rank;
+    }
+    return rank;
+}
+
+FreeEnd free_ending() {
+    FreeEnd e;
+    e.search = g_free.search;
+    e.world = g_free.world;
+    e.host = g_free.world && g_role == Role::Host;
+    e.quiet = g_free.search && g_free.quiet;
+    e.versions = g_free.search && (g_mismatch.active || g_refusals.older + g_refusals.newer > 0);
+    if (g_free.world && g_role == Role::Guest) e.rank = g_free.rank_seen >= 0 ? g_free.rank_seen : free_rank();
+    g_free.rank_seen = -1;
+    return e;
+}
+
+// The end of finish(): the session is over. The player's own settings come back; a player in free play is between
+// worlds from here on (or on the way to the title screen), and a first join that did not get in is tried again.
+void free_after_finish(const FreeEnd& e) {
+    g_free.search = false;
+    g_free.quiet = false;
+    g_free.world = false;
+    g_free.duel = false;
+    ++g_free.merge_gen;
+    if (g_free.own_kept) {
+        g_free.own_kept = false;
+        configure(g_free.own);
+        itemshare::set_enabled(g_free.own.share_items);
+        LOG_INFO("[coop] Free play: our own settings are in use again");
+    }
+    if (!g_free.member) {
+        if (e.search && g_free.offer_until <= now() && now() < g_free.retry_until && !e.versions) {
+            g_free.next_try = now() + kFreeRetryEvery;
+            LOG_INFO("[coop] Free play: the free play world could not take us now; trying again in %.0f s (for %.0f s "
+                     "more)", kFreeRetryEvery, g_free.retry_until - now());
+        } else {
+            g_free.retry_until = 0;
+        }
+        return;
+    }
+    if (g_free.exit) {
+        g_free.left_at = now();
+        return;
+    }
+    if (e.world) {
+        // The world closed under us, or we were sent home from it: between worlds.
+        const bool yielded = g_free.yielding;
+        g_free.yielding = false;
+        g_free.rank = std::min(e.rank, kFreeTurnsMost);
+        g_free.create_at = yielded ? now() + kFreeYieldWait : 0;
+        LOG_INFO("[coop] Free play: between worlds (%s): still in free play, nothing is saved; we look for the next "
+                 "world, and open one when none is found by our turn (%d before us)",
+                 yielded ? "we closed our world for an older one" : e.host ? "our world closed" : "the world closed "
+                 "or sent us home", g_free.rank);
+        if (!yielded) say(kMsgFreeBetween);
+    }
+    g_free.next_try = now() + kFreeRejoinAfter;
+}
+
+// Our duel switch (the Ominous Tome in the free play world): two co-op players who both switched it on can harm and
+// lock on to each other (rules.cpp wanted_team; kCapDuel tells the others' games).
+void free_duel_toggle() {
+    g_free.duel = !g_free.duel;
+    rules::state().duel = g_free.duel;
+    LOG_INFO("[coop] Free play: we are %s", g_free.duel ? "open to duels" : "no longer open to duels");
+    say(g_free.duel ? kMsgFreeDuelOn : kMsgFreeDuelOff);
+    g_last_info = 0;  // tell the others now
+}
+
+// Free play's Homeward Bone, Homeward miracle and Darksign: the user's own trip to their own last bonfire, at the
+// item's own cost. Nobody else is moved, and no invader is sent home.
+bool free_homeward(HomewardKind kind) {
+    if (!game::in_game() || game::loading() || world::local_dead()) return false;
+    const int bonfire = game::last_bonfire();
+    if (bonfire < 0) return false;
+    if (kind == kHomeDarksign) {
+        LOG_INFO("[coop] Free play: our Darksign: %d souls and %d humanity lost; to our bonfire %d", game::souls(),
+                 game::humanity(), bonfire);
+        game::set_souls(0);
+        game::set_humanity(0);
+    } else if (kind == kHomeBone) {
+        const int taken = items::take(kHomewardBone, 1);
+        LOG_INFO("[coop] Free play: our Homeward Bone (%d taken, %d left): to our bonfire %d", taken,
+                 items::count(kHomewardBone), bonfire);
+    } else {
+        LOG_INFO("[coop] Free play: our Homeward miracle: to our bonfire %d", bonfire);
+    }
+    if (g_role == Role::Guest) rules::arm_trip_reload();
+    world::warp_now(game::bonfire_map(bonfire), -1);
+    return true;
+}
+
+// The title screen: free play is over. Whatever session we were in ends (the free play world's host too: the world
+// is its guests' to carry on), and the vault is put away: the save the game loads next is the real one.
+void free_at_title() {
+    if (!g_free.member && !freeplay::armed()) {
+        g_free.offer_until = 0;
+        g_free.retry_until = 0;
+        items::set_free_confirm(false);
+        return;
+    }
+    LOG_INFO("[coop] Free play: the title screen: free play ends here (%s)",
+             g_role == Role::Host ? "we hosted the free play world: it is its guests' now"
+             : g_role == Role::Guest ? "we were in the free play world" : "we were between worlds");
+    if (g_role != Role::None) {
+        g_free.exit = true;  // not between worlds after this
+        Simple bye{};
+        fill_header(&bye, kBye);
+        broadcast(bye);
+        rules::state().leaving = true;
+        if (game::session_state() != 0) game::leave_session();
+        finish(L"");
+    }
+    items::set_free_confirm(false);
+    g_free = Free{};
+    rules::state().duel = false;
+    // The vault a moment later (free_tick): a write the game's way out of the world still has to open goes to the
+    // scratch file like the ones before it. A character loaded in that moment is read from the real file as always.
+    g_free_disarm_at = now() + kFreeDisarmAfter;
+}
+
+// The Abyssal Eye Orb was used in free play: once the session has ended and we stand at home, the game is asked for
+// its return to the title screen, where free play ends (free_at_title). Should it not come, the player is told to
+// choose Quit Game, which does the same; nothing is saved meanwhile either way.
+void free_exit_tick() {
+    if (g_role != Role::None) return;  // the session is still ending (the trip home, the world's closing)
+    if (!game::in_game() || game::loading() || !game::player() || world::local_dead()) return;
+    const double t = now();
+    if (g_free.title_at == 0) {
+        if (t - g_free.left_at < 2.0 || (game::session_state() != 0 && t - g_free.left_at < 15.0)) return;
+        if (freeplay::request_title()) {
+            g_free.title_at = t;
+            LOG_INFO("[coop] Free play: the game is asked for its return to the title screen");
+        }
+        return;
+    }
+    if (t - g_free.title_at > kFreeTitleWait && t - g_free.told_at > 30.0) {
+        g_free.told_at = t;
+        LOG_INFO("[coop] Free play: the title screen has not come %.0f s after it was asked for (return state %s): "
+                 "the player is told to choose Quit Game", t - g_free.title_at,
+                 freeplay::title_asked() ? "still set" : "cleared");
+        say(kMsgFreeQuit);
+        if (!freeplay::title_asked()) freeplay::request_title();
+    }
+}
+
+// Host of the free play world: now and then, a look for an older free play world. One with room for everyone here
+// takes us all: our world closes, and our guests and we find the older one as players between worlds do.
+void free_merge_tick() {
+    if (g_step != Step::Hosting || !g_lobby || !g_free.world || g_free.born == 0) return;
+    const double t = now();
+    if (t < g_free.merge_next || t - g_free.opened_at < kFreeMergeAge) return;
+    g_free.merge_next = t + kFreeMergeEvery;
+    if (world::boss_fight() || rules::state().teammate_boss_fight || !g_pending.empty()) return;
+    const int gen = ++g_free.merge_gen;
+    std::vector<std::pair<std::string, std::string>> filters;
+    filters.push_back({kLobbyKeyFree, "1"});
+    filters.push_back({"ptdesc_key", free_key()});
+    steam::find_lobbies(filters, 50, [gen](std::vector<uint64_t> found) {
+        if (gen != g_free.merge_gen || g_role != Role::Host || g_step != Step::Hosting || !g_free.world || !g_lobby) {
+            return;
+        }
+        if (world::boss_fight() || rules::state().teammate_boss_fight) return;
+        const uint64_t me = steam::self();
+        int here = 1;
+        session_room(g_cfg.max_players, 0, &here);
+        for (uint64_t l : found) {
+            const uint64_t host = lobby_host(l);
+            if (l == g_lobby || host == me || host == 0 || !same_version(lobby_version(l))) continue;
+            if (!free_older(lobby_born(l), host, g_free.born, me)) continue;
+            int there = 0, room = 0;
+            if (!lobby_fill(l, &there, &room) || there + here > room) continue;
+            if (g_free.merge_seen != l) {
+                // Once more in kFreeMergeEvery: a lobby its host has just left lingers in the lists for a moment, and
+                // closing our world for one that is gone would scatter everyone here for nothing.
+                g_free.merge_seen = l;
+                LOG_INFO("[coop] Free play: an older free play world with room for all of us is listed (%s); if it "
+                         "is still there at the next look, we move", describe_world(l).c_str());
+                return;
+            }
+            LOG_INFO("[coop] Free play: an older free play world has room for all of us (%s: %d of %d players, born "
+                     "%u; ours %d, born %u): our world closes and everyone moves there",
+                     describe_world(l).c_str(), there, room, lobby_born(l), here, g_free.born);
+            say(kMsgFreeMerge);
+            g_free.yielding = true;
+            leave();
+            return;
+        }
+        g_free.merge_seen = 0;
+    });
+}
+
+// Every tick: the vault's lines, the offer's end, the way to the title screen, and the searches of a player between
+// worlds or of a first join that found the world busy.
+void free_tick() {
+    freeplay::tick();
+    const double t = now();
+    if (g_free_disarm_at > 0 && t >= g_free_disarm_at) {
+        g_free_disarm_at = 0;
+        if (!g_free.member) freeplay::disarm("the title screen");
+    }
+    if (g_free.offer_until > 0 && t > g_free.offer_until) {
+        g_free.offer_until = 0;
+        items::set_free_confirm(false);
+    }
+    if (g_free.member && !title_watched()) {
+        // Without the title movie's hook: no character for 90 s is the title screen (as for a guest, title_tick).
+        if (game::player()) {
+            g_free.no_player_since = 0;
+        } else if (g_free.no_player_since == 0) {
+            g_free.no_player_since = t;
+        } else if (t - g_free.no_player_since > 90.0) {
+            free_at_title();
+            return;
+        }
+    }
+    if (g_free.exit) {
+        free_exit_tick();
+        return;
+    }
+    const bool standing = game::in_game() && !game::loading() && game::player() != 0 && !world::local_dead();
+    if (g_free.member) {
+        if (standing && t - g_free.reminded > kFreeRemindEvery) {
+            g_free.reminded = t;
+            say(kMsgFreeRemind);
+        }
+        if (g_role == Role::Host) free_merge_tick();
+        if (g_role != Role::None || !standing || !game::own_world() || game::session_state() != 0) return;
+        if (g_free.create_at == 0) g_free.create_at = t + kFreeTurn * g_free.rank;  // our turn, from our arrival home
+        if (g_free.open_now) {
+            free_open("no free play world was found, and it is our turn");
+            return;
+        }
+        if (t < g_free.next_try) return;
+        g_free.next_try = t + kFreeRejoinEvery;
+        free_search(true);
+        return;
+    }
+    if (g_free.retry_until > 0) {
+        if (t > g_free.retry_until || !free_on()) {
+            g_free.retry_until = 0;
+            return;
+        }
+        if (g_role != Role::None || !standing || !game::own_world() || g_free.next_try == 0 || t < g_free.next_try) {
+            return;
+        }
+        g_free.next_try = 0;  // one try for each failure (free_after_finish sets the next)
+        free_search(true);
+    }
+}
+
 void finish(const std::wstring& why) {
+    const FreeEnd free_end = free_ending();
     note_invasion_over();
     test_forget(0);
-    if (!why.empty()) say(why);
+    if (!why.empty() && !free_end.quiet) say(why);
     knell::left_session("the session ended");
     // A host closing its world over an invader: that invasion is over too (InvasionCooldown).
     const std::vector<uint64_t> invaders = g_invaders_in;
@@ -2667,6 +3189,7 @@ void finish(const std::wstring& why) {
     reset_rules();
     set_step(Step::Idle);
     g_settle_until = now() + 20.0;
+    free_after_finish(free_end);
 }
 
 PlayerEvent player_event(MsgType type, uint64_t who, bool invader, const std::string& name) {
@@ -2698,7 +3221,8 @@ void host_open_lobby() {
         steam::set_lobby_data(lobby, "ptdesc_ver", kLegacyProtocol);
         steam::set_lobby_data(lobby, "ptdesc_proto", std::to_string(g_protocol).c_str());
         steam::set_lobby_data(lobby, "ptdesc_mod", g_version.c_str());
-        steam::set_lobby_data(lobby, "ptdesc_key", g_key.c_str());
+        // Free play's world carries free play's key, which no password has (3.1.0).
+        steam::set_lobby_data(lobby, "ptdesc_key", g_free.world ? free_key().c_str() : g_key.c_str());
         steam::set_lobby_data(lobby, "ptdesc_name", steam::persona(steam::self()).c_str());
         // 2.8.0: the host's Steam id (Steam tells a lobby's owner only to its members): the cursed find the Gravelord
         // Servant's world by it.
@@ -2706,7 +3230,18 @@ void host_open_lobby() {
         steam::set_lobby_data(lobby, "ptdesc_invade", invaders_allowed() ? "1" : "0");
         g_invade_open = invaders_allowed();
         steam::set_lobby_data(lobby, "ptdesc_taunt", "0");  // stays 0: see kFingersWeight
-        steam::set_lobby_data(lobby, "ptdesc_fingers", "0");
+        steam::set_lobby_data(lobby, "ptdesc_fingers", g_free.world ? "1" : "0");
+        if (g_free.world) {
+            // 3.1.0: the free play world says so, and when it was born (the older of two is the one that stays).
+            uint32_t born = steam::server_time();
+            if (born == 0) born = static_cast<uint32_t>(std::time(nullptr));
+            g_free.born = born;
+            g_free.opened_at = now();
+            g_free.merge_next = 0;
+            steam::set_lobby_data(lobby, kLobbyKeyFree, "1");
+            steam::set_lobby_data(lobby, kLobbyKeyBorn, std::to_string(born).c_str());
+            g_invade_open_at = 0;  // no cooldown from a session before it
+        }
         steam::set_lobby_data(lobby, "ptdesc_boss", "0");
         steam::set_lobby_data(lobby, "ptdesc_items", g_cfg.share_items ? "1" : "0");
         steam::set_lobby_joinable(lobby, true);
@@ -2723,7 +3258,17 @@ void host_open_lobby() {
         st.host = true;
         set_step(Step::Hosting);
         LOG_INFO("[coop] Hosting a co-op session (lobby %016llx)", static_cast<unsigned long long>(lobby));
-        if (!g_open_quiet) say(kMsgWorldOpen);
+        if (g_free.world) {
+            // The Dried Fingers are always in effect there: invaders find this world first.
+            st.taunt = true;
+            LOG_INFO("[coop] Free play: the free play world is open (born %u, key %s)", g_free.born,
+                     free_key().c_str());
+            say(g_free.heir ? kMsgFreeHeir : kMsgFreeOpened);
+            g_free.heir = false;
+            g_free.reminded = now();
+        } else if (!g_open_quiet) {
+            say(kMsgWorldOpen);
+        }
         g_open_quiet = false;
     });
 }
@@ -3173,6 +3718,13 @@ void host_answer(const Pending& p) {
     const int held = held_places(p.from);
     const bool holder = p.invade && holds_place(p.from);
     if (in_session + held >= room) w.status = kFull;
+    // The free play world (3.1.0) takes only games with room for everyone it holds: one with less would lower the room
+    // for all (session_room) for as long as it stayed. Those are games without FreePlay, or older ones.
+    if (g_free.world && w.status == kOk && p.max_players < g_cfg.max_players) {
+        w.status = kFull;
+        LOG_INFO("[coop] Free play: %s knocked with room for %d players, and the free play world holds %d: turned "
+                 "away as full", steam::persona(p.from).c_str(), p.max_players, g_cfg.max_players);
+    }
     // The invader limit (1.6.0): our co-op players plus ExtraInvaders.
     const int limit = invader_cap();
     const int invaders = invaders_here(p.from);
@@ -4215,6 +4767,16 @@ void host_tick() {
         s.world_rules = static_cast<uint8_t>(st.world_rules);
         s.infection = st.infection ? 1 : 0;
         s.taunt = st.taunt ? 1 : 0;
+        if (g_free.world) {
+            int here = 1;
+            session_room(g_cfg.max_players, 0, &here);
+            const int rate = free_net_rate(here);
+            if (rate != g_cfg.net_rate) {
+                LOG_INFO("[coop] Free play: %d players: %d updates a second from here on (it was %d)", here, rate,
+                         g_cfg.net_rate);
+                g_cfg.net_rate = rate;
+            }
+        }
         more.net_rate = static_cast<uint8_t>(g_cfg.net_rate);
         more2.seal_fogs = g_cfg.seal_boss_fogs ? 1 : 0;
         for (int i = 0; i < 6; ++i) {
@@ -4236,7 +4798,7 @@ void guest_send_hello() {
     more2.game = kGameRemastered;
     more2.xplay = crossplay::kXplay;
     HelloMore& more = more2.more;
-    more.max_players = static_cast<uint8_t>(g_cfg.max_players);
+    more.max_players = static_cast<uint8_t>(own_room());
     Hello& h = more.hello;
     fill_header(&h, kHello);
     h.protocol = g_protocol;
@@ -4376,11 +4938,6 @@ double since_invaded(uint64_t lobby) {
         if (r.lobby == lobby || (owner && r.host == owner)) return now() - r.ended;
     }
     return -1;
-}
-
-// A world's host by its lobby's "ptdesc_host" (2.8.0; 0 from an older host).
-uint64_t lobby_host(uint64_t lobby) {
-    return std::strtoull(steam::lobby_data(lobby, "ptdesc_host").c_str(), nullptr, 10);
 }
 
 // An invader's pick among the worlds found: at random, weighed by level matching (level_weight) and Dried Fingers
@@ -4660,6 +5217,10 @@ void issue_search() {
     } else if (g_protect) {
         // A world under invasion that takes a blade of the Darkmoon (2.8.0), whatever its password.
         filters.push_back({"ptdesc_blue", "1"});
+    } else if (g_free.search) {
+        // 3.1.0: the free play world, by its own key and mark.
+        filters.push_back({kLobbyKeyFree, "1"});
+        filters.push_back({"ptdesc_key", free_key()});
     } else {
         filters.push_back({"ptdesc_key", g_key});
     }
@@ -4694,6 +5255,27 @@ void issue_search() {
                                                   steam::lobby_data(l, "ptdesc_boss") != "1";
                                        }),
                         found.end());
+        }
+        if (g_free.search) {
+            // Free play (3.1.0): a full world is as good as none (the player may open another), and of the others
+            // the oldest is the one to join, so that everyone gathers in one.
+            int full = 0;
+            found.erase(std::remove_if(found.begin(), found.end(),
+                                       [&](uint64_t l) {
+                                           int n = 0, room = 0;
+                                           if (!lobby_fill(l, &n, &room) || n < room) return false;
+                                           note_world(l, "full");
+                                           ++full;
+                                           return true;
+                                       }),
+                        found.end());
+            std::stable_sort(found.begin(), found.end(), [](uint64_t a, uint64_t b) {
+                return free_older(lobby_born(a), lobby_host(a), lobby_born(b), lobby_host(b));
+            });
+            if (found.empty()) {
+                free_none(full > 0);
+                return;
+            }
         }
         if (found.empty()) {
             finish(g_protect ? (g_protect_quiet ? L"" : kMsgBladeNone) : kMsgNoOne);
@@ -4989,6 +5571,18 @@ void guest_on_welcome(const Welcome& w, uint32_t wait_s, uint8_t arrival) {
         finish(kMsgConnectTimeout);
         return;
     }
+    if (g_free.search) {
+        // 3.1.0: the free play world takes us. Nothing is saved from here on, whatever becomes of this join.
+        if (!freeplay::arm("the free play world welcomed us")) {
+            finish(kMsgFreeNoVault);
+            return;
+        }
+        g_free.member = true;
+        g_free.world = true;
+        g_free.retry_until = 0;
+        g_free.offer_until = 0;
+        items::set_free_confirm(false);
+    }
     auto& st = rules::state();
     st.active = true;
     st.guest = true;
@@ -5197,6 +5791,7 @@ bool holds(const std::vector<int32_t>& v, int32_t id) { return std::find(v.begin
 
 void guest_go_home(const std::wstring& why, const char* reason) {
     LOG_INFO("[coop] Going home (%s; session state %d, step %d)", reason, game::session_state(), game::join_step());
+    if (g_free.world && g_free.rank_seen < 0) g_free.rank_seen = free_rank();  // 3.1.0: our turn for the next world
     note_invasion_over();
     knell::left_session("the trip home started");
     g_blossoms_home = true;
@@ -5388,6 +5983,12 @@ bool test_info_held(uint64_t from) {
 
 void guest_arrived() {
     set_step(Step::InWorld);
+    if (free_world_now()) {
+        LOG_INFO("[coop] Free play: we are in the free play world (%s's; born %u)", steam::persona(g_host).c_str(),
+                 lobby_born(g_lobby));
+        g_free.reminded = now();
+        g_arrival_lines.push_back(kMsgFreeArrived);
+    }
     // Our respawn in the host's world: the host's bonfire (or our own rest there), in the game's last bonfire from here
     // on; until now it held our own world's (guest_on_welcome). Our saves here keep our own (hk_save_world).
     if (!g_invade && g_guest_bonfire >= 0) {
@@ -6064,8 +6665,8 @@ void send_info() {
     g_info_event = more2.event_anim;
     more3.bones = items::count(kHomewardBone);
     more4.disguised = me && !game::loading() && world::has_effect(me, kChameleonEffect) ? 1 : 0;
-    more4.max_players = static_cast<uint8_t>(g_cfg.max_players);
-    more4.caps = kCapInvaderFriendlyFire;
+    more4.max_players = static_cast<uint8_t>(own_room());
+    more4.caps = kCapInvaderFriendlyFire | (g_free.duel && free_world_now() ? kCapDuel : 0);
     more4.vow = static_cast<uint8_t>(covenant::vow());
     own_floor_id(&g_info_floor_map, &g_info_floor_index);
     more5.floor_map = g_info_floor_map;
@@ -10110,7 +10711,16 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             InfoMore4 more4{};
             p->disguised = as(&more4) && more4.disguised != 0;
             if (as(&more4) && more4.max_players >= 4) p->max_players = more4.max_players;
-            p->caps = as(&more4) ? more4.caps : 0;
+            {
+                const uint8_t caps = as(&more4) ? more4.caps : 0;
+                if (free_world_now() && p->caps_heard && !p->invader && ((caps ^ p->caps) & kCapDuel)) {
+                    LOG_INFO("[coop] Free play: %s is %s", p->name.c_str(),
+                             (caps & kCapDuel) ? "open to duels" : "no longer open to duels");
+                    say(fmt((caps & kCapDuel) ? kMsgFreeDuelTheirs : kMsgFreeDuelTheirsOff, shown_name(*p)));
+                }
+                p->caps = caps;
+                p->caps_heard = true;
+            }
             p->vow = as(&more4) ? more4.vow : 0;
             InfoMore6 more6{};
             p->look = as(&more6) ? more6.look : 0;
@@ -11609,6 +12219,7 @@ void update_remote_players() {
             rp.known = true;
             rp.invader = m.peer->invader;
             rp.friendly_fire = (m.peer->caps & kCapInvaderFriendlyFire) != 0;
+            rp.duel = free_world_now() && (m.peer->caps & kCapDuel) != 0;
             rp.host = m.peer->id == g_host && g_role == Role::Guest;
             rp.map = m.peer->map;
             rp.away = peer_away(*m.peer);
@@ -12181,6 +12792,40 @@ void set_callbacks() {
 // game's lobby (the online extras cross through Prepare to Co-op's own messages, D4).
 std::string game_tag() { return "dsr1"; }
 
+// ---- free play (3.1.0, docs/FREE-PLAY.md)
+bool free_member() { return g_free.member; }
+bool free_world() { return free_world_now(); }
+
+bool free_entry() {
+    if (!free_on()) return false;
+    if (g_free.exit) {
+        say(kMsgFreeLeave);
+        return true;
+    }
+    if (g_role != Role::None) {
+        LOG_INFO("[coop] Free play: the orb is ignored (already in a session)");
+        return true;
+    }
+    if (!game::in_game() || !game::own_world()) {
+        LOG_INFO("[coop] Free play: the orb is ignored (not in our own world)");
+        return true;
+    }
+    if (g_free.member) {
+        // Between worlds: another look now.
+        free_search(false);
+        return true;
+    }
+    if (refuse_while_forced()) return true;
+    if (now() < g_free.offer_until) {
+        free_open("the player opened it");
+        return true;
+    }
+    g_free.retry_until = now() + kFreeRetryFor;
+    g_free.next_try = 0;
+    free_search(false);
+    return true;
+}
+
 std::mutex g_reconfig_lock;
 Config g_reconfig;
 bool g_reconfig_pending = false;
@@ -12215,6 +12860,7 @@ void reconfigure_tick() {
             }
         }
         if (in_session()) return;  // the rest when the session ends
+        if (g_free.own_kept) return;  // (the free play world is being opened: its rules are in use, not ours)
         g_reconfig_pending = false;
     }
     configure(cfg);
@@ -12225,6 +12871,8 @@ void reconfigure_tick() {
 
 void configure(const Config& cfg) {
     g_cfg = cfg;
+    g_free_on = cfg.free_play;
+    g_free_realm = cfg.free_realm;
     g_bloody_on = cfg.bloody_mary;
     g_cfg.max_players = std::max(2, std::min(kMaxSessionPlayers, g_cfg.max_players));
     g_cfg.net_rate = std::max(netrate::kVanilla, std::min(netrate::kMax, g_cfg.net_rate));
@@ -12269,6 +12917,7 @@ void title_tick() {
     const unsigned entries = title_entries();
     const bool title = entries != seen;
     seen = entries;
+    if (title) free_at_title();  // 3.1.0: free play ends at the title screen, its host's too
     if (g_role != Role::Guest) {
         away_from = 0;
         return;
@@ -12307,6 +12956,7 @@ void tick() {
         for (const auto& l : lines) say(l);
     }
     reconfigure_tick();
+    free_tick();
     flash_tick();
     reward_tick();
     share_dead_lists();
@@ -12766,6 +13416,10 @@ void close_for_covenant(int what);  // below
 bool alone_at_home();               // below
 
 void protect() {
+    if (g_free.member) {
+        say(kMsgFreeNot);
+        return;
+    }
     if (refuse_while_forced()) return;
     if (test_search_held("The Blue Eye Orb")) {  // before our world closes for it
         say(kMsgTestNoHosts);
@@ -12867,6 +13521,8 @@ void covenant_probe(int what) {
 constexpr double kCovenantSummonEvery = 20.0;
 
 void covenant_summons_tick() {
+    // 3.1.0: no covenant summons out of free play (a summon would close the free play world or leave it).
+    if (g_free.member && !g_cov_go) return;
     // A summon that closes our open world: its search, once the world has closed.
     if (g_cov_go) {
         if (g_role == Role::Host) {
@@ -12994,6 +13650,11 @@ void invade_dragon() {
 }
 
 void invade() {
+    if (g_free.member) {
+        // 3.1.0: no invasion from free play, alone or with the world's players (the world is not ours to empty).
+        say(kMsgFreeNot);
+        return;
+    }
     g_dragon = g_dragon_asked;
     // A world that must stay open (2.8.0) may still invade: the search runs with the world open (group_invade), and
     // the time waits while we are away (penalties_tick).
@@ -13018,6 +13679,20 @@ void invade() {
 }
 
 void leave() {
+    if (g_free.member && !g_free.yielding && !g_free.exit) {
+        // 3.1.0: leaving free play is a return to the title screen, from the world or from between two worlds
+        // (free_exit_tick asks the game for it once the session below has ended).
+        g_free.exit = true;
+        g_free.left_at = now();
+        g_free.title_at = 0;
+        g_free.told_at = 0;
+        g_free.open_now = false;
+        LOG_INFO("[coop] Free play: leaving (%s): the session ends, then the title screen",
+                 g_role == Role::Host ? "we host the free play world: its guests carry it on"
+                 : g_role == Role::Guest ? "from the free play world" : "from between worlds");
+        say(kMsgFreeLeave);
+        if (g_role == Role::None) return;
+    }
     if (g_role == Role::None) {
         LOG_INFO("[coop] Leave request ignored (not in a session)");
         return;
@@ -13026,7 +13701,8 @@ void leave() {
         LOG_INFO("[coop] Leave request ignored (the session is already closing)");
         return;
     }
-    if (g_role == Role::Host && !g_leave_to_invade && refuse_while_forced()) return;
+    // (The free play world goes on without its host, so nothing holds its host there.)
+    if (g_role == Role::Host && !g_leave_to_invade && !g_free.world && refuse_while_forced()) return;
     Simple bye{};
     fill_header(&bye, kBye);
     broadcast(bye);
@@ -13059,7 +13735,7 @@ void leave() {
 }
 
 void close_world() {
-    if (g_role != Role::Host || refuse_while_forced()) return;
+    if (g_role != Role::Host || g_free.world || refuse_while_forced()) return;
     LOG_INFO("[coop] The host closes the world (%zu other player(s))", g_peers.size());
     say(kMsgWorldClosed);
     leave();
@@ -13090,6 +13766,11 @@ bool guests_know_free_for_all() {
 // The Ominous Tome: no rules, allies hostile (friendly fire without lock-on), the host against the guests, free for
 // all (1.4.0: friendly fire with lock-on on everyone), and round again.
 void cycle_rules() {
+    if (free_world_now()) {
+        // 3.1.0: in the free play world the tome is each co-op player's own duel switch; the world's rules are fixed.
+        if (hosting() || (g_role == Role::Guest && g_step == Step::InWorld)) free_duel_toggle();
+        return;
+    }
     if (!hosting()) return;
     auto& st = rules::state();
     st.world_rules = (st.world_rules + 1) % 4;
@@ -13166,6 +13847,13 @@ void test_eye_hosts(const char* hosts) {
 }
 
 bool test_eye_named() { return !g_test_eye_hosts.empty(); }
+
+bool test_free_realm_missing() {
+    if (!g_test_eye_guard || !g_free_realm.empty()) return false;
+    LOG_INFO("[diag] Free play: a test machine opens no free play world without a FreePlayRealm in its INI (the "
+             "players' own would be found by their searches and turn them away)");
+    return true;
+}
 
 bool test_search_held(const char* what) {
     if (!g_test_eye_guard || test_eye_named() || !g_test_target.empty()) return false;
@@ -13551,7 +14239,7 @@ void test_invader(int n) {
 }
 
 void taunt() {
-    if (!hosting()) return;
+    if (!hosting() || g_free.world) return;  // (the free play world: always in effect)
     // Used again, the fingers stop the taunt (2.8.0, the user): invaders find the world as often as any other, and
     // InvasionCooldown holds again for the invasions that end from now on.
     if (rules::state().taunt) {
@@ -13577,7 +14265,7 @@ void taunt() {
 // The Cursed Pendant curses our own world, offline or hosting, and lifts the curse when used again. It cannot be
 // used in another player's world, nor while joining one (coop.cpp can_use).
 void curse_world() {
-    if (!game::own_world() || g_role == Role::Guest) return;
+    if (!game::own_world() || g_role == Role::Guest || g_free.member) return;
     g_own_curse = !g_own_curse;
     g_curse_owner = party::local_name();
     apply_curse();
@@ -13645,6 +14333,11 @@ bool homeward_open() {
 }
 
 bool homeward(HomewardKind kind) {
+    if (free_world_now()) {
+        // 3.1.0: in the free play world the bone, the miracle and the Darksign take only their user.
+        if (!hosting() && !(g_role == Role::Guest && g_step == Step::InWorld)) return false;
+        return free_homeward(kind);
+    }
     if (hosting()) return start_homeward(kind, 0);
     if (!homeward_open() || !g_host) return false;
     // One ask at a time: a use while the host's game still has ours is the same trip. Its answer (other than "waiting")
@@ -13785,7 +14478,10 @@ int knell_bloody_mary_answer() {
     return -1;
 }
 
-bool trip_slot_busy() { return now() - g_travel_started < kTravelGap || g_homeward_at > 0 || homeward_asked(); }
+bool trip_slot_busy() {
+    if (g_free.world) return false;  // 3.1.0: no party trips there
+    return now() - g_travel_started < kTravelGap || g_homeward_at > 0 || homeward_asked();
+}
 
 // A guest or an invader takes the host's rate once it stands in the host's world: during the join its game sends the
 // game's own six a second, as every older build did (the joins that fell through in the 2026-10-25 test were all at
@@ -14061,10 +14757,11 @@ bool reload_hold() {
     return false;
 }
 
-bool darksign_held() { return reload_hold(); }
+bool darksign_held() { return !g_free.world && reload_hold(); }
 
 int bone_hold() {
     if (g_role == Role::None || g_invade) return kHoldNone;
+    if (g_free.world) return kHoldNone;  // 3.1.0: every trip is the player's own there
     const auto& st = rules::state();
     if (st.invader_present) return kHoldInvader;
     if (reload_hold()) return kHoldReload;
@@ -14080,6 +14777,7 @@ int bone_hold() {
 
 int travel_hold() {
     if (g_role == Role::None || g_invade) return kHoldNone;
+    if (g_free.world) return kHoldNone;  // 3.1.0: every trip is the player's own there
     const auto& st = rules::state();
     if (world::boss_fight() || st.teammate_boss_fight) return kHoldBossFight;
     if (st.invader_present) return kHoldInvader;

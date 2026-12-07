@@ -29,6 +29,7 @@
 #include "players.h"
 #include "rules.h"
 #include "session.h"
+#include "freeplay.h"
 #include "spectate.h"
 #include "steam.h"
 #include "stress.h"
@@ -167,6 +168,27 @@ int can_use(int32_t id) {
     const bool host = session::hosting();
     const bool invader = session::invader();
     const bool invader_present = rules::state().invader_present;
+    // Free play (3.1.0, docs/FREE-PLAY.md): a player in free play, in the free play world or between two worlds.
+    // The Abyssal Eye Orb is the way out at any time (to the title screen; no wait for an invader, the world goes on
+    // without its host). The Ominous Tome is the player's own duel switch in the world. The world's rules are fixed:
+    // no Dried Fingers (always in effect), no Cursed Pendant, and no invasion or covenant duty from there. The orbs
+    // that find the next world, the Homeward Bone and the Darksign answer below as in any session; session.cpp
+    // makes each of them the player's own there.
+    if (session::free_member()) {
+        switch (id) {
+            case items::kLeave: return 1;
+            case items::kRules: return session::free_world() && in_session && area_allows(id) ? 1 : 0;
+            case items::kTaunt:
+            case items::kInfection:
+            case items::kInvade:
+                return 0;
+            case 102: case 111: case 113: case 114:  // the covenants' orbs, when they work through the mod
+                if (g_cfg.covenant_items) return 0;
+                break;
+            default:
+                break;
+        }
+    }
     switch (id) {
         case items::kInvade:  // 1.6.0: also while hosting, with no invader in the world (the party invades together)
             return (!in_session || session::group_invade_open()) && area_allows(id) ? 1 : 0;
@@ -279,8 +301,13 @@ bool use_item(int32_t id) {
         return true;
     }
     switch (id) {
-        case items::kHost: session::host(); return true;
-        case items::kJoin: session::join(); return true;
+        // 3.1.0: with no Password and FreePlay on, both orbs are free play's (session::free_entry).
+        case items::kHost:
+            if (!session::free_entry()) session::host();
+            return true;
+        case items::kJoin:
+            if (!session::free_entry()) session::join();
+            return true;
         case items::kInvade: session::invade(); return true;
         case items::kLeave: session::leave(); return true;
         case items::kRules: session::cycle_rules(); return true;
@@ -449,8 +476,12 @@ void hotkeys() {
             LOG_INFO("[coop] Ctrl+F%d (%s)%s", i + 1, kNames[i], focus ? "" : " ignored: the game window is not in front");
             if (focus) {
                 switch (i) {
-                    case 0: coop::session::host(); break;
-                    case 1: coop::session::join(); break;
+                    case 0:
+                        if (!coop::session::free_entry()) coop::session::host();
+                        break;
+                    case 1:
+                        if (!coop::session::free_entry()) coop::session::join();
+                        break;
                     case 2: coop::session::leave(); break;
                     case 3: coop::session::invade(); break;
                 }
@@ -703,7 +734,10 @@ void coop_install_early(const CoopConfig& config) {
     patch_save_extension(g_cfg.save_extension);
     coop::crterror::install();
     // Before the game makes its session and character managers.
-    coop::players::install_early(g_cfg.max_players);
+    // 3.1.0: with FreePlay on the game makes room for as many players as the free play world holds, whatever
+    // MaxPlayers says: every game in that world needs it, and the room is fixed here, before the game makes its
+    // managers. MaxPlayers still limits the player's own worlds (session.cpp, g_cfg.max_players).
+    coop::players::install_early(g_cfg.free_play ? coop::players::kMaxPlayers : g_cfg.max_players);
     g_steam_hooked = coop::steam::install_early(static_cast<uint32_t>(g_cfg.app_id), &tick, coop::session::game_tag(),
                                                 g_cfg.game_net_log);
 }
@@ -761,6 +795,17 @@ std::string coop_install(const CoopConfig& config) {
     if (!coop::session::install_invader_bars()) LOG_ERROR("[coop] Invaders still see no health bars");
     if (!coop::session::install_save_world()) {
         LOG_ERROR("[coop] A save in the host's world still takes the host's bonfire as our own last one");
+    }
+    // 3.1.0: free play's save vault (the game's file calls for its save file; freeplay.cpp). Without it there is no
+    // free play, and the orbs work as with FreePlay off.
+    if (g_cfg.free_play) {
+        const bool vault = coop::freeplay::install();
+        LOG_INFO("[coop] Free play (FreePlay): %s", !vault ? "NOT AVAILABLE here (the save file cannot be protected)"
+                 : g_cfg.password[0] ? "on; a Password is set, so the orbs host and join by it (free play needs none)"
+                 : "on; no Password is set, so the Blessed Eye Orb and the Crystal Eye Orb look for the free play "
+                   "world, and nothing done there is saved");
+    } else {
+        LOG_INFO("[coop] Free play (FreePlay): off");
     }
     coop::spectate::install();
     coop::visible::install();
@@ -834,6 +879,8 @@ std::string coop_install(const CoopConfig& config) {
     cfg.net_rate = g_cfg.net_rate;
     cfg.share_items = g_cfg.share_items;
     cfg.cross_play = g_cfg.cross_play;
+    cfg.free_play = g_cfg.free_play;
+    cfg.free_realm = g_cfg.free_realm;
     // MaxPlayers is the session's limit (2 .. 8); the game's structures hold at least four, and more only when the
     // patches went in (players::max_players()), so a session never admits more than they hold.
     cfg.max_players = std::min(std::max(2, std::min(coop::players::kMaxPlayers, g_cfg.max_players)),

@@ -255,6 +255,7 @@ const wchar_t* item_text(uint32_t id, text::Fmg kind) {
 
 const wchar_t* dialog_text(uint32_t id) {
     if (const wchar_t* t = knell::text(id)) return t;
+    if (id == kFreeDialog) return L"Open the free play world?\nNothing done there is saved.";
     return (id == kParchmentDialog && g_dialog_fn) ? g_dialog_fn() : nullptr;
 }
 
@@ -1011,5 +1012,17 @@ int test_can_use(int32_t goods_id) {
     return hk_can_use(goods_id, me, p3, static_cast<int>(type), weapon, flag) ? 1 : 0;
 }
 void set_dialog_text(const wchar_t* (*fn)()) { g_dialog_fn = fn; }
+
+void set_free_confirm(bool on) {
+    static bool is_on = false;
+    if (on == is_on) return;
+    is_on = on;
+    if (!g_rows_ready) build_rows();
+    for (int32_t id : {static_cast<int32_t>(kHost), static_cast<int32_t>(kJoin)}) {
+        uint8_t* r = g_rows[id - kFirst];
+        r[0x3F] = on ? 1 : 0;  // opmeMenuType: yes/no dialog first
+        put32(r, 0x24, on ? static_cast<int32_t>(kFreeDialog) : 0);
+    }
+}
 
 }  // namespace coop::items

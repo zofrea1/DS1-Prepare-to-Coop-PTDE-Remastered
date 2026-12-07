@@ -306,6 +306,10 @@ struct InfoMore4 {
 // one of them older, one game would take the other invader for an enemy and the other for an ally (2.7.1: a backstab
 // began but did no damage).
 constexpr uint8_t kCapInvaderFriendlyFire = 0x01;
+// 3.1.0, free play (docs/FREE-PLAY.md): the sender is open to duels. In the free play world two co-op players who
+// both say so can harm and lock on to each other (rules.cpp wanted_team); nobody else can harm a co-op player there
+// but an invader. An older game never sets it, and takes no notice of it.
+constexpr uint8_t kCapDuel = 0x02;
 // 1.5.0, behind InfoMore4 the same way: the floor collision the sender's game has them on, as its map and its place
 // among that map's collisions (rules::floor_id; the same in every game, which loads the same map file). A game that
 // spectates them across a map boundary has no floor of its own for their character there (its physics never touched
@@ -655,6 +659,14 @@ constexpr const char* kLobbyKeyLinks = "ptdesc_links";
 // "ptdesc_proto" and "ptdesc_mod", never "ptdesc" nor "ptdesc_key": the link searches and the usage census find it,
 // no search for a world to join or invade does.
 constexpr const char* kLobbyKeyExtras = "ptdesc_extras";
+// 3.1.0, free play (docs/FREE-PLAY.md): "1" on the free play world's lobby, a world lobby like any other ("ptdesc" 1,
+// so invaders and blades of the Darkmoon find it as they find every world) whose "ptdesc_key" is free play's own and
+// no password's (kFreePlayDomain: another hash domain than a password's "ptde-seamless-coop/"), so no join by
+// password, of any version, comes to it. kLobbyKeyBorn: when the world was opened, in Steam's clock (seconds): a
+// search joins the oldest free play world with room, and the host of a younger one closes it for the older.
+constexpr const char* kLobbyKeyFree = "ptdesc_free";
+constexpr const char* kLobbyKeyBorn = "ptdesc_born";
+constexpr const char* kFreePlayDomain = "prepare-to-coop/free-play/1";
 
 // Message types, after kLizardsBack (62). D49: cross assumed 63 for GameFrame.
 constexpr uint8_t kGameFrame = 63;  // GameFrameMsg: one frame of the game's own session, on our channel (D1)

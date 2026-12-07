@@ -3113,6 +3113,7 @@ int warp_index_of_flag(int id) {
 // the travel down.
 bool travel_closed(int id) {
     if (!seamless_rules()) return false;
+    if (session::free_world()) return false;  // 3.1.0: every player travels on their own there
     if (session::travel_hold() != session::kHoldNone) return true;
     return g_state.guest && id == kFlagLordvessel && g_host_world_known && !g_host_lordvessel;
 }
@@ -3134,6 +3135,17 @@ bool g_remote_call = false;
 
 void __stdcall hk_bonfire_warp(int bonfire) {
     if (!g_remote_call && seamless_rules()) {
+        if (session::free_world()) {
+            // 3.1.0: in the free play world a bonfire warp takes only the player who chose it. Nobody is asked and
+            // nobody follows, and no invader in the world holds it up. A guest's goes as a followed warp does.
+            LOG_INFO("[coop] Free play: our own warp to bonfire %d", bonfire);
+            if (g_state.host) {
+                g_bonfire_warp_orig(bonfire);
+                return;
+            }
+            remote_bonfire_warp(bonfire);
+            return;
+        }
         if (const int hold = session::travel_hold()) {
             LOG_INFO("[coop] Bonfire warp to %d: travel waits (%d)", bonfire, hold);
             text::show(session::travel_hold_text(hold));
@@ -3226,6 +3238,9 @@ int wanted_team(uint32_t chr) {
         // game does the same: see above).
         if (g_state.invader) return r.invader && r.friendly_fire ? kTeamInvader : -1;
         if (r.invader) return kTeamInvader;
+        // Free play (3.1.0): a duel is between two co-op players who both switched it on (kCapDuel). Each one's game
+        // then has the other on the team hostile to everyone, lock-on included, as free for all has every ally.
+        if (g_state.duel && r.duel) return kTeamEveryone;
         // Allies hostile, or free for all: everyone fights everyone.
         if (g_state.world_rules == 1 || g_state.world_rules == 3) return kTeamEveryone;
         if (g_state.world_rules == 2) {

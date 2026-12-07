@@ -76,6 +76,10 @@ CoopConfig coop_config_load(const wchar_t* dll_path) {
             c.net_smoothing = std::atoi(val.c_str());
         } else if (key == "maxplayers") {
             c.max_players = std::atoi(val.c_str());
+        } else if (key == "freeplay") {
+            c.free_play = settings_parse_bool(val);
+        } else if (key == "freeplayrealm") {
+            std::strncpy(c.free_realm, val.c_str(), sizeof(c.free_realm) - 1);
         } else if (key == "dynamicsmoothing") {
             c.dynamic_smoothing = settings_parse_bool(val);
         } else if (key == "vicinityscaling") {

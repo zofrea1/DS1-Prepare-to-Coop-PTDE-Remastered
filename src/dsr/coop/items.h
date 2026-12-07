@@ -33,6 +33,8 @@ enum Id : int32_t {
 
 // The Parchment's yes/no dialog (event text FMG id), kept in its row; the item is no longer usable.
 constexpr uint32_t kParchmentDialog = 93129700;
+// The orbs' yes/no dialog while the offer to open the free play world stands (set_free_confirm).
+constexpr uint32_t kFreeDialog = 93129701;
 
 bool install();
 
@@ -101,5 +103,8 @@ bool test_use(int32_t goods_id);
 int test_can_use(int32_t goods_id);
 // Text of the Parchment dialog.
 void set_dialog_text(const wchar_t* (*fn)());
+// Free play (3.1.0): while on, the Blessed Eye Orb and the Crystal Eye Orb ask yes or no before their use
+// (kFreeDialog: "Open the free play world?"), as the Parchment of Deliverance did. Game thread.
+void set_free_confirm(bool on);
 
 }  // namespace coop::items

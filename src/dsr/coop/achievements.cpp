@@ -22,6 +22,7 @@
 // the helper unlocks it itself once Steam says _01.._40 are all unlocked. With the list ours, the game's own unlock
 // path runs unchanged.
 #include "achievements.h"
+#include "freeplay.h"
 
 #include "achievements_ipc.h"
 #include "hook.h"
@@ -118,6 +119,12 @@ bool hk_get(void* self, const char* name, bool* achieved) {
 
 bool hk_set(void* self, const char* name) {
     const int i = index_of(name);
+    if (i >= 1 && freeplay::armed()) {
+        // 3.1.0: nothing done in free play is kept, an achievement included. The game's own record of it is in the
+        // save, which free play does not write, so the deed counts again when it is done outside.
+        LOG_INFO("[coop] Achievements: the game unlocks %s in free play: not passed on", name);
+        return true;
+    }
     if (i >= 1) {
         const bool had = ((g_mask.load() >> i) & 1) != 0;
         LOG_INFO("[coop] Achievements: the game unlocks %s%s", name,
@@ -374,6 +381,7 @@ bool witnessed_award(int flag) { return find_witnessed(flag) != nullptr; }
 void witnessed(int flag, const char* from) {
     const Witnessed* w = find_witnessed(flag);
     if (!w) return;
+    if (freeplay::armed()) return;  // 3.1.0: nothing done in free play is kept
     // mov rcx,[rcx+8] ; test rcx,rcx ; jnz (PTDE: push -1 ; push 0x10528E4)
     static const uint8_t kStart[9] = {0x48, 0x8B, 0x49, 0x08, 0x48, 0x85, 0xC9, 0x0F, 0x85};
     uintptr_t holder = 0, man = 0;

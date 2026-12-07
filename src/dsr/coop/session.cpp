@@ -3155,6 +3155,57 @@ void free_exit_tick() {
     }
 }
 
+// With FreePlay on, a player who has just come into the game is told how many are in the free play world, or that
+// none is open, and how to get there: with the orb, or by clearing the password first (the user, 2026-12-07). Once
+// for each time the game is entered from the title screen, a few seconds after the character stands, while no session
+// runs. The count is the fullest free play world's of our version.
+constexpr const wchar_t* kMsgFreeHere = L"Free play: {} players are in the free play world. Use the Crystal Eye Orb to join";
+constexpr const wchar_t* kMsgFreeHereOne = L"Free play: 1 player is in the free play world. Use the Crystal Eye Orb to join";
+constexpr const wchar_t* kMsgFreeEmpty = L"Free play: no free play world is open. Use the Crystal Eye Orb to open one";
+constexpr const wchar_t* kMsgFreeHerePw =
+    L"Free play: {} players are in the free play world. Clear your password on the settings page to join";
+constexpr const wchar_t* kMsgFreeHereOnePw =
+    L"Free play: 1 player is in the free play world. Clear your password on the settings page to join";
+constexpr const wchar_t* kMsgFreeEmptyPw =
+    L"Free play: no free play world is open. Clear your password on the settings page to open one";
+
+void free_notice_tick() {
+    static unsigned told_for = ~0u;
+    static double standing_since = 0;
+    const unsigned entry = title_entries();
+    if (told_for == entry) return;
+    if (!g_free_on || !freeplay::available() || g_role != Role::None || g_step != Step::Idle || g_free.member ||
+        g_free.own_kept || !game::in_game() || game::loading() || !game::player() || !game::own_world()) {
+        standing_since = 0;
+        return;
+    }
+    if (standing_since == 0) standing_since = now();
+    if (now() - standing_since < 6.0) return;
+    told_for = entry;
+    std::vector<std::pair<std::string, std::string>> filters;
+    filters.push_back({kLobbyKeyFree, "1"});
+    filters.push_back({"ptdesc_key", free_key()});
+    steam::find_lobbies(filters, 50, [](std::vector<uint64_t> found) {
+        int most = 0;
+        for (uint64_t l : found) {
+            int there = 0, room = 0;
+            if (lobby_host(l) == 0 || !same_version(lobby_version(l)) || !lobby_fill(l, &there, &room)) continue;
+            most = std::max(most, there);
+        }
+        const bool pw = !g_cfg.password.empty();
+        LOG_INFO("[coop] Free play: %d player(s) in the free play world now (%zu world(s) found); our password is %s",
+                 most, found.size(), pw ? "set: it must be cleared to go there" : "empty: the orbs go there");
+        if (g_role != Role::None || g_free.member) return;
+        if (most <= 0) {
+            say(pw ? kMsgFreeEmptyPw : kMsgFreeEmpty);
+        } else if (most == 1) {
+            say(pw ? kMsgFreeHereOnePw : kMsgFreeHereOne);
+        } else {
+            say(fmt(pw ? kMsgFreeHerePw : kMsgFreeHere, std::to_wstring(most)));
+        }
+    });
+}
+
 // Host of the free play world: now and then, a look for an older free play world. One with room for everyone here
 // takes us all: our world closes, and our guests and we find the older one as players between worlds do.
 void free_merge_tick() {
@@ -13439,6 +13490,7 @@ void tick() {
     lift_driver_tick();
     loop_phase_tick();
     looks_tick();
+    free_notice_tick();
     peer_attributes_tick();
     vagrant_show_tick();
     bullet_aim_tick();

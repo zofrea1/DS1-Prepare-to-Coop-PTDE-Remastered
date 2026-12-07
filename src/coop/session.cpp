@@ -3226,6 +3226,14 @@ void free_tick() {
         g_free.offer_until = 0;
         items::set_free_confirm(false);
     }
+    // A Password set (or FreePlay turned off) on the settings page while the offer stands: the orbs are the player's
+    // own again at once, without the question (user report, 2026-12-07: the question stayed for the offer's minute).
+    if (g_free.offer_until > 0 && !g_free.member && !free_on()) {
+        g_free.offer_until = 0;
+        g_free.retry_until = 0;
+        items::set_free_confirm(false);
+        LOG_INFO("[coop] Free play: the offer to open the world is withdrawn (a Password is set, or FreePlay is off)");
+    }
     if (g_free.member && !title_watched()) {
         // Without the title movie's hook: no character for 90 s is the title screen (as for a guest, title_tick).
         if (game::player()) {

@@ -322,6 +322,7 @@ constexpr const wchar_t* kMsgGroupNoneWhy = L"No world can take your group right
 constexpr const wchar_t* kMsgGroupNoneSolo = L"No world can take an invader right now";
 constexpr const wchar_t* kMsgGroupNoneSoloWhy = L"No world can take an invader right now: {}";
 constexpr const wchar_t* kMsgGroupCalledOff = L"The search for a world to invade is called off";
+constexpr const wchar_t* kMsgGroupSteam = L"The connection to Steam dropped: the search is called off. Use the orb again";
 constexpr const wchar_t* kMsgGroupNotNow = L"You cannot invade from your world right now";
 constexpr const wchar_t* kMsgGroupInvader = L"Not while an invader is in your world";
 constexpr const wchar_t* kMsgGroupBoss = L"Not during a boss fight";
@@ -4519,6 +4520,11 @@ void host_lobby_watch() {
     }
     if (!why) return;
     LOG_INFO("[coop] Our session's lobby may be gone (%s): a new one is made", why);
+    // The same world goes on in a new lobby: not announced as a world just opened. A search for a world to invade
+    // ends with the old lobby, and the player is told so (user test, 2026-12-07: the orb seemed to do nothing, and
+    // "Your world is open" came again, when Steam dropped the connection twice in a minute).
+    g_open_quiet = true;
+    if (g_group.lead && g_group.phase == GroupPhase::Searching) say(kMsgGroupSteam);
     if (g_free.world) free_hide_lobby(g_lobby);
     if (g_lobby) steam::leave_lobby(g_lobby);
     g_lobby = 0;

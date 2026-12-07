@@ -349,6 +349,7 @@ struct Pending {
     bool arrival = false;         // after 2.8.0: can be stood at our bonfire (HelloMore.arrival, kArrivalBonfire)
     int soul_level = 0;           // the level limit (level_cap): the hello's
     int vow = 0;                  // the joiner's covenant (HelloMore3.vow; 0 from an older game)
+    bool knows_free = false;      // HelloMore3.free_play: its FreePlay is on (the free play world takes no other game)
     bool knows_level = false;     // HelloMore3.level_rule: told kLevelTooHigh (an older joiner kRefused)
 };
 
@@ -3731,12 +3732,15 @@ void host_answer(const Pending& p) {
     const int held = held_places(p.from);
     const bool holder = p.invade && holds_place(p.from);
     if (in_session + held >= room) w.status = kFull;
-    // The free play world (3.1.0) takes only games with room for everyone it holds: one with less would lower the room
-    // for all (session_room) for as long as it stayed. Those are games without FreePlay, or older ones.
-    if (g_free.world && w.status == kOk && p.max_players < g_cfg.max_players) {
+    // The free play world (3.1.0) takes only games whose FreePlay is on (HelloMore3.free_play: an older game, or one
+    // with FreePlay off, knows none of its rules), and of those only ones with room for everyone it holds: one with
+    // less would lower the room for all (session_room) for as long as it stayed. Room alone does not tell them apart:
+    // a 2.7.0 to 3.0.0 game with MaxPlayers 64 has it too.
+    if (g_free.world && w.status == kOk && (!p.knows_free || p.max_players < g_cfg.max_players)) {
         w.status = kFull;
-        LOG_INFO("[coop] Free play: %s knocked with room for %d players, and the free play world holds %d: turned "
-                 "away as full", steam::persona(p.from).c_str(), p.max_players, g_cfg.max_players);
+        LOG_INFO("[coop] Free play: %s knocked %s, with room for %d players (the free play world holds %d): turned "
+                 "away as full", steam::persona(p.from).c_str(), p.knows_free ? "with FreePlay on" : "without FreePlay",
+                 p.max_players, g_cfg.max_players);
     }
     // The invader limit (1.6.0): our co-op players plus ExtraInvaders.
     const int limit = invader_cap();
@@ -4923,6 +4927,7 @@ void guest_send_hello() {
     // PTDE joiner with CrossPlay on; a 2.9.0 host reads HelloMore2's kGamePtde and cross_off 0 as that).
     more3.vow = static_cast<uint8_t>(covenant::vow());
     more3.level_rule = 1;
+    more3.free_play = g_free_on ? 1 : 0;
     send_to(g_host, more3);
     ++g_hello_tries;
     set_step(Step::Hello);
@@ -8205,7 +8210,9 @@ void group_ask_next() {
         // 2.9.0: the group's editions behind the ask (GroupAskMore), and to a Remastered host the protocol our hello
         // speaks with it (guest_send_hello). Up to 2.9.0's test builds the ask said 9 there and was refused as another
         // version (answer 4), and a Remastered group's ask here the same.
-        GroupAskMore2 more2{};
+        GroupAskMore3 more3{};
+        more3.free_play = g_free_on ? 1 : 0;
+        GroupAskMore2& more2 = more3.more2;
         GroupAskMore& more = more2.more;
         GroupAskMsg& m = more.ask;
         fill_header(&m, kGroupAsk);
@@ -8238,7 +8245,7 @@ void group_ask_next() {
             if (vow == covenant::kDarkmoon) more2.darkmoon |= static_cast<uint8_t>(1u << i);
         }
         steam::accept(g_group.asking_host);
-        send_to(g_group.asking_host, more2);
+        send_to(g_group.asking_host, more3);
         LOG_INFO("[coop] Group invasion: asked %s for %u invader place(s)", steam::persona(g_group.asking_host).c_str(),
                  m.count);
     });
@@ -8406,7 +8413,8 @@ uint32_t group_level_cap(const GroupAskMore2& m, int* over) {
     return 0;
 }
 
-void group_on_ask(uint64_t from, const GroupAskMore2& more2) {
+void group_on_ask(uint64_t from, const GroupAskMore3& more3) {
+    const GroupAskMore2& more2 = more3.more2;
     const GroupAskMore& more = more2.more;
     if (g_role != Role::Host || g_step != Step::Hosting) return;
     const GroupAskMsg& m = more.ask;
@@ -8432,6 +8440,13 @@ void group_on_ask(uint64_t from, const GroupAskMore2& more2) {
         a.status = editions;
     } else if (!invaders_allowed()) {
         a.status = kRefused;
+    } else if (g_free.world && (more3.free_play != 1 || m.max_players < g_cfg.max_players)) {
+        // The free play world: no places for a group whose asker's FreePlay is off or older than it, or with a game
+        // that has no room for everyone here, as host_answer tells each of their hellos.
+        a.status = kFull;
+        LOG_INFO("[coop] Free play: %s's group asked %s, with room for %d players (the free play world holds %d): no "
+                 "places", steam::persona(from).c_str(), more3.free_play == 1 ? "with FreePlay on" : "without FreePlay",
+                 m.max_players, g_cfg.max_players);
     } else if (level_cap > 0) {
         a.status = more2.level_rule == 1 ? kLevelTooHigh : kRefused;
         a.wait_s = level_cap;
@@ -10010,6 +10025,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
                 std::memcpy(&more3, data, sizeof(more3));
                 pending.vow = more3.vow;
                 pending.knows_level = more3.level_rule == 1;
+                pending.knows_free = more3.free_play == 1;
             }
             if (size >= sizeof(HelloMore)) {
                 HelloMore more{};
@@ -11009,9 +11025,10 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
         // Group invasions (1.6.0).
         case kGroupAsk: {
             // From 2.9.0 GroupAskMore; an older ask is from a PTDE game older than 2.9.0, as a hello without `arrival`.
-            // Behind it GroupAskMore2 (the level limit); an ask from before it names no levels (level_rule 0).
-            GroupAskMore2 m2{};
-            GroupAskMore& m = m2.more;
+            // Behind it GroupAskMore2 (the level limit); an ask from before it names no levels (level_rule 0). Behind
+            // that GroupAskMore3 (3.1.0: the asker's FreePlay; 0 from an older ask).
+            GroupAskMore3 m2{};
+            GroupAskMore& m = m2.more2.more;
             if (size < sizeof(m.ask)) return;
             std::memcpy(&m2, data, size < sizeof(m2) ? size : sizeof(m2));
             if (size < sizeof(m)) m.apart = 0xFF;

@@ -745,7 +745,10 @@ struct HelloMore3 {
     uint8_t vow;         // the joiner's covenant (covenant.h): a Blade of the Darkmoon invading a host with sin has
                          // the blades' wider level window (level_cap)
     uint8_t level_rule;  // 1: the joiner knows kLevelTooHigh
-    uint8_t spare[2];
+    uint8_t free_play;   // 3.1.0: 1, the joiner's FreePlay is on: it knows free play's rules and keeps its save out of
+                         // them. The free play world takes no other game (host_answer); an older hello leaves 0 here.
+                         // Room for 64 does not say so: MaxPlayers has gone up to 64 since 2.7.0.
+    uint8_t spare;
 };
 // Welcome from protocol 10, behind WelcomeMore (D3). After 2.8.0 a PTDE host sends it to PTDE joiners too, for
 // `arrival` (a 2.8.0 joiner reads the WelcomeMore part).
@@ -788,6 +791,13 @@ struct GroupAskMore2 {
     uint8_t darkmoon;           // bit i: ask.ids[i] is a Blade of the Darkmoon (covenant.h kDarkmoon)
     uint16_t levels[kGroupMax];  // ask.ids[i]'s soul level (0 not known)
 };
+// Behind GroupAskMore2, from 3.1.0: the asker's FreePlay, as HelloMore3.free_play says a joiner's. The free play world
+// gives a group no places unless its asker says 1 (group_on_ask); each of its players' hellos is checked as it comes.
+struct GroupAskMore3 {
+    GroupAskMore2 more2;
+    uint8_t free_play;  // 1: the asker's FreePlay is on
+    uint8_t spare[3];
+};
 #pragma pack(pop)
 
 // ---------------------------------------------------------------- sizes (the wire must never change by accident)
@@ -798,6 +808,7 @@ static_assert(sizeof(HelloMore) == 101, "HelloMore");
 static_assert(sizeof(HelloMore2) == 105, "HelloMore2");
 static_assert(sizeof(GroupAskMore) == 94, "GroupAskMore");
 static_assert(sizeof(HelloMore3) == 109, "HelloMore3");
+static_assert(sizeof(GroupAskMore3) == 116, "GroupAskMore3");
 static_assert(sizeof(GroupAskMore2) == 112, "GroupAskMore2");
 static_assert(sizeof(Welcome) == 553, "Welcome");
 static_assert(sizeof(WelcomeMore) == 557, "WelcomeMore");

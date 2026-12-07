@@ -106,7 +106,10 @@ change the world's rules.
 - A rest resets the world for everyone, as in any session.
 - The Ominous Tome is each co-op player's duel switch. Two players who both switched it on can hurt and lock on to
   each other. Everyone sees a line when a player raises or lowers their hand.
-- The Cursed Pendant, the Dried Fingers and the host's group invasion are not available. The Eye of Death is.
+- The Cursed Pendant, the Dried Fingers, the Chaos Eye Orb (the host's group invasion included) and the covenants'
+  orbs and summons are not available to the players in free play.
+- The map events whose cutscene moves the party to another map (the Asylum's crow and the like) still move
+  everyone, as in any session: only travel by bonfire, bone, miracle and Darksign is each player's own.
 - Steam achievements are not unlocked in free play.
 - Invaders, groups of invaders and blades of the Darkmoon who come from outside are visitors: they are not in
   free play, and their games save as in any invasion. Only the players who joined or opened the world are.
@@ -127,10 +130,17 @@ When the host leaves or is lost, every co-op guest:
 1. goes home (their own world as their game holds it, free play state and all),
 2. searches for a free play world every few seconds, joining one as soon as it is found,
 3. opens one themselves when none is found by their turn. The turn is by Steam id: the lowest of the players who
-   were in the world goes first, each next one six seconds later.
+   were in the world goes first, each next one eight seconds later (the sixth and later share the last turn).
 
 The host who opened the newer of two free play worlds closes it once the older one has room for all of its
-players, and everyone moves over the same way.
+players, and everyone moves over the same way. The host looks every 30 seconds, and moves only when two looks in a
+row found the same older world (a lobby whose host has just left lingers in Steam's lists for a moment).
+
+### Testing without meeting players
+
+The hidden INI key `FreePlayRealm = <word>` gives the games that share the word a free play of their own, which no
+other game's search finds. A test machine (remote control on) opens no free play world without one: it would turn
+every real player away at its door while their searches kept finding it.
 
 ### The vault
 

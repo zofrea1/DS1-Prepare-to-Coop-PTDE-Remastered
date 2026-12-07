@@ -35,6 +35,11 @@ It is inspired by Yui's **Seamless Co-op** for Dark Souls Remastered. Nothing of
 | Prepare to Co-op Edition 1.1.0 | DS1 PTDE FPS Unlock 1.8.0 |
 | Prepare to Co-op Edition 1.0.0 | DS1 PTDE FPS Unlock 1.7.0 |
 
+## What's new in 3.1.0 (in development)
+
+- **Free play** (`FreePlay`, both editions): one world for everyone, with no password. With no `Password` set, the Blessed Eye Orb and the Crystal Eye Orb look for the free play world and join it; when none is open, the orb offers to open it. The world holds 64 players, always takes invaders, and runs on fixed rules, whoever hosts it. **Nothing done there is saved**: the souls, the items, the deaths and the bosses stay in free play, and your character is as it was when you come back from the title screen. See [Free play](#free-play) below.
+- **Plays with 3.0.0** (the same co-op protocol). Free play itself needs 3.1.0 with `FreePlay` on in every game in the world.
+
 ## What's new in 3.0.0
 
 - **A level limit for stronger invaders** (`InvaderLevelGap`, both editions). A world turns away an invader whose soul level is more than 10% plus 20 levels above its strongest co-op player (an SL 50 world takes invaders up to SL 75). Weaker invaders are never limited. An invader too strong for every world open now is told the highest soul level they take. A blade of the Darkmoon has 10% plus 60 levels. The host's setting decides for its world: raise it, or `off` for no limit.
@@ -382,6 +387,39 @@ Prepare to Co-op 1.5.0 changes the co-op protocol: its players play only with pl
 
 **Other players' traces.** You see the ghosts, messages and bloodstains of every Prepare to Co-op player, whatever their password (1.9.0 and later; up to 1.8.0 only those of players with your password, and the two never mix). The game's own multiplayer is off while Prepare to Co-op is on: its summon signs, its invasions and the covenants' automatic summons (such as the Forest Hunters'). The White and Red Sign Soapstones say so when used; the co-op items take their place. The covenants' own orbs work through the mod (2.8.0, `CovenantItems`; see Covenants below): the Red Eye Orb, the Cracked Red Eye Orb and the Dragon Eye invade as the Chaos Eye Orb does, the Blue Eye Orb answers a world under invasion, and none is used up. On Remastered, where the game is cut off from FromSoftware's servers, the mod carries these traces, and the curse statues, between Prepare to Co-op games itself, with your world open or closed and in a session (see [Install](#install)). Writing a message, leaving a bloodstain and touching one work there as online; a message's rating is not carried. They are kept by area as the servers kept them: a Prepare to Die Edition player's game works out the Remastered area of the ground under them, and the few floors Remastered's own area tables leave out (and messages from before 2.9.0) count for their whole map.
 
+### Free play
+
+*3.1.0.* One world that anyone can walk into: no password, 64 players, invaders always welcome, and nothing that happens there is saved. It is a place to meet other players, try things and fight, and you never know what you will find in it.
+
+**Getting in.** Leave `Password` empty (and `FreePlay` on, as it is by default). Then both the Blessed Eye Orb and the Crystal Eye Orb (and Ctrl+F1, Ctrl+F2) mean free play: they look for the free play world and join it. If none is open, or every one is full, you are told so; use the orb again and answer yes, and you open it. There is only ever meant to be one: where two were opened at the same moment, the newer one closes and its players move to the older one. With a `Password` set, the orbs host and join by it as always, and free play is not touched.
+
+**Nothing is saved.** From the moment you join or open the free play world, your game writes nothing to your save file until you are back at the title screen. Souls, humanity, items picked up or used, levels gained, bosses and NPCs killed, doors opened, deaths: all of it stays in free play. The world starts as the world of the player who opened it, with whatever they had done or not done in it. Steam achievements are not unlocked there. If the game crashes or is closed there, your save is as it was before you went in.
+
+**The world's rules** are the same whoever hosts it, and no setting changes them:
+
+| Rule | In free play |
+| --- | --- |
+| Players | 64, everyone together |
+| Invaders | always allowed, as many as fit, no cooldown, no level limit |
+| Blades of the Darkmoon | up to 4 at a time |
+| Enemies and bosses | the default scaling (`EnemyHealthScaling` and the rest at their defaults), by vicinity |
+| Dried Fingers | always in effect: invaders are drawn to this world |
+| Travel | each player's own: a bonfire warp, a Homeward Bone or the Darksign takes only the player who used it |
+| Network rate | 60 a second up to 8 players, 30 up to 16, 20 up to 32, 15 above |
+
+**The Ominous Tome is your duel switch** there. Use it to raise your hand for a duel, and again to lower it; everyone is told. Two co-op players who both raised theirs can lock on to and hurt each other, and nobody else is touched. The Dried Fingers, the Cursed Pendant and the Chaos Eye Orb do nothing in free play.
+
+**Getting out.** The Abyssal Eye Orb (or Ctrl+F3), or Quit Game, takes you to the title screen, where free play ends and Continue loads your character as you left it before free play. Anyone may leave at any time, the host too.
+
+**When the host leaves**, the world moves on: its players go home for a moment, still in free play, and gather in the next world, which one of them opens (the game picks who). Nothing is saved in between. What the world was does not move with them: the next one starts as its new host's.
+
+**Good to know:**
+
+- Every game in the free play world needs room for 64 players, so with `FreePlay` on the game makes that room when it starts, whatever `MaxPlayers` says. `MaxPlayers` still limits your own worlds.
+- Invaders, groups of invaders and blades of the Darkmoon who come in from their own worlds are visitors, not in free play: their games save as in any invasion.
+- A rest at a bonfire brings the enemies back for everyone, as in any session, and a join waits while the host is in a boss fight.
+- `FreePlay = false` turns it off: an empty password then works as before 3.1.0 (players without a password find each other's worlds).
+
 **Across the two editions** (2.9.0). Prepare to Die Edition and Remastered players of 2.9.0 with the same password find and join each other's worlds, with either edition hosting, as co-operators and as invaders, and everything on this page works between them. Each game keeps its own engine, frame rate and settings; what one game sends is put into the other game's form on the way (the Remastered game does this). The host's settings decide for its world, whichever edition it is. Cross-play is always on; there is no setting to turn it off. The online extras cross too: messages, bloodstains, ghosts, curse statues, vagrants and the bells' tolls reach the other edition's games (a Prepare to Die Edition game linked with Remastered games only hands its vagrants on to them, also before Quit Game). Remastered added a bonfire in the Catacombs, at Vamos's forge, that Prepare to Die Edition lacks: a Prepare to Die Edition player brought there (joining a host who rested there, or following a warp, a Homeward Bone or the Tomb of the Giants' coffin cutscene there, as a guest or as the host) stands at its spot and respawns there after a death for as long as it is their last bonfire; going home after a join there finds their own last bonfire as usual. A Remastered guest of a Prepare to Die Edition host does not see it in the host's warp list. Known limits:
 
 - Cross-play needs Prepare to Co-op 2.9.0 in every game of the session (older Prepare to Die Edition games: below).
@@ -457,7 +495,8 @@ In `PTDE-Coop-FPS-Unlock.ini` (Remastered: `DSR-Coop-FPS-Unlock.ini`, with the s
 | Key | Default | What it does |
 | --- | --- | --- |
 | `PrepareToCoop` | `true` | The co-op on or off. Off, the DLL is the FPS Unlock alone and the game is as usual (Steam app, save file, title screen). |
-| `Password` | empty | Players with the same password find each other: they join and invade each other's sessions. (Ghosts, messages and bloodstains are shared by every Prepare to Co-op player, whatever the password.) Avoid `#` (it starts a comment). |
+| `Password` | empty | Empty: the orbs are free play's (3.1.0, `FreePlay`). Players with the same password find each other: they join and invade each other's sessions. (Ghosts, messages and bloodstains are shared by every Prepare to Co-op player, whatever the password.) Avoid `#` (it starts a comment). |
+| `FreePlay` | `true` | 3.1.0: with no `Password`, the Blessed Eye Orb and the Crystal Eye Orb look for the free play world: one world for everyone, 64 players, fixed rules, and nothing done there is saved (see [Free play](#free-play)). On, the game makes room for 64 players when it starts, whatever `MaxPlayers` says. `false`: no free play, and an empty password works as before 3.1.0. A change takes effect after a restart. |
 | `AllowInvaders` | `true` | Others may invade your session as evil spirits. |
 | `ExtraInvaders` | `1` | How many invaders your world takes at once: as many as its co-op players (you and your guests) plus this many. 1 is the least (lower values count as 1), so a player alone meets two invaders at most and a party of three four; raise it to let larger groups of invaders in. `MaxPlayers` still holds for everyone together. The limit holds for invaders of every version; the searches of 1.6.0 pass over a world that has as many as it takes. |
 | `InvasionRewards` | `true` | The side that wins an invasion gets Humanity: the invader one per co-op player defeated (once home), or the host and every guest one each when the invader falls. Both sides need 1.1.0 or later. |

@@ -1482,6 +1482,41 @@ is not in the table.
   getter (`0xD1B650`) and applied with `ChrIns::ApplySpEffect` (vtable slot 125).
 - **Save file:** the save manager's extension (`0x733FC0`).
 
+### Free play (3.1.0)
+
+The design, its reasons and its open questions are in [FREE-PLAY.md](FREE-PLAY.md). How it is built:
+
+- **The world is a session like any other**, told apart by its lobby: `ptdesc_free` = 1, a `ptdesc_key` that is the
+  hash of a fixed domain (`kFreePlayDomain`, protocol.h) in place of a password's, and `ptdesc_born`, the time it
+  was opened. A search with no password and `FreePlay` on filters on the first two (session.cpp, `issue_search`),
+  drops the full worlds and takes the oldest.
+- **The rules** are a `Config` of their own (`free_config`), put in place of the host's while the world is open
+  (`g_free.own` keeps the host's and comes back in `free_after_finish`; `reconfigure_tick` waits meanwhile). The
+  host's game sets the network rate each second by the number of players (`free_net_rate`).
+- **Room.** With `FreePlay` on the game is given room for `kMaxPlayers` at start (coop.cpp,
+  `players::install_early`), and reports that room to a free play world only (`own_room`); the world turns away a
+  game with less (`host_answer`), so no joiner lowers it for the rest.
+- **Membership** (`g_free.member`) starts when a join is accepted or the world is opened and ends only at the
+  title screen (`free_at_title`). Between the two a player is in the world or between worlds (`free_tick`:
+  a search every 8 s, and a world of their own at their turn, 8 s for each co-op player with a lower Steam id).
+  The host of the younger of two worlds closes it for the older (`free_merge_tick`).
+- **The vault** (src/shared/vault.h; hooked by each edition's freeplay.cpp) is armed with the membership. It takes
+  the game's `CreateFileW` calls that could write a file named `DRAKS0005*`, and its `MoveFileW` and `DeleteFileW`
+  calls on one, to `<save>.freeplay`, a copy made at the first such call; reads go to the real file. It keeps the
+  real file's size, time and hash from that moment with a copy (`<save>.before-freeplay`), and `disarm` checks the
+  file against them and puts the copy back if it changed. On Prepare to Die Edition the three calls are the
+  game's import slots (0x010CC180, 0x010CC170, 0x010CC178); on Remastered the system functions are detoured.
+  `tests/build_vault_test.bat` runs it offline for both widths.
+- **The way out.** `leave()` marks the exit; once the session is over the game is asked for its title screen (the
+  return state the Lua `ReturnMapSelect` sets: `[[0x013784A4]]` on Prepare to Die Edition, `[[image+0x1C74DF8]]`
+  on Remastered, = 2). The title screen's hook ends the membership, and the vault is put away three seconds later.
+- **Travel.** `rules::travel_closed` is false in the free play world, the bonfire warp hook runs the player's own
+  warp there without telling the others (`hk_bonfire_warp`), and `free_homeward` is the bone's and the Darksign's
+  trip for one.
+- **The duel switch** is `kCapDuel` in each player's status (`InfoMore4.caps`, a spare bit), and
+  `rules::wanted_team` puts two co-op players who both have it on opposite sides.
+- **Achievements** are not passed to Steam while the vault is armed (achievements.cpp).
+
 ## Dark Souls: Remastered (2.9.0)
 
 The Remastered build is this page's mod ported to Remastered's 64-bit engine, module by module (`src/dsr/coop`, the

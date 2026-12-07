@@ -3192,6 +3192,13 @@ constexpr uint32_t kTeamType = 0x00E68C80;
 constexpr uint32_t kTeamOffset = 0x74;
 constexpr int kTeamEveryone = 13;
 constexpr int kTeamInvader = 16;
+// A player away in a cutscene or the load after it (RemotePlayer::away, from their report) is nobody's to hit: their
+// game sends no movement meanwhile, so their character here stands where they were left (2026-12-06: an invader hit
+// the host curled in Firelink's nest while the host's crow flew; the hits reached the host's game at the arrival and
+// the host died there). Team 5 (the wandering ghosts') is hostile to no team and no team is hostile to it in the
+// relation table (row and column all 0; so are 0 and 8), and Remastered's first table is PTDE's but for 17 and 18.
+// Lock-on finds no target on it either. In every game, the co-op players' and the invaders' alike.
+constexpr int kTeamAway = 5;
 void* g_team_orig = nullptr;
 std::vector<RemotePlayer> g_remote;
 std::map<uint32_t, int> g_team_saved;  // character -> its team before we changed it
@@ -3214,6 +3221,7 @@ int wanted_team(uint32_t chr) {
     if (chr == game::player()) return g_state.invader ? kTeamInvader : -1;
     for (const auto& r : g_remote) {
         if (r.chr != chr || !r.known) continue;
+        if (r.away) return kTeamAway;
         // We invade: the world's players keep a player team, hostile to ours; another invader shares ours (when their
         // game does the same: see above).
         if (g_state.invader) return r.invader && r.friendly_fire ? kTeamInvader : -1;

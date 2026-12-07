@@ -260,6 +260,7 @@ struct RemotePlayer {
     bool friendly_fire = false;  // their game puts invaders on the invader team in each other's games (2.8.0)
     bool host = false;     // that player hosts (we are a guest)
     int map = -1;          // the map that player last reported standing in (-1 unknown)
+    bool away = false;     // their game plays a cutscene or loads (kReportCutscene / kReportLoading): nobody's to hit
 };
 void set_remote_players(const std::vector<RemotePlayer>& players);
 // Our player's chr type (0 human, 2 black, 8 hollow ...), set as the game's arrival in another world sets it (0xEA15B0

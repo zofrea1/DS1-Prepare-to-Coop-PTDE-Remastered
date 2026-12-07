@@ -6083,6 +6083,15 @@ void vagrant_show_tick() {
     broadcast(m, true);
 }
 
+// A player whose game plays a cutscene or loads (their report: kReportCutscene, kReportLoading). Their game sends no
+// movement meanwhile, so their character here stays where they were left: nobody's to hit (rules.cpp kTeamAway). In a
+// cutscene (and the load after it, reported the same) it is also drawn as a white phantom unless it has a look of its
+// own or invades (red already): a ghost of them; a plain load (a death, a bonfire's travel) keeps their look.
+// 2026-12-06: an invader hit the host curled in Firelink's nest while the host's crow flew, and the hits killed the
+// host on arrival.
+bool peer_away(const PeerInfo& p) { return p.event_anim == kReportCutscene || p.event_anim == kReportLoading; }
+bool g_remote_refresh = false;  // a player went away or came back: the rules hear it at once (update_remote_players)
+
 void looks_tick() {
     if (rules::state().invader_present) {
         if (g_invader_since == 0) g_invader_since = now();
@@ -6095,8 +6104,10 @@ void looks_tick() {
         if (mine != rules::kLookGame) looks.push_back({me, static_cast<uint8_t>(mine)});
     }
     for (const auto& p : g_peers) {
-        if (p.look == rules::kLookGame) continue;
-        if (const uint32_t chr = chr_of_peer(p.id)) looks.push_back({chr, static_cast<uint8_t>(p.look)});
+        int look = p.look;
+        if (look == rules::kLookGame && !p.invader && p.event_anim == kReportCutscene) look = rules::kLookWhite;
+        if (look == rules::kLookGame) continue;
+        if (const uint32_t chr = chr_of_peer(p.id)) looks.push_back({chr, static_cast<uint8_t>(look)});
     }
     rules::set_looks(looks);
     static int last_mine = -1;
@@ -9528,7 +9539,17 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
                 } else {
                     p->away_since = 0;
                 }
+                const bool was_away = peer_away(*p);
                 p->event_anim = more2.event_anim;
+                if (peer_away(*p) != was_away) {
+                    g_remote_refresh = true;
+                    static int away_lines = 0;
+                    if (++away_lines <= 200) {
+                        LOG_INFO("[coop] %s %s", p->name.c_str(),
+                                 was_away ? "is back from a cutscene or a load: their character here can be hit again"
+                                          : "is in a cutscene or a load: their character here is a ghost no one can hit");
+                    }
+                }
             }
             InfoMore3 more3{};
             p->bones = as(&more3) ? more3.bones : -1;
@@ -10903,7 +10924,8 @@ void drop_freed_matches() {
 
 void update_remote_players() {
     static double last = 0;
-    if (now() - last < 0.5) return;
+    if (!g_remote_refresh && now() - last < 0.5) return;
+    g_remote_refresh = false;
     last = now();
     std::vector<rules::RemotePlayer> out;
     if (g_role == Role::None || game::loading()) {
@@ -11044,6 +11066,7 @@ void update_remote_players() {
             rp.friendly_fire = (m.peer->caps & kCapInvaderFriendlyFire) != 0;
             rp.host = m.peer->id == g_host && g_role == Role::Guest;
             rp.map = m.peer->map;
+            rp.away = peer_away(*m.peer);
             matched[m.chr] = m.peer->id;
         }
         out.push_back(rp);

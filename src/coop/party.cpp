@@ -374,7 +374,11 @@ void ask_stuck(const std::vector<Node>& nodes, bool joined) {
         }
         const double t = now();
         if (s.since == 0) s.since = t;
-        const bool cross = joined && crossplay::is_remastered_peer(member_steam_id(n.member));
+        // A PTDE fellow of a Remastered host's session is made a member late in the same way (2026-12-08: a blade
+        // waited the 15 s for the invader's data, and walked through an invader it could not see or hit).
+        const uint64_t sid = member_steam_id(n.member);
+        const bool fellow = joined && !crossplay::is_remastered_peer(sid) && crossplay::is_fellow(sid);
+        const bool cross = joined && (fellow || crossplay::is_remastered_peer(sid));
         const double wait = cross ? kCrossAskAfter : kStuckFor;
         const double every = cross ? kCrossAskEvery : kAskEvery;
         const int most = cross ? kMaxCrossAsks : kMaxAsks;
@@ -383,10 +387,10 @@ void ask_stuck(const std::vector<Node>& nodes, bool joined) {
         ++s.asks;
         if (!s.told && cross) {
             s.told = true;
-            LOG_INFO("[coop] Player slot %d (Steam id %016llX, Remastered): their character data is incomplete %.1f s "
-                     "after it began (state %02X: packet(s) %s missing); a member of the other edition, made after our "
-                     "load, so asked their game at once",
-                     n.slot, static_cast<unsigned long long>(member_steam_id(n.member)), t - s.since, st,
+            LOG_INFO("[coop] Player slot %d (Steam id %016llX, %s): their character data is incomplete %.1f s after it "
+                     "began (state %02X: packet(s) %s missing); a member made after our load, so asked their game at once",
+                     n.slot, static_cast<unsigned long long>(sid),
+                     fellow ? "a PTDE player of a Remastered host's session" : "Remastered", t - s.since, st,
                      missing_parts(st).c_str());
         } else if (!s.told) {
             s.told = true;

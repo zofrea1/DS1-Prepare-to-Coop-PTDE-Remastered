@@ -305,6 +305,9 @@ struct InvaderLift {
     uint32_t other_map;
 };
 const InvaderLift* invader_lifts(size_t* n);
+
+// Where a lift stands (its event's own flag): what a host takes of a blade of the Darkmoon's flags.
+bool lift_place_flag(int id);
 void set_invader_lift_caller(int event, bool ours);
 // An invader's game: its player pulled a lever of such a lift (ObjAct id), for the session to pass on. The co-op game
 // that calls the lift: an invader pulled that lever (the message from their game).

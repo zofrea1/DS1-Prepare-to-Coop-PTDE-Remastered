@@ -2857,8 +2857,8 @@ void set_rest_state(int rest) {
     const bool invader = g_role == Role::Guest && g_invade;
     if (invader) {
         say(rest == kRestSoon ? kMsgRestSoonInvader : kMsgRestOpenInvader);
-    } else if (rest == kRestOpen) {
-        say(kMsgRestOpen);
+    } else if (rest == kRestOpen && !g_protect) {
+        say(kMsgRestOpen);  // not to a blade of the Darkmoon, who rests nowhere here (2026-12-08 test)
     }
     LOG_INFO("[coop] An invader has been in this world for %s: %s", rest == kRestSoon ? "two minutes" : "three minutes",
              rest == kRestSoon ? "in a minute a co-op player's rest at a bonfire ends the invasion"
@@ -11403,14 +11403,28 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             if (size < sizeof(Header) + 2) return;
             FlagsMsg m{};
             std::memcpy(&m, data, std::min<size_t>(size, sizeof(m)));
-            const int n = std::min<int>(m.count, kFlagsPerMsg);
+            int n = std::min<int>(m.count, kFlagsPerMsg);
             const bool from_guest = g_role == Role::Host;
             if (!from_guest && from != g_host) return;
             // The world's progress is the co-op players': an invader's game sends none (queue_flag), and one that does
-            // is not heard.
+            // is not heard. A blade of the Darkmoon rides the lifts as a co-op player does, and where a lift stands is
+            // a flag: with all of a blade's flags dropped, the lift it rode in a map we were not in stood at one end
+            // in its game and at the other in ours and everyone else's, and it called that lift for an invader from
+            // the wrong end (2026-12-08 test, Firelink's lift 11020301). So those flags of a blade's are taken and
+            // passed on (rules lift_place_flag); the rest of its message is dropped.
+            bool trimmed = false;
             if (from_guest && peer_is_visitor(from)) {
-                invader_word_dropped(from, "world flags");
-                return;
+                int kept = 0;
+                if (!peer_is_invader(from)) {
+                    for (int i = 0; i < n; ++i) {
+                        if (rules::lift_place_flag(m.f[i].id)) m.f[kept++] = m.f[i];
+                    }
+                }
+                if (kept < n) invader_word_dropped(from, "world flags");
+                if (!kept) return;
+                n = kept;
+                m.count = static_cast<uint16_t>(kept);
+                trimmed = true;
             }
             // An older guest's first seconds in our world: what its game set then it judged on its own copy, not yet
             // ours. A guest of 1.4.0 holds that back itself and lets go 2 s after our map flags reached it: its first
@@ -11444,7 +11458,11 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
                     achievements::witnessed(m.f[i].id, steam::persona(from).c_str());
                 }
             }
-            if (from_guest) broadcast_raw(data, size, true, from);  // pass a guest's progress on
+            if (from_guest && trimmed) {
+                broadcast_raw(&m, static_cast<uint32_t>(sizeof(Header) + 2 + n * 5), true, from);
+            } else if (from_guest) {
+                broadcast_raw(data, size, true, from);  // pass a guest's progress on
+            }
             break;
         }
         case kDead: {

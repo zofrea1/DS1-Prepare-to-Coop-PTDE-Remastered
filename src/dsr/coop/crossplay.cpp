@@ -1607,6 +1607,9 @@ namespace {
 // its health bar showed (xplay21f: 20 s and more; 21m). So the copy of a PTDE phantom that is still hidden
 // kShowLateMs after we first saw it is shown here, once. Hiding by the game later on is left alone.
 constexpr uintptr_t kChrType = 0xD4;
+// 2026-12-08: the same held between two players of one edition. A blade of the Darkmoon came to a world whose
+// invader had arrived 20 s before: the invader's copy was made hidden in the blade's game and no arrival was left to
+// show it (health bar and hits, no body, both times). So every player's phantom copy is watched, in any session.
 constexpr uintptr_t kChrDisplay = 0x2A6;
 constexpr uint8_t kDisplayBit = 0x80;
 constexpr uintptr_t kHideAllVar = 0x1C74E08;  // [var]+0xB92: every other player's copy is hidden meanwhile
@@ -1626,20 +1629,13 @@ bool phantom_type(uint32_t type) { return type == 1 || type == 2 || type == 12; 
 void late_copy_tick(ULONGLONG now) {
     if (now < g_next_late) return;
     g_next_late = now + 500;
-    {
-        std::lock_guard<std::mutex> lock(g_lock);
-        if (g_peers.empty()) {
-            g_late.clear();
-            return;
-        }
-    }
     if (game::loading()) return;
     uintptr_t hide = 0;
     uint8_t all_hidden = 0;
     if (read_ptr(va(kHideAllVar), &hide) && hide && read8(hide + kHideAll, &all_hidden) && all_hidden) return;
     for (LateCopy& c : g_late) c.seen = false;
     for (const party::Remote& r : party::remotes()) {
-        if (!r.chr || !is_ptde_peer(r.steam_id)) continue;
+        if (!r.chr) continue;
         auto it = std::find_if(g_late.begin(), g_late.end(), [&](const LateCopy& c) { return c.chr == r.chr; });
         if (it == g_late.end()) {
             g_late.push_back({});
@@ -1658,8 +1654,8 @@ void late_copy_tick(ULONGLONG now) {
         if (!phantom_type(type) || now - it->first < kShowLateMs) continue;
         it->done = true;
         *reinterpret_cast<volatile uint8_t*>(r.chr + kChrDisplay) = display | kDisplayBit;
-        LOG_INFO("[coop] Cross-play: PTDE player %016llx's character %llX (chr type %u) was still hidden %.1f s "
-                 "after it came: its arrival came before the character was made here; shown",
+        LOG_INFO("[coop] Player %016llx's character %llX (chr type %u) was still hidden %.1f s after it came: its "
+                 "arrival came before the character was made here; shown",
                  static_cast<unsigned long long>(r.steam_id), static_cast<unsigned long long>(r.chr), type,
                  (now - it->first) / 1000.0);
     }

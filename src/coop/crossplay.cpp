@@ -1184,6 +1184,8 @@ void manage_fellows(uint32_t sess) {
 // ---------------------------------------------------------------- API
 void set_frame_sender(FrameSender fn) { g_sender = fn; }
 
+bool is_fellow(uint64_t peer) { return g_fellows.count(peer) != 0; }
+
 void peer_game(uint64_t peer, uint8_t game) {
     if (!peer) return;
     AcquireSRWLockExclusive(&g_lock);
@@ -1370,6 +1372,9 @@ void draw_watch_tick() {
 // for good: only its health bar showed (xplay21f, 21m; Remastered games did the same with PTDE invaders). So the copy
 // of a Remastered phantom that is still hidden kShowLateMs after we first saw it is shown here, once. Hiding by the
 // game later on is left alone.
+// 2026-12-08: the same held between two players of one edition. A blade of the Darkmoon came to a world whose
+// invader had arrived 20 s before: the invader's copy was made hidden in the blade's game and no arrival was left to
+// show it (health bar and hits, no body, both times). So every player's phantom copy is watched, in any session.
 constexpr uint32_t kChrType = 0x70;
 constexpr uint32_t kChrDisplay = 0x1FE;
 constexpr uint8_t kDisplayBit = 0x80;
@@ -1390,7 +1395,7 @@ void late_copy_tick(ULONGLONG now) {
     g_next_late = now + 500;
     for (LateCopy& c : g_late) c.seen = false;
     for (const party::Remote& r : party::remotes()) {
-        if (!r.chr || !present_remastered(r.steam_id)) continue;
+        if (!r.chr) continue;
         auto it = std::find_if(g_late.begin(), g_late.end(), [&](const LateCopy& c) { return c.chr == r.chr; });
         if (it == g_late.end()) {
             g_late.push_back({});
@@ -1409,8 +1414,8 @@ void late_copy_tick(ULONGLONG now) {
         if (!phantom_type(type) || now - it->first < kShowLateMs) continue;
         it->done = true;
         *reinterpret_cast<volatile uint8_t*>(static_cast<uintptr_t>(r.chr + kChrDisplay)) = display | kDisplayBit;
-        LOG_INFO("[coop] Cross-play: Remastered player %016llx's character %08X (chr type %u) was still hidden %.1f s "
-                 "after it came: its arrival came before the character was made here; shown",
+        LOG_INFO("[coop] Player %016llx's character %08X (chr type %u) was still hidden %.1f s after it came: its "
+                 "arrival came before the character was made here; shown",
                  static_cast<unsigned long long>(r.steam_id), r.chr, type, (now - it->first) / 1000.0);
     }
     g_late.erase(std::remove_if(g_late.begin(), g_late.end(), [](const LateCopy& c) { return !c.seen; }),
@@ -1420,7 +1425,12 @@ void late_copy_tick(ULONGLONG now) {
 }  // namespace
 
 void tick() {
-    if (!g_any_remastered) return;  // PTDE players only: nothing here has touched the game
+    if (game::loading()) {
+        g_late.clear();
+    } else {
+        late_copy_tick(GetTickCount64());  // reads and one flag of a copy: for PTDE players' copies too
+    }
+    if (!g_any_remastered) return;  // PTDE players only: nothing else here has touched the game
     if (g_hooks == Hooks::None) install_hooks();
     if (g_hooks != Hooks::In) return;
     lobby_enter_tick();
@@ -1436,10 +1446,8 @@ void tick() {
     // logged the draw lines (found, 645cddf).
     if (!game::loading() && any_present_remastered()) {
         draw_watch_tick();
-        late_copy_tick(GetTickCount64());
     } else {
         g_draw_seen.clear();
-        g_late.clear();
     }
     const ULONGLONG now = GetTickCount64();
     if (now >= g_next_log) {

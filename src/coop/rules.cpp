@@ -9800,6 +9800,20 @@ const InvaderLift* invader_lifts(size_t* n) {
     return kInvaderLifts;
 }
 
+// The flags that say where a lift stands, or that it runs: set and cleared by the lifts' own events (from the maps'
+// event scripts: Firelink's 11020301, Oolacile's 11210100-11210140, the Demon Ruins' 11410400, Sen's Fortress's cage
+// 11500100, Anor Londo's turning lift 11510300, New Londo's four 11600200-11600230). A blade of the Darkmoon's game
+// may change these in a host's world; the temporary flags beside them (x5xxx) are each game's own.
+bool lift_place_flag(int id) {
+    static constexpr int kFlags[] = {11020302, 11210101, 11210111, 11210121, 11210131, 11210141, 11410401,
+                                     11500100, 11500101, 11510302, 11510303, 11510304, 11510305, 11600201,
+                                     11600211, 11600221, 11600231};
+    for (int f : kFlags) {
+        if (f == id) return true;
+    }
+    return false;
+}
+
 void set_lever_listener(void (*fn)(int objact)) { g_lever_listener = fn; }
 
 void invader_pulled_lever(int objact) {

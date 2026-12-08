@@ -37,6 +37,9 @@ void tick();
 // True for a peer of our session now running Remastered (one who left is asked again when they come back: their game
 // says which edition it is this time).
 bool is_remastered_peer(uint64_t peer);
+// A PTDE player of a Remastered host's session: made a member of our game's session by us, later than the game
+// would have (manage_fellows). Game thread.
+bool is_fellow(uint64_t peer);
 
 // Our game's own session lobby (the Steam lobby id SteamSessionLight keeps at +0x1A0, stored by its create and join
 // tasks), 0 outside a session: WelcomeMore2.game_lobby for a Remastered guest (session-design 13.6). Only reads.

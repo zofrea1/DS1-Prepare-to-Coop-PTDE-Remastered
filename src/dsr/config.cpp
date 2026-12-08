@@ -82,6 +82,8 @@ CoopConfig coop_config_load(const wchar_t* dll_path) {
             c.free_play = settings_parse_bool(val);
         } else if (key == "freeplayrealm") {
             std::strncpy(c.free_realm, val.c_str(), sizeof(c.free_realm) - 1);
+        } else if (key == "gamelanguage") {
+            std::strncpy(c.game_language, val.c_str(), sizeof(c.game_language) - 1);
         } else if (key == "dynamicsmoothing") {
             c.dynamic_smoothing = settings_parse_bool(val);
         } else if (key == "vicinityscaling") {

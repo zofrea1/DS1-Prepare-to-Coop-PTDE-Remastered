@@ -408,6 +408,110 @@ bool install_after_neuter() {
     return true;
 }
 
+// ------------------------------------------------------------------ the game's language
+// 0xC99F0 picks the language once (cached at 0x2025118, -1 until then): with Steam's ISteamApps it calls slot 4,
+// GetCurrentGameLanguage (0xC9A3C: call [rax+20h]), and matches the name against its table ("english", "french",
+// "italian" ... at 0x12ADF60); without it, Windows' language (0xC9D25). The hook is on the two instructions after the
+// call: rax = Steam's answer.
+namespace {
+constexpr uintptr_t kLanguageSite = 0xC9A3F;    // mov rdi,rax ; test rax,rax
+constexpr uintptr_t kLanguageCache = 0x2025118;
+constexpr wchar_t kOwnManifest[] = L"appmanifest_570940.acf";
+char g_language[32] = {};
+const char* g_language_from = "";
+
+void hk_language(Regs& r) {
+    const char* steam = reinterpret_cast<const char*>(r.rax);
+    char said[32] = "(nothing)";
+    if (steam) {
+        __try {
+            std::strncpy(said, steam, sizeof(said) - 1);
+            said[sizeof(said) - 1] = 0;
+        } __except (EXCEPTION_EXECUTE_HANDLER) {
+            std::strcpy(said, "(unreadable)");
+        }
+    }
+    if (g_language[0]) {
+        startlog::info("[coop] The game's language: \"%s\" (%s); Steam says \"%s\" for Spacewar", g_language,
+                       g_language_from, said);
+        r.rax = reinterpret_cast<uintptr_t>(g_language);
+    } else {
+        startlog::info("[coop] The game's language: Steam's answer for Spacewar stands, \"%s\" (%s)", said,
+                       g_language_from);
+    }
+}
+
+// A language name as Steam writes them: letters only, lower case. False for anything else.
+bool take_language(const char* from, size_t n) {
+    if (!n || n >= sizeof(g_language)) return false;
+    for (size_t i = 0; i < n; ++i) {
+        const char c = from[i];
+        if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'))) return false;
+    }
+    for (size_t i = 0; i < n; ++i) g_language[i] = from[i] >= 'A' && from[i] <= 'Z' ? from[i] - 'A' + 'a' : from[i];
+    g_language[n] = 0;
+    return true;
+}
+
+// The "language" of the manifest's UserConfig block (what the player chose in the game's Steam properties).
+bool manifest_language() {
+    wchar_t path[MAX_PATH * 2] = {};
+    const DWORD len = GetModuleFileNameW(nullptr, path, MAX_PATH);
+    if (!len || len >= MAX_PATH) return false;
+    // <library>\steamapps\common\<folder>\DarkSoulsRemastered.exe -> <library>\steamapps\appmanifest_570940.acf
+    for (int up = 0; up < 3; ++up) {
+        wchar_t* slash = std::wcsrchr(path, L'\\');
+        if (!slash) return false;
+        *slash = 0;
+    }
+    std::wcscat(path, L"\\");
+    std::wcscat(path, kOwnManifest);
+    const HANDLE f = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr,
+                                 OPEN_EXISTING, 0, nullptr);
+    if (f == INVALID_HANDLE_VALUE) return false;
+    static char text[16384];
+    DWORD got = 0;
+    const BOOL ok = ReadFile(f, text, sizeof(text) - 1, &got, nullptr);
+    CloseHandle(f);
+    if (!ok) return false;
+    text[got] = 0;
+    const char* at = std::strstr(text, "\"UserConfig\"");
+    if (!at) return false;
+    const char* end = std::strchr(at, '}');
+    at = std::strstr(at, "\"language\"");
+    if (!at || (end && at > end)) return false;
+    at = std::strchr(at + 10, '"');
+    if (!at) return false;
+    const char* close = std::strchr(at + 1, '"');
+    return close && take_language(at + 1, static_cast<size_t>(close - at - 1));
+}
+}  // namespace
+
+bool install_language(const char* override) {
+    if (override && override[0] && take_language(override, std::strlen(override))) {
+        g_language_from = "the INI's GameLanguage";
+    } else if (manifest_language()) {
+        g_language_from = "chosen for Dark Souls Remastered in Steam";
+    } else {
+        g_language_from = "no appmanifest_570940.acf two folders above the game's: not in a Steam library";
+    }
+    static const uint8_t k[6] = {0x48, 0x8B, 0xF8, 0x48, 0x85, 0xC0};
+    if (!mid_hook(kLanguageSite, k, sizeof(k), &hk_language)) {
+        startlog::info("[coop] The game's language: the hook could not go in (0xC9A3F: %s); the game runs in Steam's "
+                       "language for Spacewar", last_error());
+        return false;
+    }
+    int cached = -1;
+    __try {
+        cached = *reinterpret_cast<int*>(va(kLanguageCache));
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+    }
+    if (cached != -1) {
+        startlog::info("[coop] The game's language was picked before our hook (%d): this start keeps it", cached);
+    }
+    return true;
+}
+
 const char* why() { return g_why; }
 int lookups_blocked() { return g_lookups.load(); }
 int logins_blocked() { return g_logins.load(); }

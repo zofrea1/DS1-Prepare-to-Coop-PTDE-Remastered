@@ -118,6 +118,7 @@ void on_neutered(const coop::arxan::Status& s) {
                ". The co-op stays off; the name lookups of FromSoftware's servers stay refused.");
     } else {
         g_coop_on = true;
+        coop::cutoff::install_language(g_config.game_language);
         coop_install_early(g_config);
     }
     if (g_early) g_early();

@@ -20,6 +20,8 @@ struct State {
     bool leaving = false;     // we are leaving on purpose: the game's own leave code may run
     bool closing = false;     // host: the session is being disbanded; the guests are on their way out
     bool invader_present = false;  // an invader is in the session (vanilla multiplayer limits apply)
+    bool invader_about = false;    // an invader was let into the session and has not left it: also one still loading,
+                                   // whose character no game has yet (session.cpp g_invader_ids)
     bool rest_open = false;        // ... for three minutes: the bonfires work again, and a rest ends the invasion
                                    // (3.1.0; the host's word, session.cpp set_rest_state)
     bool teammate_boss_fight = false;  // a living co-op teammate has a boss gauge up: no rest, no travel

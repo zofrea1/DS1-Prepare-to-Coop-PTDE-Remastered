@@ -468,6 +468,11 @@ std::vector<PeerInfo> g_peers;
 // Host: the players it let in (a Welcome with kOk). Steam passes on packets from anyone in the lobby, so the host
 // takes world changes only from these. Kept apart from g_peers, which also holds players not let in.
 std::vector<uint64_t> g_admitted;
+// The invaders of this session by the host's word, not their own (3.1.1). A player's role used to be whatever their
+// last status report said: a changed game let in as an invader could report itself a co-op guest and be heard as one
+// (world flags, rests, travel, items). The host: the players it let in as invaders (host_answer), until they leave.
+// A guest: the players the host's arrival notice named invaders, until the host says they left.
+std::set<uint64_t> g_invader_ids;
 // Host: the players whose hello said their CrossPlay is off (HelloMore2.cross_off, 2.9.0). Such a player and one of
 // the other edition are never let into our world together (host_answer, kCrossPlayOff).
 std::set<uint64_t> g_cross_off;
@@ -1632,21 +1637,42 @@ void invasion_over(uint64_t id) {
 }
 
 // Every way a player leaves the session ends here (their leave, Bye, drop, a refused knock).
+void pin_invader(uint64_t id, bool on) {
+    if (on) {
+        g_invader_ids.insert(id);
+    } else {
+        g_invader_ids.erase(id);
+    }
+    rules::state().invader_about = !g_invader_ids.empty();
+}
+
 void set_admitted(uint64_t id, bool on) {
     g_admitted.erase(std::remove(g_admitted.begin(), g_admitted.end(), id), g_admitted.end());
     g_guest_npcs.erase(id);
     if (on) {
         g_admitted.push_back(id);
     } else {
+        pin_invader(id, false);
         invasion_over(id);
     }
 }
 
 bool peer_is_invader(uint64_t id) {
+    if (g_invader_ids.count(id)) return true;
     for (const auto& p : g_peers) {
         if (p.id == id) return p.invader;
     }
     return false;
+}
+
+// Host: a message that changes the world came from an invader (3.1.1): dropped, and logged (up to 40 lines). The mod's
+// own invader sends no world flags and no rest, so those are a changed game's; an NPC's talk it may send.
+void invader_word_dropped(uint64_t from, const char* what) {
+    static int lines = 0;
+    if (++lines <= 40) {
+        LOG_INFO("[coop] %s from the invader %s not taken: an invader changes nothing in our world", what,
+                 steam::persona(from).c_str());
+    }
 }
 
 uintptr_t chr_of_peer(uint64_t id);
@@ -3392,6 +3418,8 @@ void finish(const std::wstring& why) {
     g_pending.clear();
     g_peers.clear();
     g_admitted.clear();
+    g_invader_ids.clear();
+    rules::state().invader_about = false;
     g_lost.clear();
     g_p2p_failed.clear();
     g_host_heard = 0;
@@ -4189,6 +4217,9 @@ void host_answer(const Pending& p) {
         std::memcpy(w.invitation, inv.data(), inv.size());
     }
     set_admitted(p.from, w.status == kOk);
+    // An invader is one from here on, whatever their game says later (g_invader_ids), and the guests hear of them now.
+    pin_invader(p.from, w.status == kOk && p.invade);
+    if (w.status == kOk && p.invade) g_last_state = 0;
     if (w.status == kOk && holder) {
         LOG_INFO("[coop] %s takes the place held for their group", steam::persona(p.from).c_str());
         group_coming(p.from);
@@ -11033,7 +11064,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             std::memcpy(p->pos, m.pos, sizeof(p->pos));
             p->pos_at = now();
             p->ping_ms = m.ping_ms;
-            p->invader = m.invader != 0;
+            p->invader = m.invader != 0 || g_invader_ids.count(from) != 0;  // the host's word stands over theirs
             const bool dead = m.dead != 0;
             const bool was_out = p->dead || p->alive_since == 0 || p->event_anim == kReportLoading;
             if (!dead && (p->dead || p->alive_since == 0)) p->alive_since = now();
@@ -11140,6 +11171,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             uint8_t role = size >= sizeof(ArrivedMsg) ? data[sizeof(PlayerEvent)] : 0;
             if (g_role == Role::Host) {
                 if (m.who != from) return;
+                m.invader = g_invader_ids.count(from) ? 1 : 0;  // as we let them in, not as they say
                 name_event(&m);
                 if (const PeerInfo* q = find_peer(from)) role = q->protector ? kRoleBlade : q->forest ? kRoleForest : 0;
                 ArrivedMsg relay{};
@@ -11176,6 +11208,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
                 return;
             }
             if (m.who == steam::self()) return;
+            if (g_role == Role::Guest) pin_invader(m.who, m.invader != 0);  // the host's word on who invades
             if (g_role == Role::Guest && g_test_info_hold_ms.load() > 0) g_test_arrived[m.who] = now();
             if (g_role == Role::Guest && g_joined.insert(m.who).second) {
                 LOG_INFO("[coop] The host says %s arrived: a member of our game's session once it is ours",
@@ -11242,8 +11275,13 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             Simple m{};
             if (g_role == Role::None || !as(&m)) return;
             if (g_role == Role::Host) {
+                // An invader rests at no bonfire: their word resets no world (invader_word_dropped).
+                if (peer_is_invader(from)) {
+                    invader_word_dropped(from, "a rest");
+                    return;
+                }
                 // a guest rested: reset here and tell the other guests (with the rest's id)
-                if (g_rest_state == kRestOpen && !peer_is_invader(from)) send_invaders_home(true);
+                if (g_rest_state == kRestOpen) send_invaders_home(true);
                 bloody_reset("a guest rested");
                 host_lizards_back("a guest's rest");
                 Simple r{};
@@ -11261,7 +11299,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
         }
         case kResetPhase: {
             ResetPhase m{};
-            if (!as(&m) || g_invade) return;
+            if (!as(&m) || g_invade || peer_is_invader(from)) return;
             PeerInfo* p = peer(from);
             p->reset = m.phase <= kResetReady ? m.phase : kResetNone;
             p->reset_rest = m.rest;
@@ -11274,6 +11312,12 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             const int n = std::min<int>(m.count, kFlagsPerMsg);
             const bool from_guest = g_role == Role::Host;
             if (!from_guest && from != g_host) return;
+            // The world's progress is the co-op players': an invader's game sends none (queue_flag), and one that does
+            // is not heard.
+            if (from_guest && peer_is_invader(from)) {
+                invader_word_dropped(from, "world flags");
+                return;
+            }
             // An older guest's first seconds in our world: what its game set then it judged on its own copy, not yet
             // ours. A guest of 1.4.0 holds that back itself and lets go 2 s after our map flags reached it: its first
             // real flags come about 2 s and a round trip after we sent them, inside these 3 s, so they are not
@@ -11314,6 +11358,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             if (!as(&m)) return;
             if (g_role == Role::Host) {
                 if (m.who != from) return;
+                m.invader = peer_is_invader(from) ? 1 : 0;
                 name_event(&m);
                 broadcast(m, true, from);
             } else if (from != g_host) {
@@ -11360,7 +11405,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
         }
         case kTeamRespawn: {
             Simple m;
-            if (!as(&m) || g_invade || (g_role == Role::Guest && from != g_host)) return;
+            if (!as(&m) || g_invade || (g_role == Role::Guest && from != g_host) || peer_is_invader(from)) return;
             // Every death's warp says it went (note_respawn_went); only a wipe waits on it.
             if (g_role == Role::Guest && (m.value & kRespawnPhase) == kRespawnWent) g_host_went_at = now();
             PeerInfo* p = peer(from);
@@ -11581,6 +11626,10 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             NpcTalkMsg m;
             if (!as(&m)) return;
             if (g_role == Role::Host) {
+                if (peer_is_invader(from)) {  // the world's NPCs are wandering ghosts to an invader: no talk of theirs
+                    invader_word_dropped(from, "an NPC's talk");
+                    return;
+                }
                 broadcast(m, true, from);
             } else if (from != g_host || g_step != Step::InWorld) {
                 return;
@@ -11698,6 +11747,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
         case kLeft: {
             PlayerEvent m;
             if (from != g_host || g_role != Role::Guest || !as(&m) || m.who == steam::self()) return;
+            pin_invader(m.who, false);
             flush_untagged_arrival(m.who);
             say(fmt(m.lost ? (m.invader ? kMsgInvaderLost : kMsgLost) : (m.invader ? kMsgInvaderLeft : kMsgLeft),
                     event_name(m)));

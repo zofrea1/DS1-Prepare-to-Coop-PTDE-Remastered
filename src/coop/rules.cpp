@@ -2295,9 +2295,36 @@ bool hold_unbegun_boss_test(int entity, uint8_t cmp, float ratio) {
     return true;
 }
 
+bool is_remote_player(uint32_t chr);  // below
+
 void __fastcall hk_hp_rate_test(uint8_t* cond, void*, int a, int b) {
     reinterpret_cast<CondTest>(g_hp_rate_orig)(cond, a, b);
-    if (!(cond[8] & 1) || !g_state.active || g_state.invader) return;
+    if (!(cond[8] & 1) || !g_state.active) return;
+    if (g_state.invader) {
+        // An invader's game decides no death in the world it invades (3.1.1). Its copies of the world's NPCs are
+        // wandering ghosts (team 5) or not there at all, and a character that is not found reads as HP 0 (above): its
+        // copy of an NPC's death event then passed "HP at most 0", its run reached the co-op games, which took it as
+        // any player's run in the map (hk_event_sync), and the host's world had the NPC dead: Andre and Rhea in the
+        // Undead Parish (a player's report of 2026-12-08: flags 1322 and 11010523 on after an invasion, both alive
+        // before it). The guard above was the co-op guests' alone. A boss that is here keeps the game's rule: its
+        // death in a fight still sends the invader home.
+        const uint32_t chr = chr_by_entity(*reinterpret_cast<int*>(cond + 0x18));
+        uint32_t max_hp = 0, team = 0;
+        const bool missing = !chr || !read32(chr + 0x2D8, &max_hp) || static_cast<int>(max_hp) <= 0;
+        if (chr) read32(chr + 0x74, &team);
+        const float ratio = *reinterpret_cast<float*>(cond + 0x20);
+        const bool death_test = ratio <= 0.0f && (cond[0x1C] == 0 || cond[0x1C] == 5);
+        const bool npc = !missing && (team == 5 || team == 8 || team == 9) && !is_remote_player(chr);
+        if (!missing && !(npc && death_test)) return;
+        cond[8] &= 0xFE;
+        static std::set<int> told;
+        const int entity = *reinterpret_cast<int*>(cond + 0x18);
+        if (told.size() < 30 && told.insert(entity).second) {
+            LOG_INFO("[coop] HP test on character %d held back while we invade: %s", entity,
+                     missing ? "the character is not here" : "the host's game decides its NPCs' deaths");
+        }
+        return;
+    }
     const int entity = *reinterpret_cast<int*>(cond + 0x18);
     if (hold_unbegun_boss_test(entity, cond[0x1C], *reinterpret_cast<float*>(cond + 0x20))) {
         cond[8] &= 0xFE;
@@ -4076,6 +4103,19 @@ bool coop_run_player(int entity) {
     const RemotePlayer* r = run_player(entity);
     return r && !r->invader;
 }
+// A run a co-op game does not take (3.1.1): an invader's, and while an invader is in the session (also one still
+// loading, State::invader_about) one whose player no character here answers for. An invader is a follower in the world
+// it invades: the co-op players' runs move its copies of the events, and its own runs move no one's. Until now a co-op
+// game took any player's run of an event of the map that player stood in, an invader's too, and the invader's game
+// judges the host's world by copies that are not the host's (wandering ghosts for its NPCs, characters not there, its
+// own flags under a host before 2.8.0). The death event of an NPC (m10_01's 11010520: "HP at most 0", then the
+// NPC's flags to dead) passed in an invader's game, the host's copy took the run and went on from that line, and Andre
+// was dead in the host's world for good (a player's report of 2026-12-08; Rhea the same way by 11010535). The lifts an
+// invader calls go by a co-op game (kInvaderLifts), as they did.
+bool invaders_run(int entity) {
+    const RemotePlayer* r = run_player(entity);
+    return r ? r->invader : (g_state.invader_about || g_state.invader_present);
+}
 
 void hold_lift_run(uint32_t e, uint32_t type, uint32_t data, uint32_t size);  // one game moves the lift (below)
 
@@ -4119,24 +4159,27 @@ void __fastcall hk_event_sync(uint8_t* ev, void* edx, uint32_t conn, uint32_t ty
                                            : "taken, not a co-op player's: it moves no one");
         }
     }
-    if (!saved || !g_world_events || !seamless_rules()) return;
+    if (!saved || !seamless_rules()) return;
     const int by = *ptr<int>(e + 0x44);
     if (!remote_run_player(by)) return;
     if (static_cast<uint32_t>(by) == who && *ptr<uint16_t>(pc) == at) return;  // the packet changed nothing
     const int id = *ptr<int>(e + 0x28);
-    if (invader_run_player(by) && (in_list(kCrossMapWarps, id) || in_list(kCrossMapWarpParts, id))) {
-        // An invader's run of a warp into another map (kCrossMapWarps) or of what sets one off (kCrossMapWarpParts:
-        // Firelink's nest): put back, so it plays and changes nothing here.
+    if (invaders_run(by)) {
+        // An invader's run of any event (3.1.1; until then only of the warps into another map and Firelink's nest,
+        // kCrossMapWarps and kCrossMapWarpParts): put back, so it plays and changes nothing here. See invaders_run.
         *ptr<uint16_t>(pc) = at;
         *ptr<uint32_t>(e + 0x44) = who;
         *ptr<uint32_t>(e + 0x38) = seq;
-        static int lines = 0;
-        if (++lines <= 20) {
-            LOG_INFO("[coop] Event %d: an invader's run (player %d) is not taken here: a warp into another map is the "
-                     "co-op players' to set off", id, by);
+        static std::map<int, int> counts;
+        const int n = counts.size() < 60 || counts.count(id) ? ++counts[id] : 0;
+        if (n == 1 || n == 10 || n == 100) {
+            LOG_INFO("[coop] Event %d: an invader's run (player %d%s) is not taken here: the world's events are the "
+                     "co-op players' to set off (%d so far)", id, by,
+                     run_player(by) ? "" : ", no character of theirs here yet", n);
         }
         return;
     }
+    if (!g_world_events) return;
     const int map = event_map(id);
     if (map == -1) {
         note_taken_run(e, type, who);  // not a map's event: taken wherever its player is
@@ -8640,6 +8683,95 @@ uint32_t chr_by_net_handle(uint32_t handle) {
     return chr;
 }
 
+// ---------------------------------------------------------------- an invader's hits on the world
+// The session host's game takes every member's damage packets (0x13: {u32 net handle, s16 damage, s16 stamina}) off
+// the named character's health, whoever sent it and whatever the character is (0xE413B0, which pops each member's in
+// turn through 0xD2F8E0; world.cpp, "our hits and the host's HP report"). A game sends one for what its own player hit,
+// and the game's team table lets an invader (team 16) hit players, white phantoms and other invaders only: the world's
+// NPCs are wandering ghosts to it and its enemies are its allies. So the mod's own invader sends none for them, and a
+// changed game could send any: an NPC's whole health in one packet, and the host's own death event then marked the NPC
+// dead for good, as the vanilla game allowed any summoned player. From 3.1.1 the host's game takes an invader's
+// damage only for a player's character or one whose team the invader's team is hostile to by that table (row 16),
+// read with the character's team in our game; the rest is dropped as it is popped. The co-op players' hits are taken
+// as before (they may strike the world's NPCs, as in single player).
+constexpr uint32_t kDamagePopSite = 0x00D2F918;  // call 0xD2A9B0 in 0xD2F8E0: esi = the member, ecx = the buffer
+constexpr uint32_t kFindPlayerOf = 0x00E3D930;   // stdcall(WorldChrMan, member by value) -> PlayerIns or 0, ret 0x28
+constexpr uint32_t kMemberCopyFn = 0x006F80F0;   // thiscall(dst, const src*), ret 4: a member id, as the game copies one
+constexpr uint32_t kTeamTable = 0x012DF268;      // 19 x 19 bytes, row attacker, column target, 1 = hostile
+int g_invader_hits_dropped = 0;
+
+uint32_t member_chr(uint32_t wcm, uint32_t member) {
+    uint32_t chr = 0;
+    __try {
+        __asm {
+            sub esp, 0x24
+            mov ecx, esp
+            push member
+            mov eax, kMemberCopyFn
+            call eax
+            push wcm
+            mov eax, kFindPlayerOf
+            call eax
+            mov chr, eax
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        chr = 0;
+    }
+    return chr;
+}
+
+// The packet just popped from `member` is an invader's and names a character an invader cannot hit.
+bool invader_hit_refused(uint32_t member, const void* buf) {
+    if (!g_state.active || g_state.invader || g_state.leaving || !buf || !member) return false;
+    uint32_t wcm = 0, handle = 0, word = 0, team = 0, entity = 0;
+    const uint32_t msg = reinterpret_cast<uint32_t>(buf);
+    if (!read32(kWorldChrManAddr, &wcm) || !wcm || !read32(msg, &handle) || !read32(msg + 4, &word)) return false;
+    const uint32_t from = member_chr(wcm, member);
+    if (!from) return false;
+    // A sender no session player is matched to yet counts as the invader while one is in the session.
+    bool invader = g_state.invader_about || g_state.invader_present;
+    for (const RemotePlayer& r : g_remote) {
+        if (r.known && r.chr == from) invader = r.invader;
+    }
+    if (!invader) return false;
+    const uint32_t target = chr_by_net_handle(handle);
+    if (!target || target == game::player() || is_remote_player(target)) return false;
+    uint8_t hostile = 0;
+    if (!read32(target + kTeamOffset, &team)) return false;
+    if (team < 19 && read8(kTeamTable + kTeamInvader * 19 + team, &hostile) && hostile) return false;
+    read32(target + 0x208, &entity);
+    if (++g_invader_hits_dropped <= 40) {
+        LOG_INFO("[coop] An invader's hit on character %d (team %u, %d damage) is not taken: an invader harms only "
+                 "players and their phantoms (%d so far)", static_cast<int>(entity), team,
+                 static_cast<int>(static_cast<int16_t>(word & 0xFFFF)), g_invader_hits_dropped);
+    }
+    return true;
+}
+
+int __stdcall damage_pop(uint32_t size, void* buf, uint32_t sess, uint32_t member, uint32_t type) {
+    int n = call_pop(size, buf, sess, member, type);
+    for (int guard = 0; n > 0 && guard < 256 && invader_hit_refused(member, buf); ++guard) {
+        n = call_pop(size, buf, sess, member, type);
+    }
+    return n;
+}
+
+__declspec(naked) void hk_damage_pop() {
+    __asm {
+        push dword ptr [esp + 12]
+        push dword ptr [esp + 12]
+        push dword ptr [esp + 12]
+        push ecx
+        push eax
+        call damage_pop
+        ret 12
+    }
+}
+
+bool install_invader_hits() {
+    return redirect_call(kDamagePopSite, kPopPacket, reinterpret_cast<void*>(&hk_damage_pop));
+}
+
 EventLead* find_lead(uint32_t handle) {
     for (EventLead& l : g_leads) {
         if (l.handle == handle) return &l;
@@ -9092,6 +9224,7 @@ int install() {
     }
     failed += install_one("talk party check", redirect_call(0x00D4ABFB, kHasParty, reinterpret_cast<void*>(&hk_has_party)));
     failed += install_one("NPCs are people for a co-op guest", install_wander_ghost() == 0);
+    failed += install_one("an invader's hits on the world", install_invader_hits());
     failed += install_one("a guest's kills give full souls",
                           redirect_call(kKillSoulsClientSite, kIsClient, reinterpret_cast<void*>(&hk_kill_souls_client)));
     failed += install_one("a kill pays only in a game that runs the enemy", install_kill_reward());

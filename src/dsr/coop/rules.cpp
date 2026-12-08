@@ -4398,6 +4398,13 @@ uintptr_t run_word(uintptr_t ev) {
     return ev && read_ptr(ev + kEventRunWord, &pc) ? pc : 0;
 }
 
+// An ambush (3.1.1): an event that holds an enemy asleep here until a player comes near (g_sleepers, "enemies an
+// event keeps asleep": the Undead Burg's hollow behind the crates, 11015110). No enemy fights an invader (the game's
+// team table: no enemy team is hostile to team 16), so no ambush is sprung on one: an invader's run of such an event
+// wakes no enemy in a co-op game, and the enemy waits for a co-op player. A boss's event is not one of these
+// (note_sleeper leaves the boss team out).
+bool (*g_sleeper_event)(int id) = nullptr;  // sleeper_event, below
+
 bool kept_from_invaders(int id) {
     return in_list(kCrossMapWarps, id) || in_list(kCrossMapWarpParts, id) ||
            std::binary_search(std::begin(kChrFateEvents), std::end(kChrFateEvents), id);
@@ -4449,7 +4456,9 @@ void hk_event_sync(uintptr_t e, uintptr_t conn, uint32_t type, uintptr_t data, u
     if (!remote_run_player(by)) return;
     if (static_cast<uint32_t>(by) == who && *ptr<uint16_t>(pc) == at) return;  // the packet changed nothing
     const int id = *ptr<int>(e + kEventId);
-    if (invaders_run(by) && kept_from_invaders(id)) {
+    const RemotePlayer* runner = run_player(by);
+    const bool ambush = !(runner && runner->blade && !runner->invader) && !kept_from_invaders(id) && g_sleeper_event && g_sleeper_event(id);
+    if (invaders_run(by) && (ambush || kept_from_invaders(id))) {
         // An invader's run of a warp into another map, or of an event that decides a character's fate (3.1.1): put
         // back, so it plays and changes nothing here. See kept_from_invaders.
         *ptr<uint16_t>(pc) = at;
@@ -4460,7 +4469,8 @@ void hk_event_sync(uintptr_t e, uintptr_t conn, uint32_t type, uintptr_t data, u
         if (n == 1 || n == 10 || n == 100) {
             LOG_INFO("[coop] Event %d: an invader's run (player %d%s) is not taken here: %s (%d so far)", id, by,
                      run_player(by) ? "" : ", no character of theirs here yet",
-                     in_list(kCrossMapWarps, id) || in_list(kCrossMapWarpParts, id)
+                     ambush ? "no ambush is sprung on an invader, whom no enemy fights"
+                     : in_list(kCrossMapWarps, id) || in_list(kCrossMapWarpParts, id)
                          ? "a warp into another map is the co-op players' to set off"
                          : "the fate of the world's characters is the co-op players' games' to see", n);
         }
@@ -7274,6 +7284,14 @@ struct Sleeper {
     double bid_at = -100;
 };
 std::map<int, Sleeper> g_sleepers;  // entity -> sleeper
+
+bool sleeper_event(int id) {
+    for (const auto& [entity, s] : g_sleepers) {
+        if (s.event == id) return true;
+    }
+    return false;
+}
+const bool g_sleeper_event_set = (g_sleeper_event = &sleeper_event, true);
 int g_sleeper_lines = 0;
 
 // The position a distance test reads (chr+0x28 -> +0x1C -> +0x10: x, y, z, w). Remastered: the character's position

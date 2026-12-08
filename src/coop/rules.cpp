@@ -1974,14 +1974,21 @@ bool install_discovery() {
 // isChangeWanderGhost (+0x145 bit 7, "a wandering ghost while the player is a client") is set and the game is a
 // client (SessMan state 6) or was summoned by an NPC (PartyMemberInfo+0x7C != -1). A co-op guest met the host's
 // NPCs as phantoms it could talk to but not hurt (Remastered Seamless Co-op keeps them so); it now meets them as
-// they are, as in the seamless co-op of the later games. Invaders keep the vanilla rule.
+// they are, as in the seamless co-op of the later games.
+// An invader kept the vanilla rule until 3.1.1 and meets them as they are since. A stand-in ghost is another
+// model with none of the NPC's own moves, and the co-op players' games move the world's characters for an
+// invader's game too: an NPC the co-op players fought went about the invader's screen as its ghost, in the wrong
+// animations and jumping from place to place (the Crestfallen Warrior at Firelink Shrine, the user's invasion of
+// 2026-12-07 17:27). What the ghost was for holds without it: an invader's team (16) is hostile to no NPC's (8, 9)
+// in the game's team table, so its blows pass them; the talk scripts refuse an invader (hk_has_party); its game
+// decides no NPC's death (hk_hp_rate_test, kept_from_invaders) and the host's takes none of its hits on them.
 constexpr uint32_t kWanderGhostSites[] = {0x00E5B90D, 0x00E6618F};  // mov al,[eax+145h] ; shr al,7
 uint32_t g_npc_people = 0;         // NPCs kept as people (counted at creation)
 uint32_t g_npc_people_logged = 0;
 
 int __cdecl npc_wander_ghost() {
     // The role is set before the join's reload, so the first load into the host's world already sees it.
-    if (g_state.active && g_state.guest && !g_state.invader) {
+    if (g_state.active && g_state.guest) {
         ++g_npc_people;
         return 0;
     }

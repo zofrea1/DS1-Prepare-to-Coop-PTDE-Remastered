@@ -7225,6 +7225,10 @@ void reconcile_ceremonies() {
 // takes animations, for the log: [chr+0xC] is its map entity (+8 state, 2 active; +0x14 bit 0 dead or disabled,
 // bit 1 under the entity [+0x1C]), chr+0x1FD the update flags (bit 0 fixed rate, bit 3 visible), chr+0xF4 the
 // update rate, chr+0x29C its floor, [[chr+0x28]+0x1C] its physics.
+// And what it is drawn with (crossplay.cpp's draw watch, which runs only beside a Remastered player): the parts
+// manager chr+0x654 (+8 part files still loading, +0x15 its state), chr+0x64D, and the draw record chr+0x658 (+0x90
+// drawn as a phantom, +0x91 the ghost shader, +0x98 the opacity). On 2026-12-07 a host's character made after a team
+// wipe was not drawn for the minute it lived, and none of the fields above differed from the copies that were.
 struct CopyLook {
     uint32_t ent_state = 0xFFFFFFFF;  // -1: no entity
     uint32_t ent_flags = 0;
@@ -7233,6 +7237,9 @@ struct CopyLook {
     int hp = 0;
     bool floor = false, phys = false;
     int held = 0;  // motion::held_event_anim
+    int parts_loading = -1, parts_state = -1;  // -1: no parts manager
+    int busy = 0, phantom = 0, shader = 0;
+    int opacity = -1;  // in twentieths (-1: no draw record)
     // The fields a change of is logged: not the rate, the visible bit or the HP beyond alive or not.
     uint64_t sig() const {
         uint64_t v = ent_state & 0xFF;
@@ -7240,7 +7247,12 @@ struct CopyLook {
         v = v << 8 | (f1fd & 0xE7);
         v = v << 16 | (f1fe & 0xFFFF);
         v = v << 4 | (floor ? 8 : 0) | (phys ? 4 : 0) | (hp > 0 ? 2 : 0) | (held != 0 ? 1 : 0);
-        return v ^ (static_cast<uint64_t>(f3c4) << 32);
+        v ^= static_cast<uint64_t>(f3c4) << 32;
+        const uint64_t draw = (parts_loading > 0 ? 1u : 0u) | (parts_loading < 0 ? 2u : 0u) |
+                              static_cast<uint64_t>(parts_state & 0xFF) << 2 | static_cast<uint64_t>(busy & 1) << 10 |
+                              static_cast<uint64_t>(phantom & 0x7F) << 11 | static_cast<uint64_t>(shader & 0xFF) << 18 |
+                              static_cast<uint64_t>(opacity <= 0 ? 0 : opacity >= 20 ? 2 : 1) << 26;  // none, fading, full
+        return v ^ (draw * 0x9E3779B97F4A7C15ull);
     }
 };
 
@@ -7260,15 +7272,32 @@ CopyLook look_at(uint32_t chr) {
     c.floor = read32(chr + 0x29C, &floor) && floor;
     c.phys = read32(chr + 0x28, &ctrl) && ctrl && read32(ctrl + 0x1C, &phys) && phys;
     c.held = motion::held_event_anim(chr);
+    uint32_t parts = 0, rec = 0;
+    if (read32(chr + 0x654, &parts) && parts) {
+        if (read32(parts + 0x8, &v)) c.parts_loading = static_cast<int>(v);
+        if (read8(parts + 0x15, &b)) c.parts_state = b;
+    }
+    if (read8(chr + 0x64D, &b)) c.busy = b;
+    if (read32(chr + 0x658, &rec) && rec) {
+        if (read8(rec + 0x90, &b)) c.phantom = b & 0x7F;
+        if (read8(rec + 0x91, &b)) c.shader = b;
+        if (read32(rec + 0x98, &v)) {
+            float f = 0;
+            std::memcpy(&f, &v, 4);
+            c.opacity = f >= 0.0f && f <= 1.0f ? static_cast<int>(f * 20.0f + 0.5f) : 21;  // 21: out of range
+        }
+    }
     return c;
 }
 
 std::string describe(const CopyLook& c) {
-    char buf[200];
+    char buf[360];
     std::snprintf(buf, sizeof(buf),
-                  "entity %d/%02X, 1FD %02X, 1FE %04X, 3C4 %08X, rate %d, HP %d, floor %s, physics %s, event animation %d",
+                  "entity %d/%02X, 1FD %02X, 1FE %04X, 3C4 %08X, rate %d, HP %d, floor %s, physics %s, event animation %d; "
+                  "drawn with: parts %d loading, state %d, 64D %d, as a phantom %d, ghost shader %d, opacity %.2f",
                   static_cast<int32_t>(c.ent_state), c.ent_flags, c.f1fd, c.f1fe, c.f3c4, c.rate, c.hp,
-                  c.floor ? "yes" : "none", c.phys ? "yes" : "none", c.held);
+                  c.floor ? "yes" : "none", c.phys ? "yes" : "none", c.held, c.parts_loading, c.parts_state, c.busy,
+                  c.phantom, c.shader, c.opacity / 20.0);
     return buf;
 }
 
@@ -10481,6 +10510,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             p->ping_ms = m.ping_ms;
             p->invader = m.invader != 0;
             const bool dead = m.dead != 0;
+            const bool was_out = p->dead || p->alive_since == 0 || p->event_anim == kReportLoading;
             if (!dead && (p->dead || p->alive_since == 0)) p->alive_since = now();
             if (dead && !p->dead) {  // a death we had not heard of
                 p->respawn = kRespawnNone;
@@ -10506,6 +10536,16 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
                 }
                 const bool was_away = peer_away(*p);
                 p->event_anim = more2.event_anim;
+                // Back from a death or a load: their rise at the bonfire is due, and it is not in their report
+                // yet (see kPeerRiseWait).
+                if (dead || p->event_anim == kReportLoading) {
+                    p->back_since = 0;
+                    p->rose = false;
+                } else if (was_out) {
+                    p->back_since = now();
+                    p->rose = false;
+                }
+                if (!dead && p->event_anim > 0 && !peer_away(*p)) p->rose = true;
                 if (peer_away(*p) != was_away) {
                     g_remote_refresh = true;
                     static int away_lines = 0;
@@ -11856,8 +11896,15 @@ const PeerInfo* peer_by_member_record(const std::wstring& name) {
 // rise after a respawn (6950) starts up to 0.6 s after the player stands (2026-11-03 test): kPeerAliveFor stays
 // above that, so the rise is in their report before they count as back, and their character is never made during it
 // (party.cpp: a character made then could be walked through, 2026-10-19).
+// That 0.6 s did not hold on 2026-12-07 (free play, a PTDE host's reports with an 80 to 200 ms round trip): the
+// host's rise was in its report only 1.3 to 1.7 s after it stood, and at each of its seven respawns that evening
+// its character was made here 1.1 to 1.3 s after, before or as the rise began. One of them, after a team wipe,
+// was never drawn for the minute it lived, while it moved and took updates. So after a death or a load a
+// player counts as up only once the rise has been in their report and is over, or kPeerRiseWait after they
+// stood with none reported (an arrival without a rise).
 constexpr double kPeerAliveFor = 1.0;
 constexpr double kPeerEventFreeFor = 0.3;
+constexpr double kPeerRiseWait = 3.0;
 
 // party::tick asks with a member record's character, name and Steam id, which the game pairs itself
 // (update_remote_players): a Steam id one of our players has is the answer; else the record's name and the rest.
@@ -11885,7 +11932,9 @@ party::PeerState peer_state(uint32_t chr, const std::wstring& name, uint64_t ste
     if (p->event_anim < 0) {
         s.settled = s.alive && s.up_for >= 6.0;
     } else if (p->event_anim == 0) {
-        s.settled = s.alive && p->event_free_since > 0 && now() - p->event_free_since >= kPeerEventFreeFor;
+        s.settled = s.alive && p->event_free_since > 0 && now() - p->event_free_since >= kPeerEventFreeFor &&
+                    (p->rose || p->back_since == 0 || now() - p->back_since >= kPeerRiseWait);
+        s.rise_due = s.alive && !s.settled && !p->rose && p->back_since > 0;
     } else {
         s.settled = s.alive && p->ceremony != 0;
     }

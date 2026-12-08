@@ -4410,7 +4410,8 @@ bool (*g_sleeper_event)(int id) = nullptr;  // sleeper_event, below
 // type 2 takes the run's player from the packet's own words. The guards on an invader's runs went by that player, so
 // a changed game could send a type 2 run naming a co-op player (or ours) and be taken for one. They go by the
 // sender now: the session player whose character the game finds for that member (run_sender, below).
-const RemotePlayer* (*g_run_sender)(uintptr_t member) = nullptr;
+// `*unmatched`: the member has a character here that no session player is matched to yet.
+const RemotePlayer* (*g_run_sender)(uintptr_t member, bool* unmatched) = nullptr;
 
 bool kept_from_invaders(int id) {
     return in_list(kCrossMapWarps, id) || in_list(kCrossMapWarpParts, id) ||
@@ -4460,8 +4461,12 @@ void hk_event_sync(uintptr_t e, uintptr_t conn, uint32_t type, uintptr_t data, u
     }
     if (!saved || !seamless_rules()) return;
     const int by = *ptr<int>(e + kEventPlayer);
-    const RemotePlayer* sender = g_run_sender ? g_run_sender(conn) : nullptr;
-    const bool visitor = sender && (sender->invader || sender->blade);  // by the sender, whoever the run names
+    bool unmatched = false;
+    const RemotePlayer* sender = g_run_sender ? g_run_sender(conn, &unmatched) : nullptr;
+    // By the sender, whoever the run names. A sender whose character no session player is matched to yet counts as
+    // the invader while one is in the session, as for its hits (invader_hit_refused; Grok's review, 2026-12-08).
+    const bool visitor = sender ? sender->invader || sender->blade
+                                : unmatched && (g_state.invader_about || g_state.invader_present);
     if (!visitor && !remote_run_player(by)) return;
     if (static_cast<uint32_t>(by) == who && *ptr<uint16_t>(pc) == at &&
         (!visitor || *ptr<uint32_t>(e + kEventPassedWait) == seq)) {
@@ -4480,7 +4485,8 @@ void hk_event_sync(uintptr_t e, uintptr_t conn, uint32_t type, uintptr_t data, u
         const int n = counts.size() < 60 || counts.count(id) ? ++counts[id] : 0;
         if (n == 1 || n == 10 || n == 100) {
             LOG_INFO("[coop] Event %d: an invader's run (player %d%s) is not taken here: %s (%d so far)", id, by,
-                     visitor && run_player(by) != sender ? ", named by another player's game: a changed game's"
+                     visitor && !sender ? ", from a game no player here is matched to yet"
+                     : visitor && run_player(by) != sender ? ", named by another player's game: a changed game's"
                      : run_player(by) ? "" : ", no character of theirs here yet",
                      ambush ? "no ambush is sprung on an invader, whom no enemy fights"
                      : in_list(kCrossMapWarps, id) || in_list(kCrossMapWarpParts, id)
@@ -9146,7 +9152,7 @@ uintptr_t member_chr(uintptr_t wcm, uintptr_t member) {
 }
 
 // The session player whose game `member`'s packets come from (g_run_sender), or null.
-const RemotePlayer* run_sender(uintptr_t member) {
+const RemotePlayer* run_sender(uintptr_t member, bool* unmatched) {
     const uintptr_t wcm = world_chr_man();
     if (!member || !wcm) return nullptr;
     const uintptr_t chr = member_chr(wcm, member);
@@ -9154,6 +9160,7 @@ const RemotePlayer* run_sender(uintptr_t member) {
     for (const RemotePlayer& r : g_remote) {
         if (r.known && r.chr == chr) return &r;
     }
+    *unmatched = true;
     return nullptr;
 }
 const bool g_run_sender_set = (g_run_sender = &run_sender, true);

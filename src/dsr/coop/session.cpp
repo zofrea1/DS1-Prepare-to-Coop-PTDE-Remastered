@@ -477,7 +477,7 @@ std::vector<uint64_t> g_admitted;
 // (world flags, rests, travel, items). The host: the players it let in as invaders (host_answer), until they leave.
 // A guest: the players the host's arrival notice named invaders, until the host says they left.
 std::set<uint64_t> g_invader_ids;
-// Host: the players let in as blades of the Darkmoon (3.1.1). A blade comes without the password, as an invader
+// The players let in as blades of the Darkmoon (3.1.1; a guest's by the host's word on their arrival). A blade comes without the password, as an invader
 // does, so its game's word changes nothing in the world either (peer_is_visitor): until 3.1.1 a blade was heard
 // as a co-op guest, and a changed game could have knocked as one to be let in without the password.
 std::set<uint64_t> g_blade_ids;
@@ -11277,6 +11277,16 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             }
             if (m.who == steam::self()) return;
             if (g_role == Role::Guest) pin_invader(m.who, m.invader != 0);  // the host's word on who invades
+            if (g_role == Role::Guest) {
+                // ... and on who is a blade of the Darkmoon (its role byte): a co-op guest's game holds a blade's runs
+                // and hits to a visitor's too. Until then only the host knew, a guest's game took a blade's
+                // character-fate run, and its own flags then carried it to the host (Grok's review, 2026-12-08).
+                if (role == kRoleBlade && !m.invader) {
+                    g_blade_ids.insert(m.who);
+                } else {
+                    g_blade_ids.erase(m.who);
+                }
+            }
             if (g_role == Role::Guest && g_test_info_hold_ms.load() > 0) g_test_arrived[m.who] = now();
             if (g_role == Role::Guest && g_joined.insert(m.who).second) {
                 LOG_INFO("[coop] The host says %s arrived: a member of our game's session once it is ours",
@@ -11816,6 +11826,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             PlayerEvent m;
             if (from != g_host || g_role != Role::Guest || !as(&m) || m.who == steam::self()) return;
             pin_invader(m.who, false);
+            g_blade_ids.erase(m.who);
             flush_untagged_arrival(m.who);
             say(fmt(m.lost ? (m.invader ? kMsgInvaderLost : kMsgLost) : (m.invader ? kMsgInvaderLeft : kMsgLeft),
                     event_name(m)));
@@ -12738,7 +12749,7 @@ void update_remote_players() {
         if (m.peer) {
             rp.known = true;
             rp.invader = m.peer->invader;
-            rp.blade = m.peer->protector && !m.peer->invader;
+            rp.blade = (m.peer->protector || g_blade_ids.count(m.peer->id) != 0) && !m.peer->invader;
             rp.friendly_fire = (m.peer->caps & kCapInvaderFriendlyFire) != 0;
             rp.duel = free_world_now() && (m.peer->caps & kCapDuel) != 0;
             rp.host = m.peer->id == g_host && g_role == Role::Guest;

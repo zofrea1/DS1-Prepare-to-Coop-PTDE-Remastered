@@ -583,9 +583,8 @@ void tick(bool active, PeerState (*peer)(uintptr_t chr, const std::wstring& name
             if (ps.known && !ps.invader && !ps.settled && ps.up_for < 20.0) {
                 if (g_deferred[r.slot] != 2) {
                     g_deferred[r.slot] = 2;
-                    LOG_INFO("[coop] %s's character is missing: it is created once they are up (%s; event animation "
-                             "%d)", name, ps.rise_due ? "their rise at the bonfire is due" : "they hold an animation",
-                             ps.event_anim);
+                    LOG_INFO("[coop] %s's character is missing: it is created once they are up (event animation %d)",
+                             name, ps.event_anim);
                 }
                 continue;
             }

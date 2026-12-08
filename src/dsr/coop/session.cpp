@@ -4635,7 +4635,7 @@ void publish_covenant_data() {
 // "ptdesc_plv" (3.1.0): every player's soul level, in ptdesc_vows' order and with its role letters, 0 a level not
 // known yet: "h45,c52,c60,i58". ptdesc_levels stays the co-op players' alone (the invaders' searches read it), so
 // this is where an invader's or a blade's level shows.
-std::string world_vows(const std::vector<party::Remote>& members, std::string* levels) {
+std::string world_vows(const std::vector<party::Remote>& members, int own_vow, int own_level, std::string* levels) {
     constexpr int kNoSlot = 1000;
     std::vector<std::pair<int, const PeerInfo*>> others;
     for (uint64_t id : g_admitted) {
@@ -4648,8 +4648,8 @@ std::string world_vows(const std::vector<party::Remote>& members, std::string* l
         others.push_back({slot, p});
     }
     std::stable_sort(others.begin(), others.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
-    std::string s = "h" + std::to_string(covenant::vow());
-    *levels = "h" + std::to_string((std::max)(0, game::soul_level()));
+    std::string s = "h" + std::to_string(own_vow);
+    *levels = "h" + std::to_string((std::max)(0, own_level));
     for (const auto& o : others) {
         const char role = o.second->invader ? 'i' : o.second->protector ? 'b' : 'c';
         s += ',';
@@ -4685,12 +4685,28 @@ void fights_tick(const std::vector<party::Remote>& members) {
 void publish_world_census() {
     static uint64_t lobby = 0;
     static std::string last_vows, last_levels, last_ng, last_fights;
-    if (!g_lobby || !game::in_game()) return;
-    const std::vector<party::Remote> members = party::remotes();
-    fights_tick(members);
+    // Our own covenant, level and NG cycle are read from our character, which a loading screen takes away: the last
+    // ones read stand in then, so that the list still follows who comes and goes. Until 2026-12-08 nothing here was
+    // written during our loads while ptdesc_counts was: a guest who left in one stayed in the list until the load's
+    // end, and the census showed "2 players" over three lines. The slots' order is the game's (party::remotes) and is
+    // not asked during a load: the others are listed in the order we let them in then.
+    static uint64_t own_lobby = 0;
+    static int own_vow = 0, own_level = 0, own_ng = 0;
+    if (!g_lobby) return;
+    const bool in_game = game::in_game();
+    if (in_game) {
+        own_lobby = g_lobby;
+        own_vow = covenant::vow();
+        own_level = game::soul_level();
+        own_ng = game::ng_cycle();
+    } else if (own_lobby != g_lobby) {
+        return;  // nothing read in this world yet
+    }
+    const std::vector<party::Remote> members = in_game ? party::remotes() : std::vector<party::Remote>();
+    if (in_game) fights_tick(members);
     std::string levels;
-    const std::string vows = world_vows(members, &levels);
-    const std::string ng = std::to_string(game::ng_cycle());
+    const std::string vows = world_vows(members, own_vow, own_level, &levels);
+    const std::string ng = std::to_string(own_ng);
     char b[48];
     std::snprintf(b, sizeof(b), "%d %d %d", g_fights_arrived, g_fights_fallen, g_fights_lost);
     const std::string fights = b;

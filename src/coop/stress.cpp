@@ -764,6 +764,14 @@ bool remote(const char* line, char* reply, size_t size) {
         std::snprintf(reply, size, "look %d", n);
         return true;
     }
+    if (std::strcmp(cmd, "badproof") == 0) {
+        // badproof 0|1: our joins carry a wrong password proof (the host must turn us away).
+        int n = 0;
+        sscanf_s(line, "%*s %d", &n);
+        session::set_test_bad_proof(n != 0);
+        std::snprintf(reply, size, "badproof %d", n);
+        return true;
+    }
     if (std::strcmp(cmd, "chrtype") == 0) {
         // chrtype N: our own character's chr type set to N (0x455FC0; tests of the phantom looks).
         int n = 0;

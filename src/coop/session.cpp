@@ -411,6 +411,7 @@ std::string g_key;
 // The password g_key was made from: what a co-op guest's hello proves it has, and what the host checks it by
 // (3.1.1, joinproof.h).
 std::string g_key_password;
+bool g_test_bad_proof = false;  // RemoteControl `badproof`: tests of the host's password check
 double g_step_since = 0;
 double g_last_create = -100;
 double g_last_state = 0;
@@ -5223,6 +5224,7 @@ void guest_send_hello() {
     more3.free_play = g_free_on ? 1 : 0;
     // 3.1.1: the proof that we have the host's password (a co-op join's; the host reads no one else's).
     joinproof::make(g_key_password, g_host, steam::self(), more4.proof);
+    if (g_test_bad_proof) more4.proof[0] ^= 0x5A;  // RemoteControl `badproof 1`: a knock without the password
     send_to(g_host, more4);
     ++g_hello_tries;
     set_step(Step::Hello);
@@ -13528,6 +13530,7 @@ void protect() {
 
 bool protecting() { return g_protect && g_role == Role::Guest && g_step == Step::InWorld; }
 void set_test_look(int look) { set_test_look_impl(look); }
+void set_test_bad_proof(bool on) { g_test_bad_proof = on; }
 double invader_present_for() { return invader_present_for_impl(); }
 
 // 2.8.0: alone in our own world, for the covenants' summons: no session, or our world open with nobody in it (no

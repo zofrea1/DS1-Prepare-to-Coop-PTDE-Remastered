@@ -137,6 +137,7 @@ void invade_dragon();
 double invader_present_for();
 constexpr double kHostLeaveWait = 180.0;
 void set_test_look(int look);
+void set_test_bad_proof(bool on);  // tests: our next join carries a wrong password proof
 // We host with nobody in our world: alone for the covenants (the Blue Eye Orb, the covenant summons).
 bool alone_in_open_world();
 // A Gravelord Servant's invitation came over the game's own links (netlog.cpp; any thread).

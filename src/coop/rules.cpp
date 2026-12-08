@@ -8278,6 +8278,26 @@ void log_chr_state(int entity) {
              "%08X, AI bit %u, moved by %s, net %u; %s, layers %d / %d, ctrl %08X", entity, chr, at.x, at.y, at.z,
              static_cast<int>(hp), static_cast<int>(max_hp), has_sub ? ((sub14 & 1) ? "yes" : "no") : "?", sub14, f1fc,
              ai & 1, mover(chr), net, anim_probe(chr).c_str(), anim_layer(chr, 0), anim_layer(chr, 1), ctrl);
+    // Its team and whom its AI is turned on (2026-12-08: a hostile Andre stood beside the host and fought no one).
+    uint32_t team = 0, t_hp = 0, t_team = 0;
+    read32(chr + kTeamOffset, &team);
+    const uint32_t target = target_of(chr);
+    const uint32_t target_chr = chr_of_target(target);
+    game::Vec3 t_at{};
+    if (target_chr) {
+        read32(target_chr + 0x2D4, &t_hp);
+        read32(target_chr + kTeamOffset, &t_team);
+        game::chr_position(target_chr, &t_at);
+    }
+    LOG_INFO("[diag] chrstate %d: team %u; AI target %08X = %s (chr %08X, team %u, HP %d, at (%.1f, %.1f, %.1f)); our "
+             "player %08X team %u", entity, team, target,
+             target == 0xFFFFFFFF            ? "none"
+             : !target_chr                   ? "no one we know"
+             : target_chr == game::player()  ? "our player"
+             : is_remote_player(target_chr)  ? "another player"
+                                             : "another character",
+             target_chr, t_team, static_cast<int>(t_hp), t_at.x, t_at.y, t_at.z, game::player(),
+             game::player() ? *ptr<uint32_t>(game::player() + kTeamOffset) : 0);
 }
 
 // ---------------------------------------------------------------- our hits on enemies (RemoteControl `hitlog`)
@@ -9024,7 +9044,15 @@ void __stdcall note_ai_state(int entity, int state) {
             g_awake_bosses.erase(entity);
         }
     }
-    if (!g_state.active) return;
+    if (!g_state.active) {
+        // The sleepers are noted outside a session too: a host loads its map before its world opens, and an
+        // invader's run of an ambush is known for one only by this list (2026-12-08: the host of a test took an
+        // invader's run of 11015110 that its guest refused, and the hollow woke).
+        const auto c = chr_by_entity(entity);
+        uint32_t t = 0;
+        if (c && read32(c + 0x74, &t) && t != kBossTeam) note_sleeper(entity, c, state);
+        return;
+    }
     static int lines = 0;
     const uint32_t chr = chr_by_entity(entity);
     uint32_t team = 0;

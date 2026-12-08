@@ -9381,7 +9381,15 @@ void note_ai_state(int entity, int state) {
             g_awake_bosses.erase(entity);
         }
     }
-    if (!g_state.active) return;
+    if (!g_state.active) {
+        // The sleepers are noted outside a session too: a host loads its map before its world opens, and an
+        // invader's run of an ambush is known for one only by this list (2026-12-08: the host of a test took an
+        // invader's run of 11015110 that its guest refused, and the hollow woke).
+        const auto c = chr_by_entity(entity);
+        uint32_t t = 0;
+        if (c && read32(c + kChrTeam, &t) && t != kBossTeam) note_sleeper(entity, c, state);
+        return;
+    }
     static int lines = 0;
     const uintptr_t chr = chr_by_entity(entity);
     uint32_t team = 0;

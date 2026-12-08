@@ -4103,21 +4103,33 @@ bool coop_run_player(int entity) {
     const RemotePlayer* r = run_player(entity);
     return r && !r->invader;
 }
-// A run a co-op game does not take (3.1.1): an invader's, and while an invader is in the session (also one still
-// loading, State::invader_about) one whose player no character here answers for. An invader is a follower in the world
-// it invades: the co-op players' runs move its copies of the events, and its own runs move no one's. Until now a co-op
-// game took any player's run of an event of the map that player stood in, an invader's too, and the invader's game
-// judges the host's world by copies that are not the host's (wandering ghosts for its NPCs, characters not there, its
-// own flags under a host before 2.8.0). The death event of an NPC (m10_01's 11010520: "HP at most 0", then the
-// NPC's flags to dead) passed in an invader's game, the host's copy took the run and went on from that line, and Andre
-// was dead in the host's world for good (a player's report of 2026-12-08; Rhea the same way by 11010535). The lifts an
-// invader calls go by a co-op game (kInvaderLifts), as they did.
+// An invader's run (3.1.1): an invader's, and while an invader is in the session (also one still loading,
+// State::invader_about) one whose player no character here answers for.
 bool invaders_run(int entity) {
     const RemotePlayer* r = run_player(entity);
     return r ? r->invader : (g_state.invader_about || g_state.invader_present);
 }
+// The events whose runs a co-op game does not take from an invader. A co-op game takes any player's run of an event of
+// the map that player stands in, an invader's too: the levers, doors and gates an invader works, the lifts it steps on
+// and the ambushes it walks into go on in every game, as in the game's own invasions. Kept from invaders:
+//  - the warps into another map and what sets them off (kCrossMapWarps, kCrossMapWarpParts; 2026-12-06);
+//  - every event that tests a character's life, health or damage taken, on anyone but a player (kChrFateEvents, 3.1.1:
+//    the ids with their slots, from the maps' scripts by tools/chr_fate_events.py). An invader's game judges the host's
+//    world by copies that are not the host's: wandering ghosts for its NPCs, characters that are not there (which read
+//    as HP 0), its own flags under a host before 2.8.0. The death event of an NPC (m10_01's 11010520: "HP at most 0",
+//    then the NPC's flags to dead) passed in an invader's game, the host's copy took the run and went on from that
+//    line, and Andre was dead in the host's world for good (a player's report of 2026-12-08; Rhea the same way by
+//    11010535). The fate of the world's characters is for the co-op players' games to see.
+constexpr int kChrFateEvents[] = {
+#include "../shared/chr_fate_events.inc"
+};
 
 void hold_lift_run(uint32_t e, uint32_t type, uint32_t data, uint32_t size);  // one game moves the lift (below)
+
+bool kept_from_invaders(int id) {
+    return in_list(kCrossMapWarps, id) || in_list(kCrossMapWarpParts, id) ||
+           std::binary_search(std::begin(kChrFateEvents), std::end(kChrFateEvents), id);
+}
 
 void __fastcall hk_event_sync(uint8_t* ev, void* edx, uint32_t conn, uint32_t type, uint32_t data, uint32_t size) {
     const uint32_t e = reinterpret_cast<uint32_t>(ev);
@@ -4164,18 +4176,20 @@ void __fastcall hk_event_sync(uint8_t* ev, void* edx, uint32_t conn, uint32_t ty
     if (!remote_run_player(by)) return;
     if (static_cast<uint32_t>(by) == who && *ptr<uint16_t>(pc) == at) return;  // the packet changed nothing
     const int id = *ptr<int>(e + 0x28);
-    if (invaders_run(by)) {
-        // An invader's run of any event (3.1.1; until then only of the warps into another map and Firelink's nest,
-        // kCrossMapWarps and kCrossMapWarpParts): put back, so it plays and changes nothing here. See invaders_run.
+    if (invaders_run(by) && kept_from_invaders(id)) {
+        // An invader's run of a warp into another map, or of an event that decides a character's fate (3.1.1): put
+        // back, so it plays and changes nothing here. See kept_from_invaders.
         *ptr<uint16_t>(pc) = at;
         *ptr<uint32_t>(e + 0x44) = who;
         *ptr<uint32_t>(e + 0x38) = seq;
         static std::map<int, int> counts;
         const int n = counts.size() < 60 || counts.count(id) ? ++counts[id] : 0;
         if (n == 1 || n == 10 || n == 100) {
-            LOG_INFO("[coop] Event %d: an invader's run (player %d%s) is not taken here: the world's events are the "
-                     "co-op players' to set off (%d so far)", id, by,
-                     run_player(by) ? "" : ", no character of theirs here yet", n);
+            LOG_INFO("[coop] Event %d: an invader's run (player %d%s) is not taken here: %s (%d so far)", id, by,
+                     run_player(by) ? "" : ", no character of theirs here yet",
+                     in_list(kCrossMapWarps, id) || in_list(kCrossMapWarpParts, id)
+                         ? "a warp into another map is the co-op players' to set off"
+                         : "the fate of the world's characters is the co-op players' games' to see", n);
         }
         return;
     }

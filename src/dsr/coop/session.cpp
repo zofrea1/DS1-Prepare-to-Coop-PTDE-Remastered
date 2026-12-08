@@ -37,6 +37,7 @@
 #include "../title.h"
 #include "../../shared/protocol.h"
 #include "../../shared/levelcap.h"
+#include "../../shared/joinproof.h"
 #include "../../shared/pullitems.h"
 #include "crossplay.h"
 
@@ -412,6 +413,9 @@ constexpr const wchar_t* kMsgTestNoHosts = L"A test machine: no test host is nam
 uint64_t g_lobby = 0;
 uint64_t g_host = 0;
 std::string g_key;
+// The password g_key was made from: what a co-op guest's hello proves it has, and what the host checks it by
+// (3.1.1, joinproof.h).
+std::string g_key_password;
 double g_step_since = 0;
 double g_last_create = -100;
 double g_last_state = 0;
@@ -5128,7 +5132,8 @@ void host_tick() {
 
 // ---------------------------------------------------------------- guest
 void guest_send_hello() {
-    HelloMore3 more3{};
+    HelloMore4 more4{};
+    HelloMore3& more3 = more4.more3;
     HelloMore2& more2 = more3.more2;
     more2.game = kGameRemastered;
     more2.xplay = crossplay::kXplay;
@@ -5150,7 +5155,9 @@ void guest_send_hello() {
     more3.level_rule = 1;
     more3.free_play = g_free_on ? 1 : 0;
     steam::accept(g_host);
-    send_to(g_host, more3);
+    // 3.1.1: the proof that we have the host's password (a co-op join's; the host reads no one else's).
+    joinproof::make(g_key_password, g_host, steam::self(), more4.proof);
+    send_to(g_host, more4);
     ++g_hello_tries;
     set_step(Step::Hello);
 }
@@ -10854,6 +10861,50 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
                 }
                 return;
             }
+            // 3.1.1: a co-op guest proves it has our password (joinproof.h). An invader and a blade of the Darkmoon
+            // come without it, and the free play world has none.
+            {
+                bool blade = false;
+                if (size >= sizeof(HelloMore)) {
+                    HelloMore hm{};
+                    std::memcpy(&hm, data, sizeof(hm));
+                    blade = hm.protector != 0;
+                }
+                if (!m.invade && !blade && !g_free.world) {
+                    int proof = 0;  // none: a game before 3.1.1
+                    if (size >= sizeof(HelloMore4)) {
+                        HelloMore4 m4{};
+                        std::memcpy(&m4, data, sizeof(m4));
+                        uint8_t want[joinproof::kBytes];
+                        joinproof::make(g_key_password, steam::self(), from, want);
+                        proof = joinproof::same(want, m4.proof) ? 1 : 2;
+                    }
+                    if (proof != 1) {
+                        Welcome w{};
+                        fill_header(&w, kWelcome);
+                        w.status = proof == 0 ? kVersion : kRefused;
+                        send_to(from, w);
+                        set_admitted(from, false);
+                        static std::map<uint64_t, double> told;
+                        const bool tell = now() - told[from] >= 60.0;
+                        if (tell) told[from] = now();
+                        if (proof == 0) {
+                            if (tell) {
+                                LOG_INFO("[coop] %s knocked as a co-op guest with a game from before the password check "
+                                         "(Prepare to Co-op %s): told to update", steam::persona(from).c_str(),
+                                         version_text(them).c_str());
+                                flash(L"A player with an older Prepare to Co-op can't join",
+                                      text::widen(steam::persona(from)) + L" needs to update");
+                            }
+                        } else if (tell) {
+                            LOG_INFO("[coop] %s knocked as a co-op guest without our password: turned away",
+                                     steam::persona(from).c_str());
+                            say(text::widen(steam::persona(from)) + L" knocked without the password and was turned away");
+                        }
+                        return;
+                    }
+                }
+            }
             crossplay::peer_game(from, game);
             g_peer_game[from] = game;
             if (game != kGameRemastered) {
@@ -13376,6 +13427,7 @@ void configure(const Config& cfg) {
     g_cfg.invader_level_gap = levelcap::clamp_gap(g_cfg.invader_level_gap);
     g_cfg.extra_invaders = std::max(1, std::min(kMaxSessionPlayers, g_cfg.extra_invaders));
     g_key = password_key(g_cfg.password);
+    g_key_password = g_cfg.password;
     if (cfg.test_protocol > 0) g_protocol = static_cast<uint32_t>(cfg.test_protocol);
     if (!cfg.test_version.empty()) g_version = cfg.test_version;
     if (g_protocol != kProtocolCrossPlay || g_version != PREPARE_TO_COOP_VERSION) {

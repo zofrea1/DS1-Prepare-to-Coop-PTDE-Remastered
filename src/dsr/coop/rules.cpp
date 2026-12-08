@@ -4405,6 +4405,13 @@ uintptr_t run_word(uintptr_t ev) {
 // (note_sleeper leaves the boss team out).
 bool (*g_sleeper_event)(int id) = nullptr;  // sleeper_event, below
 
+// Whose game sent a run (3.1.1). The sync's first argument is the session member the packet came from: the game's
+// own type 1 finds its player by it (PTDE 0xBC4053: the member to 0xE3D930; Remastered 0x7CA595: to 0x371D90), but
+// type 2 takes the run's player from the packet's own words. The guards on an invader's runs went by that player, so
+// a changed game could send a type 2 run naming a co-op player (or ours) and be taken for one. They go by the
+// sender now: the session player whose character the game finds for that member (run_sender, below).
+const RemotePlayer* (*g_run_sender)(uintptr_t member) = nullptr;
+
 bool kept_from_invaders(int id) {
     return in_list(kCrossMapWarps, id) || in_list(kCrossMapWarpParts, id) ||
            std::binary_search(std::begin(kChrFateEvents), std::end(kChrFateEvents), id);
@@ -4453,12 +4460,17 @@ void hk_event_sync(uintptr_t e, uintptr_t conn, uint32_t type, uintptr_t data, u
     }
     if (!saved || !seamless_rules()) return;
     const int by = *ptr<int>(e + kEventPlayer);
-    if (!remote_run_player(by)) return;
-    if (static_cast<uint32_t>(by) == who && *ptr<uint16_t>(pc) == at) return;  // the packet changed nothing
+    const RemotePlayer* sender = g_run_sender ? g_run_sender(conn) : nullptr;
+    const bool visitor = sender && (sender->invader || sender->blade);  // by the sender, whoever the run names
+    if (!visitor && !remote_run_player(by)) return;
+    if (static_cast<uint32_t>(by) == who && *ptr<uint16_t>(pc) == at &&
+        (!visitor || *ptr<uint32_t>(e + kEventPassedWait) == seq)) {
+        return;  // the packet changed nothing
+    }
     const int id = *ptr<int>(e + kEventId);
-    const RemotePlayer* runner = run_player(by);
+    const RemotePlayer* runner = visitor ? sender : run_player(by);
     const bool ambush = !(runner && runner->blade && !runner->invader) && !kept_from_invaders(id) && g_sleeper_event && g_sleeper_event(id);
-    if (invaders_run(by) && (ambush || kept_from_invaders(id))) {
+    if ((visitor || invaders_run(by)) && (ambush || kept_from_invaders(id))) {
         // An invader's run of a warp into another map, or of an event that decides a character's fate (3.1.1): put
         // back, so it plays and changes nothing here. See kept_from_invaders.
         *ptr<uint16_t>(pc) = at;
@@ -4468,7 +4480,8 @@ void hk_event_sync(uintptr_t e, uintptr_t conn, uint32_t type, uintptr_t data, u
         const int n = counts.size() < 60 || counts.count(id) ? ++counts[id] : 0;
         if (n == 1 || n == 10 || n == 100) {
             LOG_INFO("[coop] Event %d: an invader's run (player %d%s) is not taken here: %s (%d so far)", id, by,
-                     run_player(by) ? "" : ", no character of theirs here yet",
+                     visitor && run_player(by) != sender ? ", named by another player's game: a changed game's"
+                     : run_player(by) ? "" : ", no character of theirs here yet",
                      ambush ? "no ambush is sprung on an invader, whom no enemy fights"
                      : in_list(kCrossMapWarps, id) || in_list(kCrossMapWarpParts, id)
                          ? "a warp into another map is the co-op players' to set off"
@@ -9131,6 +9144,19 @@ uintptr_t member_chr(uintptr_t wcm, uintptr_t member) {
         return 0;
     }
 }
+
+// The session player whose game `member`'s packets come from (g_run_sender), or null.
+const RemotePlayer* run_sender(uintptr_t member) {
+    const uintptr_t wcm = world_chr_man();
+    if (!member || !wcm) return nullptr;
+    const uintptr_t chr = member_chr(wcm, member);
+    if (!chr) return nullptr;
+    for (const RemotePlayer& r : g_remote) {
+        if (r.known && r.chr == chr) return &r;
+    }
+    return nullptr;
+}
+const bool g_run_sender_set = (g_run_sender = &run_sender, true);
 
 // The packet just popped from `member` is an invader's and names a character an invader cannot hit.
 bool invader_hit_refused(uintptr_t member, const void* buf) {

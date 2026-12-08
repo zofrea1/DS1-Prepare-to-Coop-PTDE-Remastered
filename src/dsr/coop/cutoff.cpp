@@ -409,13 +409,12 @@ bool install_after_neuter() {
 }
 
 // ------------------------------------------------------------------ the game's language
-// 0xC99F0 picks the language once (cached at 0x2025118, -1 until then): with Steam's ISteamApps it calls slot 4,
+// 0xC99F0 picks the language once, at the game's start (checked 2026-12-08: after our hook is in): with Steam's ISteamApps it calls slot 4,
 // GetCurrentGameLanguage (0xC9A3C: call [rax+20h]), and matches the name against its table ("english", "french",
 // "italian" ... at 0x12ADF60); without it, Windows' language (0xC9D25). The hook is on the two instructions after the
 // call: rax = Steam's answer.
 namespace {
 constexpr uintptr_t kLanguageSite = 0xC9A3F;    // mov rdi,rax ; test rax,rax
-constexpr uintptr_t kLanguageCache = 0x2025118;
 constexpr wchar_t kOwnManifest[] = L"appmanifest_570940.acf";
 char g_language[32] = {};
 const char* g_language_from = "";
@@ -500,14 +499,6 @@ bool install_language(const char* override) {
         startlog::info("[coop] The game's language: the hook could not go in (0xC9A3F: %s); the game runs in Steam's "
                        "language for Spacewar", last_error());
         return false;
-    }
-    int cached = -1;
-    __try {
-        cached = *reinterpret_cast<int*>(va(kLanguageCache));
-    } __except (EXCEPTION_EXECUTE_HANDLER) {
-    }
-    if (cached != -1) {
-        startlog::info("[coop] The game's language was picked before our hook (%d): this start keeps it", cached);
     }
     return true;
 }

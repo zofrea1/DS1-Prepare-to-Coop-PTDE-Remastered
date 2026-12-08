@@ -114,9 +114,9 @@ struct CoopConfig {
     // own, which the players' searches never find. For tests of free play that must not meet the players' world; a
     // test machine (remote control on) opens no free play world without one.
     char free_realm[32] = {};
-    // Hidden key GameLanguage (not in the shipped INI): the language the game runs in, by Steam's name for it
-    // (english, italian, french, german, spanish, japanese, koreana, schinese, tchinese, polish, russian ...). Empty: the
-    // one chosen for Dark Souls Remastered in Steam (cutoff.h, install_language). For a game folder outside a Steam
+    // GameLanguage: the language the game runs in, by Steam's name for it (english, italian, french, german, spanish,
+    // japanese, koreana, schinese, tchinese, polish, russian ...). "auto" (the default) or empty: the one chosen for
+    // Dark Souls Remastered in Steam (cutoff.h, install_language). A name is for a game folder outside a Steam
     // library, where that choice cannot be read.
     char game_language[32] = {};
     // 1.5.0: each enemy is scaled for the co-op players whose games run it (those near it), not for everyone in the

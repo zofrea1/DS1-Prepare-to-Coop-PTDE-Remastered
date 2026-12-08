@@ -487,7 +487,8 @@ bool manifest_language() {
 }  // namespace
 
 bool install_language(const char* override) {
-    if (override && override[0] && take_language(override, std::strlen(override))) {
+    const bool named = override && override[0] && _stricmp(override, "auto") != 0;
+    if (named && take_language(override, std::strlen(override))) {
         g_language_from = "the INI's GameLanguage";
     } else if (manifest_language()) {
         g_language_from = "chosen for Dark Souls Remastered in Steam";

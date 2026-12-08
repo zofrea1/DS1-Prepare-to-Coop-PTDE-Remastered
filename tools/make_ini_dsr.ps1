@@ -83,7 +83,14 @@ $template = Replace-Once $template "`nBonfireAnimations = true`n" (
     "# The messages at the bottom of the screen (the game's own and Prepare to Co-op's) stay as long`n" +
     "# as on Prepare to Die Edition: 2.2 seconds a showing. Remastered's own menu file shows each for`n" +
     "# 1.7 seconds, which is short for a long line. false = Remastered's own length.`n" +
-    "MessagesPtdeSpeed = true`n")
+    "MessagesPtdeSpeed = true`n`n" +
+    "# The language the game runs in. auto = the one chosen for Dark Souls Remastered in Steam`n" +
+    "# (its Properties, Language). Prepare to Co-op plays through Steam's Spacewar, and Steam`n" +
+    "# would otherwise answer the game with Spacewar's language, English. If the game folder is`n" +
+    "# not in a Steam library, that choice cannot be read and auto leaves English: name the`n" +
+    "# language here instead, as Steam names it: english, french, italian, german, spanish,`n" +
+    "# japanese, koreana, polish, russian, brazilian, schinese, tchinese.`n" +
+    "GameLanguage = auto`n")
 # D76: Remastered's logs are filed apart from PTDE's.
 $template = Replace-Once $template (
     "# they are (letters, digits, - and _; anything else becomes _). Empty = this PC's name.`n") (

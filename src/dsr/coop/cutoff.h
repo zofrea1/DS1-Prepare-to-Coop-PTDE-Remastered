@@ -33,8 +33,8 @@ void install_launch_step();
 // Why the last install failed.
 // The game's language (2026-12-08). The game asks Steam for it (ISteamApps::GetCurrentGameLanguage), and as Spacewar
 // Steam answers with Spacewar's, English, whatever the player chose for Dark Souls Remastered: the game ran in English
-// for everyone (an Italian player's report). The answer is replaced by `override` if not empty (the hidden INI key
-// GameLanguage), else by the language Steam keeps for Dark Souls Remastered in the library's appmanifest_570940.acf
+// for everyone (an Italian player's report). The answer is replaced by `override` if it names a language (the INI
+// key GameLanguage; not empty and not "auto"), else by the language Steam keeps for Dark Souls Remastered in the library's appmanifest_570940.acf
 // (UserConfig, "language"); without either Steam's answer stands. After install_after_neuter. False when the hook
 // could not go in (the game then runs in English, as before).
 bool install_language(const char* override);

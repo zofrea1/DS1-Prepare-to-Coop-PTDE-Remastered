@@ -83,6 +83,8 @@ struct PeerInfo {
     double anim_at = 0;      // when one of their event animations last arrived
     int event_anim = -1;     // the event animation their own character holds (1.2.0), 0 none, -1 not reported
     double event_free_since = 0;  // since when they have reported holding none (0: they hold one, or unknown)
+    double back_since = 0;        // when they last came back from a death or a load (their rise is due after it)
+    bool rose = false;            // they have reported an event animation since then (the rise at the bonfire)
     double away_since = 0;   // since when they have reported a load or no character (kReportLoading), 0 not
     int look = 0;            // how their character is drawn (rules::kLook..., InfoMore6), 0 the game's own
     int death_events = 0;    // kDead messages about them this session

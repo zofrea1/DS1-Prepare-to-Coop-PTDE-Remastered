@@ -1094,11 +1094,25 @@ uint8_t look_of(uint32_t chr) {
     return kLookGame;
 }
 
-uint32_t __stdcall ghost_on_for(uint32_t chr, uint32_t on) { return look_of(chr) != kLookGame ? 1 : on; }
+// 3.1.1: in an invader's game, and a blade of the Darkmoon's, the world's NPCs (teams 8 Ally and 9 Hostile Ally) are
+// drawn as white phantoms. They stand there as they are since 3.1.1 (no wandering ghosts, see "NPCs are people"),
+// and neither visitor can harm them: the white says so, as the ghost's look did. The host and the co-op guests see
+// them as ever. The drawing alone: their team and chr type stay.
+bool shielded_npc(uint32_t chr) {
+    if (!g_state.active || !(g_state.invader || g_state.protector) || !chr || chr == game::player()) return false;
+    const uint32_t team = *ptr<uint32_t>(chr + 0x74);  // kTeamOffset
+    return team == 8 || team == 9;
+}
+
+uint32_t __stdcall ghost_on_for(uint32_t chr, uint32_t on) {
+    return look_of(chr) != kLookGame || shielded_npc(chr) ? 1 : on;
+}
 
 uint32_t __stdcall ghost_slot_for(uint32_t chr, uint32_t iron, uint32_t slot) {
     const bool i = (iron & 0xFF) != 0;
-    switch (look_of(chr)) {
+    uint8_t look = look_of(chr);
+    if (look == kLookGame && shielded_npc(chr)) look = kLookWhite;
+    switch (look) {
         case kLookBlue: return i ? 0x13 : 0x12;
         case kLookWhite: return i ? 0x07 : 0x02;
         case kLookDark: return i ? 0x15 : 0x14;
@@ -4110,11 +4124,11 @@ bool coop_run_player(int entity) {
     const RemotePlayer* r = run_player(entity);
     return r && !r->invader;
 }
-// An invader's run (3.1.1): an invader's, and while an invader is in the session (also one still loading,
+// An invader's run (3.1.1): an invader's or a blade of the Darkmoon's (in the world without its password too), and while an invader is in the session (also one still loading,
 // State::invader_about) one whose player no character here answers for.
 bool invaders_run(int entity) {
     const RemotePlayer* r = run_player(entity);
-    return r ? r->invader : (g_state.invader_about || g_state.invader_present);
+    return r ? r->invader || r->blade : (g_state.invader_about || g_state.invader_present);
 }
 // The events whose runs a co-op game does not take from an invader. A co-op game takes any player's run of an event of
 // the map that player stands in, an invader's too: the levers, doors and gates an invader works, the lifts it steps on
@@ -8750,21 +8764,31 @@ bool invader_hit_refused(uint32_t member, const void* buf) {
     const uint32_t from = member_chr(wcm, member);
     if (!from) return false;
     // A sender no session player is matched to yet counts as the invader while one is in the session.
-    bool invader = g_state.invader_about || g_state.invader_present;
+    // A blade of the Darkmoon (in the world without its password, as an invader is) is judged by its own
+    // character's team in the same table: the world's enemies and the invaders it may hit, the NPCs not.
+    bool invader = g_state.invader_about || g_state.invader_present, blade = false;
     for (const RemotePlayer& r : g_remote) {
-        if (r.known && r.chr == from) invader = r.invader;
+        if (r.known && r.chr == from) {
+            invader = r.invader;
+            blade = r.blade;
+        }
     }
-    if (!invader) return false;
+    if (!invader && !blade) return false;
+    uint32_t row = kTeamInvader;
+    if (blade && !invader && (!read32(from + kTeamOffset, &row) || row >= 19)) return false;
     const uint32_t target = chr_by_net_handle(handle);
     if (!target || target == game::player() || is_remote_player(target)) return false;
     uint8_t hostile = 0;
     if (!read32(target + kTeamOffset, &team)) return false;
-    if (team < 19 && read8(kTeamTable + kTeamInvader * 19 + team, &hostile) && hostile) return false;
+    if (team < 19 && read8(kTeamTable + row * 19 + team, &hostile) && hostile) return false;
     read32(target + 0x208, &entity);
     if (++g_invader_hits_dropped <= 40) {
-        LOG_INFO("[coop] An invader's hit on character %d (team %u, %d damage) is not taken: an invader harms only "
-                 "players and their phantoms (%d so far)", static_cast<int>(entity), team,
-                 static_cast<int>(static_cast<int16_t>(word & 0xFFFF)), g_invader_hits_dropped);
+        LOG_INFO("[coop] %s hit on character %d (team %u, %d damage) is not taken: %s (%d so far)",
+                 invader ? "An invader's" : "A blade of the Darkmoon's", static_cast<int>(entity), team,
+                 static_cast<int>(static_cast<int16_t>(word & 0xFFFF)),
+                 invader ? "an invader harms only players and their phantoms"
+                         : "a blade harms only whom its team may by the game's team table",
+                 g_invader_hits_dropped);
     }
     return true;
 }

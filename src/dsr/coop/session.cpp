@@ -477,6 +477,10 @@ std::vector<uint64_t> g_admitted;
 // (world flags, rests, travel, items). The host: the players it let in as invaders (host_answer), until they leave.
 // A guest: the players the host's arrival notice named invaders, until the host says they left.
 std::set<uint64_t> g_invader_ids;
+// Host: the players let in as blades of the Darkmoon (3.1.1). A blade comes without the password, as an invader
+// does, so its game's word changes nothing in the world either (peer_is_visitor): until 3.1.1 a blade was heard
+// as a co-op guest, and a changed game could have knocked as one to be let in without the password.
+std::set<uint64_t> g_blade_ids;
 // Host: the players whose hello said their CrossPlay is off (HelloMore2.cross_off, 2.9.0). Such a player and one of
 // the other edition are never let into our world together (host_answer, kCrossPlayOff).
 std::set<uint64_t> g_cross_off;
@@ -1657,6 +1661,7 @@ void set_admitted(uint64_t id, bool on) {
         g_admitted.push_back(id);
     } else {
         pin_invader(id, false);
+        g_blade_ids.erase(id);
         invasion_over(id);
     }
 }
@@ -1669,13 +1674,19 @@ bool peer_is_invader(uint64_t id) {
     return false;
 }
 
-// Host: a message that changes the world came from an invader (3.1.1): dropped, and logged (up to 40 lines). The mod's
-// own invader sends no world flags and no rest, so those are a changed game's; an NPC's talk it may send.
+// Host: an invader, or a blade of the Darkmoon: in our world without its password.
+bool peer_is_visitor(uint64_t id) { return g_blade_ids.count(id) != 0 || peer_is_invader(id); }
+
+// Host: a message that changes the world came from an invader or a blade of the Darkmoon (3.1.1): dropped, and
+// logged (up to 40 lines). The mod's own invader sends no world flags and no rest, so those are a changed game's; an
+// NPC's talk it may send. A blade's game sends what a co-op guest's does.
 void invader_word_dropped(uint64_t from, const char* what) {
     static int lines = 0;
     if (++lines <= 40) {
-        LOG_INFO("[coop] %s from the invader %s not taken: an invader changes nothing in our world", what,
-                 steam::persona(from).c_str());
+        const bool blade = g_blade_ids.count(from) != 0;
+        LOG_INFO("[coop] %s from the %s %s not taken: %s changes nothing in our world", what,
+                 blade ? "blade of the Darkmoon" : "invader", steam::persona(from).c_str(),
+                 blade ? "a blade of the Darkmoon" : "an invader");
     }
 }
 
@@ -3423,6 +3434,7 @@ void finish(const std::wstring& why) {
     g_peers.clear();
     g_admitted.clear();
     g_invader_ids.clear();
+    g_blade_ids.clear();
     rules::state().invader_about = false;
     g_lost.clear();
     g_p2p_failed.clear();
@@ -4223,6 +4235,11 @@ void host_answer(const Pending& p) {
     set_admitted(p.from, w.status == kOk);
     // An invader is one from here on, whatever their game says later (g_invader_ids), and the guests hear of them now.
     pin_invader(p.from, w.status == kOk && p.invade);
+    if (w.status == kOk && p.protector && !p.invade) {
+        g_blade_ids.insert(p.from);
+    } else {
+        g_blade_ids.erase(p.from);
+    }
     if (w.status == kOk && p.invade) g_last_state = 0;
     if (w.status == kOk && holder) {
         LOG_INFO("[coop] %s takes the place held for their group", steam::persona(p.from).c_str());
@@ -11327,7 +11344,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             if (g_role == Role::None || !as(&m)) return;
             if (g_role == Role::Host) {
                 // An invader rests at no bonfire: their word resets no world (invader_word_dropped).
-                if (peer_is_invader(from)) {
+                if (peer_is_visitor(from)) {
                     invader_word_dropped(from, "a rest");
                     return;
                 }
@@ -11365,7 +11382,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             if (!from_guest && from != g_host) return;
             // The world's progress is the co-op players': an invader's game sends none (queue_flag), and one that does
             // is not heard.
-            if (from_guest && peer_is_invader(from)) {
+            if (from_guest && peer_is_visitor(from)) {
                 invader_word_dropped(from, "world flags");
                 return;
             }
@@ -11677,7 +11694,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             NpcTalkMsg m;
             if (!as(&m)) return;
             if (g_role == Role::Host) {
-                if (peer_is_invader(from)) {  // the world's NPCs are wandering ghosts to an invader: no talk of theirs
+                if (peer_is_visitor(from)) {  // the talk scripts refuse an invader and a blade: no talk of theirs
                     invader_word_dropped(from, "an NPC's talk");
                     return;
                 }
@@ -12721,6 +12738,7 @@ void update_remote_players() {
         if (m.peer) {
             rp.known = true;
             rp.invader = m.peer->invader;
+            rp.blade = m.peer->protector && !m.peer->invader;
             rp.friendly_fire = (m.peer->caps & kCapInvaderFriendlyFire) != 0;
             rp.duel = free_world_now() && (m.peer->caps & kCapDuel) != 0;
             rp.host = m.peer->id == g_host && g_role == Role::Guest;

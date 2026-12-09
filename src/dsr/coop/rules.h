@@ -330,6 +330,8 @@ struct PeerSpot {
 void set_peer_spots(const std::vector<PeerSpot>& spots);
 // What this game bids for an enemy now (the game's bid with the session's rules on it), for the log.
 uint32_t bid_for(uintptr_t chr);
+// How far the nearest co-op player of another game (not an invader, in our area) stands from a point; -1 with none.
+float nearest_coop_player(float x, float y, float z);
 // The enemy's AI is off in this game (Set Character AI State, ChrCtrl+0xC0 bit 0).
 bool enemy_ai_off(uintptr_t chr);
 

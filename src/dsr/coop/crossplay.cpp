@@ -254,7 +254,8 @@ Verdict Translator::handle_u16(Frame& f, uint32_t at, bool to_dsr, bool required
 // 0xD2E3F0, Remastered in 0x140351800), and the host's list of the enemies each member's game moves, every 3 s to that
 // member (PTDE 0xE57850, Remastered 0x140351800). Both {u32 n, n x u32 entry}, 4 + 4n bytes, in both games; an
 // entry's low 16 bits are the net handle, a bid's high 16 its weight (PTDE 0xE56270: weight << 16 | handle).
-// Remastered's readers take 0 < n < 0x400; PTDE's guest takes n = 0 too, as "move none". Each handle is remapped,
+// Remastered's readers took 0 < n < 0x400 only; PTDE's take n = 0 too, as "move none" / "bids for none", and so do
+// Remastered's now (rules.cpp, install_empty_lists). Each handle is remapped,
 // the weight kept; one the other game lacks is left out (the rest move up, n lowered). Until now they were
 // dropped while m12_01 or m13_00 was in use, so a guest of the other edition there was never handed an enemy: its
 // game moved none near it, and the host's game moved them only within its own reach.

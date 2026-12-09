@@ -1944,6 +1944,7 @@ struct HandOff {
     int mover = 0;
     double at = 0;
     game::Vec3 from{};
+    float coop = -1;  // the nearest co-op player's distance from it then (rules::nearest_coop_player)
     float py = 0, lo = 0, hi = 0, step = 0;
     double step_at = 0;
     int anim = -2;
@@ -2028,6 +2029,7 @@ void handoff_tick() {
             h.mover = mover;
             h.at = t;
             h.from = at;
+            h.coop = rules::nearest_coop_player(at.x, at.y, at.z);
             h.py = at.y;
             g_handoffs[chr] = h;
         }
@@ -2061,11 +2063,15 @@ void handoff_tick() {
         read32(it->first + 0x208, &entity);
         if (++g_handoff_lines <= 40) {
             const float dx = h.from.x - me.x, dz = h.from.z - me.z;
-            LOG_INFO("[coop] Enemy %08X (entity %d) came to %s %.0f m from us; in %.1f s after: animations %s; height "
-                     "%+.2f to %+.2f m from where it was, biggest one-frame move %+.2f m at %.2f s",
+            // With the nearest co-op player's distance from the enemy then: an enemy that comes to an invader's
+            // game with a co-op player near it is one no co-op game bid for (the invader's bid is the least).
+            char near_it[64] = "no other co-op player in this area";
+            if (h.coop >= 0) std::snprintf(near_it, sizeof(near_it), "the nearest co-op player %.0f m from it", h.coop);
+            LOG_INFO("[coop] Enemy %08X (entity %d) came to %s %.0f m from us (%s); in %.1f s after: animations %s; "
+                     "height %+.2f to %+.2f m from where it was, biggest one-frame move %+.2f m at %.2f s",
                      it->first, static_cast<int>(entity), h.mover == 1 ? "this game" : "another game",
-                     std::sqrt(dx * dx + dz * dz), kHandOffWatch, h.anims.empty() ? "none" : h.anims.c_str(), h.lo,
-                     h.hi, h.step, h.step_at);
+                     std::sqrt(dx * dx + dz * dz), near_it, kHandOffWatch, h.anims.empty() ? "none" : h.anims.c_str(),
+                     h.lo, h.hi, h.step, h.step_at);
         }
         it = g_handoffs.erase(it);
     }

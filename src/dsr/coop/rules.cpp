@@ -8633,8 +8633,51 @@ constexpr uintptr_t kWcmOwnTable = 0x528;       // PTDE 0x2B4
 constexpr double kListStale = 5.0;
 double g_list_at = 0;  // when our last list came (seconds())
 
-// PTDE's naked hk_list_taken called this and went on to the reset.
-void note_list_taken(Regs&) { g_list_at = seconds(); }
+// PTDE's naked hk_list_taken called this and went on to the reset. rbp = the list's count.
+void note_list_taken(Regs& r) {
+    g_list_at = seconds();
+    static int lines = 0;
+    if (static_cast<int32_t>(r.rbp) == 0 && ++lines <= 10) {
+        LOG_INFO("[coop] The session host handed our game no enemies: it moves none now (an empty list, taken as "
+                 "the original game takes it)");
+    }
+}
+
+// ---------------------------------------------------------------- empty enemy lists (Remastered only)
+// The original game takes an empty list as it takes any other. A guest handed nothing clears its own table and
+// moves no enemy (PTDE 0xE57C3F: the reset comes before the count is looked at); a guest that bids for nothing
+// sends a report of none and the host clears its record of that guest (0xE57965 -> 0x46FE50, which empties the
+// record and then adds the count); the host's own record is stored the same way every frame (0xE57E22).
+// Remastered sends all three as PTDE does (the host's lists at 0x351BF8, a guest's report at 0x35178C, both with
+// a count of 0 when there is nothing), but its readers were given a range check, 0 < n <= 0x3FF, that also throws
+// the empty ones away:
+//   - 0x351C8F test ebp,ebp / jle: a guest handed nothing keeps its last list. It goes on moving those enemies
+//     and sending their positions while the host's game or another guest's, which the host has handed them to,
+//     does the same: a third game's copy takes both and is pulled between the two (the 2026-12-08 report from
+//     the Deck invading a Remastered world: one character's updates came from the host's game and a guest's by
+//     turns for 2.5 s at Firelink Shrine, three hollows' for 2 s; the same in every log of an invasion of a
+//     Remastered world, never between PTDE games). It ended only by the stale list rule below, 5 s on.
+//   - 0x35194E test edi,edi / jle: the host keeps a guest's last bids when that guest stops bidding for
+//     everything (it walked away, fell, or holds back for another game's attack), and goes on handing it enemies
+//     its game no longer updates: they stand still until it bids for something again.
+//   - 0x3516D5 test eax,eax / jle: the same for the host's own record when the host's game bids for nothing.
+// The store both readers call (0x3504F0) empties the record first and adds n, as 0x46FE50 does, and the guest's
+// reset loop (0x351C9B) is followed by its own test of the count. Each jle becomes jl: a count of 0 is taken, a
+// negative one still is not. Vanilla Remastered games do not have this (a phantom there stays by the host, with
+// enemies around it), and a game without it only keeps its old list as before.
+bool install_empty_lists() {
+    static const uint8_t list_old[4] = {0x85, 0xED, 0x7E, 0x68}, list_new[4] = {0x85, 0xED, 0x7C, 0x68};
+    static const uint8_t report_old[4] = {0x85, 0xFF, 0x7E, 0x75}, report_new[4] = {0x85, 0xFF, 0x7C, 0x75};
+    static const uint8_t own_old[8] = {0x85, 0xC0, 0x0F, 0x8E, 0xDF, 0x00, 0x00, 0x00};
+    static const uint8_t own_new[8] = {0x85, 0xC0, 0x0F, 0x8C, 0xDF, 0x00, 0x00, 0x00};
+    if (!bytes_match(0x351C8F, list_old, sizeof(list_old)) || !bytes_match(0x35194E, report_old, sizeof(report_old)) ||
+        !bytes_match(0x3516D5, own_old, sizeof(own_old))) {
+        return false;
+    }
+    return patch(0x351C8F, list_old, list_new, sizeof(list_new)) &&
+           patch(0x35194E, report_old, report_new, sizeof(report_new)) &&
+           patch(0x3516D5, own_old, own_new, sizeof(own_new));
+}
 
 // Our enemies (own table entry >= 0, and this game moves the character: an event animation's lead can say otherwise)
 // with another game's position on them since the last look: the mark is cleared while our list is fresh, the enemy
@@ -9846,6 +9889,7 @@ int install() {
         failed += install_one("enemies the session host no longer hands us",
                               mid_hook(kListTakenSite, k, sizeof(k), &note_list_taken));
     }
+    failed += install_one("empty enemy lists taken as the original game takes them", install_empty_lists());
     failed += install_one("a living player's update with no health", install_remote_hp());
     failed += install_one("event animations moved by the game that began them", install_own_test());
     g_sep_guest_orig = reinterpret_cast<PassFn>(va(kSepGuestOrig));
@@ -10289,6 +10333,17 @@ void set_lift_driver(bool someone, bool ours, uintptr_t chr, const std::string& 
 }
 void set_peer_spots(const std::vector<PeerSpot>& spots) { g_peer_spots = spots; }
 uint32_t bid_for(uintptr_t chr) { return chr ? net_priority(chr) : 0; }
+float nearest_coop_player(float x, float y, float z) {
+    const game::Vec3 at{x, y, z};
+    const int area = (game::map_id() >> 24) & 0xFF;
+    float best = -1.0f;
+    for (const PeerSpot& p : g_peer_spots) {
+        if (p.invader || p.map == -1 || ((p.map >> 24) & 0xFF) != area) continue;
+        const float d = dist3(game::Vec3{p.pos[0], p.pos[1], p.pos[2]}, at);
+        if (best < 0 || d < best) best = d;
+    }
+    return best;
+}
 bool enemy_ai_off(uintptr_t chr) { return chr && ai_off_here(chr); }
 
 namespace {

@@ -10078,6 +10078,17 @@ void set_lift_driver(bool someone, bool ours, uint32_t chr, const std::string& w
 }
 void set_peer_spots(const std::vector<PeerSpot>& spots) { g_peer_spots = spots; }
 uint32_t bid_for(uint32_t chr) { return chr ? net_priority(chr) : 0; }
+float nearest_coop_player(float x, float y, float z) {
+    const game::Vec3 at{x, y, z};
+    const int area = (game::map_id() >> 24) & 0xFF;
+    float best = -1.0f;
+    for (const PeerSpot& p : g_peer_spots) {
+        if (p.invader || p.map == -1 || ((p.map >> 24) & 0xFF) != area) continue;
+        const float d = dist3(game::Vec3{p.pos[0], p.pos[1], p.pos[2]}, at);
+        if (best < 0 || d < best) best = d;
+    }
+    return best;
+}
 bool enemy_ai_off(uint32_t chr) { return chr && ai_off_here(chr); }
 
 namespace {

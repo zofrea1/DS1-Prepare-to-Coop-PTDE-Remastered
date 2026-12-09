@@ -184,5 +184,7 @@ bool ptc_message(uint64_t peer, bool to_ptde, std::vector<uint8_t>* msg);
 // Per frame on the game thread: drop counts to the log once a minute.
 void tick();
 bool is_ptde_peer(uint64_t peer);
+// True while the session we are in is a PTDE host's (set_ptde_host).
+bool in_ptde_host_world();
 
 }  // namespace coop::crossplay

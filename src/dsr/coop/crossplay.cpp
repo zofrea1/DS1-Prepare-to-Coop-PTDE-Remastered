@@ -1474,6 +1474,11 @@ bool is_ptde_peer(uint64_t peer) {
     return g_peers.count(peer) != 0;
 }
 
+bool in_ptde_host_world() {
+    std::lock_guard<std::mutex> lock(g_lock);
+    return g_ptde_host != 0;
+}
+
 void set_world(World world) {
     std::lock_guard<std::mutex> lock(g_lock);
     g_xlate.set_world(std::move(world));

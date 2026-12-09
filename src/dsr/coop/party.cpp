@@ -365,7 +365,12 @@ void ask_stuck(const std::vector<Node>& nodes, bool joined) {
         }
         const double t = now();
         if (s.since == 0) s.since = t;
-        const bool cross = joined && crossplay::is_ptde_peer(member_steam_id(n.member));
+        // A fellow Remastered player in a PTDE host's world is made a member of our game's session when its first
+        // frame comes, as the PTDE players are, so after our load's requests too: an invader saw the Remastered
+        // guest of a PTDE host only with the 15 s request (the Deck, 2026-12-09 16:43). PTDE asks its fellows in a
+        // Remastered host's world the same way (party.cpp there).
+        const bool ptde = crossplay::is_ptde_peer(member_steam_id(n.member));
+        const bool cross = joined && (ptde || crossplay::in_ptde_host_world());
         const double wait = cross ? kCrossAskAfter : kStuckFor;
         const double every = cross ? kCrossAskEvery : kAskEvery;
         const int most = cross ? kMaxCrossAsks : kMaxAsks;
@@ -374,10 +379,11 @@ void ask_stuck(const std::vector<Node>& nodes, bool joined) {
         ++s.asks;
         if (!s.told && cross) {
             s.told = true;
-            LOG_INFO("[coop] Player slot %d (Steam id %016llX, PTDE): their character data is incomplete %.1f s after "
-                     "it began (state %02X: packet(s) %s missing); a member of the other edition, made after our load, "
-                     "so asked their game at once",
-                     n.slot, static_cast<unsigned long long>(member_steam_id(n.member)), t - s.since, st,
+            LOG_INFO("[coop] Player slot %d (Steam id %016llX, %s): their character data is incomplete %.1f s after "
+                     "it began (state %02X: packet(s) %s missing); a member made after our load (a cross-play "
+                     "session), so asked their game at once",
+                     n.slot, static_cast<unsigned long long>(member_steam_id(n.member)),
+                     ptde ? "PTDE" : "Remastered, in a PTDE host's world", t - s.since, st,
                      missing_parts(st).c_str());
         } else if (!s.told) {
             s.told = true;

@@ -396,6 +396,19 @@ void witnessed(int flag, const char* from) {
              w->achievement, ok ? "" : " (the game's award call failed)");
 }
 
+// The Steam overlay of a game Steam started as itself belongs to that game, not to Spacewar: a page asked for from
+// the game's own Steam link (Spacewar's) opens in the Steam client's window and takes the player out of the game
+// (the user's games, 2026-12-09). The helper is that game to Steam, so its request opens the page in the overlay.
+bool can_open_web() { return g_ready.load() && g_to_helper && !g_write_failed; }
+
+bool open_web(const char* url) {
+    if (!url || !can_open_web() || std::strlen(url) > 400) return false;
+    char line[440];
+    std::snprintf(line, sizeof(line), "web %s\n", url);
+    send(line);
+    return !g_write_failed;
+}
+
 void test(const char* line, char* reply, size_t size) {
     char what[8] = "";
     int i = -1;

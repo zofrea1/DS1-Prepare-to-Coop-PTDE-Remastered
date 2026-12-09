@@ -2,6 +2,9 @@
 // Copyright (C) 2026 zofrea1. Prepare to Co-op Edition; see LICENSE and NOTICE.md.
 #include "activity.h"
 
+#include "achievements.h"
+#include "achievements_ipc.h"
+
 #include "log.h"
 #include "settingspage.h"
 #include "steam.h"
@@ -54,6 +57,7 @@ std::mutex g_lock;
 Numbers g_numbers;
 bool g_on = false;
 bool g_overlay = false;  // the Steam overlay has a browser for the page
+bool g_by_helper = false;  // the overlay is the real game's: the achievements helper asks for the page (start)
 HANDLE g_wake = nullptr;
 ULONGLONG g_asked_at = 0;
 
@@ -256,22 +260,28 @@ void group_value(wchar_t* out, int size, const Group& g) {
 
 void start(bool on) {
     g_on = on;
-    // The overlay's browser: there for a game Steam started as itself or that started alone, not for one started
-    // from a non-Steam shortcut (seen 2026-12-09: that overlay has no browser, and the call opens the overlay alone).
-    // Steam gives such a game its shortcut's id: the low half 0x02000000, the high half its checksum.
-    char id[32] = "";
-    GetEnvironmentVariableA("SteamGameId", id, sizeof(id));
-    const unsigned long long game = std::strtoull(id, nullptr, 10);
+    // Whose the Steam overlay in this process is, by the game id Steam started the game under (steam given_game_id,
+    // read before we said Spacewar):
+    //  - none, or Spacewar's: the game started alone, the overlay is Spacewar's and our own request opens the page.
+    //  - the game's own (Steam started it from the library): the overlay is that game's. Our request, Spacewar's, made
+    //    Steam open the page in its own window and took the player out of the game (the user's games, 2026-12-09);
+    //    the achievements helper is that game to Steam, so the request goes through it (achievements::open_web).
+    //  - a non-Steam shortcut's (the low half 0x02000000, the high half its checksum): that overlay has no browser
+    //    (seen 2026-12-09), so the page is not offered and the row gives the address.
+    const unsigned long long game = steam::given_game_id();
     const bool shortcut = (game >> 32) != 0 && (game & 0xFF000000ull) == 0x02000000ull;
     g_overlay = !shortcut;
-    LOG_INFO("[coop] Activity: %s; the page %s (SteamGameId %s)",
+    g_by_helper = game == achievements::kDarkSouls;
+    LOG_INFO("[coop] Activity: %s; the page %s (the game id Steam gave: %llu)",
              on ? "the Co-op settings show who is playing (zors.dev/ptc; one small request when the game starts and "
                   "one a minute while the settings are open)"
                 : "off (ShowActivity = false): nothing is asked of zors.dev",
              shortcut ? "is not offered in the Steam overlay (the game was started from a non-Steam shortcut, whose "
                         "overlay has no browser)"
-                      : "opens in the Steam overlay",
-             id[0] ? id : "not set");
+             : g_by_helper ? "opens in the game's Steam overlay, asked for by the achievements helper (Steam started "
+                             "the game as itself)"
+                           : "opens in the Steam overlay",
+             game);
     if (!on) return;
     g_wake = CreateEventW(nullptr, FALSE, FALSE, nullptr);
     HANDLE t = g_wake ? CreateThread(nullptr, 0, &worker, nullptr, 0, nullptr) : nullptr;
@@ -329,14 +339,23 @@ void help_free(wchar_t* out, int size) {
 }
 
 void row_page(wchar_t* out, int size) {
-    put(out, size, g_overlay ? L"A / Enter: open in the Steam overlay" : L"zors.dev/ptc in a browser");
+    // Without the helper (SteamAchievements off, or the real game not owned) the real game's overlay cannot be asked.
+    const bool can = g_overlay && (!g_by_helper || achievements::can_open_web());
+    put(out, size, can ? L"A / Enter: open in the Steam overlay" : L"zors.dev/ptc in a browser");
 }
 
-void open_page() {
-    if (!g_overlay) return;
-    const bool asked = steam::open_web(kPage);
-    LOG_INFO("[coop] Activity: the page %s", asked ? "asked of the Steam overlay" : "not opened (no Steam friends "
-                                                                                    "interface)");
+bool open_url(const char* url) {
+    if (!g_overlay) return false;
+    // Never our own request when the overlay is the real game's: it would open Steam's window over the game.
+    const bool asked = g_by_helper ? achievements::open_web(url) : steam::open_web(url);
+    LOG_INFO("[coop] Activity: the page %s", asked ? g_by_helper ? "asked of the game's Steam overlay through the "
+                                                                   "achievements helper"
+                                                                 : "asked of the Steam overlay"
+                                           : g_by_helper ? "not opened (the achievements helper is not running)"
+                                                         : "not opened (no Steam friends interface)");
+    return asked;
 }
+
+void open_page() { open_url(kPage); }
 
 }  // namespace coop::activity

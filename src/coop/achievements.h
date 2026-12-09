@@ -14,6 +14,9 @@ void tick(bool enabled);
 // Test (stress "ach get|set N", "ach witness FLAG"): calls the game's stats object as the game does. "set" only for an
 // achievement Dark Souls already has, so a test never unlocks one; "witness" runs witnessed() for that flag.
 void test(const char* line, char* reply, size_t size);
+// Asks the helper, which is the real game to Steam, to open a page in the Steam overlay. False: no helper.
+bool open_web(const char* url);
+bool can_open_web();
 
 // A world event whose map script awards an achievement to the player whose game runs it (a bell rung, a boss
 // defeated): whether `flag` (the award event's own flag) is one.

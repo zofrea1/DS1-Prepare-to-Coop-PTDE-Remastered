@@ -16,6 +16,7 @@
 #include "stress.h"
 #include "coop.h"  // coop_fake_emu
 #include "achievements.h"
+#include "activity.h"
 #include "bells.h"
 #include "vagrants.h"
 
@@ -941,7 +942,7 @@ bool remote(const char* line, char* reply, size_t size) {
         // overlayweb URL: the page in the Steam overlay's browser (steam::open_web).
         char url[256] = "";
         sscanf_s(line, "%*s %255s", url, static_cast<unsigned>(sizeof(url)));
-        std::snprintf(reply, size, "overlayweb %s: %s", url, url[0] && steam::open_web(url) ? "asked" : "not asked");
+        std::snprintf(reply, size, "overlayweb %s: %s", url, url[0] && activity::open_url(url) ? "asked" : "not asked");
         return true;
     }
     if (std::strcmp(cmd, "coopinvade") == 0) {

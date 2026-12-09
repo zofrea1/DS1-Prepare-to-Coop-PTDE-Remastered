@@ -20,5 +20,7 @@ void row_free(wchar_t* out, int size);
 void help_free(wchar_t* out, int size);
 void row_page(wchar_t* out, int size);
 void open_page();
+// The same for any page (the test command). False: not asked.
+bool open_url(const char* url);
 
 }  // namespace coop::activity

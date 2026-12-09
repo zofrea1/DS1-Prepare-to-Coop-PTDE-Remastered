@@ -265,6 +265,29 @@ int main(int argc, char** argv) {
                 dirty = dirty || ok;
             } else if (line == "store" && dirty) {
                 store_now();
+            } else if (line.compare(0, 4, "web ") == 0) {
+                // A page in the Steam overlay of the game: we are that game to Steam (the game's own link says
+                // Spacewar, and Steam would open the page in its own window).
+#if defined(PTC_REMASTERED)
+                using FriendsFn = void*(__cdecl*)(void*, int, int, const char*);
+                using WebFn = void(__cdecl*)(void*, const char*);
+                auto friends_fn =
+                    reinterpret_cast<FriendsFn>(GetProcAddress(api, "SteamAPI_ISteamClient_GetISteamFriends"));
+                auto web = reinterpret_cast<WebFn>(
+                    GetProcAddress(api, "SteamAPI_ISteamFriends_ActivateGameOverlayToWebPage"));
+                void* friends = friends_fn && web && client ? friends_fn(client, user_fn(), pipe, "SteamFriends015")
+                                                            : nullptr;
+                if (friends) web(friends, line.c_str() + 4);
+#else
+                // SteamFriends014: ActivateGameOverlayToWebPage is method 24.
+                auto friends_fn = reinterpret_cast<GetIfaceFn>(GetProcAddress(api, "SteamFriends"));
+                void* friends = friends_fn ? friends_fn() : nullptr;
+                if (friends) {
+                    void** fvt = *reinterpret_cast<void***>(friends);
+                    reinterpret_cast<void(__thiscall*)(void*, const char*)>(fvt[24])(friends, line.c_str() + 4);
+                }
+#endif
+                say("log the page %s", friends ? "asked of the Steam overlay" : "not opened (no friends interface)");
             }
         }
         if (g_input_closed || WaitForSingleObject(parent, 0) == WAIT_OBJECT_0) break;

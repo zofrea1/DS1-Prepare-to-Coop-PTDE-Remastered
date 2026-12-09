@@ -383,6 +383,12 @@ bool install_before_neuter(uint32_t app_id) {
     // 4. The Steam app last, once every check has passed: a failure above leaves the game on its own app.
     wchar_t id[16];
     _snwprintf_s(id, _TRUNCATE, L"%u", app_id);
+    // The game id Steam started the game under is kept for steam.cpp (given_game_id): the overlay is that game's.
+    {
+        wchar_t given[32] = L"";
+        GetEnvironmentVariableW(L"SteamGameId", given, 32);
+        SetEnvironmentVariableW(L"PtcGivenGameId", given[0] ? given : L"0");
+    }
     if (!SetEnvironmentVariableW(L"SteamAppId", id) || !SetEnvironmentVariableW(L"SteamGameId", id)) {
         SetEnvironmentVariableW(L"SteamAppId", nullptr);
         SetEnvironmentVariableW(L"SteamGameId", nullptr);

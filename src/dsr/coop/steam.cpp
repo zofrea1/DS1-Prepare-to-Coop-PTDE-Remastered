@@ -993,6 +993,9 @@ void block_game_session_close(bool on) {
 
 void hk_steam_shutdown();  // below
 
+uint64_t g_given_game = 0;
+uint64_t given_game_id() { return g_given_game; }
+
 bool install_early(uint32_t app_id, void (*tick)(), const std::string& game_tag, bool game_net_log) {
     g_net_diag = game_net_log;
     if (game_net_log) install_game_net_log();
@@ -1005,6 +1008,13 @@ bool install_early(uint32_t app_id, void (*tick)(), const std::string& game_tag,
         wchar_t id[16];
         _snwprintf_s(id, _TRUNCATE, L"%u", app_id);
         SetEnvironmentVariableW(L"SteamAppId", id);
+        // The game id Steam started the game under, if it did (given_game_id): the Steam overlay in this process
+        // belongs to that game, whatever we say from here on.
+        wchar_t given[32] = L"";
+        if (!GetEnvironmentVariableW(L"PtcGivenGameId", given, 32)) {  // cutoff.cpp set Spacewar's before us
+            GetEnvironmentVariableW(L"SteamGameId", given, 32);
+        }
+        g_given_game = wcstoull(given, nullptr, 10);
         SetEnvironmentVariableW(L"SteamGameId", id);
     }
     auto get = [](const char* n) { return GetProcAddress(g_api.dll, n); };

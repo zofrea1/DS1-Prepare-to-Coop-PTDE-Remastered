@@ -1755,10 +1755,27 @@ volatile LONG g_enemies_req = 0;  // `enemies R`: R, read on the game thread
 volatile LONG g_hold_req = 0;     // `kneelhold on|off`: 1 hold, 2 let go (our animations' speed, as the ring's crouch)
 volatile LONG g_hide_req = 0;     // `kneelhide on|off`: 1 our model given no group (not drawn), 2 back
 
+// `viewflip A B ms secs` (maps in hex, a test): the view's map goes from A to B and back every `ms` for `secs`, as the
+// Death Knell's view does between two far teammates (rules view_map; 2026-12-08's loader crash).
+volatile LONG g_flip_a = 0, g_flip_b = 0, g_flip_ms = 0;
+ULONGLONG g_flip_until = 0, g_flip_from = 0;
+volatile LONG g_flip_secs = 0;
+
 bool remote_ext(const char* line, char* reply, size_t size) {
     if (stress::remote(line, reply, size)) return true;  // `npcs`, `perf`
     char cmd[32] = {};
     if (sscanf_s(line, "%31s", cmd, static_cast<unsigned>(sizeof(cmd))) != 1) return false;
+    if (std::strcmp(cmd, "viewflip") == 0) {
+        unsigned ma = 0, mb = 0;
+        int ms = 3000, secs = 60;
+        sscanf_s(line, "%*s %x %x %d %d", &ma, &mb, &ms, &secs);
+        InterlockedExchange(&g_flip_a, static_cast<LONG>(ma));
+        InterlockedExchange(&g_flip_b, static_cast<LONG>(mb));
+        InterlockedExchange(&g_flip_ms, ms > 50 ? ms : 50);
+        InterlockedExchange(&g_flip_secs, secs > 0 ? secs : 1);
+        std::snprintf(reply, size, "viewflip %08X %08X every %d ms for %d s", ma, mb, ms, secs);
+        return true;
+    }
     if (std::strcmp(cmd, "enemies") == 0) {
         int reach = 40;
         sscanf_s(line, "%*s %d", &reach);
@@ -1800,6 +1817,20 @@ bool remote_ext(const char* line, char* reply, size_t size) {
 }
 
 void test_tick() {
+    if (const LONG secs = InterlockedExchange(&g_flip_secs, 0)) {
+        g_flip_from = GetTickCount64();
+        g_flip_until = g_flip_from + static_cast<ULONGLONG>(secs) * 1000;
+    }
+    if (g_flip_until) {
+        const ULONGLONG t = GetTickCount64();
+        if (t >= g_flip_until || game::loading()) {
+            g_flip_until = 0;
+            rules::view_map(-1);
+        } else {
+            const bool second = g_flip_b && ((t - g_flip_from) / static_cast<ULONGLONG>(g_flip_ms)) % 2 == 1;
+            rules::view_map(static_cast<int>(second ? g_flip_b : g_flip_a));
+        }
+    }
     if (const LONG reach = InterlockedExchange(&g_enemies_req, 0)) log_enemies(static_cast<float>(reach));
     if (const LONG hide = InterlockedExchange(&g_hide_req, 0)) {
         const uint32_t me = game::player();

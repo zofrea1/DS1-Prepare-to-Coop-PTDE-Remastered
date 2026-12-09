@@ -5807,6 +5807,19 @@ WorldResUpdateFn g_world_res_update = nullptr;
 // it, as a block being loaded is not in use yet, so no block the view loaded counted as the view's).
 uint64_t g_view_loaded = 0;   // bit per block index
 uint64_t g_view_arrived = 0;  // of those, the blocks seen in use since
+// A load the view began is finished before the block is let go (2026-12-08, twice on a Steam Deck: the Death Knell's
+// view went from one far teammate to another within 2-4 s, the first one's map was let go while it still loaded
+// (it goes back to "not loaded" on the first update it is not asked for), the next load began, and the game
+// crashed 0.2 s later on a loader thread, at 0x4AD45C and at 0xBA4DCA). Every earlier let-go was of a map in use,
+// which is what the game itself does when a player walks away from one. A block that does not arrive in
+// kViewFinishLoad is let go as before.
+double g_view_started[64] = {};  // when the view first asked for the block
+constexpr double kViewFinishLoad = 30.0;
+void view_mark(int block) {
+    if (block < 0 || block >= 64) return;
+    if (!((g_view_loaded >> block) & 1)) g_view_started[block] = seconds();
+    g_view_loaded |= 1ull << block;
+}
 void view_loaded_tick(uintptr_t wr);
 struct ViewWant {
     int map = -1;
@@ -5825,6 +5838,12 @@ void before_world_res_update(uintptr_t wr) {
             g_view_want = ViewWant{};
         } else {
             want_block(wr, g_view_want.block);
+        }
+    }
+    // The loads the view began and no longer waits for: asked for until they are in use (view_loaded_tick lets go).
+    if (const uint64_t loading = g_view_loaded & ~g_view_arrived) {
+        for (int b = 0; b < 64; ++b) {
+            if (((loading >> b) & 1) && b != g_view_want.block) want_block(wr, b);
         }
     }
     view_loaded_tick(wr);
@@ -6479,7 +6498,7 @@ namespace {
 void view_loaded_tick(uintptr_t wr) {
     if (!wr) return;
     const int want = g_view_want.ours ? g_view_want.block : -1;
-    if (want >= 0 && want < 64) g_view_loaded |= 1ull << want;
+    view_mark(want);
     if (!g_view_loaded) return;
     int own = -1;
     const uintptr_t me = game::player();
@@ -6498,7 +6517,13 @@ void view_loaded_tick(uintptr_t wr) {
             drop = true;  // we came there ourselves: it is ours now
             if (b == want) g_view_want.ours = false;
         } else if (!in_use) {
-            drop = (g_view_arrived & bit) != 0 || b != want;  // it left in use, or the view no longer waits for it
+            // It left in use; or the view no longer waits for it and it never came (its load is finished first:
+            // before_world_res_update keeps asking, and it is let go from in use on a later pass).
+            drop = (g_view_arrived & bit) != 0 || (b != want && seconds() - g_view_started[b] > kViewFinishLoad);
+            if (drop && !(g_view_arrived & bit)) {
+                LOG_INFO("[coop] Spectating: block %d, loaded for the view and no longer waited for, did not come "
+                         "in %.0f s: let go", b, kViewFinishLoad);
+            }
         }
         if (drop) {
             g_view_loaded &= ~bit;
@@ -6559,7 +6584,7 @@ int view_map(int map) {
         const int state = block_state(wr, block);
         g_view_want.ours = block >= 0 && (state != static_cast<int>(kBlockInUse) ||
                                           (block < 64 && ((g_view_loaded >> block) & 1) != 0));
-        if (g_view_want.ours && block < 64) g_view_loaded |= 1ull << block;
+        if (g_view_want.ours) view_mark(block);
         g_view_want.last_state = state;
         if (block < 0) {
             LOG_INFO("[coop] Spectating: map %08X is not one this world can load", static_cast<uint32_t>(area_block));

@@ -3446,7 +3446,7 @@ void invader_walls_tick() {
 // An invader's game is such a game for every boss the host's world has beaten and its own has not (its copy of the
 // boss is kept and hidden, hold_beaten_boss), and a co-op guest was seen shut inside Quelaag's room, walking into
 // the gate, as an invader arrived (the Deck, 2026-12-09 16:51: PTDE host, Remastered guest and invader). In a
-// session, a gate whose flag is on is taken down as event 0 takes it down, once per object. Every "flag on: object
+// session, a standing gate whose flag is on is taken down as event 0 takes it down. Every "flag on: object
 // off, its SFX deleted" pair of the maps' event 0 (ds1sc-re bossfogs.py), bosses and the lesser gates alike.
 struct BeatenFog {
     int flag;
@@ -3462,12 +3462,16 @@ constexpr BeatenFog kBeatenFogs[] = {
     {12, {1511990, 1511992, 1511988}}, {11510900, {1511890, 1511892}}, {13, {1601990}},
     {14, {1701990}},          {16, {1811990}},
 };
-uintptr_t g_beaten_down[sizeof(kBeatenFogs) / sizeof(kBeatenFogs[0])][3] = {};
 ULONGLONG g_beaten_at = 0;
 int g_beaten_lines = 0;
+// How many ticks in a row each gate was seen standing with its flag on. A load makes the gates standing and the
+// map's event 0 takes them down a moment later: a gate seen once in that moment is the map's to take down (the test
+// of 2026-12-09: the Taurus Demon's gates "stood" for one tick after a respawn). Three in a row is a stuck gate.
+uint8_t g_beaten_seen[sizeof(kBeatenFogs) / sizeof(kBeatenFogs[0])][3] = {};
+constexpr int kBeatenTicks = 3;
 
 void beaten_fogs_tick() {
-    if (game::loading()) std::memset(g_beaten_down, 0, sizeof(g_beaten_down));
+    if (game::loading()) std::memset(g_beaten_seen, 0, sizeof(g_beaten_seen));
     if (!g_state.active || g_state.leaving || game::loading() || !game::in_game()) return;
     const ULONGLONG t = GetTickCount64();
     if (t - g_beaten_at < 1000) return;
@@ -3478,19 +3482,31 @@ void beaten_fogs_tick() {
         const BeatenFog& f = kBeatenFogs[i];
         bool flag_read = false, on = false;
         for (int k = 0; k < 3 && f.objs[k]; ++k) {
+            // A standing gate has bit 0x04 of the object's state byte, as a standing multiplayer wall has (seen
+            // 2026-12-09: 47 standing, 43 after this and for the gates the map's own event took down).
             const uintptr_t obj = obj_by_entity(f.objs[k]);
-            if (!obj || obj == g_beaten_down[i][k]) continue;
+            uint8_t before = 0, after = 0;
+            if (!obj || !read8(obj + kObjCollision, &before) || !(before & 0x04)) {
+                g_beaten_seen[i][k] = 0;
+                continue;
+            }
             if (!flag_read) {
                 on = game::flag(f.flag);
                 flag_read = true;
             }
-            if (!on || !lower_wall(f.objs[k])) continue;
-            g_beaten_down[i][k] = obj;
+            if (!on) {
+                g_beaten_seen[i][k] = 0;
+                continue;
+            }
+            if (++g_beaten_seen[i][k] < kBeatenTicks) continue;
+            g_beaten_seen[i][k] = 0;
+            if (!lower_wall(f.objs[k])) continue;
+            read8(obj + kObjCollision, &after);
             if (g_beaten_lines < 40) {
                 ++g_beaten_lines;
-                LOG_INFO("[coop] Fog gate %d: its flag %d is on (beaten in this world): taken down here, as the map's "
-                         "own event does at a load (we are %s)", f.objs[k], f.flag,
-                         g_state.invader ? "an invader" : g_state.host ? "the host" : "a guest");
+                LOG_INFO("[coop] Fog gate %d stood though its flag %d is on (beaten in this world): taken down, as the "
+                         "map's own event does at a load (we are %s; its state byte %02X -> %02X)", f.objs[k], f.flag,
+                         g_state.invader ? "an invader" : g_state.host ? "the host" : "a guest", before, after);
             }
         }
     }

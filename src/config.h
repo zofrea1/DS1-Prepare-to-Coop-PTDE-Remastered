@@ -108,6 +108,11 @@ struct CoopConfig {
     // 64 players when it starts whatever MaxPlayers says (every game in the free play world needs it); MaxPlayers
     // still limits the player's own worlds.
     bool free_play = true;
+    // 3.3.0, the settings page's "Who can join": the password put by when the row leaves "Password" (LastPassword;
+    // written by the page, not in the shipped INI), for when it comes back.
+    char last_password[64] = {};
+    // 3.3.0: the Co-op settings show who is playing (activity.h): the activity page's numbers, asked of zors.dev.
+    bool show_activity = true;
     // Hidden test key FreePlayRealm (not in the shipped INI): games with the same realm have a free play of their
     // own, which the players' searches never find. For tests of free play that must not meet the players' world; a
     // test machine (remote control on) opens no free play world without one.

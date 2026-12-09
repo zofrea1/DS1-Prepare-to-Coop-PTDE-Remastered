@@ -807,6 +807,16 @@ std::string persona(uint64_t id) {
     return n ? n : "?";
 }
 
+// PTDE's steam_api.dll hands out SteamFriends014, whose ActivateGameOverlayToWebPage(const char*) is method 24
+// (isteamfriends014.h: ... 21 SetInGameVoiceSpeaking, 22 ActivateGameOverlay, 23 ActivateGameOverlayToUser, 24 this).
+bool open_web(const char* url) {
+    if (!g_friends || !url) return false;
+    using Fn = void(__thiscall*)(void*, const char*);
+    void** vt = *reinterpret_cast<void***>(g_friends);
+    reinterpret_cast<Fn>(vt[24])(g_friends, url);
+    return true;
+}
+
 void create_lobby(int max_members, LobbyResult done) {
     Bypass bypass;
     if (!g_mm) return done(false, 0);

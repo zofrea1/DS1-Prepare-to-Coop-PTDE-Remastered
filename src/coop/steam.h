@@ -32,6 +32,9 @@ bool ready();
 uint32_t app_id();
 uint64_t self();
 std::string persona(uint64_t id);
+// Opens a web page in the Steam overlay's browser, over the game (ISteamFriends::ActivateGameOverlayToWebPage). False
+// when Steam's friends interface is not there; whether the overlay then shows is Steam's (it can be switched off).
+bool open_web(const char* url);
 // Steam's clock (Unix seconds), the same in every game; 0 when Steam cannot say.
 uint32_t server_time();
 

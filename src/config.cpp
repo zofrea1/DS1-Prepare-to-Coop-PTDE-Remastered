@@ -80,6 +80,10 @@ CoopConfig coop_config_load(const wchar_t* dll_path) {
             c.max_players = std::atoi(val.c_str());
         } else if (key == "freeplay") {
             c.free_play = settings_parse_bool(val);
+        } else if (key == "lastpassword") {
+            std::strncpy(c.last_password, val.c_str(), sizeof(c.last_password) - 1);
+        } else if (key == "showactivity") {
+            c.show_activity = settings_parse_bool(val);
         } else if (key == "freeplayrealm") {
             std::strncpy(c.free_realm, val.c_str(), sizeof(c.free_realm) - 1);
         } else if (key == "dynamicsmoothing") {

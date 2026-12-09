@@ -937,6 +937,13 @@ bool remote(const char* line, char* reply, size_t size) {
         std::snprintf(reply, size, "coopprotect");
         return true;
     }
+    if (std::strcmp(cmd, "overlayweb") == 0) {
+        // overlayweb URL: the page in the Steam overlay's browser (steam::open_web).
+        char url[256] = "";
+        sscanf_s(line, "%*s %255s", url, static_cast<unsigned>(sizeof(url)));
+        std::snprintf(reply, size, "overlayweb %s: %s", url, url[0] && steam::open_web(url) ? "asked" : "not asked");
+        return true;
+    }
     if (std::strcmp(cmd, "coopinvade") == 0) {
         // coopinvade HOST: an invasion of the world whose host's Steam name holds HOST, and of no other (tests must
         // not walk into strangers' worlds). Without HOST nothing happens.

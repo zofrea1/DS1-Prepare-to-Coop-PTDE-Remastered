@@ -37,6 +37,8 @@
 #include "talk.h"
 #include "text.h"
 #include "updates.h"
+#include "activity.h"
+#include "settingspage.h"
 #include "vanillamp.h"
 #include "visible.h"
 #include "../shared/levelcap.h"
@@ -474,6 +476,7 @@ void tick_body() {
     coop::achievements::tick(g_cfg.steam_achievements);
     coop::bells::tick();
     coop::updates::tick();
+    coop::activity::tick();
     if (g_items) {
         coop::items::tick();
         homeward_miracle_tick();
@@ -576,20 +579,43 @@ void tick() {
 coop::session::Config g_menu_cfg;  // the page's copy (render thread only)
 
 void menu_apply() { coop::session::reconfigure(g_menu_cfg); }
-void menu_password(const char* v) {
-    g_menu_cfg.password = v;
+bool on(const char* v) { return v[0] == 't' || v[0] == 'T' || v[0] == '1'; }
+// "Who can join" (3.3.0; the user, 2026-12-09: one choice in place of the Password and Free play rows' interplay, and
+// names that say what is saved). The INI keeps its two keys and their meaning: a Password means the password's
+// world; with none, FreePlay chooses between free play and the open world (no password, the usual rules, saved).
+// The row moves those keys. Leaving "Password" puts the password by (LastPassword) and empties Password; coming back
+// puts it in again. A password typed on its row chooses "Password".
+std::string g_menu_last_password;
+const char* menu_who_now() { return !g_menu_cfg.password.empty() ? "password" : g_menu_cfg.free_play ? "freeplay" : "open"; }
+void menu_who(const char* v) {
+    const bool password = std::strcmp(v, "password") == 0, free = std::strcmp(v, "freeplay") == 0;
+    if (password) {
+        if (g_menu_cfg.password.empty() && !g_menu_last_password.empty()) {
+            g_menu_cfg.password = g_menu_last_password;
+            settingspage_set("Password", g_menu_cfg.password.c_str());
+        }
+        LOG_INFO("[coop] Settings page: who can join: players with the password%s",
+                 g_menu_cfg.password.empty() ? " (none typed yet: until then the world stays as it was)" : "");
+    } else {
+        if (!g_menu_cfg.password.empty()) {
+            g_menu_last_password = g_menu_cfg.password;
+            settingspage_set("LastPassword", g_menu_last_password.c_str());
+            g_menu_cfg.password.clear();
+            settingspage_set("Password", "");
+        }
+        g_menu_cfg.free_play = free;
+        settingspage_set("FreePlay", free ? "true" : "false");
+        LOG_INFO("[coop] Settings page: who can join: %s",
+                 free ? "free play: with no Password the orbs look for the free play world, where nothing is saved"
+                      : "the open world: with no Password the orbs open and join the worlds of players without one, "
+                        "under the usual rules and saved as usual");
+    }
     menu_apply();
 }
-bool on(const char* v) { return v[0] == 't' || v[0] == 'T' || v[0] == '1'; }
-// FreePlay (3.3.0: on the page). Off at once: the orbs open and join the player's own worlds again, and with no
-// Password those are the worlds every player without one finds, under the usual rules and saved as usual. On at once
-// too: the game always starts with the room the free play world needs (coop_install_early). In free play the change
-// waits for the title screen, as the Password does (session::reconfigure_tick).
-void menu_free_play(const char* v) {
-    g_menu_cfg.free_play = on(v);
-    LOG_INFO("[coop] Settings page: free play %s", g_menu_cfg.free_play
-             ? "on: with no Password the orbs look for the free play world"
-             : "off: with no Password the orbs open and join the worlds of players without one, under the usual rules");
+void menu_password(const char* v) {
+    g_menu_cfg.password = v;
+    if (v[0]) g_menu_last_password = v;
+    settingspage_set("WhoCanJoin", menu_who_now());
     menu_apply();
 }
 void menu_max_players(const char* v) {
@@ -687,14 +713,27 @@ const SettingsMenuChoice kMenuRate[] = {{"60", L"60 a second"}, {"30", L"30 a se
 constexpr const wchar_t* kMenuNext = L"Applies at once, or when your current session ends";
 constexpr const wchar_t* kMenuHost = L"As host; applies at once, or when your current session ends";
 constexpr const wchar_t* kMenuFree = L"Applies at once; in free play, when you are back at the title screen";
+constexpr SettingsMenuChoice kMenuWho[] = {{"password", L"Password"},
+                                           {"open", L"Open world (saved)"},
+                                           {"freeplay", L"Free play (not saved)"}};
 
 const SettingsMenuRow kMenuRows[] = {
+    {nullptr, L"Playing now", L"Who is playing with Prepare to Co-op now, from the activity page (zors.dev/ptc). "
+     L"Counts only: no names.", nullptr, 0, nullptr, false, nullptr, nullptr, coop::activity::row_now,
+     coop::activity::help_now},
+    {nullptr, L"Open worlds (saved)", L"", nullptr, 0, nullptr, false, nullptr, nullptr, coop::activity::row_open,
+     coop::activity::help_open},
+    {nullptr, L"Free play (not saved)", L"", nullptr, 0, nullptr, false, nullptr, nullptr, coop::activity::row_free,
+     coop::activity::help_free},
+    {nullptr, L"Activity page", L"The whole picture, in a browser over the game: the worlds, their areas and soul "
+     L"levels, covenants and invasions. It is zors.dev/ptc.", nullptr, 0, nullptr, false, nullptr, nullptr,
+     coop::activity::row_page, nullptr, coop::activity::open_page},
+    {"WhoCanJoin", L"Who can join", L"Password: players with your password (the row below). Open world: anyone "
+     L"without a password, under the usual rules, and the game saves as usual. Free play: the one world for everyone, "
+     L"with fixed rules and room for 64, where nothing you do is saved.", kMenuWho, _countof(kMenuWho), menu_who,
+     false, kMenuFree, nullptr, nullptr, nullptr, nullptr, true},
     {"Password", L"Password", L"Players with the same password find each other. Press A or Enter, type it, then Enter. "
-     L"Avoid #.", nullptr, 0, menu_password, true, kMenuNext},
-    {"FreePlay", L"Free play", L"With no password, the Blessed Eye Orb and the Crystal Eye Orb take you to the free "
-     L"play world, where nothing you do is saved. Off: with no password they open and join the worlds of everyone "
-     L"else without one, under the usual rules, and the game saves as usual.", kMenuOnOff, _countof(kMenuOnOff),
-     menu_free_play, false, kMenuFree},
+     L"Avoid #. Typing one sets \"Who can join\" to Password.", nullptr, 0, menu_password, true, kMenuNext},
     {"MaxPlayers", L"Players in a session", L"How many players your world holds as host: you, your guests and invaders "
      L"together.", kMenuPlayers, _countof(kMenuPlayers), menu_max_players, false, kMenuHost},
     {"AllowInvaders", L"Invaders", L"Others may invade your session as evil spirits.", kMenuOnOff, _countof(kMenuOnOff),
@@ -901,7 +940,12 @@ void coop_install(const CoopConfig& config) {
                                         "cross-play is always on)"
                                       : "");
     g_menu_cfg = cfg;
-    settingsmenu_add_page(L"Co-op", kMenuRows, _countof(kMenuRows));
+    g_menu_last_password = g_cfg.password[0] ? g_cfg.password : g_cfg.last_password;
+    // 3.3.0 (the user, 2026-12-09): the Co-op page first, and the hint names what it holds.
+    settingspage_add_page_first(L"Co-op", kMenuRows, _countof(kMenuRows));
+    settingspage_set("WhoCanJoin", menu_who_now());
+    settingspage_set_hint_words(L"Y: Co-op activity and settings");
+    coop::activity::start(g_cfg.show_activity);
     static const char* const kOverhead[] = {"name only", "name and ping", "name and soul level", "name and deaths",
                                             "name, soul level and ping",
                                             "name, soul level, ping and smoothing"};

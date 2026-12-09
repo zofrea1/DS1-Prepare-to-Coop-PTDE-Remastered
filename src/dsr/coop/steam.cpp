@@ -1110,6 +1110,16 @@ std::string persona(uint64_t id) {
     return n ? n : "?";
 }
 
+// Remastered's steam_api64.dll exports the flat call (SteamFriends015), so no method number is needed here.
+bool open_web(const char* url) {
+    if (!g_friends || !url || !g_api.dll) return false;
+    using Fn = void (*)(void*, const char*);
+    static Fn fn = reinterpret_cast<Fn>(GetProcAddress(g_api.dll, "SteamAPI_ISteamFriends_ActivateGameOverlayToWebPage"));
+    if (!fn) return false;
+    fn(g_friends, url);
+    return true;
+}
+
 void create_lobby(int max_members, LobbyResult done) {
     Bypass bypass;
     if (!g_mm) return done(false, 0);

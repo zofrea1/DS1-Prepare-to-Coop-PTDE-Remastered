@@ -11448,6 +11448,13 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             }
             static int flag_lines = 0;
             for (int i = 0; i < n; ++i) {
+                if (m.f[i].id == 20 || m.f[i].id == 21) {
+                    // An ending is its own game's alone (rules ending_flag): hosts before 3.3.0 send theirs.
+                    LOG_INFO("[coop] %s's game %s (flag %d): not taken, the ending is theirs alone",
+                             steam::persona(from).c_str(), m.f[i].on ? "began its ending" : "cleared its ending",
+                             m.f[i].id);
+                    continue;
+                }
                 if (++flag_lines <= 300) {
                     LOG_INFO("[coop] flag %d %s: from %s", m.f[i].id, m.f[i].on ? "on" : "off",
                              steam::persona(from).c_str());

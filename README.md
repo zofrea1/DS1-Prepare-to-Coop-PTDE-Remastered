@@ -47,6 +47,7 @@ It is inspired by Yui's **Seamless Co-op** for Dark Souls Remastered. Nothing of
 - **The Blessed Eye Orb asks before it opens the open world**, as it does for the free play world.
 - **The settings hint is on the title screen too**: Y, or F1.
 - **The game always starts with room for 64 players**, so "Players in a session" changes your world's limit in the running game, and free play needs no restart.
+- **The host's ending is the host's alone**: an invader or guest in the Kiln when the host ended the game was taken through the credits into a new journey of their own. Your game now takes no one else's ending.
 - **Fixed on Remastered**: an enemy pulled between two players' games stretched and jumped for an invader.
 - **Includes the DS1 FPS Unlock 3.4.0** for each game. Plays with 3.2.0.
 

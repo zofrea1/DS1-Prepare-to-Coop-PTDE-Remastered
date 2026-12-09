@@ -1445,16 +1445,18 @@ void note_flag_change(int id) {
 // Lua multiplayer state (4000-4999) is per player and never shared, nor are the personal flags above, nor the talk
 // scripts' own (talk_flag). (4047, which two of Remastered's boss events raise (D57), is among the first.)
 // The two endings (m18_00 events 20 and 21: the Kiln's bonfire, or walking out) each set the flag of their own number,
-// and a game whose flag 20 or 21 goes on plays the credits and starts its player's next journey. They are the host's
-// alone, as in the original game, whose events 20 and 21 end at once in a client's game: an invader in the Kiln took
-// the host's flag 20, sat through the credits and was saved at the start of a new journey in the Undead Asylum
-// (2026-12-09, a 2.4.0 host). No game sends these flags or takes them, and in every game but the host's the two
-// events keep the game's own answer (hk_multiplay_test), so no guest's copy runs one or offers its prompt. The
-// host's game leaves the session by itself as its ending starts, and everyone else goes home.
+// and a game whose flag 20 or 21 goes on plays the credits and starts its player's next journey. The co-op players
+// end the game together (the user's rule, 2026-12-09): the flag goes to the guests as any world flag does. It is
+// never an invader's or a blade of the Darkmoon's: an invader in the Kiln took the host's flag 20, sat through the
+// credits and was saved at the start of a new journey in the Undead Asylum (2026-12-09, a 2.4.0 host). A visitor's
+// game takes neither flag (apply_remote_flag, the session's flag message), and its copies of the two events keep the
+// game's own answer (hk_multiplay_test: they end at once in a client's game), so a blade's copy runs none and offers
+// no prompt. The co-op games leave the session as their ending starts, and the visitor goes home.
 bool ending_flag(int id) { return id == 20 || id == 21; }
+bool ending_not_ours(int id) { return ending_flag(id) && g_state.active && (g_state.invader || g_state.protector); }
 
 bool shared_flag(int id) {
-    return id >= 0 && !ending_flag(id) && !(id >= 4000 && id <= 4999) && !personal_flag(id) && !player_flag_group(id) &&
+    return id >= 0 && !ending_not_ours(id) && !(id >= 4000 && id <= 4999) && !personal_flag(id) && !player_flag_group(id) &&
            !talk_flag(id) && !shop_flag(id) && !g_contested.count(id);
 }
 
@@ -4119,7 +4121,7 @@ void hk_multiplay_test(uint8_t* cond, float dt, uint8_t* event) {
     g_multiplay_orig(cond, dt, event);
     if (!g_world_events || !cond || !g_state.active) return;
     const int eid = event_id_of(event);
-    if (ending_flag(eid) && !g_state.host) return;  // the ending is the host's alone (ending_flag)
+    if (ending_not_ours(eid)) return;  // never a visitor's (ending_flag)
     if (!seamless_rules() && !invader_follows(eid)) {
         // New Londo's lift has a companion event (11600250) that shows "The contraption does not move" (10010170) to
         // a player in multiplayer standing in its call areas; the co-op games fail its multiplayer tests
@@ -7158,7 +7160,7 @@ int apply_world_globals(const uint8_t* data, size_t size, std::string* changes) 
         for (int idx = 0; idx < 1000; ++idx) {
             const uint32_t mask = 1u << (31 - (idx & 31));  // the getter's bit (0xD38C40; Remastered 0x4F23D0)
             uint32_t& w = want[idx >> 5];
-            if (personal_flag(sb * 1000 + idx) || ending_flag(sb * 1000 + idx)) w = (w & ~mask) | (mine[idx >> 5] & mask);
+            if (personal_flag(sb * 1000 + idx) || ending_not_ours(sb * 1000 + idx)) w = (w & ~mask) | (mine[idx >> 5] & mask);
             if ((w & mask) != (was[idx >> 5] & mask)) {
                 if (++changed <= 24 && changes) {
                     *changes += (changes->empty() ? "" : " ") + std::to_string(sb * 1000 + idx) +

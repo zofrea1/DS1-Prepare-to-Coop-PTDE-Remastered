@@ -10935,9 +10935,9 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             }
             static int flag_lines = 0;
             for (int i = 0; i < n; ++i) {
-                if (m.f[i].id == 20 || m.f[i].id == 21) {
-                    // An ending is its own game's alone (rules ending_flag): hosts before 3.3.0 send theirs.
-                    LOG_INFO("[coop] %s's game %s (flag %d): not taken, the ending is theirs alone",
+                if ((m.f[i].id == 20 || m.f[i].id == 21) && (g_invade || g_protect)) {
+                    // The ending is the co-op players' (rules ending_flag): never an invader's or a blade's.
+                    LOG_INFO("[coop] %s's game %s (flag %d): not taken, the ending is the co-op players'",
                              steam::persona(from).c_str(), m.f[i].on ? "began its ending" : "cleared its ending",
                              m.f[i].id);
                     continue;

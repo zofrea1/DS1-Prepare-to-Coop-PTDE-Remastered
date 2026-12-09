@@ -754,16 +754,16 @@ constexpr const wchar_t* kMenuNext = L"Applies at once, or when your current ses
 constexpr const wchar_t* kMenuHost = L"As host; applies at once, or when your current session ends";
 constexpr const wchar_t* kMenuFree = L"Applies at once; in free play, when you are back at the title screen";
 constexpr SettingsMenuChoice kMenuWho[] = {{"password", L"Password"},
-                                           {"open", L"Open world (saved)"},
-                                           {"freeplay", L"Free play (not saved)"}};
+                                           {"open", L"Open world (progress saved)"},
+                                           {"freeplay", L"Free play (progress not saved)"}};
 
 const SettingsMenuRow kMenuRows[] = {
     {nullptr, L"Playing now", L"Who is playing with Prepare to Co-op now, from the activity page (zors.dev/ptc). "
      L"Counts only: no names.", nullptr, 0, nullptr, false, nullptr, nullptr, coop::activity::row_now,
      coop::activity::help_now},
-    {nullptr, L"Open worlds (saved)", L"", nullptr, 0, nullptr, false, nullptr, nullptr, coop::activity::row_open,
+    {nullptr, L"Open worlds (progress saved)", L"", nullptr, 0, nullptr, false, nullptr, nullptr, coop::activity::row_open,
      coop::activity::help_open},
-    {nullptr, L"Free play (not saved)", L"", nullptr, 0, nullptr, false, nullptr, nullptr, coop::activity::row_free,
+    {nullptr, L"Free play (progress not saved)", L"", nullptr, 0, nullptr, false, nullptr, nullptr, coop::activity::row_free,
      coop::activity::help_free},
     {nullptr, L"Activity page", L"The whole picture, in a browser over the game: the worlds, their areas and soul "
      L"levels, covenants and invasions. It is zors.dev/ptc.", nullptr, 0, nullptr, false, nullptr, nullptr,
@@ -1012,6 +1012,7 @@ std::string coop_install(const CoopConfig& config) {
     settingspage_add_page_first(L"Co-op", kMenuRows, _countof(kMenuRows));
     settingspage_set("WhoCanJoin", menu_who_now());
     settingspage_set_hint_words(L"Y: Co-op activity and settings");
+    settingspage_set_title(L"Prepare to Co-op Edition / FPS Unlock Settings");
     coop::activity::start(g_cfg.show_activity);
     static const char* const kOverhead[] = {"name only", "name and ping", "name and soul level", "name and deaths",
                                             "name, soul level and ping",

@@ -580,12 +580,27 @@ void menu_password(const char* v) {
     g_menu_cfg.password = v;
     menu_apply();
 }
+bool on(const char* v) { return v[0] == 't' || v[0] == 'T' || v[0] == '1'; }
+// FreePlay (3.3.0: on the page). Off at once: the orbs open and join the player's own worlds again, and with no
+// Password those are the worlds every player without one finds, under the usual rules and saved as usual. On at once
+// too, when the game has room for the free play world's players: that room is made when the game starts (FreePlay on
+// then, or MaxPlayers 64), so a game started without it keeps free play off until its next start. In free play the
+// change waits for the title screen, as the Password does (session::reconfigure_tick).
+void menu_free_play(const char* v) {
+    const bool want = on(v);
+    const bool room = coop::players::max_players() >= coop::players::kMaxPlayers;
+    g_menu_cfg.free_play = want && room;
+    LOG_INFO("[coop] Settings page: free play %s", !want ? "off: with no Password the orbs open and join the worlds of "
+             "players without one, under the usual rules" : room ? "on: with no Password the orbs look for the free "
+             "play world" : "on from the next start (this game started with room for fewer players than the free "
+             "play world holds)");
+    menu_apply();
+}
 void menu_max_players(const char* v) {
     g_menu_cfg.max_players =
         std::min(std::max(2, std::min(coop::players::kMaxPlayers, std::atoi(v))), coop::players::max_players());
     menu_apply();
 }
-bool on(const char* v) { return v[0] == 't' || v[0] == 'T' || v[0] == '1'; }
 void menu_invaders(const char* v) {
     g_menu_cfg.allow_invaders = on(v);
     menu_apply();
@@ -675,12 +690,18 @@ const SettingsMenuChoice kMenuRate[] = {{"60", L"60 a second"}, {"30", L"30 a se
                                         {"6", L"6 a second (the game's)"}};
 constexpr const wchar_t* kMenuNext = L"Applies at once, or when your current session ends";
 constexpr const wchar_t* kMenuHost = L"As host; applies at once, or when your current session ends";
+constexpr const wchar_t* kMenuFree =
+    L"Applies at once; in free play, at the title screen. On needs a restart if the game started with it off";
 constexpr const wchar_t* kMenuPlayersWhen =
     L"As host; at once up to the number the game started with, more after a restart";
 
 const SettingsMenuRow kMenuRows[] = {
     {"Password", L"Password", L"Players with the same password find each other. Press A or Enter, type it, then Enter. "
      L"Avoid #.", nullptr, 0, menu_password, true, kMenuNext},
+    {"FreePlay", L"Free play", L"With no password, the Blessed Eye Orb and the Crystal Eye Orb take you to the free "
+     L"play world, where nothing you do is saved. Off: with no password they open and join the worlds of everyone "
+     L"else without one, under the usual rules, and the game saves as usual.", kMenuOnOff, _countof(kMenuOnOff),
+     menu_free_play, false, kMenuFree},
     {"MaxPlayers", L"Players in a session", L"How many players your world holds as host: you, your guests and invaders "
      L"together.", kMenuPlayers, _countof(kMenuPlayers), menu_max_players, false, kMenuPlayersWhen},
     {"AllowInvaders", L"Invaders", L"Others may invade your session as evil spirits.", kMenuOnOff, _countof(kMenuOnOff),
@@ -782,14 +803,18 @@ void coop_install(const CoopConfig& config) {
     }
     // 3.1.0: free play's save vault (the game's file calls for its save file; freeplay.cpp). Without it there is no
     // free play, and the orbs work as with FreePlay off.
+    // 3.3.0: the vault goes in with FreePlay off too (it does nothing until free play arms it), so the settings
+    // page can turn free play on in a game that has the room for it.
+    const bool vault = coop::freeplay::install();
     if (g_cfg.free_play) {
-        const bool vault = coop::freeplay::install();
         LOG_INFO("[coop] Free play (FreePlay): %s", !vault ? "NOT AVAILABLE here (the save file cannot be protected)"
                  : g_cfg.password[0] ? "on; a Password is set, so the orbs host and join by it (free play needs none)"
                  : "on; no Password is set, so the Blessed Eye Orb and the Crystal Eye Orb look for the free play "
                    "world, and nothing done there is saved");
     } else {
-        LOG_INFO("[coop] Free play (FreePlay): off");
+        LOG_INFO("[coop] Free play (FreePlay): off%s", !vault ? "; NOT AVAILABLE here (the save file cannot be protected)"
+                 : coop::players::max_players() >= coop::players::kMaxPlayers ? "; the settings page turns it on at once"
+                 : "; turned on, it starts with the next start of the game (room for its players)");
     }
     coop::spectate::install();
     coop::visible::install();

@@ -4167,7 +4167,7 @@ constexpr int kChrFateEvents[] = {
 #include "../shared/chr_fate_events.inc"
 };
 
-void hold_lift_run(uint32_t e, uint32_t type, uint32_t data, uint32_t size);  // one game moves the lift (below)
+void hold_lift_run(uint32_t e, uint32_t conn, uint32_t type, uint32_t data, uint32_t size);  // one game moves the lift (below)
 
 // An ambush (3.1.1): an event that holds an enemy asleep here until a player comes near (g_sleepers, "enemies an
 // event keeps asleep": the Undead Burg's hollow behind the crates, 11015110). No enemy fights an invader (the game's
@@ -4191,7 +4191,7 @@ bool kept_from_invaders(int id) {
 
 void __fastcall hk_event_sync(uint8_t* ev, void* edx, uint32_t conn, uint32_t type, uint32_t data, uint32_t size) {
     const uint32_t e = reinterpret_cast<uint32_t>(ev);
-    hold_lift_run(e, type, data, size);
+    hold_lift_run(e, conn, type, data, size);
     uint32_t pc = 0, who = 0, seq = 0;
     const bool saved = ev && read32(e + 0x20, &pc) && pc && read32(e + 0x44, &who) && read32(e + 0x38, &seq);
     const uint16_t at = saved ? *ptr<uint16_t>(pc) : 0;
@@ -4582,27 +4582,46 @@ const CallLift* call_lift(int id) {
     }
     return nullptr;
 }
-HeldRun g_call_held;
-bool g_call_flag_put = false;  // the held trip's starting flag was put back for a restart's look
+// One held call for each lift (Grok, 2026-12-08: New Londo's and Oolacile's lifts run together, and with one held call
+// for all of them a call for a second lift dropped the call held for the first).
+struct HeldCall {
+    uint32_t wait = 0;     // the wait that call passed
+    uint16_t groups = 0;   // its word
+    ULONGLONG at = 0;      // 0: none
+    bool flag_put = false; // the held trip's starting flag was put back for a restart's look
+    uint32_t player = 0;   // the calling player's entity id (10001 ..), as the game's sync writes it for a taken run
+};
+constexpr size_t kCallLiftCount = sizeof(kCallLifts) / sizeof(kCallLifts[0]);
+HeldCall g_calls[kCallLiftCount];
+int player_entity(uint32_t chr);
 
-void drop_call(const char* why) {
-    const CallLift* lift = call_lift(g_call_held.event);
-    if (why) {
-        LOG_INFO("[coop] Lift %d: the held call (groups %04X) is dropped: %s", g_call_held.event, g_call_held.groups, why);
-    }
-    if (lift && lift->flag && g_call_flag_put) {
-        // The trip never ran here (dropped, replaced by a newer call, or a load): the flag is the calling game's again,
-        // the end of that trip.
-        ++g_flag_quiet;
-        game::set_flag(lift->flag, !(g_call_held.groups & lift->from_on));
-        --g_flag_quiet;
-    }
-    g_call_held = {};
-    g_call_flag_put = false;
-    g_call_holding = false;
+void calls_changed() {
+    bool any = false;
+    for (const HeldCall& c : g_calls) any = any || c.at != 0;
+    g_call_holding = any;
 }
 
-void hold_call_run(uint32_t e, uint32_t type, uint32_t data, uint32_t size) {
+void drop_call(size_t i, const char* why) {
+    const CallLift& lift = kCallLifts[i];
+    HeldCall& c = g_calls[i];
+    if (!c.at) return;
+    if (why) LOG_INFO("[coop] Lift %d: the held call (groups %04X) is dropped: %s", lift.event, c.groups, why);
+    if (lift.flag && c.flag_put) {
+        // The trip never ran here (dropped, replaced by a newer call of this lift, or a load): the flag is the calling
+        // game's again, the end of that trip.
+        ++g_flag_quiet;
+        game::set_flag(lift.flag, !(c.groups & lift.from_on));
+        --g_flag_quiet;
+    }
+    c = {};
+    calls_changed();
+}
+
+void drop_calls() {
+    for (size_t i = 0; i < kCallLiftCount; ++i) drop_call(i, nullptr);
+}
+
+void hold_call_run(uint32_t e, uint32_t conn, uint32_t type, uint32_t data, uint32_t size) {
     if (!e || (type & 0xFFFF) != 1 || size < 8 || !data || !lift_rules()) return;
     uint32_t id = 0, wait = 0, mine = 0, word = 0;
     if (!read32(e + kEventId, &id)) return;
@@ -4616,73 +4635,85 @@ void hold_call_run(uint32_t e, uint32_t type, uint32_t data, uint32_t size) {
         }
         return;
     }
-    if (g_call_held.at) drop_call(nullptr);  // a newer call takes its place
-    g_call_held.event = lift->event;
-    g_call_held.wait = wait;
-    g_call_held.groups = static_cast<uint16_t>(word & 0xFFFF);
-    g_call_held.at = GetTickCount64();
+    const size_t i = static_cast<size_t>(lift - kCallLifts);
+    drop_call(i, nullptr);  // a newer call of this lift takes the older one's place
+    HeldCall& c = g_calls[i];
+    c.wait = wait;
+    c.groups = static_cast<uint16_t>(word & 0xFFFF);
+    c.at = GetTickCount64();
+    // Whose call it is, as the game's own sync writes it into a run it takes (the event's player): a trip that is
+    // not ours is witnessed, and its place flag stays out of a guest's own world (taken_run; Grok, 2026-12-08: the
+    // hand-over left the player ours). A sender with no character here yet still counts as another player.
+    bool unmatched = false;
+    const RemotePlayer* sender = g_run_sender ? g_run_sender(conn, &unmatched) : nullptr;
+    const int entity = sender && sender->chr ? player_entity(sender->chr) : 0;
+    c.player = entity > 0 ? static_cast<uint32_t>(entity) : 10001;
     g_call_holding = true;
-    LOG_INFO("[coop] Lift %d: a call (groups %04X) came while our copy is at wait %u, still ending the last trip: held "
-             "until it waits for a call again (wait %u)", lift->event, g_call_held.groups, mine, wait);
+    LOG_INFO("[coop] Lift %d: a call (groups %04X, player %u) came while our copy is at wait %u, still ending the last "
+             "trip: held until it waits for a call again (wait %u)", lift->event, c.groups, c.player, mine, wait);
 }
 
 // From the lift's area tests, which run while its copy waits for a call.
 void hand_call_run(uint32_t ev) {
     uint32_t id = 0, wait = 0;
     if (!read32(ev + kEventId, &id)) return;
+    const CallLift* lift = call_lift(static_cast<int>(id));
+    if (!lift) return;
+    const size_t i = static_cast<size_t>(lift - kCallLifts);
     // Once per lift and game: its copy seen waiting where the table says a call is waited for (the table is from
     // the scripts' line numbers; a lift that never logs this is never held for).
     static uint32_t seen = 0;
-    if (seen != (1u << (sizeof(kCallLifts) / sizeof(kCallLifts[0]))) - 1) {
-        const CallLift* l = call_lift(static_cast<int>(id));
-        uint32_t w = 0;
-        if (l && !(seen & (1u << (l - kCallLifts))) && read32(ev + 0x34, &w) && w == l->wait) {
-            seen |= 1u << (l - kCallLifts);
-            LOG_INFO("[coop] Lift %d: its copy waits for a call at wait %u, as its table says", l->event, w);
-        }
+    if (!(seen & (1u << i)) && read32(ev + 0x34, &wait) && wait == lift->wait) {
+        seen |= 1u << i;
+        LOG_INFO("[coop] Lift %d: its copy waits for a call at wait %u, as its table says", lift->event, wait);
     }
-    if (!g_call_held.at || static_cast<int>(id) != g_call_held.event) return;
+    HeldCall& c = g_calls[i];
+    if (!c.at) return;
     uint32_t word = 0;
     read32(ev + 0x20, &word);
-    if (!read32(ev + 0x34, &wait) || wait != g_call_held.wait || !word) return;
-    *ptr<uint32_t>(ev + 0x38) = g_call_held.wait;
-    *ptr<uint16_t>(word) = g_call_held.groups;
+    if (!read32(ev + 0x34, &wait) || wait != c.wait || !word) return;
+    *ptr<uint32_t>(ev + 0x44) = c.player;
+    *ptr<uint32_t>(ev + 0x38) = c.wait;
+    *ptr<uint16_t>(word) = c.groups;
     if (g_taken_runs.size() < 4096) g_taken_runs.insert(ev);  // another game's trip: its flag is that game's to send
-    LOG_INFO("[coop] Lift %d: the held call (groups %04X, %llu ms old) handed to our copy, back at its wait %u",
-             g_call_held.event, g_call_held.groups, GetTickCount64() - g_call_held.at, wait);
-    g_call_held = {};
-    g_call_flag_put = false;
-    g_call_holding = false;
+    LOG_INFO("[coop] Lift %d: the held call (groups %04X, player %u, %llu ms old) handed to our copy, back at its wait %u",
+             lift->event, c.groups, c.player, GetTickCount64() - c.at, wait);
+    c = {};
+    calls_changed();
 }
 
 // Before each instruction of an event while a call is held (hk_event_step): the restart's look at the flag.
 void __stdcall call_step(uint32_t ev) {
-    if (!g_call_held.at || !ev) return;
-    if (!lift_rules() || GetTickCount64() - g_call_held.at > kHeldRunMs) {
-        drop_call("our copy did not wait for a call again in time");
-        return;
+    if (!g_call_holding || !ev) return;
+    const ULONGLONG now = GetTickCount64();
+    for (size_t i = 0; i < kCallLiftCount; ++i) {
+        if (g_calls[i].at && (!lift_rules() || now - g_calls[i].at > kHeldRunMs)) {
+            drop_call(i, "our copy did not wait for a call again in time");
+        }
     }
     uint32_t id = 0;
-    if (!read32(ev + kEventId, &id) || static_cast<int>(id) != g_call_held.event) return;
-    const CallLift* lift = call_lift(g_call_held.event);
+    if (!read32(ev + kEventId, &id)) return;
+    const CallLift* lift = call_lift(static_cast<int>(id));
     if (!lift || !lift->flag) return;
+    HeldCall& c = g_calls[lift - kCallLifts];
+    if (!c.at) return;
     uint32_t instr = 0, bank = 0, index = 0;
     if (!read32(ev + 0x78, &instr) || !instr || !read32(instr, &bank) || !read32(instr + 4, &index)) return;
     if (bank != 1003 || index != 1) return;  // SKIP IF Event Flag
-    const bool from_on = (g_call_held.groups & lift->from_on) != 0;
+    const bool from_on = (c.groups & lift->from_on) != 0;
     if (game::flag(lift->flag) == from_on) return;
     ++g_flag_quiet;
     game::set_flag(lift->flag, from_on);
     --g_flag_quiet;
-    g_call_flag_put = true;
+    c.flag_put = true;
     LOG_INFO("[coop] Lift %d: flag %d %s again for its restart (the held call's trip, groups %04X, starts there)",
-             lift->event, lift->flag, from_on ? "on" : "off", g_call_held.groups);
+             lift->event, lift->flag, from_on ? "on" : "off", c.groups);
 }
 
 // A run of the lift (type 1: {the wait it passed, its word}) that our copy cannot take where it waits now: it is still
 // finishing the last trip, and the game would let the run go (0xBC4000 compares the waits). Held for it.
-void hold_lift_run(uint32_t e, uint32_t type, uint32_t data, uint32_t size) {
-    hold_call_run(e, type, data, size);
+void hold_lift_run(uint32_t e, uint32_t conn, uint32_t type, uint32_t data, uint32_t size) {
+    hold_call_run(e, conn, type, data, size);
     if (!g_lift_someone || g_lift_ours || !e || (type & 0xFFFF) != 1 || size < 8 || !data || !lift_rules()) return;
     uint32_t id = 0, wait = 0, mine = 0, word = 0;
     if (!read32(e + kEventId, &id) || !driven_lift(static_cast<int>(id)) || !read32(data, &wait) ||
@@ -10137,7 +10168,7 @@ void tick() {
     if (game::loading() && !g_mirroring_events.empty()) g_mirroring_events.clear();
     if (game::loading() && !g_taken_runs.empty()) g_taken_runs.clear();
     if (game::loading() && !g_followed_runs.empty()) g_followed_runs.clear();
-    if (game::loading() && g_call_held.at) drop_call(nullptr);  // the lift's copy is made again after a load
+    if (game::loading() && g_call_holding) drop_calls();  // the lift's copy is made again after a load
     if (game::loading() && g_lift_held.at) g_lift_held = {};  // the lift's copy is made again after a load
     // The same for the events whose NPC step did not line up: a load frees them, and a later run at the same address
     // would be taken for one (its end not marked done at home; Grok d6d05cb9). Nor are they kept past the session.

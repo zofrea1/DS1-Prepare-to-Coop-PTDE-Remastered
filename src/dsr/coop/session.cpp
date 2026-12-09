@@ -11411,14 +11411,14 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             // a flag: with all of a blade's flags dropped, the lift it rode in a map we were not in stood at one end
             // in its game and at the other in ours and everyone else's, and it called that lift for an invader from
             // the wrong end (2026-12-08 test, Firelink's lift 11020301). So those flags of a blade's are taken and
-            // passed on (rules lift_place_flag); the rest of its message is dropped.
+            // passed on (rules lift_place_flag); the rest of its message is dropped. An invader's game sends only
+            // those, after a trip of its own in a map no co-op player was in (e46b416's test: the lift an invader
+            // rode before the blade came), and they are taken the same way.
             bool trimmed = false;
             if (from_guest && peer_is_visitor(from)) {
                 int kept = 0;
-                if (!peer_is_invader(from)) {
-                    for (int i = 0; i < n; ++i) {
-                        if (rules::lift_place_flag(m.f[i].id)) m.f[kept++] = m.f[i];
-                    }
+                for (int i = 0; i < n; ++i) {
+                    if (rules::lift_place_flag(m.f[i].id)) m.f[kept++] = m.f[i];
                 }
                 if (kept < n) invader_word_dropped(from, "world flags");
                 if (!kept) return;
@@ -12457,7 +12457,8 @@ void send_boss_souls(int souls, int flag) {
 
 void queue_flag(int id, bool on) {
     if (g_role == Role::None || !g_lobby) return;
-    if (g_role == Role::Guest && (g_step != Step::InWorld || g_invade)) return;
+    // An invader's game sends where a lift stands after a trip of its own (rules before_set_flag), nothing else.
+    if (g_role == Role::Guest && (g_step != Step::InWorld || (g_invade && !rules::lift_place_flag(id)))) return;
     if (g_role == Role::Guest && g_copy_hold) {
         // Judged on a copy of the host's world that is not the host's yet: not the host world's progress, and not
         // set again once the host's map flags came (on_world_flags' "flags of ours", which this keeps empty).
@@ -12506,7 +12507,21 @@ void flush_flags() {
         if (g_role == Role::Host) {
             const uint64_t me = steam::self();
             for (uint64_t member : steam::lobby_members(g_lobby)) {
-                if (member != me && !peer_is_invader(member) && !is_lost(member)) steam::send(member, &m, bytes, true);
+                if (member == me || is_lost(member)) continue;
+                if (!peer_is_invader(member)) {
+                    steam::send(member, &m, bytes, true);
+                    continue;
+                }
+                // An invader hears where our own trips leave the lifts (it hears the guests' flags as they are
+                // passed on): a lift we rode in a map it was not in stood at the other end in its game.
+                FlagsMsg lifts = m;
+                int kept = 0;
+                for (size_t i = 0; i < n; ++i) {
+                    if (rules::lift_place_flag(m.f[i].id)) lifts.f[kept++] = m.f[i];
+                }
+                if (!kept) continue;
+                lifts.count = static_cast<uint16_t>(kept);
+                steam::send(member, &lifts, static_cast<uint32_t>(sizeof(Header) + 2 + kept * 5), true);
             }
         } else if (g_host) {
             steam::send(g_host, &m, bytes, true);

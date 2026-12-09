@@ -1215,6 +1215,7 @@ void (*g_flag_listener)(int, bool) = nullptr;
 bool g_applying_remote = false;
 DWORD g_main_thread = 0;
 int g_old_value = -1;
+int g_lift_old = -1;  // an invader's game: a lift's place flag before our own trip of it sets it (before_set_flag)
 
 // Flags that describe one player rather than the world. Common events set them in each game from that
 // game's own player, and the bonfire talk uses some of them as signals:
@@ -1537,12 +1538,21 @@ bool script_cleared_flag(int id) {
 
 void __stdcall before_set_flag(int id) {
     g_old_value = -1;
+    g_lift_old = -1;
     g_drop_old = -1;
     g_npc_aligned = -1;
     if (g_flag_quiet) return;
     if (GetCurrentThreadId() == g_main_thread) g_npc_aligned = npc_alignment(id);
     if (GetCurrentThreadId() == g_main_thread && drops::watched(id)) g_drop_old = game::flag(id) ? 1 : 0;
     if (GetCurrentThreadId() != g_main_thread || !g_flag_listener || g_applying_remote) return;
+    // An invader's game sends no flags, but where a lift stands after a trip its own game started (2026-12-08: an
+    // invader rode Firelink's lift alone, as it may while no co-op player is in the lift's maps, and the blade who
+    // came after found the lift at the other end in its own game). Not a trip another game started (taken or
+    // handed over here): that game's flag is the world's.
+    if (g_state.invader && !g_state.leaving && lift_place_flag(id) && g_cur_event &&
+        !g_taken_runs.count(g_cur_event)) {
+        g_lift_old = game::flag(id) ? 1 : 0;
+    }
     if (!seamless_rules() || !shared_flag(id) || local_working_flag(id)) return;
     g_old_value = game::flag(id) ? 1 : 0;
 }
@@ -1555,6 +1565,12 @@ void __stdcall after_set_flag(uint32_t efm, int id, uint32_t value) {
         const bool was = g_drop_old == 1;
         g_drop_old = -1;
         if (on != was) drops::flag_changed(id, on);
+    }
+    if (g_lift_old >= 0 && efm && GetCurrentThreadId() == g_main_thread) {
+        const bool now_on = (value & 0xFF) != 0;
+        const bool was = g_lift_old == 1;
+        g_lift_old = -1;
+        if (now_on != was && g_flag_listener) g_flag_listener(id, now_on);
     }
     if (!seamless_rules() || !efm) return;
     const bool on = (value & 0xFF) != 0;
@@ -4631,6 +4647,7 @@ void hand_call_run(uint32_t ev) {
     if (!read32(ev + 0x34, &wait) || wait != g_call_held.wait || !word) return;
     *ptr<uint32_t>(ev + 0x38) = g_call_held.wait;
     *ptr<uint16_t>(word) = g_call_held.groups;
+    if (g_taken_runs.size() < 4096) g_taken_runs.insert(ev);  // another game's trip: its flag is that game's to send
     LOG_INFO("[coop] Lift %d: the held call (groups %04X, %llu ms old) handed to our copy, back at its wait %u",
              g_call_held.event, g_call_held.groups, GetTickCount64() - g_call_held.at, wait);
     g_call_held = {};

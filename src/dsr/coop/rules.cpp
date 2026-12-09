@@ -9461,12 +9461,61 @@ bool invader_hit_refused(uintptr_t member, const void* buf) {
     return true;
 }
 
+// Remastered's own rules for a damage packet it has popped (0x5081F7 to 0x508238 and 0x14C4C0; PTDE has none and takes
+// every one): 12 bytes, our session state 3 (hosting), a handle that is not negative, not of the players' block
+// ([[WorldChrMan+0x10]+0x18]) and names a character here, and stamina damage (+6, the low word of the hit's own
+// number, sent unclamped) that is not negative. A packet that fails one is dropped whole, its health damage with it,
+// and nothing says so: the sender's game took the hit off its own copy and ours never does, which a player sees as
+// "my partner's hits do nothing on my screen" (reported 2026-12-09 for a boss, two Remastered games, no logs). The
+// rules are left as they are; from 3.3.0 the host's log names each packet they drop and why.
+int g_game_hits_dropped = 0;
+
+void note_game_refusal(uintptr_t member, const void* buf, int n) {
+    if (!g_state.active || !g_state.host || g_state.invader || !buf || n <= 0) return;
+    const uintptr_t msg = reinterpret_cast<uintptr_t>(buf);
+    uint32_t handle = 0, word = 0, players_block = 0xFFFFFFFF, entity = 0, team = 0;
+    if (!read32(msg, &handle) || !read32(msg + 4, &word)) return;
+    const int damage = static_cast<int16_t>(word & 0xFFFF), stamina = static_cast<int16_t>(word >> 16);
+    const uintptr_t wcm = world_chr_man();
+    uintptr_t players = 0;
+    if (wcm && read_ptr(wcm + 0x10, &players) && players) read32(players + 0x18, &players_block);
+    const uintptr_t target = static_cast<int>(handle) >= 0 ? chr_by_net_handle(handle) : 0;
+    const int state = game::session_state();
+    const char* why = nullptr;
+    if (n != 0xC) {
+        why = "it is not 12 bytes";
+    } else if (state != 3) {
+        why = "our game's session state is not 3 (hosting)";
+    } else if (static_cast<int>(handle) < 0) {
+        why = "its handle is negative";
+    } else if (((handle >> 11) & 0x1F) == players_block) {
+        why = "its handle is of the players' block";
+    } else if (!target) {
+        why = "its handle names no character in our game";
+    } else if (stamina < 0) {
+        why = "its stamina damage is negative";
+    }
+    if (!why || ++g_game_hits_dropped > 60) return;
+    if (target) {
+        read32(target + kChrEntity, &entity);
+        read32(target + kChrTeam, &team);
+    }
+    bool matched = false;
+    const uintptr_t from = wcm && member ? member_chr(wcm, member) : 0;
+    for (const RemotePlayer& r : g_remote) matched = matched || (from && r.known && r.chr == from);
+    LOG_INFO("[coop] A hit from another player's game (%s) is dropped by the game's own rule: %s. Handle %08X "
+             "(character %d, team %u), %d damage, %d stamina damage, %d byte(s), session state %d (%d so far)",
+             !from ? "no character of theirs here" : matched ? "a session player" : "a character no session player is matched to",
+             why, handle, target ? static_cast<int>(entity) : -1, team, damage, stamina, n, state, g_game_hits_dropped);
+}
+
 int damage_pop(uintptr_t sess, uintptr_t member, int type, void* buf, uint32_t size) {
     const auto pop = reinterpret_cast<PopPacketFn>(g_damage_pop_orig);
     int n = pop(sess, member, type, buf, size);
     for (int guard = 0; n > 0 && guard < 256 && invader_hit_refused(member, buf); ++guard) {
         n = pop(sess, member, type, buf, size);
     }
+    note_game_refusal(member, buf, n);
     return n;
 }
 

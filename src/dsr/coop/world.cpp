@@ -2453,6 +2453,8 @@ bool g_owed_on = false;  // both hooks in
 struct Owed {
     int before = -1;         // the host's number when the first of `hits` went out
     std::deque<int> hits;    // damage we sent that the host's reports have not shown yet, oldest first
+    double since = 0;        // when the oldest of `hits` went out, or the host's reports last showed some of them
+    bool told = false;       // the log has said the host's game seems not to take them
 };
 std::map<uint16_t, Owed> g_owed;  // by net handle
 std::mutex g_owed_lock;
@@ -2489,6 +2491,10 @@ void note_damage_sent(const uint8_t* msg) {
     } else if (o.hits.size() >= 64) {
         g_owed.erase(h);
         return;
+    }
+    if (o.hits.empty()) {
+        o.since = now();
+        o.told = false;
     }
     o.hits.push_back(damage);
 }
@@ -2528,6 +2534,10 @@ int report_hp(uintptr_t chr, int reported) {
     }
     o.hits.erase(o.hits.begin(), o.hits.begin() + static_cast<std::ptrdiff_t>(shown));
     o.before = reported;
+    if (shown) {
+        o.since = now();
+        o.told = false;
+    }
     if (o.hits.empty()) {
         g_owed.erase(it);
         return reported;
@@ -2536,6 +2546,18 @@ int report_hp(uintptr_t chr, int reported) {
     for (int d : o.hits) owed += d;
     const int have = hp(chr);
     const int keep = std::max(reported - owed, have > 0 ? 1 : 0);
+    // Our damage reaches the host within a second. Reports that go on repeating the host's number from before it while
+    // several of our hits wait say the host's game is not taking them: Remastered drops a damage packet by rules of
+    // its own (rules.cpp, note_game_refusal, where a Remastered host's log gives the reason). Said once an enemy.
+    static int unseen_lines = 0;
+    if (!shown && !o.told && o.hits.size() >= 3 && now() - o.since > 5.0) {
+        o.told = true;
+        if (++unseen_lines <= 20) {
+            LOG_INFO("[coop] The host's HP reports for enemy %d have repeated its number (%d) for %.1f s while %d of our "
+                     "hits (%d damage) wait to show in them: the host's game seems not to take our damage for it",
+                     static_cast<int>(entity), reported, now() - o.since, static_cast<int>(o.hits.size()), owed);
+        }
+    }
     if (++g_owed_lines <= 40) {
         LOG_INFO("[coop] The host's HP report for enemy %d (%d, %s) does not show %d point(s) of our damage on their way "
                  "to the host yet: kept on top (%d; ours was %d)", static_cast<int>(entity), reported,

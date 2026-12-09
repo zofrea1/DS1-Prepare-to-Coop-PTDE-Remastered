@@ -339,20 +339,26 @@ void help_free(wchar_t* out, int size) {
 }
 
 void row_page(wchar_t* out, int size) {
-    // Without the helper (SteamAchievements off, or the real game not owned) the real game's overlay cannot be asked.
-    const bool can = g_overlay && (!g_by_helper || achievements::can_open_web());
-    put(out, size, can ? L"A / Enter: open in the Steam overlay" : L"zors.dev/ptc in a browser");
+    // Without the helper (SteamAchievements off, or the real game not owned) the real game's overlay cannot be asked:
+    // the page then opens in Steam's own window, out of the game (the user's choice, 2026-12-09: better seen there
+    // than not at all).
+    const bool window = g_by_helper && !achievements::can_open_web();
+    put(out, size, !g_overlay ? L"zors.dev/ptc in a browser"
+                   : window   ? L"A / Enter: open in Steam (leaves the game's window)"
+                              : L"A / Enter: open in the Steam overlay");
 }
 
 bool open_url(const char* url) {
     if (!g_overlay) return false;
-    // Never our own request when the overlay is the real game's: it would open Steam's window over the game.
-    const bool asked = g_by_helper ? achievements::open_web(url) : steam::open_web(url);
-    LOG_INFO("[coop] Activity: the page %s", asked ? g_by_helper ? "asked of the game's Steam overlay through the "
-                                                                   "achievements helper"
-                                                                 : "asked of the Steam overlay"
-                                           : g_by_helper ? "not opened (the achievements helper is not running)"
-                                                         : "not opened (no Steam friends interface)");
+    // The real game's overlay is asked through the helper. Without it our own request opens Steam's window over the
+    // game (row_page says so).
+    const bool helper = g_by_helper && achievements::open_web(url);
+    const bool asked = helper || steam::open_web(url);
+    LOG_INFO("[coop] Activity: the page %s",
+             helper ? "asked of the game's Steam overlay through the achievements helper"
+             : !asked ? "not opened (no Steam friends interface)"
+             : g_by_helper ? "asked of Steam itself (no achievements helper): it opens in Steam's own window"
+                           : "asked of the Steam overlay");
     return asked;
 }
 

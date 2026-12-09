@@ -259,7 +259,7 @@ struct RemotePlayer {
     uint32_t chr = 0;
     bool known = false;    // matched to a session player
     bool invader = false;  // that player invades
-    bool blade = false;    // a blade of the Darkmoon (3.1.1): in the world without its password, as an invader is
+    bool blade = false;    // a blade of the Darkmoon (3.2.0): in the world without its password, as an invader is
     bool friendly_fire = false;  // their game puts invaders on the invader team in each other's games (2.8.0)
     bool duel = false;     // free play (3.1.0): a co-op player of the free play world whose duel switch is on
     bool host = false;     // that player hosts (we are a guest)

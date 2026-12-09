@@ -695,8 +695,11 @@ const SettingsMenuChoice kMenuPlayers[] = {{"8", L"8"},   {"12", L"12"}, {"16", 
                                            {"6", L"6"},   {"5", L"5"},   {"4", L"4 (the game's)"},
                                            {"3", L"3"},   {"2", L"2"}};
 const SettingsMenuChoice kMenuOnOff[] = {{"true", L"On"}, {"false", L"Off"}};
-const SettingsMenuChoice kMenuCooldown[] = {{"3", L"3 minutes"}, {"5", L"5 minutes"}, {"10", L"10 minutes"},
-                                            {"0", L"Off"}, {"1", L"1 minute"}, {"2", L"2 minutes"}};
+// Every minute up to the key's limit of 10 (3.2.0; the default first, as in every list here).
+const SettingsMenuChoice kMenuCooldown[] = {{"5", L"5 minutes"}, {"6", L"6 minutes"}, {"7", L"7 minutes"},
+                                            {"8", L"8 minutes"}, {"9", L"9 minutes"}, {"10", L"10 minutes"},
+                                            {"0", L"Off"},       {"1", L"1 minute"},  {"2", L"2 minutes"},
+                                            {"3", L"3 minutes"}, {"4", L"4 minutes"}};
 const SettingsMenuChoice kMenuLevelGap[] = {{"20", L"10% + 20 levels"}, {"30", L"10% + 30 levels"},
                                             {"40", L"10% + 40 levels"}, {"60", L"10% + 60 levels"},
                                             {"100", L"10% + 100 levels"}, {"off", L"No limit"}};

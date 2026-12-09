@@ -12,7 +12,7 @@ It is inspired by Yui's **Seamless Co-op** for Dark Souls Remastered. Nothing of
 
 | Release | Includes |
 | --- | --- |
-| Prepare to Co-op Edition 3.1.1 | DS1 PTDE FPS Unlock 3.3.0; for Remastered, DS1 Remastered FPS Unlock 3.3.0 |
+| Prepare to Co-op Edition 3.2.0 | DS1 PTDE FPS Unlock 3.3.0; for Remastered, DS1 Remastered FPS Unlock 3.3.0 |
 | Prepare to Co-op Edition 3.1.0 | DS1 PTDE FPS Unlock 3.3.0; for Remastered, DS1 Remastered FPS Unlock 3.3.0 |
 | Prepare to Co-op Edition 3.0.0 | DS1 PTDE FPS Unlock 3.3.0; for Remastered, DS1 Remastered FPS Unlock 3.3.0 |
 | Prepare to Co-op Edition 2.9.1 | DS1 PTDE FPS Unlock 3.3.0; for Remastered, DS1 Remastered FPS Unlock 3.3.0 |
@@ -39,7 +39,7 @@ It is inspired by Yui's **Seamless Co-op** for Dark Souls Remastered. Nothing of
 | Prepare to Co-op Edition 1.1.0 | DS1 PTDE FPS Unlock 1.8.0 |
 | Prepare to Co-op Edition 1.0.0 | DS1 PTDE FPS Unlock 1.7.0 |
 
-## What's new in 3.1.1
+## What's new in 3.2.0
 
 - **Invaders and blades of the Darkmoon change nothing in the world they visit.** A host reported NPCs dead after invasions in which nobody had fought them. Their hits no longer count against your NPCs, nothing their games decide about a character's life is taken, and their games change no world flags, bonfire rests or NPC talk in your world. Levers, doors, gates and lifts still work for them. No ambush is sprung on an invader.
 - **They meet your NPCs as they are**, drawn as white phantoms, where an invader's game used to show its own wandering ghosts of them.
@@ -47,9 +47,10 @@ It is inspired by Yui's **Seamless Co-op** for Dark Souls Remastered. Nothing of
 - **Lifts stay in step between players**: a lift called again right after a trip could be at different ends in two games (Firelink Shrine to the Undead Parish, the cage lift of Sen's Fortress, New Londo's and Oolacile's lifts), and a lift an invader rode alone now stands at the same end for everyone.
 - **Players who stayed invisible are drawn**: a teammate respawned after a team wipe, and a phantom who arrived just before your game made their character.
 - **Remastered runs in your language again** (it ran in English for everyone; `GameLanguage`).
-- **Update together:** a 3.1.1 host with a `Password` lets in co-op guests with 3.1.1 only. A 3.1.1 guest joins older hosts, and invasions cross versions as before.
+- **The invasion cooldown is five minutes by default** (it was three), and the settings page offers every minute from 1 to 10 (`InvasionCooldown`).
+- **Update together:** a 3.2.0 host with a `Password` lets in co-op guests with 3.2.0 only. A 3.2.0 guest joins older hosts, and invasions cross versions as before.
 
-The details are in the [3.1.1 release notes](release-notes/v3.1.1.md).
+The details are in the [3.2.0 release notes](release-notes/v3.2.0.md).
 
 ## What's new in 3.1.0
 
@@ -338,7 +339,7 @@ The full list is in the [1.5.0 release notes](release-notes/v1.5.0.md). 1.4.0 br
 
 - Dark Souls: Prepare to Die Edition, the current Steam build (the same check as the FPS Unlock's).
 - Steam running. While Prepare to Co-op is on, the game runs as Steam's Spacewar (app 480): Prepare to Die Edition's own Steam lobbies were switched off in 2022, and Spacewar is the long-standing community route for its multiplayer. Steam shows you as playing Spacewar. Dark Souls' own Steam achievements still unlock (`SteamAchievements`): a small helper runs as Dark Souls beside the game and takes the game's unlocks, so Steam may also show you playing Dark Souls.
-- Everyone in a session uses the same `Password`. A 3.1.1 host checks it and takes co-op guests with 3.1.1 only, so update together. Otherwise Prepare to Co-op 1.5.0 or later: 1.5.0 changed the co-op protocol, and players of 1.0.0 to 1.4.0 are told to update when they try to join or invade a 1.5.0 world. Update together. 1.6.0 plays with 1.5.0; its group invasions need 1.6.0 for everyone in the group and for the world they invade.
+- Everyone in a session uses the same `Password`. A 3.2.0 host checks it and takes co-op guests with 3.2.0 only, so update together. Otherwise Prepare to Co-op 1.5.0 or later: 1.5.0 changed the co-op protocol, and players of 1.0.0 to 1.4.0 are told to update when they try to join or invade a 1.5.0 world. Update together. 1.6.0 plays with 1.5.0; its group invasions need 1.6.0 for everyone in the group and for the world they invade.
 - DSfix is optional and works alongside (set `unlockFPS 0` in `DSfix.ini` if the FPS unlock is on). The FPS Unlock draws the game at your resolution itself. `YieldToDSFix` is only for using DSfix's own picture settings (its resolution, depth of field, HUD scale); to use DSfix for anything else beside the FPS Unlock's picture, leave it off (see the FPS Unlock's README).
 - For quality-of-life features (item sorting, a bonfire map, keyboard and mouse controls and more), [DSfix 3.0](https://www.nexusmods.com/darksouls/mods/1985) by DDTM works alongside: use one of the two setups in the FPS Unlock's README under [DSfix 3.0](https://github.com/zofrea1/DS1-FPS-Unlock-PTDE-Remastered#dsfix-30) (DSfix 3.0 for quality of life only: `YieldToDSFix` stays off; DSfix 3.0's picture settings too: `YieldToDSFix = true`), in `PTDE-Coop-FPS-Unlock.ini`. Its features have not been tested in a co-op session yet.
 
@@ -346,7 +347,7 @@ The full list is in the [1.5.0 release notes](release-notes/v1.5.0.md). 1.4.0 br
 
 - Dark Souls: Remastered, the current Steam build (1.03.1, the same check as the FPS Unlock's).
 - Steam running. While Prepare to Co-op is on, the game runs as Steam's Spacewar (app 480) and is cut off from FromSoftware's servers (see [Install](#install)). Steam shows you as playing Spacewar. Dark Souls: Remastered's own Steam achievements still unlock (`SteamAchievements`): the same helper as on Prepare to Die Edition runs as Dark Souls: Remastered beside the game, so Steam may also show you playing it.
-- Everyone in a session uses the same `Password`, and Prepare to Co-op 2.9.0 or later. A 3.1.1 host checks the password and takes co-op guests with 3.1.1 only, so update together. Prepare to Die Edition players with 2.9.0 play with you too (cross-play).
+- Everyone in a session uses the same `Password`, and Prepare to Co-op 2.9.0 or later. A 3.2.0 host checks the password and takes co-op guests with 3.2.0 only, so update together. Prepare to Die Edition players with 2.9.0 play with you too (cross-play).
 - Not together with Seamless Co-op. Both are co-op mods for Remastered; use one at a time. With `PrepareToCoop = false`, this `dinput8.dll` is the Remastered FPS Unlock alone, which works with Seamless Co-op. Prepare to Co-op's characters live in a save file of their own (`DRAKS0005.ptc`), apart from Seamless Co-op's `DRAKS0005.co2` and the game's own `DRAKS0005.sl2`.
 - DSfix and DXVK are for Prepare to Die Edition only: Remastered is a Direct3D 11 game.
 
@@ -520,7 +521,7 @@ In `PTDE-Coop-FPS-Unlock.ini` (Remastered: `DSR-Coop-FPS-Unlock.ini`, with the s
 | Key | Default | What it does |
 | --- | --- | --- |
 | `PrepareToCoop` | `true` | The co-op on or off. Off, the DLL is the FPS Unlock alone and the game is as usual (Steam app, save file, title screen). |
-| `Password` | empty | Empty: the orbs are free play's (3.1.0, `FreePlay`). Players with the same password find each other: they join and invade each other's sessions. Since 3.1.1 the host also checks it: a co-op guest is let in only when their game proves it has the same password (it is never sent), so a 3.1.1 host takes co-op guests with 3.1.1 only. Invaders and blades of the Darkmoon come without it. (Ghosts, messages and bloodstains are shared by every Prepare to Co-op player, whatever the password.) Avoid `#` (it starts a comment). |
+| `Password` | empty | Empty: the orbs are free play's (3.1.0, `FreePlay`). Players with the same password find each other: they join and invade each other's sessions. Since 3.2.0 the host also checks it: a co-op guest is let in only when their game proves it has the same password (it is never sent), so a 3.2.0 host takes co-op guests with 3.2.0 only. Invaders and blades of the Darkmoon come without it. (Ghosts, messages and bloodstains are shared by every Prepare to Co-op player, whatever the password.) Avoid `#` (it starts a comment). |
 | `FreePlay` | `true` | 3.1.0: with no `Password`, the Blessed Eye Orb and the Crystal Eye Orb look for the free play world: one world for everyone, 64 players, fixed rules, and nothing done there is saved (see [Free play](#free-play)). On, the game makes room for 64 players when it starts, whatever `MaxPlayers` says. `false`: no free play, and an empty password works as before 3.1.0. A change takes effect after a restart. |
 | `AllowInvaders` | `true` | Others may invade your session as evil spirits. |
 | `ExtraInvaders` | `1` | How many invaders your world takes at once: as many as its co-op players (you and your guests) plus this many. 1 is the least (lower values count as 1), so a player alone meets two invaders at most and a party of three four; raise it to let larger groups of invaders in. `MaxPlayers` still holds for everyone together. The limit holds for invaders of every version; the searches of 1.6.0 pass over a world that has as many as it takes. |
@@ -528,7 +529,7 @@ In `PTDE-Coop-FPS-Unlock.ini` (Remastered: `DSR-Coop-FPS-Unlock.ini`, with the s
 | `DarkmoonProtectors` | `2` | 2.8.0, host: while an invader is in your world, this many blades of the Darkmoon may come to its aid without your password (0 to 4; 0 = none). |
 | `CovenantSummons` | `true` | 2.8.0: in the Forest Hunter or the Blade of the Darkmoon covenant, alone in your own world (closed, or open with nobody in it), you are summoned when a world calls for your covenant, as wearing its ring did. Also on the settings page's Co-op tab. `false`: never (the orbs still work). |
 | `CovenantItems` | `true` | 2.8.0: the Red Eye Orb, the Cracked Red Eye Orb and the Dragon Eye invade as the Chaos Eye Orb does, the Blue Eye Orb answers a world under invasion, and an invader's covenant weighs which world is picked. `false`: they only say that the game's own multiplayer is off. |
-| `InvasionCooldown` | `3` | After an invasion of your world ends (every invader has won, fallen, left or been sent home), no other invader can come in for this many minutes: 0 (no cooldown) to 10, fractions allowed (1.5 = 90 seconds). An invader's search passes over a world on cooldown and tries the others; when none can take them, they are told how long until the first one opens. The host's setting decides for its world. Invaders of 1.2.0 or older are just turned away. For 30 seconds after an invasion of yours ends, your own search passes over that world while another can be invaded (so Dried Fingers or a short cooldown do not keep sending you back to the same one); with no other world, you invade it again. |
+| `InvasionCooldown` | `5` | After an invasion of your world ends (every invader has won, fallen, left or been sent home), no other invader can come in for this many minutes: 0 (no cooldown) to 10, fractions allowed (1.5 = 90 seconds). An invader's search passes over a world on cooldown and tries the others; when none can take them, they are told how long until the first one opens. The host's setting decides for its world. Invaders of 1.2.0 or older are just turned away. For 30 seconds after an invasion of yours ends, your own search passes over that world while another can be invaded (so Dried Fingers or a short cooldown do not keep sending you back to the same one); with no other world, you invade it again. |
 | `InvaderLevelGap` | `20` | Host: how strong an invader may be. Their soul level may be at most 10% plus this many levels above the strongest co-op player in your world (you or a guest; invaders and blades of the Darkmoon do not count): an SL 50 world takes invaders up to SL 75. 20 is the least (lower values count as 20); raise it to let stronger invaders in, or `off` for no limit. Weaker invaders are never limited. A blade of the Darkmoon may be 10% plus 60 levels above, or this if more, both when coming to your aid and when invading you while you have sin. An invader's search passes over a world that is too low in level for them, and one too strong for every world open now is told so and asked to use a lower-level character. Also on the settings page's Co-op tab ("Invaders' soul level"). |
 | `InvasionDiscoveryBonus` | `true` | Host: while your world is open to invaders, you and your co-op players have +50 item discovery (100 becomes 150, as holding one humanity gives, without its other effects), in drops and on the status screen. With `AllowInvaders = false` there is no bonus. You are told which you have when your world opens, your guests when they arrive. `false`: no bonus. Free play always has +300. |
 | `SealBossFogsDuringInvasions` | `false` | `true`: while an invader is in your world, boss fog stays shut for you and your guests, so a fight with an invader cannot be ended by walking into a boss. `false`: the fogs work as in the unmodded game: you can go in, the invader cannot follow, and your entry sends the invader home. The host's setting decides for its world. |
@@ -572,7 +573,7 @@ Remastered's `DSR-Coop-FPS-Unlock.ini` has the same co-op keys, with the same me
 - `LinkUnmoddedGames` does nothing: unmodded Remastered players play on FromSoftware's servers, never on Spacewar.
 - `GameNetLog`: Remastered's game was built without its network messages, so only its lobby calls are logged.
 - The Remastered FPS Unlock's part of the INI: `StartOffline` is left to the co-op while it is on (the co-op starts the game offline itself, with FromSoftware's servers cut off). `FixExitCrash` (new in 2.9.0) and `FixFramerateKick` are on and work with or without `FPSUnlock`. The rest is in [the FPS Unlock's README](https://github.com/zofrea1/DS1-FPS-Unlock-PTDE-Remastered#readme).
-- `GameLanguage` (3.1.1, default `auto`): the game's language. As Spacewar, Steam answered the game with Spacewar's language, English; `auto` takes the language you chose for Dark Souls: Remastered in Steam. For a game folder outside a Steam library, name the language as Steam names it (`english`, `french`, `italian`, `german`, `spanish`, `japanese`, `koreana`, `polish`, `russian`, `brazilian`, `schinese`, `tchinese`).
+- `GameLanguage` (3.2.0, default `auto`): the game's language. As Spacewar, Steam answered the game with Spacewar's language, English; `auto` takes the language you chose for Dark Souls: Remastered in Steam. For a game folder outside a Steam library, name the language as Steam names it (`english`, `french`, `italian`, `german`, `spanish`, `japanese`, `koreana`, `polish`, `russian`, `brazilian`, `schinese`, `tchinese`).
 - The file starts with a few lines on the cut-off from FromSoftware's servers and on `PrepareToCoop = false`, which makes the DLL the plain Remastered FPS Unlock.
 
 ## Notes
@@ -585,7 +586,7 @@ Remastered's `DSR-Coop-FPS-Unlock.ini` has the same co-op keys, with the same me
 
 ## Known issues
 
-Still open in 3.1.1:
+Still open in 3.2.0:
 
 - Seen twice on a Steam Deck and not reproduced on a PC: the game closed as the Death Knell's view went to a teammate in another, far map. The log of such a session helps.
 - **Windows Defender may remove the mod's DLL** (`Trojan:Win32/Bearfoos.A!ml`): a false positive of Defender's machine learning on a new, unsigned DLL. See [Install](#install) to restore it and keep it.

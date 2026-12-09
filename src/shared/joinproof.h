@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The proof a co-op guest's hello carries that its game has the host's password (3.1.1; HelloMore4, protocol.h).
+// The proof a co-op guest's hello carries that its game has the host's password (3.2.0; HelloMore4, protocol.h).
 //
-// Until 3.1.1 the password was only the key of the lobby search ("ptdesc_key", a hash of it that every lobby shows):
+// Until 3.2.0 the password was only the key of the lobby search ("ptdesc_key", a hash of it that every lobby shows):
 // the host let in whoever knocked as a co-op guest, so a changed game could knock on any world it found, without the
 // password, and was then heard as a co-op guest (the world's flags, its rests, its items). The proof is SHA-256 over
 // a domain, the password, the host's Steam id and the joiner's: only a game with the password can make it, it is good

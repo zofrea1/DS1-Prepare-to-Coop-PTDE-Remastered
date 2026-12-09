@@ -1161,8 +1161,8 @@ uint8_t look_of(uintptr_t chr) {
 }
 
 namespace {
-// 3.1.1: in an invader's game, and a blade of the Darkmoon's, the world's NPCs (teams 8 Ally and 9 Hostile Ally) are
-// drawn as white phantoms. They stand there as they are since 3.1.1 (no wandering ghosts, see "NPCs are people"),
+// 3.2.0: in an invader's game, and a blade of the Darkmoon's, the world's NPCs (teams 8 Ally and 9 Hostile Ally) are
+// drawn as white phantoms. They stand there as they are since 3.2.0 (no wandering ghosts, see "NPCs are people"),
 // and neither visitor can harm them: the white says so, as the ghost's look did. The host and the co-op guests see
 // them as ever. The drawing alone: their team and chr type stay.
 bool shielded_npc(uintptr_t chr) {
@@ -2094,7 +2094,7 @@ bool install_has_party_talk() {
 // client (SessMan state 6) or was summoned by an NPC (PartyMemberInfo+0xB0 != -1). A co-op guest met the host's
 // NPCs as phantoms it could talk to but not hurt (Remastered Seamless Co-op keeps them so); it now meets them as
 // they are, as in the seamless co-op of the later games.
-// An invader kept the vanilla rule until 3.1.1 and meets them as they are since. A stand-in ghost is another
+// An invader kept the vanilla rule until 3.2.0 and meets them as they are since. A stand-in ghost is another
 // model with none of the NPC's own moves, and the co-op players' games move the world's characters for an
 // invader's game too: an NPC the co-op players fought went about the invader's screen as its ghost, in the wrong
 // animations and jumping from place to place (the Crestfallen Warrior at Firelink Shrine, the user's invasion of
@@ -2483,7 +2483,7 @@ void hk_hp_rate_test(uint8_t* cond, uintptr_t a, uintptr_t b) {
     reinterpret_cast<CondTest>(g_hp_rate_orig)(cond, a, b);
     if (!(cond[kCondResult] & 1) || !g_state.active) return;
     if (g_state.invader) {
-        // An invader's game decides no death in the world it invades (3.1.1). Its copies of the world's NPCs are
+        // An invader's game decides no death in the world it invades (3.2.0). Its copies of the world's NPCs are
         // wandering ghosts (team 5) or not there at all, and a character that is not found reads as HP 0 (above): its
         // copy of an NPC's death event then passed "HP at most 0", its run reached the co-op games, which took it as
         // any player's run in the map (hk_event_sync), and the host's world had the NPC dead: Andre and Rhea in the
@@ -4389,7 +4389,7 @@ bool coop_run_player(int entity) {
     const RemotePlayer* r = run_player(entity);
     return r && !r->invader;
 }
-// An invader's run (3.1.1): an invader's or a blade of the Darkmoon's (in the world without its password too), and while an invader is in the session (also one still loading,
+// An invader's run (3.2.0): an invader's or a blade of the Darkmoon's (in the world without its password too), and while an invader is in the session (also one still loading,
 // State::invader_about) one whose player no character here answers for.
 bool invaders_run(int entity) {
     const RemotePlayer* r = run_player(entity);
@@ -4399,7 +4399,7 @@ bool invaders_run(int entity) {
 // the map that player stands in, an invader's too: the levers, doors and gates an invader works, the lifts it steps on
 // and the ambushes it walks into go on in every game, as in the game's own invasions. Kept from invaders:
 //  - the warps into another map and what sets them off (kCrossMapWarps, kCrossMapWarpParts; 2026-12-06);
-//  - every event that tests a character's life, health or damage taken, on anyone but a player (kChrFateEvents, 3.1.1:
+//  - every event that tests a character's life, health or damage taken, on anyone but a player (kChrFateEvents, 3.2.0:
 //    the ids with their slots, from the maps' scripts by tools/chr_fate_events.py). An invader's game judges the host's
 //    world by copies that are not the host's: wandering ghosts for its NPCs, characters that are not there (which read
 //    as HP 0), its own flags under a host before 2.8.0. The death event of an NPC (m10_01's 11010520: "HP at most 0",
@@ -4418,14 +4418,14 @@ uintptr_t run_word(uintptr_t ev) {
     return ev && read_ptr(ev + kEventRunWord, &pc) ? pc : 0;
 }
 
-// An ambush (3.1.1): an event that holds an enemy asleep here until a player comes near (g_sleepers, "enemies an
+// An ambush (3.2.0): an event that holds an enemy asleep here until a player comes near (g_sleepers, "enemies an
 // event keeps asleep": the Undead Burg's hollow behind the crates, 11015110). No enemy fights an invader (the game's
 // team table: no enemy team is hostile to team 16), so no ambush is sprung on one: an invader's run of such an event
 // wakes no enemy in a co-op game, and the enemy waits for a co-op player. A boss's event is not one of these
 // (note_sleeper leaves the boss team out).
 bool (*g_sleeper_event)(int id) = nullptr;  // sleeper_event, below
 
-// Whose game sent a run (3.1.1). The sync's first argument is the session member the packet came from: the game's
+// Whose game sent a run (3.2.0). The sync's first argument is the session member the packet came from: the game's
 // own type 1 finds its player by it (PTDE 0xBC4053: the member to 0xE3D930; Remastered 0x7CA595: to 0x371D90), but
 // type 2 takes the run's player from the packet's own words. The guards on an invader's runs went by that player, so
 // a changed game could send a type 2 run naming a co-op player (or ours) and be taken for one. They go by the
@@ -4496,7 +4496,7 @@ void hk_event_sync(uintptr_t e, uintptr_t conn, uint32_t type, uintptr_t data, u
     const RemotePlayer* runner = visitor ? sender : run_player(by);
     const bool ambush = !(runner && runner->blade && !runner->invader) && !kept_from_invaders(id) && g_sleeper_event && g_sleeper_event(id);
     if ((visitor || invaders_run(by)) && (ambush || kept_from_invaders(id))) {
-        // An invader's run of a warp into another map, or of an event that decides a character's fate (3.1.1): put
+        // An invader's run of a warp into another map, or of an event that decides a character's fate (3.2.0): put
         // back, so it plays and changes nothing here. See kept_from_invaders.
         *ptr<uint16_t>(pc) = at;
         *ptr<uint32_t>(e + kEventPlayer) = who;
@@ -9322,7 +9322,7 @@ namespace {
 // hit, and the game's team table lets an invader (team 16) hit players, white phantoms and other invaders only: the
 // world's NPCs are wandering ghosts to it and its enemies are its allies. So the mod's own invader sends none for them,
 // and a changed game could send any: an NPC's whole health in one packet, and the host's own death event then marked
-// the NPC dead for good, as the vanilla game allowed any summoned player. From 3.1.1 the host's game takes an
+// the NPC dead for good, as the vanilla game allowed any summoned player. From 3.2.0 the host's game takes an
 // invader's damage only for a player's character or one whose team the invader's team is hostile to by that table
 // (row 16 of the first table, the same as PTDE's), read with the character's team in our game; the rest is dropped as
 // it is popped. The co-op players' hits are taken as before (they may strike the world's NPCs, as in single player).

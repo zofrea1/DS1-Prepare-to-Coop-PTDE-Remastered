@@ -273,7 +273,7 @@ older games do not read) instead of `kRefused`. When no world can take the playe
 "That world was invaded recently. Invaders can enter again in 2:15", the boss fight or full world, or for several
 worlds a count of each and when the next one on cooldown opens.
 
-`InvasionCooldown` (the host's, minutes, default 3, 0 to 10): when the last invader who arrived (`kArrived`) leaves the
+`InvasionCooldown` (the host's, minutes, default 5 since 3.2.0, before that 3; 0 to 10): when the last invader who arrived (`kArrived`) leaves the
 host's world in any way (death, victory, the Darksign, its own leave, a lost connection, the host closing the world),
 the host takes no invader for that long. Until then another invader may still join the ones in the world. The cooldown outlives the session, so a host who closes the world and opens
 it again is still on cooldown. Dried Fingers (a 1.4.0 host) turn it off for the rest of the session: their use lifts

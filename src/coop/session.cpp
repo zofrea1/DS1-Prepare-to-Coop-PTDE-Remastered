@@ -409,7 +409,7 @@ uint64_t g_lobby = 0;
 uint64_t g_host = 0;
 std::string g_key;
 // The password g_key was made from: what a co-op guest's hello proves it has, and what the host checks it by
-// (3.1.1, joinproof.h).
+// (3.2.0, joinproof.h).
 std::string g_key_password;
 bool g_test_bad_proof = false;  // RemoteControl `badproof`: tests of the host's password check
 double g_step_since = 0;
@@ -474,13 +474,13 @@ std::vector<PeerInfo> g_peers;
 // Host: the players it let in (a Welcome with kOk). Steam passes on packets from anyone in the lobby, so the host
 // takes world changes only from these. Kept apart from g_peers, which also holds players not let in.
 std::vector<uint64_t> g_admitted;
-// The invaders of this session by the host's word, not their own (3.1.1). A player's role used to be whatever their
+// The invaders of this session by the host's word, not their own (3.2.0). A player's role used to be whatever their
 // last status report said: a changed game let in as an invader could report itself a co-op guest and be heard as one
 // (world flags, rests, travel, items). The host: the players it let in as invaders (host_answer), until they leave.
 // A guest: the players the host's arrival notice named invaders, until the host says they left.
 std::set<uint64_t> g_invader_ids;
-// The players let in as blades of the Darkmoon (3.1.1; a guest's by the host's word on their arrival). A blade comes without the password, as an invader
-// does, so its game's word changes nothing in the world either (peer_is_visitor): until 3.1.1 a blade was heard
+// The players let in as blades of the Darkmoon (3.2.0; a guest's by the host's word on their arrival). A blade comes without the password, as an invader
+// does, so its game's word changes nothing in the world either (peer_is_visitor): until 3.2.0 a blade was heard
 // as a co-op guest, and a changed game could have knocked as one to be let in without the password.
 std::set<uint64_t> g_blade_ids;
 // Cross-play (protocol 10, crossplay.cpp): each player's game as they last said it (a joiner's Hello, the host's
@@ -1625,7 +1625,7 @@ bool peer_is_invader(uint64_t id) {
 // Host: an invader, or a blade of the Darkmoon: in our world without its password.
 bool peer_is_visitor(uint64_t id) { return g_blade_ids.count(id) != 0 || peer_is_invader(id); }
 
-// Host: a message that changes the world came from an invader or a blade of the Darkmoon (3.1.1): dropped, and
+// Host: a message that changes the world came from an invader or a blade of the Darkmoon (3.2.0): dropped, and
 // logged (up to 40 lines). The mod's own invader sends no world flags and no rest, so those are a changed game's; an
 // NPC's talk it may send. A blade's game sends what a co-op guest's does.
 void invader_word_dropped(uint64_t from, const char* what) {
@@ -5222,7 +5222,7 @@ void guest_send_hello() {
     more3.vow = static_cast<uint8_t>(covenant::vow());
     more3.level_rule = 1;
     more3.free_play = g_free_on ? 1 : 0;
-    // 3.1.1: the proof that we have the host's password (a co-op join's; the host reads no one else's).
+    // 3.2.0: the proof that we have the host's password (a co-op join's; the host reads no one else's).
     joinproof::make(g_key_password, g_host, steam::self(), more4.proof);
     if (g_test_bad_proof) more4.proof[0] ^= 0x5A;  // RemoteControl `badproof 1`: a knock without the password
     send_to(g_host, more4);
@@ -10334,7 +10334,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
                 show_hello_mismatch(from, m, them);
                 return;
             }
-            // 3.1.1: a co-op guest proves it has our password (joinproof.h). An invader and a blade of the Darkmoon
+            // 3.2.0: a co-op guest proves it has our password (joinproof.h). An invader and a blade of the Darkmoon
             // come without it, and the free play world has none.
             {
                 bool blade = false;
@@ -10344,7 +10344,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
                     blade = hm.protector != 0;
                 }
                 if (!m.invade && !blade && !g_free.world) {
-                    int proof = 0;  // none: a game before 3.1.1
+                    int proof = 0;  // none: a game before 3.2.0
                     if (size >= sizeof(HelloMore4)) {
                         HelloMore4 m4{};
                         std::memcpy(&m4, data, sizeof(m4));

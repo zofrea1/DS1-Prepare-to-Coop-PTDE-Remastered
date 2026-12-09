@@ -772,8 +772,8 @@ struct HelloMore3 {
                          // Room for 64 does not say so: MaxPlayers has gone up to 64 since 2.7.0.
     uint8_t spare;
 };
-// Behind HelloMore3, from 3.1.1 on: the proof that a co-op guest's game has the host's password (joinproof.h). The
-// password used to be the key of the lobby search only, which the host never checked. A host from 3.1.1 on lets a
+// Behind HelloMore3, from 3.2.0 on: the proof that a co-op guest's game has the host's password (joinproof.h). The
+// password used to be the key of the lobby search only, which the host never checked. A host from 3.2.0 on lets a
 // co-op guest in only with the right proof (not an invader or a blade of the Darkmoon, who come without the password,
 // nor anyone into the free play world, which has none): a hello without it comes from an older game, told kVersion
 // (it must update); a wrong one is told kRefused. An older host reads the part it knows.

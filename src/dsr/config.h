@@ -39,7 +39,7 @@ struct CoopConfig {
     bool covenant_items = true;
     // Host: after an invasion of the world ends, no other invader comes in for this long (InvasionCooldown, in minutes
     // in the INI: 0 to 10).
-    int invasion_cooldown_s = 180;
+    int invasion_cooldown_s = 300;  // five minutes since 3.2.0 (three before)
     // Host: the level limit (InvaderLevelGap; src/shared/levelcap.h): an invader's soul level may be at most 10% plus
     // this many levels above the world's strongest co-op player (20 at the least; -1, off: no limit). A blade of the
     // Darkmoon's at most 10% plus 60, or this if more.

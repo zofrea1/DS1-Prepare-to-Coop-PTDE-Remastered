@@ -3287,6 +3287,9 @@ void free_merge_tick() {
 void free_tick() {
     freeplay::tick();
     const double t = now();
+    // The open world: no Password and no free play. Before the Blessed Eye Orb opens the player's world to everyone
+    // without a password, it asks, as it does for the free play world.
+    items::set_open_confirm(g_role == Role::None && !g_free.member && g_cfg.password.empty() && !free_on());
     if (g_free_disarm_at > 0 && t >= g_free_disarm_at) {
         g_free_disarm_at = 0;
         if (!g_free.member) freeplay::disarm("the title screen");

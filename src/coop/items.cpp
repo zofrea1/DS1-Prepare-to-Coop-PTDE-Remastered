@@ -256,6 +256,7 @@ const wchar_t* item_text(uint32_t id, text::Fmg kind) {
 const wchar_t* dialog_text(uint32_t id) {
     if (const wchar_t* t = knell::text(id)) return t;
     if (id == kFreeDialog) return L"Open the free play world?\nNothing done there is saved.";
+    if (id == kOpenDialog) return L"Open your world to everyone without a password?\nYour progress is saved as usual.";
     return (id == kParchmentDialog && g_dialog_fn) ? g_dialog_fn() : nullptr;
 }
 
@@ -1013,16 +1014,28 @@ int test_can_use(int32_t goods_id) {
 }
 void set_dialog_text(const wchar_t* (*fn)()) { g_dialog_fn = fn; }
 
-void set_free_confirm(bool on) {
-    static bool is_on = false;
-    if (on == is_on) return;
-    is_on = on;
+// The orbs' questions: free play's on both orbs, the open world's on the Blessed Eye Orb alone.
+bool g_confirm_free = false, g_confirm_open = false;
+void apply_confirm() {
     if (!g_rows_ready) build_rows();
     for (int32_t id : {static_cast<int32_t>(kHost), static_cast<int32_t>(kJoin)}) {
+        const uint32_t dialog = g_confirm_free ? kFreeDialog : (g_confirm_open && id == kHost) ? kOpenDialog : 0;
         uint8_t* r = g_rows[id - kFirst];
-        r[0x3F] = on ? 1 : 0;  // opmeMenuType: yes/no dialog first
-        put32(r, 0x24, on ? static_cast<int32_t>(kFreeDialog) : 0);
+        r[0x3F] = dialog ? 1 : 0;  // opmeMenuType: yes/no dialog first
+        put32(r, 0x24, static_cast<int32_t>(dialog));
     }
+}
+
+void set_free_confirm(bool on) {
+    if (on == g_confirm_free) return;
+    g_confirm_free = on;
+    apply_confirm();
+}
+
+void set_open_confirm(bool on) {
+    if (on == g_confirm_open) return;
+    g_confirm_open = on;
+    apply_confirm();
 }
 
 }  // namespace coop::items

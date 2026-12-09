@@ -35,6 +35,8 @@ enum Id : int32_t {
 constexpr uint32_t kParchmentDialog = 93129700;
 // The orbs' yes/no dialog while the offer to open the free play world stands (set_free_confirm).
 constexpr uint32_t kFreeDialog = 93129701;
+// The Blessed Eye Orb's yes/no dialog before it opens the open world (set_open_confirm).
+constexpr uint32_t kOpenDialog = 93129702;
 
 bool install();
 
@@ -106,5 +108,9 @@ void set_dialog_text(const wchar_t* (*fn)());
 // Free play (3.1.0): while on, the Blessed Eye Orb and the Crystal Eye Orb ask yes or no before their use
 // (kFreeDialog: "Open the free play world?"), as the Parchment of Deliverance did. Game thread.
 void set_free_confirm(bool on);
+// The open world (3.3.0; the user, 2026-12-09: "the same thing for the open world"): while on, the Blessed Eye Orb
+// asks yes or no before it opens the player's world to everyone without a password (kOpenDialog). The free play
+// question comes first when both are on. Game thread.
+void set_open_confirm(bool on);
 
 }  // namespace coop::items

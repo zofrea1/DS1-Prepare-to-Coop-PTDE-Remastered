@@ -12,6 +12,8 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 
+#include <map>
+
 namespace coop::party {
 
 namespace {
@@ -305,6 +307,9 @@ double g_removed_at[kSlots] = {};
 // completes the record once its number is right (keep_number on its side). The record's bits by packet: 0x2 packet
 // 6, 0x4 packet 10, 0x8 packet 11, 0x10 packet 9 (PTDE 0xD30661, 0xD2FB8D, 0xD31C90, 0xD2FE16; Remastered's receivers
 // 0x505EE0, 0x507490, 0x5078B0, 0x506980, their bit stores not pinned: taken as PTDE's); 0x1 the member joined.
+// When the mod made each player a member of our game's session (session.cpp, the synthetic members of a cross-play
+// session). One made before our load ended was asked by the game's own requests at that load.
+std::map<uint64_t, double> g_member_made;
 struct Stuck {
     double since = 0, asked = 0;
     int asks = 0;
@@ -369,8 +374,13 @@ void ask_stuck(const std::vector<Node>& nodes, bool joined) {
         // frame comes, as the PTDE players are, so after our load's requests too: an invader saw the Remastered
         // guest of a PTDE host only with the 15 s request (the Deck, 2026-12-09 16:43). PTDE asks its fellows in a
         // Remastered host's world the same way (party.cpp there).
-        const bool ptde = crossplay::is_ptde_peer(member_steam_id(n.member));
-        const bool cross = joined && (ptde || crossplay::in_ptde_host_world());
+        // Only one made a member after our load ended: one who was a member by then had the load's own requests,
+        // and a second request a second later races the game's completion (the 3 s request of 2026-11-30 above).
+        const uint64_t sid = member_steam_id(n.member);
+        const bool ptde = crossplay::is_ptde_peer(sid);
+        const auto made = g_member_made.find(sid);
+        const bool late = made != g_member_made.end() && made->second > g_loaded_at;
+        const bool cross = joined && (ptde || (late && crossplay::in_ptde_host_world()));
         const double wait = cross ? kCrossAskAfter : kStuckFor;
         const double every = cross ? kCrossAskEvery : kAskEvery;
         const int most = cross ? kMaxCrossAsks : kMaxAsks;
@@ -512,6 +522,9 @@ std::vector<Remote> remotes() {
     }
     return out;
 }
+
+void member_made(uint64_t steam_id) { g_member_made[steam_id] = now(); }
+void member_gone(uint64_t steam_id) { g_member_made.erase(steam_id); }
 
 void tick(bool active, PeerState (*peer)(uintptr_t chr, const std::wstring& name, uint64_t steam_id)) {
     const bool loading = game::loading() || !game::in_game();

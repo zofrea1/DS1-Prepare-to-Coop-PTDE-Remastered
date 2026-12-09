@@ -3183,7 +3183,9 @@ void invader_walls_tick() {
 // boss is kept and hidden, hold_beaten_boss), and a co-op guest was seen shut inside Quelaag's room, walking into
 // the gate, as an invader arrived (the Deck, 2026-12-09 16:51: PTDE host, Remastered guest and invader). In a
 // session, a standing gate whose flag is on is taken down as event 0 takes it down. Every "flag on: object
-// off, its SFX deleted" pair of the maps' event 0 (ds1sc-re bossfogs.py), bosses and the lesser gates alike.
+// off, its SFX deleted" pair of the maps' event 0 (ds1sc-re bossfogs.py), bosses and the lesser gates alike, and
+// Artorias's gate 1211690, which event 0 of m12_01 takes down under a condition group (unless his fight's flag
+// 11210592 is on and his defeat flag 11210004 is off).
 struct BeatenFog {
     int flag;
     int objs[3];
@@ -3192,7 +3194,8 @@ constexpr BeatenFog kBeatenFogs[] = {
     {2, {1001990}},           {3, {1011990, 1011992}},          {11010901, {1011890, 1011892}},
     {11010902, {1011790}},    {4, {1101990}},                   {5, {1201990}},
     {11200900, {1201890, 1201892}}, {11210000, {1211790, 1211792}}, {11210001, {1211890, 1211892}},
-    {11210002, {1211990}},    {6, {1301990}},                   {7, {1311990}},
+    {11210002, {1211990}},    {11210004, {1211690}},
+    {6, {1301990}},                   {7, {1311990}},
     {9, {1401990, 1401992}},  {11410900, {1411790}},            {11410410, {1411410, 1411412}},
     {11410901, {1411890, 1411892}}, {10, {1411990}},            {11, {1501990}},
     {12, {1511990, 1511992, 1511988}}, {11510900, {1511890, 1511892}}, {13, {1601990}},

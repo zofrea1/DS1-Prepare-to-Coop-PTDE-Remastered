@@ -9362,6 +9362,7 @@ void sync_synthetic(const std::map<uint64_t, uint8_t>& route) {
             LOG_INFO("[coop] The game's session ended or changed: its %d PTDE member(s) went with it",
                      static_cast<int>(g_synth.size()));
         }
+        for (uint64_t id : g_synth) party::member_gone(id);
         g_synth.clear();
         g_synth_pump.clear();
         g_ptde_ready.clear();
@@ -9384,6 +9385,7 @@ void sync_synthetic(const std::map<uint64_t, uint8_t>& route) {
         LOG_INFO("[coop] %s left our game's session (synthetic member)", steam::persona(*it).c_str());
         g_synth_pump.erase(*it);
         g_ptde_ready.erase(*it);
+        party::member_gone(*it);
         it = g_synth.erase(it);
     }
     for (const auto& [id, game] : route) {
@@ -9395,6 +9397,7 @@ void sync_synthetic(const std::map<uint64_t, uint8_t>& route) {
         }
         g_synth.insert(id);
         g_synth_pump[id] = g_pump;
+        party::member_made(id);
         LOG_INFO("[coop] %s (%s) is a member of our game's session now (synthetic, lobby %016llX)",
                  steam::persona(id).c_str(), game == kGameRemastered ? "Remastered" : "Prepare to Die Edition",
                  static_cast<unsigned long long>(lobby));

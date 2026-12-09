@@ -50,5 +50,9 @@ struct PeerState {
 // Every frame on the game thread while a seamless session is established. `peer` answers for a member record (its
 // character, the name in it, its Steam id) which session player it belongs to.
 void tick(bool active, PeerState (*peer)(uintptr_t chr, const std::wstring& name, uint64_t steam_id));
+// The mod made this player a member of our game's session (a cross-play session's synthetic member), or took them
+// out. Game thread, as tick.
+void member_made(uint64_t steam_id);
+void member_gone(uint64_t steam_id);
 
 }  // namespace coop::party

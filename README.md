@@ -48,6 +48,7 @@ It is inspired by Yui's **Seamless Co-op** for Dark Souls Remastered. Nothing of
 - **The settings hint is on the title screen too**: Y, or F1.
 - **The game always starts with room for 64 players**, so "Players in a session" changes your world's limit in the running game, and free play needs no restart.
 - **An invader is not taken into the host's ending**: an invader in the Kiln when the host ended the game was taken through the credits into a new journey of their own. The co-op players end the game together, as before.
+- **The fog gates of a beaten boss come down for everyone in the world**: an invader could meet one standing with no way through, and a guest was seen shut inside a boss's room.
 - **Fixed on Remastered**: an enemy pulled between two players' games stretched and jumped for an invader.
 - **Includes the DS1 FPS Unlock 3.4.0** for each game. Plays with 3.2.0.
 

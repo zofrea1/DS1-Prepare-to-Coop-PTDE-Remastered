@@ -3437,6 +3437,65 @@ void invader_walls_tick() {
     }
 }
 
+// ---------------------------------------------------------------- the fog gates of beaten bosses
+// A boss's fog gates are map objects that stand by default. Their map's event 0 takes them down at the load when the
+// boss's defeat flag is on (m14_00: "SKIP IF flag 9 off", then object 1401990 off, SFX 1401991 deleted, 1401992,
+// 1401993), and the boss's death event does while the map is loaded; nothing else ever does. The gate's prompt
+// ("Traverse the white light", m14_00 event 11405390) is offered only while the flag is off. So a game that loaded
+// the map before the host's flag reached it keeps the gates, and loses the prompt when the flag comes: nobody passes.
+// An invader's game is such a game for every boss the host's world has beaten and its own has not (its copy of the
+// boss is kept and hidden, hold_beaten_boss), and a co-op guest was seen shut inside Quelaag's room, walking into
+// the gate, as an invader arrived (the Deck, 2026-12-09 16:51: PTDE host, Remastered guest and invader). In a
+// session, a gate whose flag is on is taken down as event 0 takes it down, once per object. Every "flag on: object
+// off, its SFX deleted" pair of the maps' event 0 (ds1sc-re bossfogs.py), bosses and the lesser gates alike.
+struct BeatenFog {
+    int flag;
+    int objs[3];
+};
+constexpr BeatenFog kBeatenFogs[] = {
+    {2, {1001990}},           {3, {1011990, 1011992}},          {11010901, {1011890, 1011892}},
+    {11010902, {1011790}},    {4, {1101990}},                   {5, {1201990}},
+    {11200900, {1201890, 1201892}}, {11210000, {1211790, 1211792}}, {11210001, {1211890, 1211892}},
+    {11210002, {1211990}},    {6, {1301990}},                   {7, {1311990}},
+    {9, {1401990, 1401992}},  {11410900, {1411790}},            {11410410, {1411410, 1411412}},
+    {11410901, {1411890, 1411892}}, {10, {1411990}},            {11, {1501990}},
+    {12, {1511990, 1511992, 1511988}}, {11510900, {1511890, 1511892}}, {13, {1601990}},
+    {14, {1701990}},          {16, {1811990}},
+};
+uintptr_t g_beaten_down[sizeof(kBeatenFogs) / sizeof(kBeatenFogs[0])][3] = {};
+ULONGLONG g_beaten_at = 0;
+int g_beaten_lines = 0;
+
+void beaten_fogs_tick() {
+    if (game::loading()) std::memset(g_beaten_down, 0, sizeof(g_beaten_down));
+    if (!g_state.active || g_state.leaving || game::loading() || !game::in_game()) return;
+    const ULONGLONG t = GetTickCount64();
+    if (t - g_beaten_at < 1000) return;
+    g_beaten_at = t;
+    uintptr_t lua = 0;
+    if (!read_ptr(image() + game::kLuaEventsVar, &lua) || !lua) return;  // the natives need the event system
+    for (size_t i = 0; i < sizeof(kBeatenFogs) / sizeof(kBeatenFogs[0]); ++i) {
+        const BeatenFog& f = kBeatenFogs[i];
+        bool flag_read = false, on = false;
+        for (int k = 0; k < 3 && f.objs[k]; ++k) {
+            const uintptr_t obj = obj_by_entity(f.objs[k]);
+            if (!obj || obj == g_beaten_down[i][k]) continue;
+            if (!flag_read) {
+                on = game::flag(f.flag);
+                flag_read = true;
+            }
+            if (!on || !lower_wall(f.objs[k])) continue;
+            g_beaten_down[i][k] = obj;
+            if (g_beaten_lines < 40) {
+                ++g_beaten_lines;
+                LOG_INFO("[coop] Fog gate %d: its flag %d is on (beaten in this world): taken down here, as the map's "
+                         "own event does at a load (we are %s)", f.objs[k], f.flag,
+                         g_state.invader ? "an invader" : g_state.host ? "the host" : "a guest");
+            }
+        }
+    }
+}
+
 bool install_multiwall() {
     // mov rcx,[Lua events] ; jmp 0x481740 (the native is only these two instructions)
     static const uint8_t k[12] = {0x48, 0x8B, 0x0D, 0x49, 0x9D, 0x7C, 0x01, 0xE9, 0xD4, 0x02, 0xFD, 0xFF};
@@ -10562,6 +10621,7 @@ void tick() {
     hit_log_tick();
     lead_tick();
     invader_walls_tick();
+    beaten_fogs_tick();
     if (!seamless_rules()) return;
     if (g_state.host && !g_state.closing && game::session_state() == 3) game::keep_room_open();
 }

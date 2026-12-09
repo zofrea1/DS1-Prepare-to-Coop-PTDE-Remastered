@@ -12,6 +12,7 @@ It is inspired by Yui's **Seamless Co-op** for Dark Souls Remastered. Nothing of
 
 | Release | Includes |
 | --- | --- |
+| Prepare to Co-op Edition 3.3.0 | DS1 PTDE FPS Unlock 3.4.0; for Remastered, DS1 Remastered FPS Unlock 3.4.0 |
 | Prepare to Co-op Edition 3.2.0 | DS1 PTDE FPS Unlock 3.3.0; for Remastered, DS1 Remastered FPS Unlock 3.3.0 |
 | Prepare to Co-op Edition 3.1.0 | DS1 PTDE FPS Unlock 3.3.0; for Remastered, DS1 Remastered FPS Unlock 3.3.0 |
 | Prepare to Co-op Edition 3.0.0 | DS1 PTDE FPS Unlock 3.3.0; for Remastered, DS1 Remastered FPS Unlock 3.3.0 |
@@ -38,6 +39,18 @@ It is inspired by Yui's **Seamless Co-op** for Dark Souls Remastered. Nothing of
 | Prepare to Co-op Edition 1.2.0 | DS1 PTDE FPS Unlock 1.8.0 |
 | Prepare to Co-op Edition 1.1.0 | DS1 PTDE FPS Unlock 1.8.0 |
 | Prepare to Co-op Edition 1.0.0 | DS1 PTDE FPS Unlock 1.7.0 |
+
+## What's new in 3.3.0
+
+- **See who is playing, in the game**: the Co-op tab is the first tab of the settings and opens with live lines: players now, open worlds (progress saved) and free play (progress not saved). "Activity page" opens the whole [activity page](https://zors.dev/ptc/) over the game in the Steam overlay (`ShowActivity`).
+- **"Who can join"**, one choice on the Co-op tab: Password, Open world (everyone without a password, usual rules, progress saved) or Free play (one world for everyone, progress not saved). It applies at once and keeps your password when you leave Password.
+- **The Blessed Eye Orb asks before it opens the open world**, as it does for the free play world.
+- **The settings hint is on the title screen too**: Y, or F1.
+- **The game always starts with room for 64 players**, so "Players in a session" changes your world's limit in the running game, and free play needs no restart.
+- **Fixed on Remastered**: an enemy pulled between two players' games stretched and jumped for an invader.
+- **Includes the DS1 FPS Unlock 3.4.0** for each game. Plays with 3.2.0.
+
+The details are in the [3.3.0 release notes](release-notes/v3.3.0.md).
 
 ## What's new in 3.2.0
 

@@ -620,17 +620,13 @@ void menu_password(const char* v) {
 bool on(const char* v) { return v[0] == 't' || v[0] == 'T' || v[0] == '1'; }
 // FreePlay (3.3.0: on the page). Off at once: the orbs open and join the player's own worlds again, and with no
 // Password those are the worlds every player without one finds, under the usual rules and saved as usual. On at once
-// too, when the game has room for the free play world's players: that room is made when the game starts (FreePlay on
-// then, or MaxPlayers 64), so a game started without it keeps free play off until its next start. In free play the
-// change waits for the title screen, as the Password does (session::reconfigure_tick).
+// too: the game always starts with the room the free play world needs (coop_install_early). In free play the change
+// waits for the title screen, as the Password does (session::reconfigure_tick).
 void menu_free_play(const char* v) {
-    const bool want = on(v);
-    const bool room = coop::players::max_players() >= coop::players::kMaxPlayers;
-    g_menu_cfg.free_play = want && room;
-    LOG_INFO("[coop] Settings page: free play %s", !want ? "off: with no Password the orbs open and join the worlds of "
-             "players without one, under the usual rules" : room ? "on: with no Password the orbs look for the free "
-             "play world" : "on from the next start (this game started with room for fewer players than the free "
-             "play world holds)");
+    g_menu_cfg.free_play = on(v);
+    LOG_INFO("[coop] Settings page: free play %s", g_menu_cfg.free_play
+             ? "on: with no Password the orbs look for the free play world"
+             : "off: with no Password the orbs open and join the worlds of players without one, under the usual rules");
     menu_apply();
 }
 void menu_max_players(const char* v) {
@@ -730,10 +726,7 @@ const SettingsMenuChoice kMenuRate[] = {{"60", L"60 a second"}, {"30", L"30 a se
                                         {"6", L"6 a second (the game's)"}};
 constexpr const wchar_t* kMenuNext = L"Applies at once, or when your current session ends";
 constexpr const wchar_t* kMenuHost = L"As host; applies at once, or when your current session ends";
-constexpr const wchar_t* kMenuFree =
-    L"Applies at once; in free play, at the title screen. On needs a restart if the game started with it off";
-constexpr const wchar_t* kMenuPlayersWhen =
-    L"As host; at once up to the number the game started with, more after a restart";
+constexpr const wchar_t* kMenuFree = L"Applies at once; in free play, when you are back at the title screen";
 
 const SettingsMenuRow kMenuRows[] = {
     {"Password", L"Password", L"Players with the same password find each other. Press A or Enter, type it, then Enter. "
@@ -743,7 +736,7 @@ const SettingsMenuRow kMenuRows[] = {
      L"else without one, under the usual rules, and the game saves as usual.", kMenuOnOff, _countof(kMenuOnOff),
      menu_free_play, false, kMenuFree},
     {"MaxPlayers", L"Players in a session", L"How many players your world holds as host: you, your guests and invaders "
-     L"together.", kMenuPlayers, _countof(kMenuPlayers), menu_max_players, false, kMenuPlayersWhen},
+     L"together.", kMenuPlayers, _countof(kMenuPlayers), menu_max_players, false, kMenuHost},
     {"AllowInvaders", L"Invaders", L"Others may invade your session as evil spirits.", kMenuOnOff, _countof(kMenuOnOff),
      menu_invaders, false, kMenuHost},
     {"InvasionDiscoveryBonus", L"Invasion bonus", L"While your world is open to invaders, you and your co-op players "
@@ -802,10 +795,11 @@ void coop_install_early(const CoopConfig& config) {
     patch_save_extension(g_cfg.save_extension);
     coop::crterror::install();
     // Before the game makes its session and character managers.
-    // 3.1.0: with FreePlay on the game makes room for as many players as the free play world holds, whatever
-    // MaxPlayers says: every game in that world needs it, and the room is fixed here, before the game makes its
-    // managers. MaxPlayers still limits the player's own worlds (session.cpp, g_cfg.max_players).
-    coop::players::install_early(g_cfg.free_play ? coop::players::kMaxPlayers : g_cfg.max_players);
+    // 3.3.0: always room for as many players as a session can hold (the free play world's 64), whatever FreePlay
+    // and MaxPlayers say: the room is fixed here, before the game makes its managers, and with it made the settings
+    // page can raise MaxPlayers and turn free play on in the running game. MaxPlayers still limits the player's
+    // own worlds (session.cpp, g_cfg.max_players). Up to 3.2.0 only FreePlay on made it (the default).
+    coop::players::install_early(coop::players::kMaxPlayers);
     g_steam_hooked = coop::steam::install_early(static_cast<uint32_t>(g_cfg.app_id), &tick, coop::session::game_tag(),
                                                 g_cfg.game_net_log);
 }
@@ -878,9 +872,8 @@ std::string coop_install(const CoopConfig& config) {
                  : "on; no Password is set, so the Blessed Eye Orb and the Crystal Eye Orb look for the free play "
                    "world, and nothing done there is saved");
     } else {
-        LOG_INFO("[coop] Free play (FreePlay): off%s", !vault ? "; NOT AVAILABLE here (the save file cannot be protected)"
-                 : coop::players::max_players() >= coop::players::kMaxPlayers ? "; the settings page turns it on at once"
-                 : "; turned on, it starts with the next start of the game (room for its players)");
+        LOG_INFO("[coop] Free play (FreePlay): off%s", vault ? "; the settings page turns it on at once"
+                 : "; NOT AVAILABLE here (the save file cannot be protected)");
     }
     coop::spectate::install();
     coop::visible::install();

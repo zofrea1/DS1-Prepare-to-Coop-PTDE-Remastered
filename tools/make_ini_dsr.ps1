@@ -57,16 +57,16 @@ $template = Replace-Once $template (
     "# Every player's game needs room: a host lets a fifth player in only when every game in the`n" +
     "# session, the joiner's too, is set high enough and runs 1.4.0 or later (a ninth, 2.7.0 or`n" +
     "# later). Every other player and every NPC summon gets a floating health bar (the game's HUD has`n" +
-    "# seven; more are made in it as needed). The game makes room for this many when it starts, so a`n" +
-    "# higher number takes effect after a restart. 4 = the game's own number.") (
+    "# seven; more are made in it as needed). The game always starts with room for 64 (3.3.0), so`n" +
+    "# the settings page raises or lowers this in the running game. 4 = the game's own number.") (
     "# How many players a session holds: the host, the guests and the invaders together, 2 to 64`n" +
     "# (NPC summons do not count). The game itself holds 6; Prepare to Co-op makes room for up to`n" +
     "# 64. Every player's game needs room: a host lets a seventh player in only when every game in`n" +
     "# the session, the joiner's too, is set high enough (a Prepare to Die Edition game in the`n" +
     "# session holds 4 by itself). Every other player and every NPC summon gets a floating health`n" +
-    "# bar (the game's HUD has seven; more are made in it as needed). The game makes room for this`n" +
-    "# many when it starts, so a higher number takes effect after a restart. 6 = the game's own`n" +
-    "# number.")
+    "# bar (the game's HUD has seven; more are made in it as needed). The game always starts with`n" +
+    "# room for 64 (3.3.0), so the settings page raises or lowers this in the running game. 6 = the`n" +
+    "# game's own number.")
 # D76: the update check wants this game's download in the release.
 $template = Replace-Once $template (
     "# At each start, look on Prepare to Co-op's GitHub Releases page for a newer version, and`n" +

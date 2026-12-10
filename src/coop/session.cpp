@@ -3191,19 +3191,29 @@ void free_exit_tick() {
     }
 }
 
-// With FreePlay on, a player who has just come into the game is told how many are in the free play world, or that
-// none is open, and how to get there: with the orb, or by clearing the password first (the user, 2026-12-07). Once
-// for each time the game is entered from the title screen, three seconds after the character stands, while no session
-// runs. The count is the fullest free play world's of our version.
+// A player who has just come into the game is told what is open to everyone, whatever its own "Who can join" says
+// (the user, 2026-12-10; from 3.1.0 only the free play world was told of, and only with FreePlay on): first the open
+// worlds (no password, progress saved), then the free play world, each with the way there from this game's settings:
+// the orb, or "Who can join" on the settings page. Once for each time the game is entered from the title screen,
+// three seconds after the character stands, while no session runs. The open worlds' count is every one of our version
+// with its players; free play's is its fullest world's.
+constexpr const wchar_t* kMsgOpenHere =
+    TR(L"Open worlds (progress saved): {} open, {} playing. Use the Crystal Eye Orb to join");
+constexpr const wchar_t* kMsgOpenHereSet =
+    TR(L"Open worlds (progress saved): {} open, {} playing. To join, set \"Who can join\" to Open world");
+constexpr const wchar_t* kMsgOpenNone =
+    TR(L"Open worlds (progress saved): none is open. Use the Blessed Eye Orb to open yours");
+constexpr const wchar_t* kMsgOpenNoneSet =
+    TR(L"Open worlds (progress saved): none is open. To open yours, set \"Who can join\" to Open world");
 constexpr const wchar_t* kMsgFreeHere = TR(L"Free play: {} players are in the free play world. Use the Crystal Eye Orb to join");
 constexpr const wchar_t* kMsgFreeHereOne = TR(L"Free play: 1 player is in the free play world. Use the Crystal Eye Orb to join");
 constexpr const wchar_t* kMsgFreeEmpty = TR(L"Free play: no free play world is open. Use the Crystal Eye Orb to open one");
-constexpr const wchar_t* kMsgFreeHerePw =
-    TR(L"Free play: {} players are in the free play world. Clear your password on the settings page to join");
-constexpr const wchar_t* kMsgFreeHereOnePw =
-    TR(L"Free play: 1 player is in the free play world. Clear your password on the settings page to join");
-constexpr const wchar_t* kMsgFreeEmptyPw =
-    TR(L"Free play: no free play world is open. Clear your password on the settings page to open one");
+constexpr const wchar_t* kMsgFreeHereSet =
+    TR(L"Free play: {} players are in the free play world. To join, set \"Who can join\" to Free play");
+constexpr const wchar_t* kMsgFreeHereOneSet =
+    TR(L"Free play: 1 player is in the free play world. To join, set \"Who can join\" to Free play");
+constexpr const wchar_t* kMsgFreeEmptySet =
+    TR(L"Free play: no free play world is open. To open one, set \"Who can join\" to Free play");
 
 // An invader sent home (the Darksign, or a rest at a bonfire three minutes in): the line said as the trip starts is
 // soon under the loading screen (user test, 2026-12-07: under a second on screen), so why is said once more at home.
@@ -3231,40 +3241,90 @@ void home_line_tick() {
     g_home_line.clear();
 }
 
+// The two searches of one notice: both asked at once, the lines said in their order when both have answered.
+struct WorldNotice {
+    unsigned gen = 0;
+    int waiting = 0;
+    int open_worlds = 0, open_players = 0;
+    bool free_asked = false;
+    int free_players = 0;
+};
+WorldNotice g_world_notice;
+
+void world_notice_say() {
+    const WorldNotice& n = g_world_notice;
+    const bool free_mode = free_on();
+    const bool open_mode = !free_mode && g_cfg.password.empty();
+    LOG_INFO("[coop] Worlds open to everyone now: %d open world(s) with %d player(s); the free play world %s (%d "
+             "player(s)); our \"Who can join\" is %s", n.open_worlds, n.open_players,
+             n.free_asked ? "asked for" : "not asked for (the save file cannot be kept out of the game's reach)",
+             n.free_players, free_mode ? "Free play" : open_mode ? "Open world" : "Password");
+    if (g_role != Role::None || g_step != Step::Idle || g_free.member) return;
+    // Twice each: long lines.
+    if (n.open_worlds > 0) {
+        const std::wstring line = fmt(open_mode ? kMsgOpenHere : kMsgOpenHereSet, std::to_wstring(n.open_worlds));
+        say(fmt(line.c_str(), std::to_wstring(n.open_players)), 2);
+    } else {
+        say(open_mode ? kMsgOpenNone : kMsgOpenNoneSet, 2);
+    }
+    if (!n.free_asked) return;
+    if (n.free_players <= 0) {
+        say(free_mode ? kMsgFreeEmpty : kMsgFreeEmptySet, 2);
+    } else if (n.free_players == 1) {
+        say(free_mode ? kMsgFreeHereOne : kMsgFreeHereOneSet, 2);
+    } else {
+        say(fmt(free_mode ? kMsgFreeHere : kMsgFreeHereSet, std::to_wstring(n.free_players)), 2);
+    }
+}
+
 void free_notice_tick() {
     static unsigned told_for = ~0u;
     static double standing_since = 0;
     const unsigned entry = title_entries();
     if (told_for == entry) return;
-    if (!g_free_on || !freeplay::available() || g_role != Role::None || g_step != Step::Idle || g_free.member ||
-        g_free.own_kept || !game::in_game() || game::loading() || !game::player() || !game::own_world()) {
+    if (g_role != Role::None || g_step != Step::Idle || g_free.member || g_free.own_kept || !game::in_game() ||
+        game::loading() || !game::player() || !game::own_world()) {
         standing_since = 0;
         return;
     }
     if (standing_since == 0) standing_since = now();
     if (now() - standing_since < 3.0) return;
     told_for = entry;
+    const unsigned gen = g_world_notice.gen + 1;
+    g_world_notice = WorldNotice{};
+    g_world_notice.gen = gen;
+    g_world_notice.free_asked = freeplay::available();
+    g_world_notice.waiting = g_world_notice.free_asked ? 2 : 1;
+    // The open worlds: the lobbies under the key of no password (free play's have their own key).
     std::vector<std::pair<std::string, std::string>> filters;
+    filters.push_back({"ptdesc_key", password_key("")});
+    steam::find_lobbies(filters, 50, [gen](std::vector<uint64_t> found) {
+        if (gen != g_world_notice.gen) return;
+        const uint64_t me = steam::self();
+        for (uint64_t l : found) {
+            int there = 0, room = 0;
+            // (same_version: also not the other edition's with CrossPlay off)
+            if (lobby_host(l) == 0 || lobby_host(l) == me || free_lobby(l) || !same_version(lobby_version(l)) ||
+                !lobby_fill(l, &there, &room)) {
+                continue;
+            }
+            ++g_world_notice.open_worlds;
+            g_world_notice.open_players += there;
+        }
+        if (--g_world_notice.waiting == 0) world_notice_say();
+    });
+    if (!g_world_notice.free_asked) return;
+    filters.clear();
     filters.push_back({kLobbyKeyFree, "1"});
     filters.push_back({"ptdesc_key", free_key()});
-    steam::find_lobbies(filters, 50, [](std::vector<uint64_t> found) {
-        int most = 0;
+    steam::find_lobbies(filters, 50, [gen](std::vector<uint64_t> found) {
+        if (gen != g_world_notice.gen) return;
         for (uint64_t l : found) {
             int there = 0, room = 0;
             if (lobby_host(l) == 0 || !same_version(lobby_version(l)) || !lobby_fill(l, &there, &room)) continue;
-            most = std::max(most, there);
+            g_world_notice.free_players = std::max(g_world_notice.free_players, there);
         }
-        const bool pw = !g_cfg.password.empty();
-        LOG_INFO("[coop] Free play: %d player(s) in the free play world now (%zu world(s) found); our password is %s",
-                 most, found.size(), pw ? "set: it must be cleared to go there" : "empty: the orbs go there");
-        if (g_role != Role::None || g_free.member) return;
-        if (most <= 0) {
-            say(pw ? kMsgFreeEmptyPw : kMsgFreeEmpty, 2);  // twice: a long line
-        } else if (most == 1) {
-            say(pw ? kMsgFreeHereOnePw : kMsgFreeHereOne, 2);
-        } else {
-            say(fmt(pw ? kMsgFreeHerePw : kMsgFreeHere, std::to_wstring(most)), 2);
-        }
+        if (--g_world_notice.waiting == 0) world_notice_say();
     });
 }
 

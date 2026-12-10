@@ -1285,6 +1285,18 @@
 > A test machine: free play needs a FreePlayRealm of its own in the INI
 = Machine de test : le jeu libre exige un FreePlayRealm propre dans l'INI
 
+> Open worlds (progress saved): {} open, {} playing. Use the Crystal Eye Orb to join
+= Mondes ouverts (sauvegardé) : ouverts : {}, joueurs : {}. Utilisez l'Orbe Œil de cristal pour rejoindre
+
+> Open worlds (progress saved): {} open, {} playing. To join, set "Who can join" to Open world
+= Mondes ouverts (sauvegardé) : ouverts : {}, joueurs : {}. Réglez "Qui peut rejoindre" sur Monde ouvert
+
+> Open worlds (progress saved): none is open. Use the Blessed Eye Orb to open yours
+= Mondes ouverts (sauvegardé) : aucun n'est ouvert. Utilisez l'Orbe Œil béni pour ouvrir le vôtre
+
+> Open worlds (progress saved): none is open. To open yours, set "Who can join" to Open world
+= Mondes ouverts (sauvegardé) : aucun. Pour ouvrir le vôtre : "Qui peut rejoindre" sur Monde ouvert
+
 > Free play: {} players are in the free play world. Use the Crystal Eye Orb to join
 = Jeu libre : {} joueurs sont dans le monde de jeu libre. Utilisez l'Orbe Œil de cristal pour rejoindre
 
@@ -1294,14 +1306,14 @@
 > Free play: no free play world is open. Use the Crystal Eye Orb to open one
 = Jeu libre : aucun monde de jeu libre n'est ouvert. Utilisez l'Orbe Œil de cristal pour en ouvrir un
 
-> Free play: {} players are in the free play world. Clear your password on the settings page to join
-= Jeu libre : {} joueurs dans le monde. Effacez votre mot de passe dans les paramètres pour rejoindre
+> Free play: {} players are in the free play world. To join, set "Who can join" to Free play
+= Jeu libre : {} joueurs dans le monde. Pour rejoindre, réglez "Qui peut rejoindre" sur Jeu libre
 
-> Free play: 1 player is in the free play world. Clear your password on the settings page to join
-= Jeu libre : 1 joueur dans le monde. Effacez votre mot de passe dans les paramètres pour rejoindre
+> Free play: 1 player is in the free play world. To join, set "Who can join" to Free play
+= Jeu libre : 1 joueur dans le monde. Pour rejoindre, réglez "Qui peut rejoindre" sur Jeu libre
 
-> Free play: no free play world is open. Clear your password on the settings page to open one
-= Jeu libre : aucun monde ouvert. Effacez votre mot de passe dans les paramètres pour en ouvrir un
+> Free play: no free play world is open. To open one, set "Who can join" to Free play
+= Jeu libre : aucun monde ouvert. Pour en ouvrir un, réglez "Qui peut rejoindre" sur Jeu libre
 
 > The host's party rested at a bonfire: the invasion is over
 = Le groupe de l'hôte s'est reposé près d'un Feu : l'invasion est terminée

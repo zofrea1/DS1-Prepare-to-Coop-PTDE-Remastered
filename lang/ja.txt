@@ -1285,6 +1285,18 @@
 > A test machine: free play needs a FreePlayRealm of its own in the INI
 = テスト機：フリープレイには、INI に専用の FreePlayRealm が必要です
 
+> Open worlds (progress saved): {} open, {} playing. Use the Crystal Eye Orb to join
+= 公開世界 (進行は保存)：{} 個、{} 人がプレイ中。結晶の瞳のオーブで参加できます
+
+> Open worlds (progress saved): {} open, {} playing. To join, set "Who can join" to Open world
+= 公開世界 (進行は保存)：{} 個、{} 人がプレイ中。「参加できる相手」を公開世界にして参加
+
+> Open worlds (progress saved): none is open. Use the Blessed Eye Orb to open yours
+= 公開世界 (進行は保存)：開いていません。祝福の瞳のオーブで自分の世界を開けます
+
+> Open worlds (progress saved): none is open. To open yours, set "Who can join" to Open world
+= 公開世界 (進行は保存)：開いていません。「参加できる相手」を公開世界にすると開けます
+
 > Free play: {} players are in the free play world. Use the Crystal Eye Orb to join
 = フリープレイ：世界に {} 人のプレイヤーがいます。結晶の瞳のオーブで参加できます
 
@@ -1294,14 +1306,14 @@
 > Free play: no free play world is open. Use the Crystal Eye Orb to open one
 = フリープレイ：開いている世界はありません。結晶の瞳のオーブで開けます
 
-> Free play: {} players are in the free play world. Clear your password on the settings page to join
-= フリープレイ：世界に {} 人のプレイヤーがいます。設定ページで合言葉を消すと参加できます
+> Free play: {} players are in the free play world. To join, set "Who can join" to Free play
+= フリープレイ：世界に {} 人います。「参加できる相手」をフリープレイにして参加
 
-> Free play: 1 player is in the free play world. Clear your password on the settings page to join
-= フリープレイ：世界に 1 人のプレイヤーがいます。設定ページで合言葉を消すと参加できます
+> Free play: 1 player is in the free play world. To join, set "Who can join" to Free play
+= フリープレイ：世界に 1 人います。「参加できる相手」をフリープレイにして参加
 
-> Free play: no free play world is open. Clear your password on the settings page to open one
-= フリープレイ：開いている世界はありません。設定ページで合言葉を消すと開けます
+> Free play: no free play world is open. To open one, set "Who can join" to Free play
+= フリープレイ：開いていません。「参加できる相手」をフリープレイにすると開けます
 
 > The host's party rested at a bonfire: the invasion is over
 = 世界の主の一行が篝火で休息したため、侵入は終わりました

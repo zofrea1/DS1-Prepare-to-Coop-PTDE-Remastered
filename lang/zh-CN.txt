@@ -1285,6 +1285,18 @@
 > A test machine: free play needs a FreePlayRealm of its own in the INI
 = 测试机：自由游玩需要在 INI 中设定专用的 FreePlayRealm
 
+> Open worlds (progress saved): {} open, {} playing. Use the Crystal Eye Orb to join
+= 公开世界（保存进度）：开放中 {} 个，游玩中 {} 人。使用结晶眼眸宝珠即可加入
+
+> Open worlds (progress saved): {} open, {} playing. To join, set "Who can join" to Open world
+= 公开世界（保存进度）：开放 {} 个，游玩 {} 人。将“谁可以加入”设为“公开世界”即可加入
+
+> Open worlds (progress saved): none is open. Use the Blessed Eye Orb to open yours
+= 公开世界（保存进度）：目前没有开放的世界。使用祝福眼眸宝珠即可开放自己的世界
+
+> Open worlds (progress saved): none is open. To open yours, set "Who can join" to Open world
+= 公开世界（保存进度）：目前没有开放的世界。将“谁可以加入”设为“公开世界”即可开放
+
 > Free play: {} players are in the free play world. Use the Crystal Eye Orb to join
 = 自由游玩：自由游玩世界中有 {} 名玩家。使用结晶眼眸宝珠即可加入
 
@@ -1294,14 +1306,14 @@
 > Free play: no free play world is open. Use the Crystal Eye Orb to open one
 = 自由游玩：目前没有开放的自由游玩世界。使用结晶眼眸宝珠即可开放一个
 
-> Free play: {} players are in the free play world. Clear your password on the settings page to join
-= 自由游玩：自由游玩世界中有 {} 名玩家。在设定页面清除暗号即可加入
+> Free play: {} players are in the free play world. To join, set "Who can join" to Free play
+= 自由游玩：世界中有 {} 名玩家。将“谁可以加入”设为“自由游玩”即可加入
 
-> Free play: 1 player is in the free play world. Clear your password on the settings page to join
-= 自由游玩：自由游玩世界中有 1 名玩家。在设定页面清除暗号即可加入
+> Free play: 1 player is in the free play world. To join, set "Who can join" to Free play
+= 自由游玩：世界中有 1 名玩家。将“谁可以加入”设为“自由游玩”即可加入
 
-> Free play: no free play world is open. Clear your password on the settings page to open one
-= 自由游玩：目前没有开放的自由游玩世界。在设定页面清除暗号即可开放一个
+> Free play: no free play world is open. To open one, set "Who can join" to Free play
+= 自由游玩：目前没有开放的世界。将“谁可以加入”设为“自由游玩”即可开放一个
 
 > The host's party rested at a bonfire: the invasion is over
 = 世界主人的队伍已在营火处休息：侵入结束

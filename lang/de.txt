@@ -950,7 +950,7 @@
 = Nutze einen Charakter niedrigerer Stufe für die Invasion dieser Welten
 
 > The worlds too low in level for you take invaders up to soul level {}. Use a lower-level character for them
-= Die Welten mit zu niedriger Stufe für dich nehmen Eindringlinge bis Seelenstufe {} auf. Nutze für sie einen Charakter niedrigerer Stufe
+= Welten unter deiner Stufe nehmen Eindringlinge bis Seelenstufe {} auf. Nutze dafür einen Charakter niedrigerer Stufe
 
 > Too high in soul level for the worlds open now: {}
 = Seelenstufe zu hoch für die jetzt offenen Welten: {}
@@ -1285,6 +1285,18 @@
 > A test machine: free play needs a FreePlayRealm of its own in the INI
 = Testrechner: Freies Spiel braucht ein eigenes FreePlayRealm in der INI
 
+> Open worlds (progress saved): {} open, {} playing. Use the Crystal Eye Orb to join
+= Offene Welten (wird gespeichert): {} offen, {} Spieler. Benutze den Kristall-Augapfel zum Beitritt
+
+> Open worlds (progress saved): {} open, {} playing. To join, set "Who can join" to Open world
+= Offene Welten (wird gespeichert): {} offen, {} Spieler. "Wer beitreten darf" auf Offene Welt stellen
+
+> Open worlds (progress saved): none is open. Use the Blessed Eye Orb to open yours
+= Offene Welten (wird gespeichert): keine offen. Öffne deine mit dem Gesegneten Augapfel
+
+> Open worlds (progress saved): none is open. To open yours, set "Who can join" to Open world
+= Offene Welten (wird gespeichert): keine offen. "Wer beitreten darf" auf Offene Welt stellen
+
 > Free play: {} players are in the free play world. Use the Crystal Eye Orb to join
 = Freies Spiel: {} Spieler sind in der Welt des Freien Spiels. Benutze den Kristall-Augapfel zum Beitritt
 
@@ -1294,14 +1306,14 @@
 > Free play: no free play world is open. Use the Crystal Eye Orb to open one
 = Freies Spiel: Keine Welt des Freien Spiels ist offen. Benutze den Kristall-Augapfel, um eine zu öffnen
 
-> Free play: {} players are in the free play world. Clear your password on the settings page to join
-= Freies Spiel: {} Spieler sind in der Welt des Freien Spiels. Lösche zum Beitritt dein Passwort auf der Einstellungsseite
+> Free play: {} players are in the free play world. To join, set "Who can join" to Free play
+= Freies Spiel: {} Spieler sind in der Welt. Zum Beitritt "Wer beitreten darf" auf Freies Spiel stellen
 
-> Free play: 1 player is in the free play world. Clear your password on the settings page to join
-= Freies Spiel: 1 Spieler ist in der Welt des Freien Spiels. Lösche zum Beitritt dein Passwort auf der Einstellungsseite
+> Free play: 1 player is in the free play world. To join, set "Who can join" to Free play
+= Freies Spiel: 1 Spieler ist in der Welt. Zum Beitritt "Wer beitreten darf" auf Freies Spiel stellen
 
-> Free play: no free play world is open. Clear your password on the settings page to open one
-= Freies Spiel: Keine Welt des Freien Spiels ist offen. Lösche dein Passwort auf der Einstellungsseite, um eine zu öffnen
+> Free play: no free play world is open. To open one, set "Who can join" to Free play
+= Freies Spiel: Keine Welt ist offen. Um eine zu öffnen, "Wer beitreten darf" auf Freies Spiel stellen
 
 > The host's party rested at a bonfire: the invasion is over
 = Die Gruppe des Gastgebers hat an einem Leuchtfeuer gerastet: Die Invasion ist vorbei

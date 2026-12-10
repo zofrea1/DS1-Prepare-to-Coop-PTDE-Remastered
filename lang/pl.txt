@@ -1285,6 +1285,18 @@
 > A test machine: free play needs a FreePlayRealm of its own in the INI
 = Komputer testowy: wolna gra wymaga własnego FreePlayRealm w pliku INI
 
+> Open worlds (progress saved): {} open, {} playing. Use the Crystal Eye Orb to join
+= Otwarte światy (z zapisem): otwarte: {}, gracze: {}. Użyj Kryształowej Sfery Oka, by dołączyć
+
+> Open worlds (progress saved): {} open, {} playing. To join, set "Who can join" to Open world
+= Otwarte światy (z zapisem): otwarte: {}, gracze: {}. Ustaw „Kto może dołączyć” na Otwarty świat
+
+> Open worlds (progress saved): none is open. Use the Blessed Eye Orb to open yours
+= Otwarte światy (z zapisem): brak otwartych. Użyj Błogosławionej Sfery Oka, by otworzyć swój
+
+> Open worlds (progress saved): none is open. To open yours, set "Who can join" to Open world
+= Otwarte światy (z zapisem): brak otwartych. Ustaw „Kto może dołączyć” na Otwarty świat
+
 > Free play: {} players are in the free play world. Use the Crystal Eye Orb to join
 = Wolna gra: gracze w świecie wolnej gry: {}. Użyj Kryształowej Sfery Oka, by dołączyć
 
@@ -1294,14 +1306,14 @@
 > Free play: no free play world is open. Use the Crystal Eye Orb to open one
 = Wolna gra: żaden świat nie jest otwarty. Użyj Kryształowej Sfery Oka, by go otworzyć
 
-> Free play: {} players are in the free play world. Clear your password on the settings page to join
-= Wolna gra: gracze w świecie wolnej gry: {}. Usuń hasło na stronie ustawień, by dołączyć
+> Free play: {} players are in the free play world. To join, set "Who can join" to Free play
+= Wolna gra: gracze w świecie: {}. By dołączyć, ustaw „Kto może dołączyć” na Wolna gra
 
-> Free play: 1 player is in the free play world. Clear your password on the settings page to join
-= Wolna gra: w świecie wolnej gry jest 1 gracz. Usuń hasło na stronie ustawień, by dołączyć
+> Free play: 1 player is in the free play world. To join, set "Who can join" to Free play
+= Wolna gra: w świecie jest 1 gracz. By dołączyć, ustaw „Kto może dołączyć” na Wolna gra
 
-> Free play: no free play world is open. Clear your password on the settings page to open one
-= Wolna gra: żaden świat nie jest otwarty. Usuń hasło na stronie ustawień, by go otworzyć
+> Free play: no free play world is open. To open one, set "Who can join" to Free play
+= Wolna gra: brak otwartego świata. By go otworzyć, ustaw „Kto może dołączyć” na Wolna gra
 
 > The host's party rested at a bonfire: the invasion is over
 = Drużyna gospodarza odpoczęła przy ognisku: inwazja dobiegła końca

@@ -50,7 +50,7 @@
 = Обнаружен эмулятор Steam
 
 > This game's steam_api.dll is a Steam emulator, not the Steam client.
-= Файл steam_api.dll этой игры — эмулятор Steam, а не клиент Steam.
+= Файл steam_api.dll этой игры: эмулятор Steam, а не клиент Steam.
 
 > Prepare to Co-op plays online through Steam's Spacewar (app 480),
 = Prepare to Co-op играет по сети через Spacewar в Steam (приложение 480),
@@ -65,13 +65,13 @@
 = Для хозяина мира; действует сразу или по окончании текущего сеанса
 
 > Applies at once; in free play, when you are back at the title screen
-= Действует сразу; в свободной игре — после возврата на главный экран
+= Действует сразу; в свободной игре: после возврата на главный экран
 
 > Covenant summons
 = Призыв по ордену
 
 > As a Forest Hunter or a Blade of the Darkmoon, alone in your own world (closed, or open with nobody in it), you are summoned when a world calls for your covenant, as wearing the covenant's ring did. Off: as with the ring taken off.
-= Если вы Лесной Охотник или Клинок Темной Луны и одни в своем мире (закрытом или открытом, но пустом), вас призывают, когда какой-либо мир зовет ваш орден, — как раньше при надетом кольце ордена. Выкл.: как со снятым кольцом.
+= Если вы Лесной Охотник или Клинок Темной Луны и одни в своем мире (закрытом или открытом, но пустом), вас призывают, когда какой-либо мир зовет ваш орден, как раньше при надетом кольце ордена. Выкл.: как со снятым кольцом.
 
 > Applies at once
 = Действует сразу
@@ -470,7 +470,7 @@
 = Приманить захватчиков
 
 > Withered fingers.\n\nThe host uses them to taunt invaders into joining,\nand again to stop.\n\nInvaders find the world more often, and may come\nagain at once after an invasion, until the world\nis closed or the taunt is stopped.
-= Иссохшие пальцы.\n\nХозяин мира применяет их, чтобы приманивать\nзахватчиков, и повторно — чтобы прекратить.\n\nЗахватчики чаще находят этот мир и могут прийти\nснова сразу после вторжения, пока мир не закрыт\nили приманивание не прекращено.
+= Иссохшие пальцы.\n\nХозяин мира применяет их, чтобы приманивать\nзахватчиков, и повторно, чтобы прекратить.\n\nЗахватчики чаще находят этот мир и могут прийти\nснова сразу после вторжения, пока мир не закрыт\nили приманивание не прекращено.
 
 > Cursed Pendant
 = Проклятая подвеска
@@ -479,7 +479,7 @@
 = Навлечь бедствия на свой мир
 
 > An old pendant, scratched and dull. Some say it was\ntaken from the tomb of the Gravelord.\n\nUse it in one's own world to bring disaster upon it,\nalone or as host, and again to lift the curse.\n\nIn a cursed world the dark spirits come for the\nhollow as well as for the living.
-= Старая подвеска, исцарапанная и тусклая. Говорят,\nее вынесли из гробницы Повелителя Могил.\n\nПримените в своем мире, в одиночку или как хозяин,\nчтобы навлечь на него бедствия, и повторно —\nчтобы снять проклятие.\n\nВ проклятом мире темные души приходят не только\nза живыми, но и за полыми.
+= Старая подвеска, исцарапанная и тусклая. Говорят,\nее вынесли из гробницы Повелителя Могил.\n\nПримените в своем мире, в одиночку или как хозяин,\nчтобы навлечь на него бедствия, и повторно,\nчтобы снять проклятие.\n\nВ проклятом мире темные души приходят не только\nза живыми, но и за полыми.
 
 > Crimson Blossom
 = Багровый цветок
@@ -521,7 +521,7 @@
 = Оставить знак для Погребального колокола
 
 > Pale soapstone bound in the Death Knell's cord and\nhung with feathers of the bell's tail.\n\nUse in a co-operative session to leave a sign\nwhere you stand. An ally who rings the Death Knell\nmay come to it, for less than to your side. One\nsign is kept; a new one replaces the last.\n\nThose who keep vigil are found by the bell, but a\nsign cannot choose who answers it.
-= Бледный мелок, обвязанный шнуром Погребального\nколокола и украшенный перьями с его хвоста.\n\nПримените в сеансе совместной игры, чтобы оставить\nзнак там, где стоите. Союзник, позвонивший\nв Погребальный колокол, может явиться к знаку —\nза меньшую плату, чем к вам самим. Хранится один\nзнак: новый заменяет прежний.\n\nТех, кто несет бдение, колокол находит, но знак\nне выбирает, кто на него откликнется.
+= Бледный мелок, обвязанный шнуром Погребального\nколокола и украшенный перьями с его хвоста.\n\nПримените в сеансе совместной игры, чтобы оставить\nзнак там, где стоите. Союзник, позвонивший\nв Погребальный колокол, может явиться к знаку\nза меньшую плату, чем к вам самим. Хранится один\nзнак: новый заменяет прежний.\n\nТех, кто несет бдение, колокол находит, но знак\nне выбирает, кто на него откликнется.
 
 > Open the free play world?\nNothing done there is saved.
 = Открыть мир свободной игры?\nНичто из сделанного там не сохраняется.
@@ -1241,7 +1241,7 @@
 = Мир свободной игры открыт. Ничто из сделанного здесь не сохраняется
 
 > Free play: nothing done here is saved. The Abyssal Eye Orb leaves
-= Свободная игра: здесь ничто не сохраняется. Выход — Око Бездны
+= Свободная игра: здесь ничто не сохраняется. Выход: Око Бездны
 
 > The free play world closed. Looking for the next one
 = Мир свободной игры закрылся. Поиск следующего
@@ -1256,7 +1256,7 @@
 = Выберите «Выйти из игры», чтобы завершить выход из свободной игры. Ничто не сохраняется
 
 > Free play: nothing is saved. The Abyssal Eye Orb leaves for the title screen
-= Свободная игра: ничто не сохраняется. Око Бездны — выход на главный экран
+= Свободная игра: ничто не сохраняется. Око Бездны: выход на главный экран
 
 > An older free play world has room. Everyone moves there
 = В более старом мире свободной игры есть место. Все переходят туда
@@ -1285,8 +1285,20 @@
 > A test machine: free play needs a FreePlayRealm of its own in the INI
 = Тестовая машина: для свободной игры нужен собственный FreePlayRealm в INI
 
+> Open worlds (progress saved): {} open, {} playing. Use the Crystal Eye Orb to join
+= Открытые миры (с сохранением): открыто: {}, игроков: {}. Для входа: Кристальное око
+
+> Open worlds (progress saved): {} open, {} playing. To join, set "Who can join" to Open world
+= Открытые миры (с сохранением): открыто: {}, игроков: {}. «Кто может войти»: «Открытый мир»
+
+> Open worlds (progress saved): none is open. Use the Blessed Eye Orb to open yours
+= Открытые миры (с сохранением): открытых нет. Откройте свой Благословенным оком
+
+> Open worlds (progress saved): none is open. To open yours, set "Who can join" to Open world
+= Открытые миры (с сохранением): открытых нет. «Кто может войти»: «Открытый мир»
+
 > Free play: {} players are in the free play world. Use the Crystal Eye Orb to join
-= Свободная игра: игроков в мире свободной игры — {}. Чтобы войти, используйте Кристальное око
+= Свободная игра: игроков в мире свободной игры: {}. Чтобы войти, используйте Кристальное око
 
 > Free play: 1 player is in the free play world. Use the Crystal Eye Orb to join
 = Свободная игра: в мире свободной игры 1 игрок. Чтобы войти, используйте Кристальное око
@@ -1294,14 +1306,14 @@
 > Free play: no free play world is open. Use the Crystal Eye Orb to open one
 = Свободная игра: нет открытого мира. Чтобы открыть его, используйте Кристальное око
 
-> Free play: {} players are in the free play world. Clear your password on the settings page to join
-= Свободная игра: игроков в мире свободной игры — {}. Чтобы войти, сотрите пароль на странице настроек
+> Free play: {} players are in the free play world. To join, set "Who can join" to Free play
+= Свободная игра: игроков в мире: {}. Для входа «Кто может войти»: «Свободная игра»
 
-> Free play: 1 player is in the free play world. Clear your password on the settings page to join
-= Свободная игра: в мире свободной игры 1 игрок. Чтобы войти, сотрите пароль на странице настроек
+> Free play: 1 player is in the free play world. To join, set "Who can join" to Free play
+= Свободная игра: в мире 1 игрок. Для входа «Кто может войти»: «Свободная игра»
 
-> Free play: no free play world is open. Clear your password on the settings page to open one
-= Свободная игра: нет открытого мира. Чтобы открыть его, сотрите пароль на странице настроек
+> Free play: no free play world is open. To open one, set "Who can join" to Free play
+= Свободная игра: нет открытого мира. «Кто может войти»: «Свободная игра»
 
 > The host's party rested at a bonfire: the invasion is over
 = Группа хозяина мира отдохнула у костра: вторжение окончено
@@ -1466,7 +1478,7 @@
 = В гостях:\s
 
 > 's world
-= \s— хозяин мира
+= : хозяин мира
 
 > Returning home...
 = Возвращение домой...
@@ -1529,7 +1541,7 @@
 = Вышла версия Prepare to Co-op Edition\s
 
 > \sis available
-= \s— обновление доступно
+= : обновление доступно
 
 > . Download the new version from NexusMods or GitHub:
 = . Загрузите новую версию с NexusMods или GitHub:

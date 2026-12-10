@@ -950,7 +950,7 @@
 = Usa un personaggio di livello più basso per invadere questi mondi
 
 > The worlds too low in level for you take invaders up to soul level {}. Use a lower-level character for them
-= I mondi di livello troppo basso per te accolgono invasori fino al livello anima {}. Usa un personaggio di livello più basso
+= I mondi di livello troppo basso accolgono invasori fino al livello anima {}. Usa un personaggio di livello più basso
 
 > Too high in soul level for the worlds open now: {}
 = Livello anima troppo alto per i mondi aperti ora: {}
@@ -1285,6 +1285,18 @@
 > A test machine: free play needs a FreePlayRealm of its own in the INI
 = Macchina di prova: il gioco libero richiede un FreePlayRealm proprio nell'INI
 
+> Open worlds (progress saved): {} open, {} playing. Use the Crystal Eye Orb to join
+= Mondi aperti (progressi salvati): aperti: {}, in gioco: {}. Usa il Globo dell'occhio di cristallo per unirti
+
+> Open worlds (progress saved): {} open, {} playing. To join, set "Who can join" to Open world
+= Mondi aperti (progressi salvati): {} aperti, {} in gioco. Imposta "Chi può unirsi" su Mondo aperto
+
+> Open worlds (progress saved): none is open. Use the Blessed Eye Orb to open yours
+= Mondi aperti (progressi salvati): nessuno aperto. Usa il Globo dell'occhio benedetto per aprire il tuo
+
+> Open worlds (progress saved): none is open. To open yours, set "Who can join" to Open world
+= Mondi aperti (progressi salvati): nessuno aperto. Imposta "Chi può unirsi" su Mondo aperto
+
 > Free play: {} players are in the free play world. Use the Crystal Eye Orb to join
 = Gioco libero: {} giocatori nel mondo del gioco libero. Usa il Globo dell'occhio di cristallo per unirti
 
@@ -1294,14 +1306,14 @@
 > Free play: no free play world is open. Use the Crystal Eye Orb to open one
 = Gioco libero: nessun mondo aperto. Usa il Globo dell'occhio di cristallo per aprirne uno
 
-> Free play: {} players are in the free play world. Clear your password on the settings page to join
-= Gioco libero: {} giocatori nel mondo del gioco libero. Cancella la password nelle impostazioni per unirti
+> Free play: {} players are in the free play world. To join, set "Who can join" to Free play
+= Gioco libero: {} giocatori nel mondo. Per unirti imposta "Chi può unirsi" su Gioco libero
 
-> Free play: 1 player is in the free play world. Clear your password on the settings page to join
-= Gioco libero: 1 giocatore nel mondo del gioco libero. Cancella la password nelle impostazioni per unirti
+> Free play: 1 player is in the free play world. To join, set "Who can join" to Free play
+= Gioco libero: 1 giocatore nel mondo. Per unirti imposta "Chi può unirsi" su Gioco libero
 
-> Free play: no free play world is open. Clear your password on the settings page to open one
-= Gioco libero: nessun mondo aperto. Cancella la password nelle impostazioni per aprirne uno
+> Free play: no free play world is open. To open one, set "Who can join" to Free play
+= Gioco libero: nessun mondo aperto. Per aprirne uno imposta "Chi può unirsi" su Gioco libero
 
 > The host's party rested at a bonfire: the invasion is over
 = Il gruppo dell'host ha riposato a un falò: l'invasione è finita

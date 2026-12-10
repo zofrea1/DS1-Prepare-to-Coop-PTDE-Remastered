@@ -2720,6 +2720,8 @@ constexpr const wchar_t* kMsgFreeNoVault = L"Free play is not available: the sav
 constexpr const wchar_t* kMsgFreeDuelOn = L"You are open to duels. Use the Ominous Tome again to stand down";
 constexpr const wchar_t* kMsgFreeDuelOff = L"You stand down from duels";
 constexpr const wchar_t* kMsgFreeDuelTheirs = L"{} is open to duels";
+// To a player who is not open to duels themselves: how to answer (the user, 2026-12-09).
+constexpr const wchar_t* kMsgFreeDuelAsk = L"{} is open to duels. Use the Ominous Tome to accept";
 constexpr const wchar_t* kMsgFreeDuelTheirsOff = L"{} stands down from duels";
 
 struct Free {
@@ -11212,7 +11214,8 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
                 if (free_world_now() && p->caps_heard && !p->invader && ((caps ^ p->caps) & kCapDuel)) {
                     LOG_INFO("[coop] Free play: %s is %s", p->name.c_str(),
                              (caps & kCapDuel) ? "open to duels" : "no longer open to duels");
-                    say(fmt((caps & kCapDuel) ? kMsgFreeDuelTheirs : kMsgFreeDuelTheirsOff, shown_name(*p)));
+                    say(fmt((caps & kCapDuel) ? (g_free.duel ? kMsgFreeDuelTheirs : kMsgFreeDuelAsk)
+                                              : kMsgFreeDuelTheirsOff, shown_name(*p)));
                 }
                 p->caps = caps;
                 p->caps_heard = true;

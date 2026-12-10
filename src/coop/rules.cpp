@@ -10009,7 +10009,7 @@ void set_looks(const std::vector<ChrLook>& looks) { set_looks_impl(looks); }
 uint8_t chr_look(uint32_t chr) { return look_of(chr); }
 
 // ---------------------------------------------------------------- map objects on a loop, in step in every game
-// Anor Londo's two lifts by the first bonfire (objects 1511401 and 1511402, m15_01) loop their animation 0 for good:
+// Anor Londo's two lifts in Ornstein and Smough's hall (objects 1511401 and 1511402, m15_01) loop their animation 0 for good:
 // the map's load starts it (event 0: 2003[18] [1511401, 0, 1], with flag 12 on), so each game's cages run from that
 // game's own load, and stand at other heights in another game. The user's Deck invaded a world there (2026-11-27):
 // riding a cage down in its own game, it floated and flew about in the host's game, whose cage was elsewhere. The
@@ -10023,7 +10023,10 @@ struct LoopObject {
     int entity;
     uint32_t map;  // the map id's high 16 bits
 };
-constexpr LoopObject kLoopObjects[] = {{1511401, 0x0F010000}, {1511402, 0x0F010000}};
+// The turning lift by the first bonfire (object 1511050, event 11510220) is one more: once a player has stepped on
+// it, it goes up and down for good, from the run of its event or from each game's own load after that (the user's
+// Deck, 2026-12-09: out of step with the host's).
+constexpr LoopObject kLoopObjects[] = {{1511401, 0x0F010000}, {1511402, 0x0F010000}, {1511050, 0x0F010000}};
 constexpr uint32_t kHavokControlUpdate = 0x007C27F0;
 int g_loop_lines = 0;
 

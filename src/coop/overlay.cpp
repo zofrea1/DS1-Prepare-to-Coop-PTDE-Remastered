@@ -72,6 +72,7 @@ HFONT make_font(int px) {
 // made smaller until the box fits the screen's width: sized by the height alone, on a portrait screen (2160 x 3840,
 // FixAspect) the Death Knell's prompt was some 2900 pixels wide and was not seen at all (2026-11-06).
 void rebuild(IDirect3DDevice9* dev, Box& box, const std::vector<std::wstring>& english, int screen_w, int screen_h) {
+    const LangPage own_text;  // drawn with a Windows font: the INI's Language (lang.h)
     box.visible = !english.empty();
     if (!box.visible) return;
     // In the game's language (lang.h); the callers keep their lines in English.

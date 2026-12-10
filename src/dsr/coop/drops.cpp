@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zofrea1. Prepare to Co-op Edition; see LICENSE and NOTICE.md.
 #include "drops.h"
+#include "lang.h"
 
 #include "game.h"
 #include "hook.h"
@@ -730,18 +731,18 @@ void tick() {
         }
     }
     // The item-get window names what came; without it, the action box does.
-    if (!found.empty()) text::show(L"Added to your inventory: " + join(found));
+    if (!found.empty()) text::show(tr(L"Added to your inventory: ") + join(found));
     if (!missed.empty()) {
-        text::show(L"From a kill you missed: " + join(missed));
+        text::show(tr(L"From a kill you missed: ") + join(missed));
     } else if (any_missed) {
-        text::show(L"From a kill you missed");
+        text::show(TR(L"From a kill you missed"));
     }
     if (!gifts.empty()) {
-        text::show(L"A gift you missed: " + join(gifts));
+        text::show(tr(L"A gift you missed: ") + join(gifts));
     } else if (any_gift) {
-        text::show(L"A gift you missed");
+        text::show(TR(L"A gift you missed"));
     }
-    if (!full.empty()) text::show(L"No room in your inventory for " + join(full) + L"; it comes once there is room");
+    if (!full.empty()) text::show(tr(L"No room in your inventory for ") + join(full) + tr(L"; it comes once there is room"));
 }
 
 }  // namespace coop::drops

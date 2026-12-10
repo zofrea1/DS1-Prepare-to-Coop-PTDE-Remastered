@@ -1,0 +1,1575 @@
+> off (ShowActivity)
+= 已关闭 (ShowActivity)
+
+> no answer from zors.dev
+= zors.dev 没有响应
+
+> asking...
+= 查询中...
+
+> none right now
+= 目前没有
+
+> %d world%s, %d player%s
+= %d 个世界%.0s，%d 名玩家%.0s
+
+> %d playing, %d world%s
+= %d 人游玩中，%d 个世界%.0s
+
+> Players with Prepare to Co-op running now: %d in Prepare to Die Edition, %d in Remastered. %d of them share %d world%s: %d open, %d free play, %d with a password. Invaders: %d. Boss fights: %d. Read at %02d:%02d.
+= 当前运行 Prepare to Co-op 的玩家：Prepare to Die Edition %d 人，Remastered %d 人。其中 %d 人分处 %d 个世界%.0s：公开 %d 个，自由游玩 %d 个，设有暗号 %d 个。侵入者：%d。头目战：%d。读取于 %02d:%02d。
+
+> Worlds with no password under the usual rules: anyone may join, and your progress is saved. Set "Who can join" to Open world, and your orbs open and join them.
+= 不设暗号、采用一般规则的世界：任何人都能加入，进度照常保存。将“谁可以加入”设为“公开世界”后，即可用宝珠开放或加入这类世界。
+
+> \sPlayers now:\s
+= \s当前玩家：
+
+> The one world with no password and fixed rules, with room for 64: anyone may join, and nothing you do there is saved. Set "Who can join" to Free play, and your orbs take you there.
+= 唯一一个不设暗号、规则固定的世界，可容纳 64 人：任何人都能加入，在其中所做的一切都不会保存。将“谁可以加入”设为“自由游玩”后，宝珠便会带您前往。
+
+> zors.dev/ptc in a browser
+= 用浏览器打开 zors.dev/ptc
+
+> A / Enter: open in Steam (leaves the game's window)
+= A / Enter：在 Steam 中打开（将离开游戏窗口）
+
+> A / Enter: open in the Steam overlay
+= A / Enter：在 Steam 界面中打开
+
+> The Blue Eye Orb answers a world under invasion: not while others are in your world or you are in another's
+= 深蓝眼眸宝珠用于响应遭侵入的世界：有他人在您的世界或您身处他人世界时无法使用
+
+> Not while in a session
+= 联机期间无法使用
+
+> Summon sign placed: the others' Death Knell can bring them here
+= 已留下召唤记号：其他人可用丧钟来到此处
+
+> Steam emulator detected
+= 检测到 Steam 模拟器
+
+> This game's steam_api.dll is a Steam emulator, not the Steam client.
+= 此游戏的 steam_api.dll 是 Steam 模拟器，而非 Steam 客户端。
+
+> Prepare to Co-op plays online through Steam's Spacewar (app 480),
+= Prepare to Co-op 通过 Steam 的 Spacewar（应用 480）进行联机，
+
+> which an emulator cannot connect to, so other players cannot be reached.
+= 模拟器无法与其连接，因此无法连上其他玩家。
+
+> Start the Steam version of Dark Souls through the Steam client to play online.
+= 请通过 Steam 客户端启动 Steam 版 Dark Souls 以进行联机游玩。
+
+> As host; applies at once, or when your current session ends
+= 身为世界主人时有效；立即生效，或在当前联机结束后生效
+
+> Applies at once; in free play, when you are back at the title screen
+= 立即生效；自由游玩中则在返回标题画面后生效
+
+> Covenant summons
+= 誓约召唤
+
+> As a Forest Hunter or a Blade of the Darkmoon, alone in your own world (closed, or open with nobody in it), you are summoned when a world calls for your covenant, as wearing the covenant's ring did. Off: as with the ring taken off.
+= 身为森林的狩猎者或暗月之剑，独自待在自己的世界（已关闭，或已开放但无人加入）时，一旦有世界呼唤您的誓约，您便会受到召唤，如同戴着誓约戒指。关闭：如同摘下戒指。
+
+> Applies at once
+= 立即生效
+
+> Co-op
+= 合作
+
+> Y: Co-op activity and settings
+= Y：合作动态与设定
+
+> Prepare to Co-op Edition / FPS Unlock Settings
+= Prepare to Co-op Edition / FPS Unlock 设定
+
+> 4 (the game's)
+= 4（游戏原版）
+
+> On
+= 开启
+
+> Off
+= 关闭
+
+> 5 minutes
+= 5 分钟
+
+> 6 minutes
+= 6 分钟
+
+> 7 minutes
+= 7 分钟
+
+> 8 minutes
+= 8 分钟
+
+> 9 minutes
+= 9 分钟
+
+> 10 minutes
+= 10 分钟
+
+> 1 minute
+= 1 分钟
+
+> 2 minutes
+= 2 分钟
+
+> 3 minutes
+= 3 分钟
+
+> 4 minutes
+= 4 分钟
+
+> 10% + 20 levels
+= 10% + 20 级
+
+> 10% + 30 levels
+= 10% + 30 级
+
+> 10% + 40 levels
+= 10% + 40 级
+
+> 10% + 60 levels
+= 10% + 60 级
+
+> 10% + 100 levels
+= 10% + 100 级
+
+> No limit
+= 无限制
+
+> Co-op players + 1
+= 合作玩家数 + 1
+
+> Co-op players + 2
+= 合作玩家数 + 2
+
+> Co-op players + 3
+= 合作玩家数 + 3
+
+> Co-op players + 4
+= 合作玩家数 + 4
+
+> Co-op players + 8
+= 合作玩家数 + 8
+
+> As many as fit
+= 有空位即可
+
+> None
+= 无
+
+> Name, level, ping, smoothing
+= 名字、等级、延迟、平滑
+
+> Name, level and ping
+= 名字、等级与延迟
+
+> Name and level
+= 名字与等级
+
+> Name and ping
+= 名字与延迟
+
+> Name and deaths
+= 名字与死亡次数
+
+> Name only
+= 仅名字
+
+> 60 a second
+= 每秒 60 次
+
+> 30 a second
+= 每秒 30 次
+
+> 15 a second
+= 每秒 15 次
+
+> 6 a second (the game's)
+= 每秒 6 次（游戏原版）
+
+> Playing now
+= 当前游玩
+
+> Who is playing with Prepare to Co-op now, from the activity page (zors.dev/ptc). Counts only: no names.
+= 当前使用 Prepare to Co-op 游玩的玩家，数据来自动态页面 (zors.dev/ptc)。仅显示人数，不显示名字。
+
+> Open worlds (progress saved)
+= 公开世界（保存进度）
+
+> Free play (progress not saved)
+= 自由游玩（不保存进度）
+
+> Activity page
+= 动态页面
+
+> The whole picture, in a browser over the game: the worlds, their areas and soul levels, covenants and invasions. It is zors.dev/ptc.
+= 在游戏上方的浏览器中查看全貌：各个世界及其所在区域与灵魂等级、誓约与侵入情况。网址为 zors.dev/ptc。
+
+> Who can join
+= 谁可以加入
+
+> Password: players with your password (the row below). Open world: anyone without a password, under the usual rules, and the game saves as usual. Free play: the one world for everyone, with fixed rules and room for 64, where nothing you do is saved.
+= 暗号：拥有您的暗号（见下一行）的玩家。公开世界：任何未设暗号的玩家，采用一般规则，游戏照常保存。自由游玩：所有人共用的唯一世界，规则固定，可容纳 64 人，在其中所做的一切都不会保存。
+
+> Password
+= 暗号
+
+> Players with the same password find each other. Press A or Enter, type it, then Enter. Avoid #. Typing one sets "Who can join" to Password.
+= 暗号相同的玩家可以找到彼此。按 A 或 Enter，输入暗号后再按 Enter。请勿使用 #。输入暗号后，“谁可以加入”会设为“暗号”。
+
+> Players in a session
+= 联机人数
+
+> How many players your world holds as host: you, your guests and invaders together.
+= 您身为世界主人时，世界可容纳的玩家人数：您、访客与侵入者合计。
+
+> Invaders
+= 侵入者
+
+> Others may invade your session as evil spirits.
+= 其他玩家可化身为暗灵侵入您的联机。
+
+> Invasion bonus
+= 侵入加成
+
+> While your world is open to invaders, you and your co-op players have +50 item discovery.
+= 您的世界对侵入者开放期间，您与合作玩家的寻宝能力 +50。
+
+> Invasion cooldown
+= 侵入冷却时间
+
+> After an invasion of your world, no other invader can come in for this long.
+= 您的世界遭侵入之后，在这段时间内其他侵入者无法进入。
+
+> Invaders' soul level
+= 侵入者的灵魂等级
+
+> How far above your world's strongest co-op player an invader's soul level may be. A blade of the Darkmoon may be 10% + 60 levels above, or this if more.
+= 侵入者的灵魂等级最多可比您的世界中最强的合作玩家高出多少。暗月之剑最多可高出 10% + 60 级；若此项更高，则以此项为准。
+
+> Invaders at once
+= 同时侵入人数
+
+> How many invaders your world takes at the same time: as many as its co-op players (you and your guests), plus this many.
+= 您的世界可同时容纳的侵入者人数：与合作玩家（您与访客）人数相同，再加上此数。
+
+> Blades of the Darkmoon
+= 暗月之剑
+
+> How many blades of the Darkmoon may come to your aid while an invader is in your world.
+= 有侵入者在您的世界时，最多可有多少名暗月之剑前来相助。
+
+> Invasion rewards
+= 侵入奖励
+
+> Humanity for the side that wins an invasion of your world: the invader, or you and your co-op players.
+= 在您的世界发生的侵入中，获胜的一方可获得人性：侵入者，或您与合作玩家。
+
+> Boss fogs shut during invasions
+= 侵入期间封闭头目雾墙
+
+> While an invader is in your world, boss fog stays shut for you and your guests, so a fight with an invader cannot be ended by walking into a boss.
+= 有侵入者在您的世界时，您与访客无法穿过头目的雾墙，因此不能靠进入头目战来结束与侵入者的战斗。
+
+> Health bars over players
+= 玩家头顶的血量条
+
+> What the floating health bar over another co-op player shows besides the name.
+= 其他合作玩家头顶的血量条除名字外还显示的内容。
+
+> Players' feet on the ground
+= 玩家双脚贴地
+
+> The other players' characters place their feet on stairs and slopes, as yours does.
+= 其他玩家的角色会像您的角色一样，把脚踏实在阶梯与斜坡上。
+
+> Players' light
+= 玩家的光芒
+
+> The other players' characters, human or hollow, carry the light around them that the game gives only yours.
+= 其他玩家的角色无论是活人还是游魂，身边都会带有游戏原本只给您的角色的光芒。
+
+> Phantoms' light
+= 灵体的光芒
+
+> The same light on another player drawn as a phantom: white, gold, blue, red or black.
+= 让以灵体形态显示的其他玩家也带有同样的光芒：白、金、蓝、红或黑。
+
+> Crimson Blossoms
+= 绯红之花
+
+> Each death in a session lowers your maximum HP until someone rests at a bonfire.
+= 联机中每死亡一次，您的血量上限便会降低，直到有人在营火处休息为止。
+
+> Bloody Mary
+= 血腥玛丽
+
+> Each co-op death makes the world's enemies hardier until someone rests at a bonfire.
+= 合作玩家每死亡一次，世界中的敌人便更加强韧，直到有人在营火处休息为止。
+
+> Enemies scaled by nearby players
+= 按附近玩家调整敌人强度
+
+> Each enemy is scaled for the co-op players near it rather than for the whole session.
+= 每个敌人的强度按其附近的合作玩家人数调整，而非按整个联机的人数。
+
+> Network updates
+= 网络更新频率
+
+> How often your session's games send where their players are. Lower it if someone's upload is slow.
+= 联机中各玩家的游戏发送玩家位置的频率。若有人上传速度较慢，请调低此项。
+
+> Shared drops
+= 共享丢弃物
+
+> An item a co-op player drops lies on everyone's floor; the first to pick it up has it.
+= 合作玩家丢下的道具会出现在所有人的地上；先捡到的人获得该道具。
+
+> Way of White
+= 白教
+
+> Princess's Guard
+= 公主的守护者
+
+> Warrior of Sunlight
+= 太阳战士
+
+> Darkwraith
+= 吸魂鬼
+
+> Path of the Dragon
+= 古龙之路
+
+> Gravelord Servant
+= 墓王手下
+
+> Forest Hunter
+= 森林的狩猎者
+
+> Blade of the Darkmoon
+= 暗月之剑
+
+> Chaos Servant
+= 混沌的仆人
+
+> no covenant
+= 无誓约
+
+> Humanity
+= 人性
+
+> Souvenir of Reprisal
+= 复仇之证
+
+> Souvenirs of Reprisal
+= 复仇之证
+
+> Eye of Death
+= 死者眼眸
+
+> Eyes of Death
+= 死者眼眸
+
+> Dragon Scale
+= 龙鳞
+
+> Dragon Scales
+= 龙鳞
+
+> Sunlight Medal
+= 太阳徽章
+
+> Sunlight Medals
+= 太阳徽章
+
+> item
+= 道具
+
+> items
+= 道具
+
+> Added to your inventory:\s
+= 已加入物品栏：
+
+> From a kill you missed:\s
+= 您错过的击杀所得：
+
+> From a kill you missed
+= 您错过的击杀所得
+
+> A gift you missed:\s
+= 您错过的赠礼：
+
+> A gift you missed
+= 您错过的赠礼
+
+> No room in your inventory for\s
+= 物品栏已满，无法放入\s
+
+> ; it comes once there is room
+= ；有空位后便会送达
+
+> You were indicted
+= 您已被人控诉
+
+> Blessed Eye Orb
+= 祝福眼眸宝珠
+
+> Create a co-operative session
+= 建立合作联机
+
+> A small, pale eye orb, warm in the hand.\n\nUse it to create a co-operative session. Players\nwho share your password may then join your world at any\ntime, wherever you are.
+= 一颗苍白的小眼眸宝珠，握在手中微微发暖。\n\n使用后可建立合作联机。\n拥有相同暗号的玩家，\n无论您身在何处，\n随时都能加入您的世界。
+
+> Crystal Eye Orb
+= 结晶眼眸宝珠
+
+> Join a co-operative session
+= 加入合作联机
+
+> A small blue eye orb of clouded crystal that hums faintly.\n\nUse it to join the world of a player who shares your\npassword. You travel in your own body and keep all\nthat you gain.
+= 一颗由浑浊结晶制成的蓝色小眼眸宝珠，\n隐隐发出低鸣。\n\n使用后可加入拥有相同暗号的玩家的世界。\n您将以自己的肉身前往，\n所得之物尽归己有。
+
+> Chaos Eye Orb
+= 混沌眼眸宝珠
+
+> Invade a co-operative session
+= 侵入合作联机
+
+> A small eye orb, red with heat and spite.\n\nUse it to invade, as an evil spirit, a\nco-operative session that welcomes invaders.\n\nA host who uses it leads the whole party into\nanother world, and returns with them after.
+= 一颗小眼眸宝珠，因灼热与怨恨而通红。\n\n使用后可化身为暗灵，\n侵入接纳侵入者的合作联机。\n\n世界主人使用时，将率领全队\n前往另一个世界，事后一同返回。
+
+> Abyssal Eye Orb
+= 深渊眼眸宝珠
+
+> Leave or disband a co-operative session
+= 离开或解散合作联机
+
+> A small black eye orb whose gaze never wavers.\n\nA guest or an invader uses it to return home. A host\nuses it to disband the session, but not before an\ninvader has been in the world for three minutes.
+= 一颗漆黑的小眼眸宝珠，目光从不动摇。\n\n访客或侵入者使用后可返回原来的世界。\n世界主人使用后可解散联机，\n但须待侵入者进入世界满三分钟之后。
+
+> Ominous Tome
+= 不祥之书
+
+> Change the world rules
+= 更改世界规则
+
+> Loose pages of faded writing that describe a rite to\nlay bare one's true nature before one's allies.\n\nThe host changes the rules of the world with each use.
+= 字迹褪色的散页，记载着一种仪式，\n能在同伴面前显露自己的本性。\n\n世界主人每次使用，都会更改世界规则。
+
+> Dried Fingers
+= 干缩的手指
+
+> Taunt invaders into joining
+= 挑衅侵入者前来
+
+> Withered fingers.\n\nThe host uses them to taunt invaders into joining,\nand again to stop.\n\nInvaders find the world more often, and may come\nagain at once after an invasion, until the world\nis closed or the taunt is stopped.
+= 干枯萎缩的手指。\n\n世界主人使用后可挑衅侵入者前来，\n再次使用则停止。\n\n侵入者将更容易找到这个世界，\n且侵入结束后可立即再次前来，\n直到世界关闭或停止挑衅为止。
+
+> Cursed Pendant
+= 诅咒项链
+
+> Cause disasters in one's own world
+= 为自己的世界招来灾厄
+
+> An old pendant, scratched and dull. Some say it was\ntaken from the tomb of the Gravelord.\n\nUse it in one's own world to bring disaster upon it,\nalone or as host, and again to lift the curse.\n\nIn a cursed world the dark spirits come for the\nhollow as well as for the living.
+= 一条古旧的项链，满是刮痕，黯淡无光。\n据说取自墓王的陵墓。\n\n独自一人或身为世界主人时，\n在自己的世界使用可招来灾厄，\n再次使用则解除诅咒。\n\n在受诅咒的世界里，\n暗灵不仅追寻活人，也会追寻游魂。
+
+> Crimson Blossom
+= 绯红之花
+
+> Accrues curse
+= 累积诅咒
+
+> A blood-red flower rooted in the Darksign, feeding\non its bearer.\n\nOne blooms with each death and saps the bearer's\nmaximum HP. They wither when anyone rests at a\nbonfire, or when the whole party has fallen.
+= 扎根于黑暗之环的血红花朵，\n以持有者为食。\n\n每死亡一次便绽放一朵，\n削减持有者的血量上限。\n有人在营火处休息，或全队皆倒下时，\n花朵便会凋谢。
+
+> Parchment of Deliverance
+= 救赎羊皮纸
+
+> No longer used
+= 已不再使用
+
+> A parchment that once called back certain allies of\nthe world who had fallen.\n\nIts words have faded. It crumbles to dust once\ncarried.
+= 一张羊皮纸，曾能唤回\n世界中某些倒下的同伴。\n\n纸上的文字已然褪去。\n一经携带，便化为尘土。
+
+> Death Knell
+= 丧钟
+
+> Summon yourself to a co-operator
+= 将自己召唤至合作者身边
+
+> The Death Knell tolls for those who have gone\nhollow. The faint ringing of this bell brings comfort\nand closeness to those we most yearn for. The bell\nlongs to answer your wish, but not without a price.\n\nUse in a co-operative session to summon yourself\nto one's position, or to the summon sign they left.\nBut did it have to be this way?\n\nYet its toll carries far, and not every ear that\nhears it belongs to a friend.
+= 丧钟为化作游魂之人而鸣。\n那微弱的钟声，为我们带来慰藉，\n也拉近我们与最思念之人的距离。\n钟渴望回应您的心愿，但并非没有代价。\n\n在合作联机中使用，\n可将自己召唤至某人身边，\n或其留下的召唤记号处。\n但事情非得如此不可吗？\n\n然而钟声传得很远，\n听见它的未必都是朋友。
+
+> Strengthens the world's enemies
+= 强化世界中的敌人
+
+> A blood-red flower that drinks from every death in the\nworld it grows in.\n\nOne blooms for everyone in the session with each\ndeath, and the world's enemies grow hardier. They\nwither when anyone rests at a bonfire, or when the\nwhole party has fallen.
+= 血红的花朵，\n吸饮其所生长的世界中的每一次死亡。\n\n每有一人死亡，联机中的所有人\n便各绽放一朵，世界中的敌人也更加强韧。\n有人在营火处休息，或全队皆倒下时，\n花朵便会凋谢。
+
+> Vigil Soapstone
+= 守望蜡石
+
+> Leave a sign for the Death Knell
+= 留下供丧钟使用的记号
+
+> Pale soapstone bound in the Death Knell's cord and\nhung with feathers of the bell's tail.\n\nUse in a co-operative session to leave a sign\nwhere you stand. An ally who rings the Death Knell\nmay come to it, for less than to your side. One\nsign is kept; a new one replaces the last.\n\nThose who keep vigil are found by the bell, but a\nsign cannot choose who answers it.
+= 以丧钟的绳索缠绕的苍白蜡石，\n挂着钟尾的羽毛。\n\n在合作联机中使用，\n可在所站之处留下记号。\n敲响丧钟的同伴可前往该处，\n代价比前往您身边更低。\n只能保留一个记号，新的会取代旧的。\n\n守望之人会被钟声寻得，\n但记号无法选择回应它的人。
+
+> Open the free play world?\nNothing done there is saved.
+= 要开放自由游玩世界吗？\n在其中所做的一切都不会保存。
+
+> Open your world to everyone without a password?\nYour progress is saved as usual.
+= 要不设暗号，向所有人开放您的世界吗？\n您的进度将照常保存。
+
+> Prepare to Co-op items added to your inventory
+= Prepare to Co-op 的道具已加入物品栏
+
+> Jolly cooperation!
+= 愉快的合作！
+
+> Jolly cooperation with\s
+= 愉快合作的伙伴：
+
+> \s(the Sun's warmth again in\s
+= \s(太阳的温暖再度降临尚需\s
+
+> yourself
+= 您自己
+
+> a Crimson Blossom
+= 一朵绯红之花
+
+> the enemies grow hardier
+= 敌人更加强韧
+
+> your bloodstain halved (
+= 血迹减半 (剩余\s
+
+> \ssouls,\s
+= \s灵魂，
+
+> \shumanity left)
+= \s人性)
+
+> a soul level
+= 一级灵魂等级
+
+> The Death Knell's price:\s
+= 丧钟的代价：
+
+> \s(far away, in\s
+= \s(距离遥远，位于\s
+
+> \s(far away)
+= \s(距离遥远)
+
+> 's summon sign
+= \s的召唤记号
+
+> \sm away
+= \s米外
+
+> \sm above you
+= \s米，在您上方
+
+> \sm below you
+= \s米，在您下方
+
+> \s(the sign glowing gold)
+= \s(发出金光的记号)
+
+> Far away
+= 距离遥远
+
+> Far away, in\s
+= 距离遥远，位于\s
+
+> Watching\s
+= 正在查看\s
+
+> Summon yourself to\s
+= 将自己召唤至\s
+
+> Left / Right:\s
+= 左 / 右：
+
+> \sof\s
+= \s/\s
+
+> A or Enter: go\s\s\s\s\s\s\s\s
+= A 或 Enter：前往\s\s\s\s\s\s\s\s
+
+> B or Esc: back
+= B 或 Esc：返回
+
+> The Death Knell falls silent
+= 丧钟归于沉寂
+
+> The Death Knell finds no one there
+= 丧钟在那里找不到任何人
+
+> \sis in a boss fight
+= \s正在进行头目战
+
+> \sis in a cutscene
+= \s正在观看过场动画
+
+> \sis travelling
+= \s正在传送
+
+> The summon sign is gone
+= 召唤记号已消失
+
+> The Death Knell cannot find the summon sign
+= 丧钟找不到召唤记号
+
+> The Death Knell cannot find\s
+= 丧钟找不到\s
+
+> ! SOUL LEVEL DRAINED !
+= ! 灵魂等级遭夺 !
+
+> ! DEBUFFED !
+= ! 遭到弱化 !
+
+> {} has joined!
+= {} 已加入！
+
+> Evil spirit {} has invaded!
+= 已遭暗灵 {} 侵入！
+
+> Beware! A band of {} evil spirits is breaking into this world!
+= 当心！一伙共 {} 名暗灵正在闯入这个世界！
+
+> Your Death Knell tolls uneasily... an invader is spying on you!
+= 您的丧钟不安地鸣响……有侵入者正在窥视您！
+
+> Another evil spirit is in this world. Mind your blows: you can harm each other
+= 这个世界里还有另一名暗灵。出手请当心：你们会伤到彼此
+
+> {} other evil spirits are in this world. Mind your blows: you can harm each other
+= 这个世界里还有另外 {} 名暗灵。出手请当心：你们会伤到彼此
+
+> {} has left
+= {} 已离开
+
+> Evil spirit {} has left
+= 暗灵 {} 已离开
+
+> {} lost the connection
+= {} 的联机已中断
+
+> Evil spirit {} lost the connection
+= 暗灵 {} 的联机已中断
+
+> Lost the connection to the host. Returning to your world...
+= 已与世界的主人分离，将返回原来的世界
+
+> World rules: allies cannot harm each other
+= 世界规则：同伴之间无法互相伤害
+
+> World rules: allies can harm each other
+= 世界规则：同伴之间可以互相伤害
+
+> World rules: the host against the guests
+= 世界规则：世界主人对抗访客
+
+> World rules: free for all
+= 世界规则：大混战
+
+> Free for all needs every player on 1.4.0 or newer
+= 大混战需要所有玩家使用 1.4.0 或更新的版本
+
+> Invaders are taunted into this world
+= 正在挑衅侵入者前来这个世界
+
+> Invaders are no longer taunted into this world
+= 已停止挑衅侵入者前来这个世界
+
+> This world is cursed
+= 这个世界已受到诅咒
+
+> The curse on this world is lifted
+= 这个世界的诅咒已解除
+
+> The curse on this world has faded
+= 这个世界的诅咒已消散
+
+> {} has died
+= {} 已死亡
+
+> Evil spirit {} has died
+= 暗灵 {} 已死亡
+
+> Joining another world as a guest...
+= 以访客身份加入另一个世界
+
+> Joined another world!
+= 已加入另一个世界！
+
+> The power of the homeward bone consumes you...
+= 返回骨片的力量将您吞没……
+
+> The Darksign consumes your souls and humanity...
+= 黑暗之环吞噬了您的灵魂与人性……
+
+> The power of Homeward consumes you...
+= 归乡路的力量将您吞没……
+
+> {}'s Homeward Bone: its power consumes you...
+= {} 的返回骨片：其力量将您吞没……
+
+> {}'s Darksign consumes your souls and humanity...
+= {} 的黑暗之环吞噬了您的灵魂与人性……
+
+> {}'s Homeward consumes you...
+= {} 的归乡路将您吞没……
+
+> {} wants to go home: close the menu to take everyone
+= {} 想要返回营火：请关闭菜单以带上所有人
+
+> Everyone needs a Homeward Bone: {} has none
+= 每个人都需要一个返回骨片：{} 没有
+
+> Everyone needs a Homeward Bone
+= 每个人都需要一个返回骨片
+
+> The Darksign was used in this world. Returning to your world...
+= 这个世界使用了黑暗之环，将返回原来的世界
+
+> The Darksign sends the invader away
+= 黑暗之环将侵入者遣返
+
+> Invading another world as an evil spirit
+= 化身为暗灵，侵入另一个世界
+
+> Invaded another world! Defeat {} players
+= 已侵入另一个世界！请打倒 {} 名玩家
+
+> Invasion success! Returning to your world
+= 侵入成功！将返回原来的世界
+
+> Invasion failed... Returning to your world
+= 侵入失败……将返回原来的世界
+
+> Invasion reward: {}
+= 侵入奖励：{}
+
+> The invader is defeated. Reward: {}
+= 已打倒侵入者。奖励：{}
+
+> The invaders are defeated. Reward: {}
+= 已打倒所有侵入者。奖励：{}
+
+> The forest is defended: your standing with Alvina rises
+= 已守住森林：雅薇娜对您更加赏识
+
+> Jolly co-operation! Reward: {}
+= 愉快的合作！奖励：{}
+
+> Reward (now that there is room): {}
+= 奖励（现已有空位）：{}
+
+> {} has cursed this world with the Eye of Death
+= {} 已用死者眼眸诅咒了这个世界
+
+> A Gravelord Servant has cursed your world
+= 墓王手下诅咒了您的世界
+
+> Indicted by {}: your world is cursed and must stay open to invaders for {} minutes
+= 您已被 {} 控诉：您的世界受到诅咒，且须对侵入者开放 {} 分钟
+
+> You were indicted: your world is cursed and open to invaders for another {}
+= 您已被人控诉：您的世界受到诅咒，且还须对侵入者开放 {}
+
+> Black phantoms walk it for {} minutes
+= 黑色灵体将在其中徘徊 {} 分钟
+
+> The curse on your world has passed
+= 您的世界所受的诅咒已经结束
+
+> This world takes no curses
+= 这个世界不受诅咒
+
+> The Eye of Death seeks out other worlds...
+= 死者眼眸正在搜寻其他世界
+
+> The Eye of Death found no world to curse
+= 死者眼眸找不到可诅咒的世界
+
+> The Eye of Death has cursed {} world(s)
+= 死者眼眸已诅咒了 {} 个世界
+
+> The Eye of Death is still seeking
+= 死者眼眸仍在搜寻
+
+> The Gravelord Servant who cursed you is found
+= 已发现诅咒您的墓王手下
+
+> The Gravelord Servant is defeated
+= 已打倒墓王手下
+
+> Seeking a world under invasion...
+= 搜寻遭侵入的世界
+
+> A trespasser is in the forest: summoned as a Forest Hunter
+= 有人入侵森林：您以森林的狩猎者身份受到召唤
+
+> No world calls for a blade of the Darkmoon
+= 没有世界在呼唤暗月之剑
+
+> A world under invasion calls for a blade of the Darkmoon
+= 有遭侵入的世界正在呼唤暗月之剑
+
+> Summoned as a blade of the Darkmoon! Defeat the invader
+= 已以暗月之剑的身份受到召唤！请打倒侵入者
+
+> No invader is left. Returning to your world
+= 已没有侵入者，将返回原来的世界
+
+> You fell in another's defense. Returning to your world
+= 您在守护他人时倒下，将返回原来的世界
+
+> {}, a blade of the Darkmoon, has come to your aid
+= 暗月之剑 {} 已前来相助
+
+> Trespassers walk the Darkroot Garden
+= 有入侵森林者踏入黑森林庭院
+
+> The Darkmoon hunts the guilty
+= 暗月正在追猎罪人
+
+> {}, a blade of the Darkmoon, has come to hunt you
+= 暗月之剑 {} 已前来追猎您
+
+> Forest Hunter {} has invaded: you trespass in the Darkroot Garden!
+= 已遭森林的狩猎者 {} 侵入：您擅闯了黑森林庭院！
+
+> Summoned as a Forest Hunter! Defeat {} trespassers
+= 已以森林的狩猎者身份受到召唤！请打倒 {} 名入侵森林者
+
+> {}, whose world your Eye of Death cursed, has invaded for vengeance!
+= 世界遭您的死者眼眸诅咒的 {} 已前来侵入复仇！
+
+> A Gravelord Servant has cursed this world with the Eye of Death
+= 墓王手下已用死者眼眸诅咒了这个世界
+
+> Your world must be open to use the Eye of Death
+= 您的世界必须处于开放状态才能使用死者眼眸
+
+> The Eye of Death marks you: your world stays open to invaders for {} minutes
+= 死者眼眸在您身上留下印记：您的世界将对侵入者开放 {} 分钟
+
+> Your world must stay open to invaders for another {}
+= 您的世界还须对侵入者开放 {}
+
+> Your world is open to invaders: it must stay open for another {}
+= 您的世界已对侵入者开放：还须保持开放 {}
+
+> Your world may be closed again
+= 您的世界现在可以关闭了
+
+> Your world must still stay open for {}: that time waits until you are back
+= 您的世界还须开放 {}：这段时间将在您回来后继续计算
+
+> The invaders have done what they came for: your world is free again
+= 侵入者已达成目的：您的世界恢复自由
+
+> The curse laid on your world by another holds for another {}
+= 他人对您的世界施下的诅咒还将持续 {}
+
+> The curse laid on your world still holds: {} left
+= 您的世界所受的诅咒仍未解除：剩余 {}
+
+> Failed to create session
+= 建立联机失败
+
+> Failed to find session
+= 找不到联机
+
+> Failed to find session to invade
+= 找不到可侵入的联机
+
+> Failed to connect
+= 连接失败
+
+> No sessions found
+= 未找到任何联机
+
+> A player in that world needs Prepare to Co-op 2.9.0 to play with your edition
+= 那个世界中有玩家需要 Prepare to Co-op 2.9.0 才能与您的版本一同游玩
+
+> A Remastered player is in that world, and your CrossPlay is off
+= 那个世界中有 Remastered 玩家，而您的 CrossPlay 已关闭
+
+> A player in that world has CrossPlay off, so they can't play with your edition
+= 那个世界中有玩家关闭了 CrossPlay，无法与您的版本一同游玩
+
+> That world is in a boss fight. Try again when it is over
+= 那个世界正在进行头目战。请在战斗结束后再试
+
+> That world was invaded recently. Invaders can enter again in {}
+= 那个世界不久前才遭到侵入。{} 后侵入者才能再次进入
+
+> That world is full
+= 那个世界已满
+
+> That world's host is loading or has fallen. Try again in a moment
+= 那个世界的主人正在加载或已倒下。请稍后再试
+
+> That world takes no invaders right now
+= 那个世界目前不接纳侵入者
+
+> No world can take an invader right now: {}
+= 目前没有世界能接纳侵入者：{}
+
+> No world can take you right now: {}
+= 目前没有世界能接纳您：{}
+
+> The next one takes invaders again in {}
+= 最快的一个将在 {} 后再次接纳侵入者
+
+> Your soul level is too high for that world: it takes invaders up to soul level {}
+= 您的灵魂等级对那个世界而言过高：它只接纳灵魂等级 {} 以下的侵入者
+
+> Your soul level is too high for the worlds open now: they take invaders up to soul level {}
+= 您的灵魂等级对目前开放的世界而言过高：它们只接纳灵魂等级 {} 以下的侵入者
+
+> Use a lower-level character to invade that world
+= 请使用等级较低的角色侵入那个世界
+
+> Use a lower-level character to invade these worlds
+= 请使用等级较低的角色侵入这些世界
+
+> The worlds too low in level for you take invaders up to soul level {}. Use a lower-level character for them
+= 等级低于您的那些世界只接纳灵魂等级 {} 以下的侵入者。请使用等级较低的角色
+
+> Too high in soul level for the worlds open now: {}
+= 灵魂等级对目前开放的世界而言过高：{}
+
+> They take invaders up to soul level {}. Invade with lower-level characters
+= 它们只接纳灵魂等级 {} 以下的侵入者。请使用等级较低的角色侵入
+
+> Your soul level is too high to aid the worlds under invasion now: they take blades up to soul level {}
+= 您的灵魂等级过高，无法支援目前遭侵入的世界：它们只接纳灵魂等级 {} 以下的暗月之剑
+
+> Use a lower-level character to answer their call
+= 请使用等级较低的角色回应其呼唤
+
+> The connection fell through. Trying again...
+= 连接失败，正在重试
+
+> Trying another world...
+= 正在尝试另一个世界
+
+> Returning to your world...
+= 返回原来的世界
+
+> The host closed their world. Returning to your world...
+= 世界主人已关闭世界，将返回原来的世界
+
+> This world's journey has ended. Returning to your world...
+= 这个世界的旅程已经结束，将返回原来的世界
+
+> Your world is closed. Guests return to their worlds
+= 您的世界已关闭。访客将返回各自的世界
+
+> Your world is open to co-operators and invaders: +50 item discovery for you and your party
+= 您的世界已对合作者与侵入者开放：您与队伍的寻宝能力 +50
+
+> Your world is open to co-operators and invaders
+= 您的世界已对合作者与侵入者开放
+
+> Your world is open to co-operators only. Allow invaders for +50 item discovery for you and your party
+= 您的世界仅对合作者开放。允许侵入者进入，您与队伍的寻宝能力即可 +50
+
+> Your world is open to co-operators only
+= 您的世界仅对合作者开放
+
+> This world is open to invaders: you have +50 item discovery here
+= 这个世界对侵入者开放：您在此处的寻宝能力 +50
+
+> This world is open to invaders
+= 这个世界对侵入者开放
+
+> This world is closed to invaders: no item discovery bonus here
+= 这个世界不对侵入者开放：此处没有寻宝能力加成
+
+> This world is closed to invaders
+= 这个世界不对侵入者开放
+
+> Free play: this world is cursed, and everyone here has +300 item discovery
+= 自由游玩：这个世界受到诅咒，此处所有人的寻宝能力 +300
+
+> This is the free play world: anyone may walk in, and nothing its players do here is saved
+= 这里是自由游玩世界：任何人都能进入，玩家在此所做的一切都不会保存
+
+> In one minute the host's party may rest at a bonfire to send you home
+= 一分钟后，世界主人的队伍便可在营火处休息，将您遣返
+
+> The host's party may now rest at a bonfire to send you home
+= 世界主人的队伍现在可在营火处休息，将您遣返
+
+> You may now rest at a bonfire, while out of combat, to end the invasion
+= 现在可在脱离战斗时于营火处休息，以结束侵入
+
+> The bonfire's rest sends the invaders home
+= 在营火处休息，已将侵入者遣返到原来的世界
+
+> The host's party rested at a bonfire. Returning to your world...
+= 世界主人的队伍已在营火处休息，将返回原来的世界
+
+> Waiting for the other players...
+= 正在等待其他玩家
+
+> {} is fighting a boss: no resting or travel until it is decided
+= {} 正在与头目交战：分出胜负前无法休息或传送
+
+> {} is taking everyone to a bonfire
+= {} 正在带所有人前往营火
+
+> {} wants to travel: close the menu to take everyone
+= {} 想要传送：请关闭菜单以带上所有人
+
+> The others are travelling: close the menu to follow
+= 其他人正在传送：请关闭菜单以跟上
+
+> The others are travelling: leave the bonfire to follow
+= 其他人正在传送：请离开营火以跟上
+
+> Waiting for {} to close the menu...
+= 正在等待 {} 关闭菜单
+
+> The host's world has no Lordvessel yet: no travel
+= 世界主人的世界尚无王器：无法传送
+
+> The host has not rested at that bonfire yet
+= 世界主人尚未在那处营火休息过
+
+> The host cannot travel right now
+= 世界主人目前无法传送
+
+> No travel right now
+= 目前无法传送
+
+> The host did not close the menu: no travel
+= 世界主人没有关闭菜单：无法传送
+
+> The host's game cannot travel for guests (Prepare to Co-op 1.2.0 can)
+= 世界主人的游戏版本无法为访客传送（Prepare to Co-op 1.2.0 可以）
+
+> You fell before reaching the other world: the join is called off
+= 您在抵达另一个世界前倒下：已取消加入
+
+> Looking for a world your group of {} can invade...
+= 正在搜寻您的 {} 人队伍可侵入的世界
+
+> Looking for a world to invade. Your world stays open
+= 搜寻可侵入的世界。您的世界保持开放
+
+> {} is looking for a world to invade with everyone
+= {} 正在搜寻可与所有人一同侵入的世界
+
+> {} found no world your group can invade
+= {} 找不到您的队伍可侵入的世界
+
+> No world can take your group right now
+= 目前没有世界能接纳您的队伍
+
+> No world can take your group right now: {}
+= 目前没有世界能接纳您的队伍：{}
+
+> No world can take an invader right now
+= 目前没有世界能接纳侵入者
+
+> The search for a world to invade is called off
+= 已取消搜寻可侵入的世界
+
+> The connection to Steam dropped: the search is called off. Use the orb again
+= 与Steam联机中断：已取消搜寻。请再次使用宝珠
+
+> You cannot invade from your world right now
+= 目前无法从您的世界出发侵入
+
+> Not while an invader is in your world
+= 有侵入者在您的世界时无法使用
+
+> Not during a boss fight
+= 头目战期间无法使用
+
+> Not while the party travels
+= 队伍传送期间无法使用
+
+> Not while you are fallen
+= 倒下期间无法使用
+
+> {} needs Prepare to Co-op 1.6.0 to invade together
+= {} 需要 Prepare to Co-op 1.6.0 才能一同侵入
+
+> Wait until {} stands in your world
+= 请等待 {} 进入您的世界
+
+> A group invasion takes up to eight players (yours has {})
+= 团体侵入最多八名玩家（您的队伍有 {} 人）
+
+> Your group invades another world. Your world closes for now
+= 您的队伍将侵入另一个世界。您的世界暂时关闭
+
+> Invading another world. Your world closes for now
+= 侵入其他世界。您的世界暂时关闭
+
+> Your group invades another world. Going home first...
+= 您的队伍将侵入另一个世界。先返回原来的世界
+
+> Joining your group's invasion...
+= 正在加入队伍的侵入
+
+> Your group's invasion is called off
+= 队伍的侵入已取消
+
+> Your world is open again: your group is coming back
+= 您的世界已重新开放：您的队伍正在返回
+
+> Your world is open again
+= 您的世界已重新开放
+
+> Waiting for {} to open their world again...
+= 正在等待 {} 重新开放世界
+
+> Returning to {}'s world...
+= 返回 {} 的世界
+
+> {} did not open their world again
+= {} 没有重新开放世界
+
+> Your group is still on its way back
+= 您的队伍仍在返回途中
+
+> Not while invaders are on their way to your world
+= 有侵入者正前往您的世界时无法使用
+
+> An invader came into your world: the search is called off
+= 有侵入者进入您的世界：已取消搜寻
+
+> Invaders are on their way to your world: the search is called off
+= 有侵入者正前往您的世界：已取消搜寻
+
+> A test machine: no test host is named (testhosts HOST), so no world is searched
+= 测试机：未指定测试主机 (testhosts HOST)，因此不会搜寻世界
+
+> Prepare to Co-op\s
+= Prepare to Co-op\s
+
+> Prepare to Co-op 1.0.0
+= Prepare to Co-op 1.0.0
+
+> a newer Prepare to Co-op
+= 较新版的 Prepare to Co-op
+
+> an older Prepare to Co-op
+= 较旧版的 Prepare to Co-op
+
+> You have\s
+= 您使用的是\s
+
+> Can't join: the host has\s
+= 无法加入：世界主人使用的是\s
+
+> . Please update to join this host
+= 。请更新后再加入
+
+> . The host needs to update
+= 。世界主人需要更新
+
+> Can't invade: these worlds have\s
+= 无法侵入：这些世界使用的是\s
+
+> . Please update to invade them
+= 。请更新后再侵入
+
+> . Their hosts need to update
+= 。这些世界的主人需要更新
+
+> Can't invade: this world has\s
+= 无法侵入：这个世界使用的是\s
+
+> . Its host needs to update
+= 。其世界主人需要更新
+
+> An evil spirit with\s
+= 使用\s
+
+> \scan't invade
+= \s的暗灵无法侵入
+
+> A player with\s
+= 使用\s
+
+> \scan't join
+= \s的玩家无法加入
+
+> . Please update to play with them
+= 。请更新后再与对方一同游玩
+
+> Please update to play with\s
+= 请更新后再一同游玩，对象：
+
+> . They need to update
+= 。对方需要更新
+
+> \sneeds to update, you have\s
+= \s需要更新，您使用的是\s
+
+> Looking for the free play world
+= 正在搜寻自由游玩世界
+
+> No free play world is open. Use the orb again to open one
+= 目前没有开放的自由游玩世界。再次使用宝珠即可开放一个
+
+> The free play world is full. Use the orb again to open another
+= 自由游玩世界已满。再次使用宝珠即可另开一个
+
+> The free play world is open. Nothing done here is saved
+= 自由游玩世界已开放。在此所做的一切都不会保存
+
+> Free play: nothing done here is saved. The Abyssal Eye Orb leaves
+= 自由游玩：在此所做的一切都不会保存。使用深渊眼眸宝珠可离开
+
+> The free play world closed. Looking for the next one
+= 自由游玩世界已关闭。正在搜寻下一个
+
+> The free play world is yours now. The others are on their way
+= 自由游玩世界现在由您主持。其他人正在前来
+
+> Leaving free play for the title screen. Nothing was saved
+= 离开自由游玩，将返回标题画面。未保存任何内容
+
+> Choose Quit Game to finish leaving free play. Nothing is saved
+= 请选择“结束游戏”以完成离开自由游玩。不会保存任何内容
+
+> Free play: nothing is saved. The Abyssal Eye Orb leaves for the title screen
+= 自由游玩：不会保存任何内容。使用深渊眼眸宝珠可返回标题画面
+
+> An older free play world has room. Everyone moves there
+= 较早开放的自由游玩世界尚有空位。所有人将移往该处
+
+> Not in free play
+= 自由游玩中无法使用
+
+> Free play is not available: the save file could not be protected
+= 无法进行自由游玩：未能保护保存数据
+
+> You are open to duels. Use the Ominous Tome again to stand down
+= 您已接受决斗。再次使用不祥之书即可退出
+
+> You stand down from duels
+= 您已退出决斗
+
+> {} is open to duels
+= {} 已接受决斗
+
+> {} is open to duels. Use the Ominous Tome to accept
+= {} 已接受决斗。使用不祥之书即可应战
+
+> {} stands down from duels
+= {} 已退出决斗
+
+> A test machine: free play needs a FreePlayRealm of its own in the INI
+= 测试机：自由游玩需要在 INI 中设定专用的 FreePlayRealm
+
+> Free play: {} players are in the free play world. Use the Crystal Eye Orb to join
+= 自由游玩：自由游玩世界中有 {} 名玩家。使用结晶眼眸宝珠即可加入
+
+> Free play: 1 player is in the free play world. Use the Crystal Eye Orb to join
+= 自由游玩：自由游玩世界中有 1 名玩家。使用结晶眼眸宝珠即可加入
+
+> Free play: no free play world is open. Use the Crystal Eye Orb to open one
+= 自由游玩：目前没有开放的自由游玩世界。使用结晶眼眸宝珠即可开放一个
+
+> Free play: {} players are in the free play world. Clear your password on the settings page to join
+= 自由游玩：自由游玩世界中有 {} 名玩家。在设定页面清除暗号即可加入
+
+> Free play: 1 player is in the free play world. Clear your password on the settings page to join
+= 自由游玩：自由游玩世界中有 1 名玩家。在设定页面清除暗号即可加入
+
+> Free play: no free play world is open. Clear your password on the settings page to open one
+= 自由游玩：目前没有开放的自由游玩世界。在设定页面清除暗号即可开放一个
+
+> The host's party rested at a bonfire: the invasion is over
+= 世界主人的队伍已在营火处休息：侵入结束
+
+> The Darksign was used in that world: the invasion is over
+= 那个世界使用了黑暗之环：侵入结束
+
+> Remastered
+= Remastered
+
+> An evil spirit from {} can't invade
+= 来自 {} 的暗灵无法侵入
+
+> A {} player can't join
+= {} 玩家无法加入
+
+> Your CrossPlay is off
+= 您的 CrossPlay 已关闭
+
+> They
+= 对方
+
+> Invaders need Prepare to Co-op 2.9.0 while a Remastered player is here
+= 此处有 Remastered 玩家时，侵入者需要 Prepare to Co-op 2.9.0
+
+> \sneeds Prepare to Co-op 2.9.0 while a Remastered player is here
+= \s需要 Prepare to Co-op 2.9.0，因为此处有 Remastered 玩家
+
+> They need Prepare to Co-op 2.9.0 while a Remastered player is here
+= 此处有 Remastered 玩家时，对方需要 Prepare to Co-op 2.9.0
+
+> A player here
+= 此处的一名玩家
+
+> An evil spirit from Remastered can't invade
+= 来自 Remastered 的暗灵无法侵入
+
+> A Remastered player can't join
+= Remastered 玩家无法加入
+
+> \sneeds Prepare to Co-op 2.9.0 to play with Remastered players
+= \s需要 Prepare to Co-op 2.9.0 才能与 Remastered 玩家一同游玩
+
+> A player here needs Prepare to Co-op 2.9.0 to play with Remastered players
+= 此处有一名玩家需要 Prepare to Co-op 2.9.0 才能与 Remastered 玩家一同游玩
+
+> Prepare to Die Edition
+= Prepare to Die Edition
+
+> , and a\s
+= ，而此处有\s
+
+> \splayer is here
+= \s玩家
+
+> An evil spirit with CrossPlay off can't invade
+= 关闭了 CrossPlay 的暗灵无法侵入
+
+> A player with CrossPlay off can't join
+= 关闭了 CrossPlay 的玩家无法加入
+
+> Their CrossPlay is off
+= 对方的 CrossPlay 已关闭
+
+> \shas CrossPlay off
+= \s已关闭 CrossPlay
+
+> \shas CrossPlay off, so no\s
+= \s已关闭 CrossPlay，因此\s
+
+> \splayer can come in
+= \s玩家无法进入
+
+> Nothing interesting happens
+= 什么也没有发生
+
+> \s(soul level\s
+= \s(灵魂等级\s
+
+> invaded recently
+= 不久前遭侵入
+
+> in a boss fight
+= 头目战中
+
+> full
+= 已满
+
+> loading or fallen
+= 加载中或已倒下
+
+> closed to invaders
+= 不对侵入者开放
+
+> refused
+= 已拒绝
+
+> too low in level for you
+= 等级低于您
+
+> on an older version
+= 版本较旧
+
+> on a newer version
+= 版本较新
+
+> without room for you all
+= 容纳不下你们所有人
+
+> not answering
+= 没有响应
+
+> A player with an older Prepare to Co-op can't join
+= 使用较旧版 Prepare to Co-op 的玩家无法加入
+
+> \sneeds to update
+= \s需要更新
+
+> \sknocked without the password and was turned away
+= \s未持暗号前来，已被拒之门外
+
+> No travel while a boss fight is on
+= 头目战期间无法传送
+
+> No travel while an invader is in the world
+= 有侵入者在世界中时无法传送
+
+> No travel while the world starts over after a lost boss fight
+= 头目战落败后世界重置期间无法传送
+
+> No travel while a teammate is down
+= 有队友倒下时无法传送
+
+> (%ls, %ls)
+= (%ls，%ls)
+
+> (%ls, SL: %d)
+= (%ls，等级：%d)
+
+> (%ls, deaths: %d)
+= (%ls，死亡：%d)
+
+> (%ls, SL: %d, %ls)
+= (%ls，等级：%d，%ls)
+
+> (%ls, SL: %d, %ls, lerp %dms)
+= (%ls，等级：%d，%ls，插值 %dms)
+
+> Prepare to Co-op: hosting
+= Prepare to Co-op：主持中
+
+> Prepare to Co-op: closing...
+= Prepare to Co-op：关闭中...
+
+> Prepare to Co-op: creating session...
+= Prepare to Co-op：建立联机中...
+
+> Invading\s
+= 正在侵入\s
+
+> In\s
+= 位于\s
+
+> 's world
+= \s的世界
+
+> Returning home...
+= 返回原来的世界
+
+> Prepare to Co-op: invading...
+= Prepare to Co-op：侵入中...
+
+> Prepare to Co-op: joining...
+= Prepare to Co-op：加入中...
+
+> \s\s(limbo)
+= \s\s(徘徊中)
+
+> \s\s(spectating)
+= \s\s(观战中)
+
+> Allies hostile\s\s
+= 同伴互为敌对\s\s
+
+> Allies in teams\s\s
+= 同伴分队对抗\s\s
+
+> Free for all\s\s
+= 大混战\s\s
+
+> Cursed world\s\s
+= 受诅咒的世界\s\s
+
+> Invaders taunted
+= 正在挑衅侵入者
+
+> \s\s%ls ms
+= \s\s%ls ms
+
+> \s\sSL %d
+= \s\s等级 %d
+
+> \s\sdeaths %d
+= \s\s死亡 %d
+
+> \s\sSL %d  %ls ms
+= \s\s等级 %d  %ls ms
+
+> You
+= 您
+
+> \s(invader)
+= \s(侵入者)
+
+> \s(dead)
+= \s(已死亡)
+
+> Spectating\s
+= 正在观战\s
+
+> Waiting for the fight to be decided
+= 正在等待战斗分出胜负
+
+> Prepare to Co-op Edition\s
+= Prepare to Co-op Edition\s
+
+> \sis available
+= \s已推出
+
+> . Download the new version from NexusMods or GitHub:
+= 。请从 NexusMods 或 GitHub 下载新版本：
+
+> Vanilla summons are off: use the Blessed or Crystal Eye Orb
+= 原版召唤已停用：请使用祝福眼眸宝珠或结晶眼眸宝珠
+
+> Vanilla invasions are off: use the Chaos Eye Orb
+= 原版侵入已停用：请使用混沌眼眸宝珠
+
+> Another player rested at a bonfire: the enemies are back
+= 其他玩家在营火处休息：敌人已复活
+
+> Another player rested at a bonfire: the enemies are back, your Crimson Blossoms withered
+= 其他玩家在营火处休息：敌人已复活，您的绯红之花已凋谢
+
+> Crimson Blossom received: maximum HP lowered until anyone rests
+= 获得绯红之花：血量上限降低，直到有人休息为止
+
+> The other players are waiting for you to leave the bonfire
+= 其他玩家正在等待您离开营火
+
+> The other players are waiting for you to close the menu
+= 其他玩家正在等待您关闭菜单
+
+> The boss fight was lost: the world starts over
+= 头目战落败：世界重置
+
+> The boss fogs are sealed while an invader is in this world
+= 有侵入者在这个世界时，头目的雾墙将被封闭
+
+> SteamClientDll64
+= SteamClientDll64
+
+> Messages stay as long as on PTDE
+= 消息显示时间与 PTDE 相同
+
+> Each showing of a message at the bottom of the screen lasts 2.2 seconds, as on Prepare to Die Edition. Off: Remastered's 1.7 seconds.
+= 屏幕下方的消息每次显示 2.2 秒，与 Prepare to Die Edition 相同。关闭：采用 Remastered 的 1.7 秒。
+
+> A Prepare to Die Edition player is in that world, and your CrossPlay is off
+= 那个世界中有 Prepare to Die Edition 玩家，而您的 CrossPlay 已关闭
+

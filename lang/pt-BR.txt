@@ -1,0 +1,1575 @@
+> off (ShowActivity)
+= desligado (ShowActivity)
+
+> no answer from zors.dev
+= sem resposta de zors.dev
+
+> asking...
+= consultando...
+
+> none right now
+= nenhum no momento
+
+> %d world%s, %d player%s
+= mundos: %d%.0s, jogadores: %d%.0s
+
+> %d playing, %d world%s
+= %d jogando, mundos: %d%.0s
+
+> Players with Prepare to Co-op running now: %d in Prepare to Die Edition, %d in Remastered. %d of them share %d world%s: %d open, %d free play, %d with a password. Invaders: %d. Boss fights: %d. Read at %02d:%02d.
+= Jogadores com o Prepare to Co-op em execução agora: %d no Prepare to Die Edition, %d no Remastered. %d deles compartilham mundos (%d%.0s): abertos: %d, jogo livre: %d, com senha: %d. Invasores: %d. Lutas contra chefes: %d. Lido às %02d:%02d.
+
+> Worlds with no password under the usual rules: anyone may join, and your progress is saved. Set "Who can join" to Open world, and your orbs open and join them.
+= Mundos sem senha, sob as regras de sempre: qualquer um pode entrar, e seu progresso é salvo. Defina "Quem pode entrar" como Mundo aberto, e seus orbes os abrem e entram neles.
+
+> \sPlayers now:\s
+= \sJogadores agora:\s
+
+> The one world with no password and fixed rules, with room for 64: anyone may join, and nothing you do there is saved. Set "Who can join" to Free play, and your orbs take you there.
+= O único mundo sem senha e com regras fixas, com lugar para 64: qualquer um pode entrar, e nada do que você fizer lá é salvo. Defina "Quem pode entrar" como Jogo livre, e seus orbes levam você até lá.
+
+> zors.dev/ptc in a browser
+= zors.dev/ptc em um navegador
+
+> A / Enter: open in Steam (leaves the game's window)
+= A / Enter: abrir no Steam (sai da janela do jogo)
+
+> A / Enter: open in the Steam overlay
+= A / Enter: abrir na sobreposição do Steam
+
+> The Blue Eye Orb answers a world under invasion: not while others are in your world or you are in another's
+= O Orbe de olho azul atende a um mundo invadido: não com outros no seu mundo nem com você no de outro
+
+> Not while in a session
+= Não durante uma sessão
+
+> Summon sign placed: the others' Death Knell can bring them here
+= Sinal de invocação deixado: o Sino fúnebre dos outros pode trazê-los aqui
+
+> Steam emulator detected
+= Emulador de Steam detectado
+
+> This game's steam_api.dll is a Steam emulator, not the Steam client.
+= O steam_api.dll deste jogo é um emulador de Steam, não o cliente Steam.
+
+> Prepare to Co-op plays online through Steam's Spacewar (app 480),
+= O Prepare to Co-op joga online por meio do Spacewar do Steam (app 480),
+
+> which an emulator cannot connect to, so other players cannot be reached.
+= ao qual um emulador não consegue se conectar; não há como alcançar outros jogadores.
+
+> Start the Steam version of Dark Souls through the Steam client to play online.
+= Inicie a versão Steam de Dark Souls pelo cliente Steam para jogar online.
+
+> As host; applies at once, or when your current session ends
+= Como anfitrião; aplica-se imediatamente ou quando sua sessão atual terminar
+
+> Applies at once; in free play, when you are back at the title screen
+= Aplica-se imediatamente; no jogo livre, quando você voltar à tela inicial
+
+> Covenant summons
+= Invocações de pacto
+
+> As a Forest Hunter or a Blade of the Darkmoon, alone in your own world (closed, or open with nobody in it), you are summoned when a world calls for your covenant, as wearing the covenant's ring did. Off: as with the ring taken off.
+= Como Caçador da Floresta ou Lâmina da Lua Negra, a sós em seu próprio mundo (fechado, ou aberto sem ninguém nele), você é invocado quando um mundo chama pelo seu pacto, como acontecia ao usar o anel do pacto. Desligado: como com o anel removido.
+
+> Applies at once
+= Aplica-se imediatamente
+
+> Co-op
+= Co-op
+
+> Y: Co-op activity and settings
+= Y: Atividade e configurações do Co-op
+
+> Prepare to Co-op Edition / FPS Unlock Settings
+= Prepare to Co-op Edition / Configurações do FPS Unlock
+
+> 4 (the game's)
+= 4 (do jogo)
+
+> On
+= Ligado
+
+> Off
+= Desligado
+
+> 5 minutes
+= 5 minutos
+
+> 6 minutes
+= 6 minutos
+
+> 7 minutes
+= 7 minutos
+
+> 8 minutes
+= 8 minutos
+
+> 9 minutes
+= 9 minutos
+
+> 10 minutes
+= 10 minutos
+
+> 1 minute
+= 1 minuto
+
+> 2 minutes
+= 2 minutos
+
+> 3 minutes
+= 3 minutos
+
+> 4 minutes
+= 4 minutos
+
+> 10% + 20 levels
+= 10% + 20 níveis
+
+> 10% + 30 levels
+= 10% + 30 níveis
+
+> 10% + 40 levels
+= 10% + 40 níveis
+
+> 10% + 60 levels
+= 10% + 60 níveis
+
+> 10% + 100 levels
+= 10% + 100 níveis
+
+> No limit
+= Sem limite
+
+> Co-op players + 1
+= Jogadores co-op + 1
+
+> Co-op players + 2
+= Jogadores co-op + 2
+
+> Co-op players + 3
+= Jogadores co-op + 3
+
+> Co-op players + 4
+= Jogadores co-op + 4
+
+> Co-op players + 8
+= Jogadores co-op + 8
+
+> As many as fit
+= Quantos couberem
+
+> None
+= Nenhuma
+
+> Name, level, ping, smoothing
+= Nome, nível, ping, suavização
+
+> Name, level and ping
+= Nome, nível e ping
+
+> Name and level
+= Nome e nível
+
+> Name and ping
+= Nome e ping
+
+> Name and deaths
+= Nome e mortes
+
+> Name only
+= Apenas nome
+
+> 60 a second
+= 60 por segundo
+
+> 30 a second
+= 30 por segundo
+
+> 15 a second
+= 15 por segundo
+
+> 6 a second (the game's)
+= 6 por segundo (do jogo)
+
+> Playing now
+= Jogando agora
+
+> Who is playing with Prepare to Co-op now, from the activity page (zors.dev/ptc). Counts only: no names.
+= Quem está jogando com o Prepare to Co-op agora, segundo a página de atividade (zors.dev/ptc). Apenas contagens: sem nomes.
+
+> Open worlds (progress saved)
+= Mundos abertos (progresso salvo)
+
+> Free play (progress not saved)
+= Jogo livre (progresso não salvo)
+
+> Activity page
+= Página de atividade
+
+> The whole picture, in a browser over the game: the worlds, their areas and soul levels, covenants and invasions. It is zors.dev/ptc.
+= O panorama completo, em um navegador sobre o jogo: os mundos, suas áreas e níveis de alma, pactos e invasões. Fica em zors.dev/ptc.
+
+> Who can join
+= Quem pode entrar
+
+> Password: players with your password (the row below). Open world: anyone without a password, under the usual rules, and the game saves as usual. Free play: the one world for everyone, with fixed rules and room for 64, where nothing you do is saved.
+= Senha: jogadores com a sua senha (a linha abaixo). Mundo aberto: qualquer um sem senha, sob as regras de sempre, e o jogo salva normalmente. Jogo livre: o único mundo para todos, com regras fixas e lugar para 64, onde nada do que você fizer é salvo.
+
+> Password
+= Senha
+
+> Players with the same password find each other. Press A or Enter, type it, then Enter. Avoid #. Typing one sets "Who can join" to Password.
+= Jogadores com a mesma senha se encontram. Pressione A ou Enter, digite-a e pressione Enter. Evite #. Digitar uma senha define "Quem pode entrar" como Senha.
+
+> Players in a session
+= Jogadores por sessão
+
+> How many players your world holds as host: you, your guests and invaders together.
+= Quantos jogadores seu mundo comporta como anfitrião: você, seus convidados e os invasores, juntos.
+
+> Invaders
+= Invasores
+
+> Others may invade your session as evil spirits.
+= Outros podem invadir sua sessão como espíritos sombrios.
+
+> Invasion bonus
+= Bônus de invasão
+
+> While your world is open to invaders, you and your co-op players have +50 item discovery.
+= Enquanto seu mundo estiver aberto a invasores, você e seus jogadores co-op têm +50 de descoberta de itens.
+
+> Invasion cooldown
+= Intervalo entre invasões
+
+> After an invasion of your world, no other invader can come in for this long.
+= Após uma invasão ao seu mundo, nenhum outro invasor pode entrar durante esse tempo.
+
+> Invaders' soul level
+= Nível de alma dos invasores
+
+> How far above your world's strongest co-op player an invader's soul level may be. A blade of the Darkmoon may be 10% + 60 levels above, or this if more.
+= O quanto o nível de alma de um invasor pode estar acima do jogador co-op mais forte do seu mundo. Uma Lâmina da Lua Negra pode estar 10% + 60 níveis acima, ou este valor, se for maior.
+
+> Invaders at once
+= Invasores simultâneos
+
+> How many invaders your world takes at the same time: as many as its co-op players (you and your guests), plus this many.
+= Quantos invasores seu mundo aceita ao mesmo tempo: tantos quantos forem seus jogadores co-op (você e seus convidados), mais este número.
+
+> Blades of the Darkmoon
+= Lâminas da Lua Negra
+
+> How many blades of the Darkmoon may come to your aid while an invader is in your world.
+= Quantas Lâminas da Lua Negra podem vir em seu auxílio enquanto um invasor estiver no seu mundo.
+
+> Invasion rewards
+= Recompensas de invasão
+
+> Humanity for the side that wins an invasion of your world: the invader, or you and your co-op players.
+= Humanidade para o lado que vencer uma invasão ao seu mundo: o invasor, ou você e seus jogadores co-op.
+
+> Boss fogs shut during invasions
+= Neblina de chefe selada na invasão
+
+> While an invader is in your world, boss fog stays shut for you and your guests, so a fight with an invader cannot be ended by walking into a boss.
+= Enquanto um invasor estiver no seu mundo, a neblina dos chefes fica selada para você e seus convidados, para que a luta contra um invasor não possa ser encerrada entrando na área de um chefe.
+
+> Health bars over players
+= Barras de PV sobre jogadores
+
+> What the floating health bar over another co-op player shows besides the name.
+= O que a barra de PV flutuante sobre outro jogador co-op mostra além do nome.
+
+> Players' feet on the ground
+= Pés dos jogadores no chão
+
+> The other players' characters place their feet on stairs and slopes, as yours does.
+= Os personagens dos outros jogadores apoiam os pés em escadas e declives, como faz o seu.
+
+> Players' light
+= Luz dos jogadores
+
+> The other players' characters, human or hollow, carry the light around them that the game gives only yours.
+= Os personagens dos outros jogadores, humanos ou Vazios, levam ao redor de si a luz que o jogo dá apenas ao seu.
+
+> Phantoms' light
+= Luz dos fantasmas
+
+> The same light on another player drawn as a phantom: white, gold, blue, red or black.
+= A mesma luz em outro jogador exibido como fantasma: branco, dourado, azul, vermelho ou negro.
+
+> Crimson Blossoms
+= Flores carmesins
+
+> Each death in a session lowers your maximum HP until someone rests at a bonfire.
+= Cada morte em uma sessão reduz seus PV máximos até que alguém descanse em uma fogueira.
+
+> Bloody Mary
+= Maria Sangrenta
+
+> Each co-op death makes the world's enemies hardier until someone rests at a bonfire.
+= Cada morte no co-op torna os inimigos do mundo mais resistentes até que alguém descanse em uma fogueira.
+
+> Enemies scaled by nearby players
+= Inimigos por jogadores próximos
+
+> Each enemy is scaled for the co-op players near it rather than for the whole session.
+= Cada inimigo é ajustado para os jogadores co-op próximos a ele, e não para a sessão inteira.
+
+> Network updates
+= Atualizações de rede
+
+> How often your session's games send where their players are. Lower it if someone's upload is slow.
+= Com que frequência os jogos da sua sessão enviam onde seus jogadores estão. Reduza se o envio de alguém for lento.
+
+> Shared drops
+= Itens largados compartilhados
+
+> An item a co-op player drops lies on everyone's floor; the first to pick it up has it.
+= Um item largado por um jogador co-op fica no chão de todos; o primeiro a pegá-lo fica com ele.
+
+> Way of White
+= Caminho Branco
+
+> Princess's Guard
+= Guarda da Princesa
+
+> Warrior of Sunlight
+= Guerreiro da Luz Solar
+
+> Darkwraith
+= Aparição Negra
+
+> Path of the Dragon
+= Caminho do Dragão
+
+> Gravelord Servant
+= Servo do Lorde das Tumbas
+
+> Forest Hunter
+= Caçador da Floresta
+
+> Blade of the Darkmoon
+= Lâmina da Lua Negra
+
+> Chaos Servant
+= Servo do Caos
+
+> no covenant
+= sem pacto
+
+> Humanity
+= Humanidade
+
+> Souvenir of Reprisal
+= Prova de retaliação
+
+> Souvenirs of Reprisal
+= Provas de retaliação
+
+> Eye of Death
+= Olho da morte
+
+> Eyes of Death
+= Olhos da morte
+
+> Dragon Scale
+= Escama de dragão
+
+> Dragon Scales
+= Escamas de dragão
+
+> Sunlight Medal
+= Medalha da Luz Solar
+
+> Sunlight Medals
+= Medalhas da Luz Solar
+
+> item
+= item
+
+> items
+= itens
+
+> Added to your inventory:\s
+= Adicionado ao seu inventário:\s
+
+> From a kill you missed:\s
+= De um abate que você perdeu:\s
+
+> From a kill you missed
+= De um abate que você perdeu
+
+> A gift you missed:\s
+= Um presente que você perdeu:\s
+
+> A gift you missed
+= Um presente que você perdeu
+
+> No room in your inventory for\s
+= Sem espaço no seu inventário para\s
+
+> ; it comes once there is room
+= ; virá quando houver espaço
+
+> You were indicted
+= Você sofreu uma acusação
+
+> Blessed Eye Orb
+= Orbe de olho abençoado
+
+> Create a co-operative session
+= Cria uma sessão cooperativa.
+
+> A small, pale eye orb, warm in the hand.\n\nUse it to create a co-operative session. Players\nwho share your password may then join your world at any\ntime, wherever you are.
+= Um pequeno orbe de olho pálido, morno ao toque.\n\nUse-o para criar uma sessão cooperativa. Jogadores\ncom a mesma senha poderão então entrar no seu mundo\na qualquer momento, onde quer que você esteja.
+
+> Crystal Eye Orb
+= Orbe de olho de cristal
+
+> Join a co-operative session
+= Entra em uma sessão cooperativa.
+
+> A small blue eye orb of clouded crystal that hums faintly.\n\nUse it to join the world of a player who shares your\npassword. You travel in your own body and keep all\nthat you gain.
+= Um pequeno orbe de olho azul, de cristal turvo, que\nemite um leve zumbido.\n\nUse-o para entrar no mundo de um jogador com a mesma\nsenha. Você viaja em seu próprio corpo e conserva\ntudo o que conquistar.
+
+> Chaos Eye Orb
+= Orbe de olho do caos
+
+> Invade a co-operative session
+= Invade uma sessão cooperativa.
+
+> A small eye orb, red with heat and spite.\n\nUse it to invade, as an evil spirit, a\nco-operative session that welcomes invaders.\n\nA host who uses it leads the whole party into\nanother world, and returns with them after.
+= Um pequeno orbe de olho, rubro de calor e rancor.\n\nUse-o para invadir, como espírito sombrio, uma\nsessão cooperativa que aceite invasores.\n\nO anfitrião que o usa conduz todo o grupo a outro\nmundo e depois retorna com ele.
+
+> Abyssal Eye Orb
+= Orbe de olho abissal
+
+> Leave or disband a co-operative session
+= Sai de uma sessão cooperativa ou a desfaz.
+
+> A small black eye orb whose gaze never wavers.\n\nA guest or an invader uses it to return home. A host\nuses it to disband the session, but not before an\ninvader has been in the world for three minutes.
+= Um pequeno orbe de olho negro, de olhar inabalável.\n\nConvidados e invasores o usam para voltar para casa.\nO anfitrião o usa para desfazer a sessão, mas não\nantes que um invasor esteja no mundo há três minutos.
+
+> Ominous Tome
+= Tomo agourento
+
+> Change the world rules
+= Muda as regras do mundo.
+
+> Loose pages of faded writing that describe a rite to\nlay bare one's true nature before one's allies.\n\nThe host changes the rules of the world with each use.
+= Páginas soltas de escrita desbotada que descrevem um\nrito para desnudar a verdadeira natureza de alguém\ndiante de seus aliados.\n\nO anfitrião muda as regras do mundo a cada uso.
+
+> Dried Fingers
+= Dedos ressecados
+
+> Taunt invaders into joining
+= Provoca invasores a entrar.
+
+> Withered fingers.\n\nThe host uses them to taunt invaders into joining,\nand again to stop.\n\nInvaders find the world more often, and may come\nagain at once after an invasion, until the world\nis closed or the taunt is stopped.
+= Dedos mirrados.\n\nO anfitrião os usa para provocar invasores a entrar,\ne de novo para parar.\n\nOs invasores encontram o mundo com mais frequência\ne podem voltar logo após uma invasão, até que o\nmundo seja fechado ou a provocação cesse.
+
+> Cursed Pendant
+= Pingente amaldiçoado
+
+> Cause disasters in one's own world
+= Causa desastres no próprio mundo.
+
+> An old pendant, scratched and dull. Some say it was\ntaken from the tomb of the Gravelord.\n\nUse it in one's own world to bring disaster upon it,\nalone or as host, and again to lift the curse.\n\nIn a cursed world the dark spirits come for the\nhollow as well as for the living.
+= Um pingente antigo, riscado e opaco. Dizem que foi\ntirado da tumba do Lorde das Tumbas.\n\nUse-o em seu próprio mundo para lançar desastres\nsobre ele, a sós ou como anfitrião, e de novo para\ndesfazer a maldição.\n\nEm um mundo amaldiçoado, os espíritos sombrios vêm\ntanto atrás dos Vazios quanto dos vivos.
+
+> Crimson Blossom
+= Flor carmesim
+
+> Accrues curse
+= Acumula maldição.
+
+> A blood-red flower rooted in the Darksign, feeding\non its bearer.\n\nOne blooms with each death and saps the bearer's\nmaximum HP. They wither when anyone rests at a\nbonfire, or when the whole party has fallen.
+= Uma flor vermelho-sangue enraizada na Marca Negra,\nque se alimenta de seu portador.\n\nUma floresce a cada morte e drena os PV máximos do\nportador. Elas murcham quando alguém descansa em uma\nfogueira ou quando todo o grupo tiver caído.
+
+> Parchment of Deliverance
+= Pergaminho da libertação
+
+> No longer used
+= Não é mais usado.
+
+> A parchment that once called back certain allies of\nthe world who had fallen.\n\nIts words have faded. It crumbles to dust once\ncarried.
+= Um pergaminho que outrora chamava de volta certos\naliados caídos do mundo.\n\nSuas palavras se apagaram. Desfaz-se em pó assim\nque é carregado.
+
+> Death Knell
+= Sino fúnebre
+
+> Summon yourself to a co-operator
+= Invoca você até um cooperador.
+
+> The Death Knell tolls for those who have gone\nhollow. The faint ringing of this bell brings comfort\nand closeness to those we most yearn for. The bell\nlongs to answer your wish, but not without a price.\n\nUse in a co-operative session to summon yourself\nto one's position, or to the summon sign they left.\nBut did it have to be this way?\n\nYet its toll carries far, and not every ear that\nhears it belongs to a friend.
+= O Sino fúnebre dobra por aqueles que se tornaram\nVazios. O tênue soar deste sino traz conforto e\nproximidade àqueles por quem mais ansiamos. O sino\nanseia por atender ao seu desejo, mas não sem um\npreço.\n\nUse em uma sessão cooperativa para invocar-se até a\nposição de alguém ou até o sinal de invocação que\ndeixou. Mas precisava ser assim?\n\nSeu dobre, porém, alcança longe, e nem todo ouvido\nque o escuta pertence a um amigo.
+
+> Strengthens the world's enemies
+= Fortalece os inimigos do mundo.
+
+> A blood-red flower that drinks from every death in the\nworld it grows in.\n\nOne blooms for everyone in the session with each\ndeath, and the world's enemies grow hardier. They\nwither when anyone rests at a bonfire, or when the\nwhole party has fallen.
+= Uma flor vermelho-sangue que bebe de cada morte no\nmundo em que cresce.\n\nUma floresce para todos na sessão a cada morte, e\nos inimigos do mundo ficam mais resistentes. Elas\nmurcham quando alguém descansa em uma fogueira ou\nquando todo o grupo tiver caído.
+
+> Vigil Soapstone
+= Pedra de vigília
+
+> Leave a sign for the Death Knell
+= Deixa um sinal para o Sino fúnebre.
+
+> Pale soapstone bound in the Death Knell's cord and\nhung with feathers of the bell's tail.\n\nUse in a co-operative session to leave a sign\nwhere you stand. An ally who rings the Death Knell\nmay come to it, for less than to your side. One\nsign is kept; a new one replaces the last.\n\nThose who keep vigil are found by the bell, but a\nsign cannot choose who answers it.
+= Pedra pálida atada ao cordão do Sino fúnebre e\nenfeitada com penas da cauda do sino.\n\nUse em uma sessão cooperativa para deixar um sinal\nonde você está. Um aliado que tocar o Sino fúnebre\npode vir até ele, por menos do que até o seu lado.\nSó um sinal é mantido; um novo substitui o último.\n\nQuem mantém vigília é encontrado pelo sino, mas um\nsinal não pode escolher quem o atende.
+
+> Open the free play world?\nNothing done there is saved.
+= Abrir o mundo de jogo livre?\nNada do que for feito lá é salvo.
+
+> Open your world to everyone without a password?\nYour progress is saved as usual.
+= Abrir seu mundo a todos, sem senha?\nSeu progresso é salvo normalmente.
+
+> Prepare to Co-op items added to your inventory
+= Itens do Prepare to Co-op adicionados ao seu inventário
+
+> Jolly cooperation!
+= Cooperação de bons parceiros!
+
+> Jolly cooperation with\s
+= Cooperação de bons parceiros com\s
+
+> \s(the Sun's warmth again in\s
+= \s(o calor do Sol de novo em\s
+
+> yourself
+= você
+
+> a Crimson Blossom
+= uma Flor carmesim
+
+> the enemies grow hardier
+= os inimigos ficam mais resistentes
+
+> your bloodstain halved (
+= sua mancha de sangue pela metade (
+
+> \ssouls,\s
+= \salmas,\s
+
+> \shumanity left)
+= \sde humanidade restantes)
+
+> a soul level
+= um nível de alma
+
+> The Death Knell's price:\s
+= O preço do Sino fúnebre:\s
+
+> \s(far away, in\s
+= \s(longe:\s
+
+> \s(far away)
+= \s(longe)
+
+> 's summon sign
+= : sinal de invocação
+
+> \sm away
+= \sm de distância
+
+> \sm above you
+= \sm acima de você
+
+> \sm below you
+= \sm abaixo de você
+
+> \s(the sign glowing gold)
+= \s(o sinal brilha em dourado)
+
+> Far away
+= Longe
+
+> Far away, in\s
+= Longe:\s
+
+> Watching\s
+= Observando\s
+
+> Summon yourself to\s
+= Invocar-se até\s
+
+> Left / Right:\s
+= Esquerda / Direita:\s
+
+> \sof\s
+= \sde\s
+
+> A or Enter: go\s\s\s\s\s\s\s\s
+= A ou Enter: ir\s\s\s\s\s\s\s\s
+
+> B or Esc: back
+= B ou Esc: voltar
+
+> The Death Knell falls silent
+= O Sino fúnebre silencia
+
+> The Death Knell finds no one there
+= O Sino fúnebre não encontra ninguém lá
+
+> \sis in a boss fight
+= \sestá em uma luta contra um chefe
+
+> \sis in a cutscene
+= \sestá em uma cena
+
+> \sis travelling
+= \sestá viajando
+
+> The summon sign is gone
+= O sinal de invocação desapareceu
+
+> The Death Knell cannot find the summon sign
+= O Sino fúnebre não encontra o sinal de invocação
+
+> The Death Knell cannot find\s
+= O Sino fúnebre não encontra\s
+
+> ! SOUL LEVEL DRAINED !
+= ! NÍVEL DE ALMA DRENADO !
+
+> ! DEBUFFED !
+= ! ENFRAQUECIDO !
+
+> {} has joined!
+= {} entrou!
+
+> Evil spirit {} has invaded!
+= O espírito sombrio {} invadiu!
+
+> Beware! A band of {} evil spirits is breaking into this world!
+= Cuidado! Um bando de {} espíritos sombrios está invadindo este mundo!
+
+> Your Death Knell tolls uneasily... an invader is spying on you!
+= Seu Sino fúnebre dobra inquieto... um invasor está espionando você!
+
+> Another evil spirit is in this world. Mind your blows: you can harm each other
+= Outro espírito sombrio está neste mundo. Cuidado com os golpes: vocês podem se ferir
+
+> {} other evil spirits are in this world. Mind your blows: you can harm each other
+= Outros {} espíritos sombrios estão neste mundo. Cuidado com os golpes: vocês podem se ferir
+
+> {} has left
+= {} saiu
+
+> Evil spirit {} has left
+= O espírito sombrio {} saiu
+
+> {} lost the connection
+= {} perdeu a conexão
+
+> Evil spirit {} lost the connection
+= O espírito sombrio {} perdeu a conexão
+
+> Lost the connection to the host. Returning to your world...
+= Conexão com o anfitrião perdida. Voltando ao seu mundo...
+
+> World rules: allies cannot harm each other
+= Regras do mundo: aliados não podem se ferir
+
+> World rules: allies can harm each other
+= Regras do mundo: aliados podem se ferir
+
+> World rules: the host against the guests
+= Regras do mundo: o anfitrião contra os convidados
+
+> World rules: free for all
+= Regras do mundo: todos contra todos
+
+> Free for all needs every player on 1.4.0 or newer
+= Todos contra todos exige que cada jogador tenha a versão 1.4.0 ou mais nova
+
+> Invaders are taunted into this world
+= Os invasores estão sendo provocados a entrar neste mundo
+
+> Invaders are no longer taunted into this world
+= Os invasores não estão mais sendo provocados a entrar neste mundo
+
+> This world is cursed
+= Este mundo está amaldiçoado
+
+> The curse on this world is lifted
+= A maldição deste mundo foi desfeita
+
+> The curse on this world has faded
+= A maldição deste mundo se dissipou
+
+> {} has died
+= {} morreu
+
+> Evil spirit {} has died
+= O espírito sombrio {} morreu
+
+> Joining another world as a guest...
+= Entrando em outro mundo como convidado...
+
+> Joined another world!
+= Você entrou em outro mundo!
+
+> The power of the homeward bone consumes you...
+= O poder do Osso do regresso consome você...
+
+> The Darksign consumes your souls and humanity...
+= A Marca Negra consome suas almas e sua humanidade...
+
+> The power of Homeward consumes you...
+= O poder do Regresso consome você...
+
+> {}'s Homeward Bone: its power consumes you...
+= Osso do regresso de {}: seu poder consome você...
+
+> {}'s Darksign consumes your souls and humanity...
+= A Marca Negra de {} consome suas almas e sua humanidade...
+
+> {}'s Homeward consumes you...
+= O Regresso de {} consome você...
+
+> {} wants to go home: close the menu to take everyone
+= {} quer voltar para casa: feche o menu para levar todos
+
+> Everyone needs a Homeward Bone: {} has none
+= Todos precisam de um Osso do regresso: {} não tem nenhum
+
+> Everyone needs a Homeward Bone
+= Todos precisam de um Osso do regresso
+
+> The Darksign was used in this world. Returning to your world...
+= A Marca Negra foi usada neste mundo. Voltando ao seu mundo...
+
+> The Darksign sends the invader away
+= A Marca Negra manda o invasor embora
+
+> Invading another world as an evil spirit
+= Invadindo outro mundo como um espírito sombrio
+
+> Invaded another world! Defeat {} players
+= Você invadiu outro mundo! Derrote {} jogadores
+
+> Invasion success! Returning to your world
+= Invasão bem-sucedida! Voltando ao seu mundo
+
+> Invasion failed... Returning to your world
+= A invasão falhou... Voltando ao seu mundo
+
+> Invasion reward: {}
+= Recompensa da invasão: {}
+
+> The invader is defeated. Reward: {}
+= O invasor foi derrotado. Recompensa: {}
+
+> The invaders are defeated. Reward: {}
+= Os invasores foram derrotados. Recompensa: {}
+
+> The forest is defended: your standing with Alvina rises
+= A floresta foi defendida: seu prestígio com Alvina aumenta
+
+> Jolly co-operation! Reward: {}
+= Cooperação de bons parceiros! Recompensa: {}
+
+> Reward (now that there is room): {}
+= Recompensa (agora que há espaço): {}
+
+> {} has cursed this world with the Eye of Death
+= {} amaldiçoou este mundo com o Olho da morte
+
+> A Gravelord Servant has cursed your world
+= Um Servo do Lorde das Tumbas amaldiçoou o seu mundo
+
+> Indicted by {}: your world is cursed and must stay open to invaders for {} minutes
+= Acusação de {}: seu mundo está amaldiçoado e deve ficar aberto a invasores por {} minutos
+
+> You were indicted: your world is cursed and open to invaders for another {}
+= Você sofreu uma acusação: seu mundo fica amaldiçoado e aberto a invasores por mais {}
+
+> Black phantoms walk it for {} minutes
+= Fantasmas negros vagam por ele por {} minutos
+
+> The curse on your world has passed
+= A maldição do seu mundo passou
+
+> This world takes no curses
+= Este mundo não aceita maldições
+
+> The Eye of Death seeks out other worlds...
+= O Olho da morte procura outros mundos...
+
+> The Eye of Death found no world to curse
+= O Olho da morte não encontrou nenhum mundo para amaldiçoar
+
+> The Eye of Death has cursed {} world(s)
+= O Olho da morte amaldiçoou {} mundo(s)
+
+> The Eye of Death is still seeking
+= O Olho da morte ainda está procurando
+
+> The Gravelord Servant who cursed you is found
+= O Servo do Lorde das Tumbas que amaldiçoou você foi encontrado
+
+> The Gravelord Servant is defeated
+= O Servo do Lorde das Tumbas foi derrotado
+
+> Seeking a world under invasion...
+= Procurando um mundo invadido...
+
+> A trespasser is in the forest: summoned as a Forest Hunter
+= Há um intruso na floresta: você foi invocado como Caçador da Floresta
+
+> No world calls for a blade of the Darkmoon
+= Nenhum mundo chama por uma Lâmina da Lua Negra
+
+> A world under invasion calls for a blade of the Darkmoon
+= Um mundo invadido chama por uma Lâmina da Lua Negra
+
+> Summoned as a blade of the Darkmoon! Defeat the invader
+= Você foi invocado como Lâmina da Lua Negra! Derrote o invasor
+
+> No invader is left. Returning to your world
+= Não resta nenhum invasor. Voltando ao seu mundo
+
+> You fell in another's defense. Returning to your world
+= Você caiu em defesa de outro. Voltando ao seu mundo
+
+> {}, a blade of the Darkmoon, has come to your aid
+= {}, uma Lâmina da Lua Negra, veio em seu auxílio
+
+> Trespassers walk the Darkroot Garden
+= Intrusos percorrem o Jardim da Raiz Negra
+
+> The Darkmoon hunts the guilty
+= A Lua Negra caça os culpados
+
+> {}, a blade of the Darkmoon, has come to hunt you
+= {}, uma Lâmina da Lua Negra, veio caçar você
+
+> Forest Hunter {} has invaded: you trespass in the Darkroot Garden!
+= O Caçador da Floresta {} invadiu: você é um intruso no Jardim da Raiz Negra!
+
+> Summoned as a Forest Hunter! Defeat {} trespassers
+= Você foi invocado como Caçador da Floresta! Derrote {} intrusos
+
+> {}, whose world your Eye of Death cursed, has invaded for vengeance!
+= {}, cujo mundo o seu Olho da morte amaldiçoou, invadiu em busca de vingança!
+
+> A Gravelord Servant has cursed this world with the Eye of Death
+= Um Servo do Lorde das Tumbas amaldiçoou este mundo com o Olho da morte
+
+> Your world must be open to use the Eye of Death
+= Seu mundo deve estar aberto para usar o Olho da morte
+
+> The Eye of Death marks you: your world stays open to invaders for {} minutes
+= O Olho da morte marca você: seu mundo fica aberto a invasores por {} minutos
+
+> Your world must stay open to invaders for another {}
+= Seu mundo deve ficar aberto a invasores por mais {}
+
+> Your world is open to invaders: it must stay open for another {}
+= Seu mundo está aberto a invasores: deve ficar aberto por mais {}
+
+> Your world may be closed again
+= Seu mundo pode ser fechado de novo
+
+> Your world must still stay open for {}: that time waits until you are back
+= Seu mundo ainda deve ficar aberto por {}: esse tempo espera até você voltar
+
+> The invaders have done what they came for: your world is free again
+= Os invasores fizeram o que vieram fazer: seu mundo está livre de novo
+
+> The curse laid on your world by another holds for another {}
+= A maldição lançada por outro sobre o seu mundo dura mais {}
+
+> The curse laid on your world still holds: {} left
+= A maldição lançada sobre o seu mundo ainda dura: restam {}
+
+> Failed to create session
+= Falha ao criar a sessão
+
+> Failed to find session
+= Falha ao encontrar uma sessão
+
+> Failed to find session to invade
+= Falha ao encontrar uma sessão para invadir
+
+> Failed to connect
+= Falha ao conectar
+
+> No sessions found
+= Nenhuma sessão encontrada
+
+> A player in that world needs Prepare to Co-op 2.9.0 to play with your edition
+= Um jogador daquele mundo precisa do Prepare to Co-op 2.9.0 para jogar com a sua edição
+
+> A Remastered player is in that world, and your CrossPlay is off
+= Há um jogador de Remastered naquele mundo, e o seu CrossPlay está desligado
+
+> A player in that world has CrossPlay off, so they can't play with your edition
+= Um jogador daquele mundo está com CrossPlay desligado e não pode jogar com a sua edição
+
+> That world is in a boss fight. Try again when it is over
+= Aquele mundo está em uma luta contra um chefe. Tente de novo quando ela acabar
+
+> That world was invaded recently. Invaders can enter again in {}
+= Aquele mundo foi invadido há pouco. Invasores poderão entrar de novo em {}
+
+> That world is full
+= Aquele mundo está cheio
+
+> That world's host is loading or has fallen. Try again in a moment
+= O anfitrião daquele mundo está carregando ou caiu. Tente de novo em instantes
+
+> That world takes no invaders right now
+= Aquele mundo não aceita invasores no momento
+
+> No world can take an invader right now: {}
+= Nenhum mundo pode receber um invasor no momento: {}
+
+> No world can take you right now: {}
+= Nenhum mundo pode receber você no momento: {}
+
+> The next one takes invaders again in {}
+= O próximo volta a aceitar invasores em {}
+
+> Your soul level is too high for that world: it takes invaders up to soul level {}
+= Seu nível de alma é alto demais para aquele mundo: ele aceita invasores até o nível de alma {}
+
+> Your soul level is too high for the worlds open now: they take invaders up to soul level {}
+= Seu nível de alma é alto demais para os mundos abertos agora: eles aceitam invasores até o nível de alma {}
+
+> Use a lower-level character to invade that world
+= Use um personagem de nível mais baixo para invadir aquele mundo
+
+> Use a lower-level character to invade these worlds
+= Use um personagem de nível mais baixo para invadir estes mundos
+
+> The worlds too low in level for you take invaders up to soul level {}. Use a lower-level character for them
+= Mundos de nível baixo demais para você aceitam invasores até o nível de alma {}. Use um personagem mais fraco
+
+> Too high in soul level for the worlds open now: {}
+= Nível de alma alto demais para os mundos abertos agora: {}
+
+> They take invaders up to soul level {}. Invade with lower-level characters
+= Eles aceitam invasores até o nível de alma {}. Invadam com personagens de nível mais baixo
+
+> Your soul level is too high to aid the worlds under invasion now: they take blades up to soul level {}
+= Nível de alma alto demais para auxiliar os mundos invadidos agora: aceitam Lâminas até o nível de alma {}
+
+> Use a lower-level character to answer their call
+= Use um personagem de nível mais baixo para atender ao chamado deles
+
+> The connection fell through. Trying again...
+= A conexão falhou. Tentando de novo...
+
+> Trying another world...
+= Tentando outro mundo...
+
+> Returning to your world...
+= Retornando ao seu mundo...
+
+> The host closed their world. Returning to your world...
+= O anfitrião fechou o mundo dele. Voltando ao seu mundo...
+
+> This world's journey has ended. Returning to your world...
+= A jornada deste mundo terminou. Voltando ao seu mundo...
+
+> Your world is closed. Guests return to their worlds
+= Seu mundo está fechado. Os convidados voltam aos seus mundos
+
+> Your world is open to co-operators and invaders: +50 item discovery for you and your party
+= Seu mundo está aberto a cooperadores e invasores: +50 de descoberta de itens para você e seu grupo
+
+> Your world is open to co-operators and invaders
+= Seu mundo está aberto a cooperadores e invasores
+
+> Your world is open to co-operators only. Allow invaders for +50 item discovery for you and your party
+= Seu mundo está aberto só a cooperadores. Permita invasores: +50 de descoberta de itens para você e seu grupo
+
+> Your world is open to co-operators only
+= Seu mundo está aberto apenas a cooperadores
+
+> This world is open to invaders: you have +50 item discovery here
+= Este mundo está aberto a invasores: você tem +50 de descoberta de itens aqui
+
+> This world is open to invaders
+= Este mundo está aberto a invasores
+
+> This world is closed to invaders: no item discovery bonus here
+= Este mundo está fechado a invasores: sem bônus de descoberta de itens aqui
+
+> This world is closed to invaders
+= Este mundo está fechado a invasores
+
+> Free play: this world is cursed, and everyone here has +300 item discovery
+= Jogo livre: este mundo está amaldiçoado, e todos aqui têm +300 de descoberta de itens
+
+> This is the free play world: anyone may walk in, and nothing its players do here is saved
+= Este é o mundo de jogo livre: qualquer um pode entrar, e nada do que os jogadores fizerem aqui é salvo
+
+> In one minute the host's party may rest at a bonfire to send you home
+= Em um minuto, o grupo do anfitrião poderá descansar em uma fogueira para mandar você para casa
+
+> The host's party may now rest at a bonfire to send you home
+= O grupo do anfitrião já pode descansar em uma fogueira para mandar você para casa
+
+> You may now rest at a bonfire, while out of combat, to end the invasion
+= Você já pode descansar em uma fogueira, fora de combate, para encerrar a invasão
+
+> The bonfire's rest sends the invaders home
+= O descanso na fogueira manda os invasores para casa
+
+> The host's party rested at a bonfire. Returning to your world...
+= O grupo do anfitrião descansou em uma fogueira. Voltando ao seu mundo...
+
+> Waiting for the other players...
+= Aguardando os outros jogadores...
+
+> {} is fighting a boss: no resting or travel until it is decided
+= {} está lutando contra um chefe: sem descanso nem viagem até a luta se decidir
+
+> {} is taking everyone to a bonfire
+= {} está levando todos a uma fogueira
+
+> {} wants to travel: close the menu to take everyone
+= {} quer viajar: feche o menu para levar todos
+
+> The others are travelling: close the menu to follow
+= Os outros estão viajando: feche o menu para segui-los
+
+> The others are travelling: leave the bonfire to follow
+= Os outros estão viajando: saia da fogueira para segui-los
+
+> Waiting for {} to close the menu...
+= Aguardando {} fechar o menu...
+
+> The host's world has no Lordvessel yet: no travel
+= O mundo do anfitrião ainda não tem a Urna do Lorde: sem viagem
+
+> The host has not rested at that bonfire yet
+= O anfitrião ainda não descansou naquela fogueira
+
+> The host cannot travel right now
+= O anfitrião não pode viajar no momento
+
+> No travel right now
+= Sem viagem no momento
+
+> The host did not close the menu: no travel
+= O anfitrião não fechou o menu: sem viagem
+
+> The host's game cannot travel for guests (Prepare to Co-op 1.2.0 can)
+= O jogo do anfitrião não viaja a pedido de convidados (o Prepare to Co-op 1.2.0 viaja)
+
+> You fell before reaching the other world: the join is called off
+= Você caiu antes de chegar ao outro mundo: a entrada foi cancelada
+
+> Looking for a world your group of {} can invade...
+= Procurando um mundo que seu grupo de {} possa invadir...
+
+> Looking for a world to invade. Your world stays open
+= Procurando mundo para invadir. Seu mundo continua aberto
+
+> {} is looking for a world to invade with everyone
+= {} está procurando um mundo para invadir com todos
+
+> {} found no world your group can invade
+= {} não encontrou nenhum mundo que seu grupo possa invadir
+
+> No world can take your group right now
+= Nenhum mundo pode receber seu grupo no momento
+
+> No world can take your group right now: {}
+= Nenhum mundo pode receber seu grupo no momento: {}
+
+> No world can take an invader right now
+= Nenhum mundo pode receber um invasor no momento
+
+> The search for a world to invade is called off
+= A procura por um mundo para invadir foi cancelada
+
+> The connection to Steam dropped: the search is called off. Use the orb again
+= A conexão com o Steam caiu: a procura foi cancelada. Use o orbe de novo
+
+> You cannot invade from your world right now
+= Você não pode invadir a partir do seu mundo no momento
+
+> Not while an invader is in your world
+= Não enquanto houver um invasor no seu mundo
+
+> Not during a boss fight
+= Não durante uma luta contra um chefe
+
+> Not while the party travels
+= Não enquanto o grupo viaja
+
+> Not while you are fallen
+= Não enquanto você estiver caído
+
+> {} needs Prepare to Co-op 1.6.0 to invade together
+= {} precisa do Prepare to Co-op 1.6.0 para invadir em grupo
+
+> Wait until {} stands in your world
+= Espere até que {} esteja no seu mundo
+
+> A group invasion takes up to eight players (yours has {})
+= Uma invasão em grupo aceita até oito jogadores (o seu tem {})
+
+> Your group invades another world. Your world closes for now
+= Seu grupo invade outro mundo. Seu mundo fecha por enquanto
+
+> Invading another world. Your world closes for now
+= Invadindo outro mundo. Seu mundo fecha por enquanto
+
+> Your group invades another world. Going home first...
+= Seu grupo invade outro mundo. Antes, voltando para casa...
+
+> Joining your group's invasion...
+= Entrando na invasão do seu grupo...
+
+> Your group's invasion is called off
+= A invasão do seu grupo foi cancelada
+
+> Your world is open again: your group is coming back
+= Seu mundo está aberto de novo: seu grupo está voltando
+
+> Your world is open again
+= Seu mundo está aberto de novo
+
+> Waiting for {} to open their world again...
+= Aguardando {} abrir o mundo de novo...
+
+> Returning to {}'s world...
+= Voltando ao mundo de {}...
+
+> {} did not open their world again
+= {} não abriu o mundo de novo
+
+> Your group is still on its way back
+= Seu grupo ainda está a caminho de volta
+
+> Not while invaders are on their way to your world
+= Não enquanto houver invasores a caminho do seu mundo
+
+> An invader came into your world: the search is called off
+= Um invasor entrou no seu mundo: a procura foi cancelada
+
+> Invaders are on their way to your world: the search is called off
+= Há invasores a caminho do seu mundo: a procura foi cancelada
+
+> A test machine: no test host is named (testhosts HOST), so no world is searched
+= Máquina de teste: nenhum anfitrião de teste definido (testhosts HOST); nenhum mundo é procurado
+
+> Prepare to Co-op\s
+= Prepare to Co-op\s
+
+> Prepare to Co-op 1.0.0
+= Prepare to Co-op 1.0.0
+
+> a newer Prepare to Co-op
+= um Prepare to Co-op mais novo
+
+> an older Prepare to Co-op
+= um Prepare to Co-op mais antigo
+
+> You have\s
+= Você tem a versão\s
+
+> Can't join: the host has\s
+= Não é possível entrar: o anfitrião tem\s
+
+> . Please update to join this host
+= . Atualize para entrar no mundo deste anfitrião
+
+> . The host needs to update
+= . O anfitrião precisa atualizar
+
+> Can't invade: these worlds have\s
+= Não é possível invadir: estes mundos têm\s
+
+> . Please update to invade them
+= . Atualize para invadi-los
+
+> . Their hosts need to update
+= . Os anfitriões deles precisam atualizar
+
+> Can't invade: this world has\s
+= Não é possível invadir: este mundo tem\s
+
+> . Its host needs to update
+= . O anfitrião dele precisa atualizar
+
+> An evil spirit with\s
+= Um espírito sombrio com\s
+
+> \scan't invade
+= \snão pode invadir
+
+> A player with\s
+= Um jogador com\s
+
+> \scan't join
+= \snão pode entrar
+
+> . Please update to play with them
+= . Atualize para jogar com ele
+
+> Please update to play with\s
+= Atualize para jogar com\s
+
+> . They need to update
+= . Ele precisa atualizar
+
+> \sneeds to update, you have\s
+= \sprecisa atualizar; você tem a versão\s
+
+> Looking for the free play world
+= Procurando o mundo de jogo livre
+
+> No free play world is open. Use the orb again to open one
+= Nenhum mundo de jogo livre está aberto. Use o orbe de novo para abrir um
+
+> The free play world is full. Use the orb again to open another
+= O mundo de jogo livre está cheio. Use o orbe de novo para abrir outro
+
+> The free play world is open. Nothing done here is saved
+= O mundo de jogo livre está aberto. Nada do que for feito aqui é salvo
+
+> Free play: nothing done here is saved. The Abyssal Eye Orb leaves
+= Jogo livre: nada do que for feito aqui é salvo. O Orbe de olho abissal serve para sair
+
+> The free play world closed. Looking for the next one
+= O mundo de jogo livre fechou. Procurando o próximo
+
+> The free play world is yours now. The others are on their way
+= O mundo de jogo livre agora é seu. Os outros estão a caminho
+
+> Leaving free play for the title screen. Nothing was saved
+= Saindo do jogo livre para a tela inicial. Nada foi salvo
+
+> Choose Quit Game to finish leaving free play. Nothing is saved
+= Escolha Sair do jogo para terminar de sair do jogo livre. Nada é salvo
+
+> Free play: nothing is saved. The Abyssal Eye Orb leaves for the title screen
+= Jogo livre: nada é salvo. O Orbe de olho abissal leva de volta à tela inicial
+
+> An older free play world has room. Everyone moves there
+= Um mundo de jogo livre mais antigo tem lugar. Todos vão para lá
+
+> Not in free play
+= Não no jogo livre
+
+> Free play is not available: the save file could not be protected
+= Jogo livre indisponível: não foi possível proteger os dados salvos
+
+> You are open to duels. Use the Ominous Tome again to stand down
+= Você está aberto a duelos. Use o Tomo agourento de novo para se retirar
+
+> You stand down from duels
+= Você se retira dos duelos
+
+> {} is open to duels
+= {} está aberto a duelos
+
+> {} is open to duels. Use the Ominous Tome to accept
+= {} está aberto a duelos. Use o Tomo agourento para aceitar
+
+> {} stands down from duels
+= {} se retira dos duelos
+
+> A test machine: free play needs a FreePlayRealm of its own in the INI
+= Máquina de teste: o jogo livre precisa de um FreePlayRealm próprio no INI
+
+> Free play: {} players are in the free play world. Use the Crystal Eye Orb to join
+= Jogo livre: {} jogadores estão no mundo de jogo livre. Use o Orbe de olho de cristal para entrar
+
+> Free play: 1 player is in the free play world. Use the Crystal Eye Orb to join
+= Jogo livre: 1 jogador está no mundo de jogo livre. Use o Orbe de olho de cristal para entrar
+
+> Free play: no free play world is open. Use the Crystal Eye Orb to open one
+= Jogo livre: nenhum mundo de jogo livre aberto. Use o Orbe de olho de cristal para abrir um
+
+> Free play: {} players are in the free play world. Clear your password on the settings page to join
+= Jogo livre: {} jogadores estão no mundo de jogo livre. Apague sua senha na página de configurações para entrar
+
+> Free play: 1 player is in the free play world. Clear your password on the settings page to join
+= Jogo livre: 1 jogador está no mundo de jogo livre. Apague sua senha na página de configurações para entrar
+
+> Free play: no free play world is open. Clear your password on the settings page to open one
+= Jogo livre: nenhum mundo de jogo livre aberto. Apague sua senha na página de configurações para abrir um
+
+> The host's party rested at a bonfire: the invasion is over
+= O grupo do anfitrião descansou em uma fogueira: a invasão acabou
+
+> The Darksign was used in that world: the invasion is over
+= A Marca Negra foi usada naquele mundo: a invasão acabou
+
+> Remastered
+= Remastered
+
+> An evil spirit from {} can't invade
+= Um espírito sombrio de {} não pode invadir
+
+> A {} player can't join
+= Um jogador de {} não pode entrar
+
+> Your CrossPlay is off
+= Seu CrossPlay está desligado
+
+> They
+= Esse jogador
+
+> Invaders need Prepare to Co-op 2.9.0 while a Remastered player is here
+= Invasores precisam do Prepare to Co-op 2.9.0 enquanto houver um jogador de Remastered aqui
+
+> \sneeds Prepare to Co-op 2.9.0 while a Remastered player is here
+= \sprecisa do Prepare to Co-op 2.9.0 enquanto houver um jogador de Remastered aqui
+
+> They need Prepare to Co-op 2.9.0 while a Remastered player is here
+= Ele precisa do Prepare to Co-op 2.9.0 enquanto houver um jogador de Remastered aqui
+
+> A player here
+= Um jogador daqui
+
+> An evil spirit from Remastered can't invade
+= Um espírito sombrio de Remastered não pode invadir
+
+> A Remastered player can't join
+= Um jogador de Remastered não pode entrar
+
+> \sneeds Prepare to Co-op 2.9.0 to play with Remastered players
+= \sprecisa do Prepare to Co-op 2.9.0 para jogar com jogadores de Remastered
+
+> A player here needs Prepare to Co-op 2.9.0 to play with Remastered players
+= Um jogador daqui precisa do Prepare to Co-op 2.9.0 para jogar com jogadores de Remastered
+
+> Prepare to Die Edition
+= Prepare to Die Edition
+
+> , and a\s
+= , e há um jogador de\s
+
+> \splayer is here
+= \sneste mundo
+
+> An evil spirit with CrossPlay off can't invade
+= Um espírito sombrio com CrossPlay desligado não pode invadir
+
+> A player with CrossPlay off can't join
+= Um jogador com CrossPlay desligado não pode entrar
+
+> Their CrossPlay is off
+= O CrossPlay dele está desligado
+
+> \shas CrossPlay off
+= \sestá com CrossPlay desligado
+
+> \shas CrossPlay off, so no\s
+= \sestá com CrossPlay desligado; ninguém de\s
+
+> \splayer can come in
+= \spode entrar
+
+> Nothing interesting happens
+= Nada de interessante acontece
+
+> \s(soul level\s
+= \s(nível de alma\s
+
+> invaded recently
+= invadido(s) há pouco
+
+> in a boss fight
+= em luta contra um chefe
+
+> full
+= cheio(s)
+
+> loading or fallen
+= carregando ou caído(s)
+
+> closed to invaders
+= fechado(s) a invasores
+
+> refused
+= com recusa
+
+> too low in level for you
+= de nível baixo demais para você
+
+> on an older version
+= em versão mais antiga
+
+> on a newer version
+= em versão mais nova
+
+> without room for you all
+= sem lugar para todos vocês
+
+> not answering
+= sem resposta
+
+> A player with an older Prepare to Co-op can't join
+= Um jogador com um Prepare to Co-op mais antigo não pode entrar
+
+> \sneeds to update
+= \sprecisa atualizar
+
+> \sknocked without the password and was turned away
+= \sbateu à porta sem a senha e foi recusado
+
+> No travel while a boss fight is on
+= Sem viagem durante uma luta contra um chefe
+
+> No travel while an invader is in the world
+= Sem viagem enquanto houver um invasor no mundo
+
+> No travel while the world starts over after a lost boss fight
+= Sem viagem enquanto o mundo recomeça após uma derrota para um chefe
+
+> No travel while a teammate is down
+= Sem viagem enquanto um companheiro estiver caído
+
+> (%ls, %ls)
+= (%ls, %ls)
+
+> (%ls, SL: %d)
+= (%ls, Nv. %d)
+
+> (%ls, deaths: %d)
+= (%ls, mortes: %d)
+
+> (%ls, SL: %d, %ls)
+= (%ls, Nv. %d, %ls)
+
+> (%ls, SL: %d, %ls, lerp %dms)
+= (%ls, Nv. %d, %ls, lerp %dms)
+
+> Prepare to Co-op: hosting
+= Prepare to Co-op: anfitrião
+
+> Prepare to Co-op: closing...
+= Prepare to Co-op: fechando...
+
+> Prepare to Co-op: creating session...
+= Prepare to Co-op: criando sessão...
+
+> Invading\s
+= Invadindo o mundo de\s
+
+> In\s
+= No mundo de\s
+
+> 's world
+= \s(anfitrião)
+
+> Returning home...
+= Voltando para casa...
+
+> Prepare to Co-op: invading...
+= Prepare to Co-op: invadindo...
+
+> Prepare to Co-op: joining...
+= Prepare to Co-op: entrando...
+
+> \s\s(limbo)
+= \s\s(limbo)
+
+> \s\s(spectating)
+= \s\s(assistindo)
+
+> Allies hostile\s\s
+= Aliados hostis\s\s
+
+> Allies in teams\s\s
+= Aliados em equipes\s\s
+
+> Free for all\s\s
+= Todos contra todos\s\s
+
+> Cursed world\s\s
+= Mundo amaldiçoado\s\s
+
+> Invaders taunted
+= Invasores provocados
+
+> \s\s%ls ms
+= \s\s%ls ms
+
+> \s\sSL %d
+= \s\sNv. %d
+
+> \s\sdeaths %d
+= \s\smortes %d
+
+> \s\sSL %d  %ls ms
+= \s\sNv. %d  %ls ms
+
+> You
+= Você
+
+> \s(invader)
+= \s(invasor)
+
+> \s(dead)
+= \s(morto)
+
+> Spectating\s
+= Assistindo a\s
+
+> Waiting for the fight to be decided
+= Aguardando a luta se decidir
+
+> Prepare to Co-op Edition\s
+= Prepare to Co-op Edition\s
+
+> \sis available
+= \sestá disponível
+
+> . Download the new version from NexusMods or GitHub:
+= . Baixe a nova versão no NexusMods ou no GitHub:
+
+> Vanilla summons are off: use the Blessed or Crystal Eye Orb
+= As invocações originais estão desligadas: use o Orbe de olho abençoado ou o de cristal
+
+> Vanilla invasions are off: use the Chaos Eye Orb
+= As invasões originais estão desligadas: use o Orbe de olho do caos
+
+> Another player rested at a bonfire: the enemies are back
+= Outro jogador descansou em uma fogueira: os inimigos voltaram
+
+> Another player rested at a bonfire: the enemies are back, your Crimson Blossoms withered
+= Outro jogador descansou em uma fogueira: os inimigos voltaram, suas Flores carmesins murcharam
+
+> Crimson Blossom received: maximum HP lowered until anyone rests
+= Flor carmesim recebida: PV máximos reduzidos até que alguém descanse
+
+> The other players are waiting for you to leave the bonfire
+= Os outros jogadores estão esperando você sair da fogueira
+
+> The other players are waiting for you to close the menu
+= Os outros jogadores estão esperando você fechar o menu
+
+> The boss fight was lost: the world starts over
+= A luta contra o chefe foi perdida: o mundo recomeça
+
+> The boss fogs are sealed while an invader is in this world
+= As neblinas dos chefes ficam seladas enquanto houver um invasor neste mundo
+
+> SteamClientDll64
+= SteamClientDll64
+
+> Messages stay as long as on PTDE
+= Mensagens duram como no PTDE
+
+> Each showing of a message at the bottom of the screen lasts 2.2 seconds, as on Prepare to Die Edition. Off: Remastered's 1.7 seconds.
+= Cada exibição de uma mensagem na parte inferior da tela dura 2,2 segundos, como no Prepare to Die Edition. Desligado: os 1,7 segundos do Remastered.
+
+> A Prepare to Die Edition player is in that world, and your CrossPlay is off
+= Há um jogador de Prepare to Die Edition naquele mundo, e o seu CrossPlay está desligado
+

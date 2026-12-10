@@ -8,6 +8,7 @@
 # src\dsr\coop\hook.cpp and third_party\safetyhook\safetyhook.cpp (C++23) and third_party\zydis\Zydis.c (C) are
 # compiled apart by build_dsr.bat and are not listed.
 src\dsr\extension.cpp
+src\coop_lang_data.cpp
 src\dsr\config.cpp
 src\dsr\title.cpp
 src\dsr\coop\arxan.cpp

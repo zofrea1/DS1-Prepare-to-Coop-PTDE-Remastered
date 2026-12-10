@@ -592,6 +592,12 @@ Remastered's `DSR-Coop-FPS-Unlock.ini` has the same co-op keys, with the same me
 - `GameLanguage` (3.2.0, default `auto`): the game's language. As Spacewar, Steam answered the game with Spacewar's language, English; `auto` takes the language you chose for Dark Souls: Remastered in Steam. For a game folder outside a Steam library, name the language as Steam names it (`english`, `french`, `italian`, `german`, `spanish`, `japanese`, `koreana`, `polish`, `russian`, `brazilian`, `schinese`, `tchinese`).
 - The file starts with a few lines on the cut-off from FromSoftware's servers and on `PrepareToCoop = false`, which makes the DLL the plain Remastered FPS Unlock.
 
+## Languages
+
+The mod's own text (its notices in the game's message box, its items' names and descriptions, the Co-op settings page, the Death Knell's menu) is shown in the game's language: French, German, Italian, Spanish (Spain and Latin America), Brazilian Portuguese, Polish, Russian, Japanese, Korean, Traditional and Simplified Chinese, with English for anything else. Game terms (covenants, items, places) follow each language's official Dark Souls text. The translations are inside the DLL; `Language` in the INI names a language other than the game's (`auto`, `en`, `fr`, `de`, `it`, `es`, `es-419`, `pt-BR`, `pl`, `ru`, `ja`, `ko`, `zh-TW`, `zh-CN`). The INI file and the log stay in English.
+
+To correct a translation or add a language without a new build, put a text file `Translations\<language>.txt` in the game folder: pairs of lines, `> English text` then `= translation`, with the English copied from [lang/strings.txt](lang/strings.txt) (the FPS Unlock's own texts are in its [lang folder](https://github.com/zofrea1/DS1-FPS-Unlock-PTDE-Remastered/tree/main/lang), with the format's details). Corrections are welcome as pull requests.
+
 ## Notes
 
 - Up to 64 players (`MaxPlayers`; eight tested with eight players, more tested with NPC phantoms standing in for players). Above four, every player in the session needs 1.4.0 and the setting high enough (above eight, 2.7.0); each game sends to every other, so a large session takes much more upload (about 2 KB a second per other player at 30 updates a second, more at higher `NetworkTickRate`). Every other player and NPC summon gets a floating health bar (the HUD's seven, and more made in it as needed).

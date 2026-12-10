@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zofrea1. Prepare to Co-op Edition; see LICENSE and NOTICE.md.
 #include "spectate.h"
+#include "lang.h"
 
 // Remastered port of src/coop/spectate.cpp (FOUNDATION.md): the same rules, structure and comments; what the x64
 // game forces is changed and its PTDE value kept in a comment. Remastered calls small getters where PTDE inlined the
@@ -1360,7 +1361,7 @@ void follow(const Teammate* t) {
     g_target_id = t ? t->id : 0;
     if (!t) return;
     g_told_waiting = false;
-    text::show(L"Spectating " + t->name);
+    text::show(tr(L"Spectating ") + t->name);
     LOG_INFO("[coop] Spectating %s", narrow(t->name).c_str());
 }
 
@@ -1445,7 +1446,7 @@ void view_tick() {
         if (g_target) follow(nullptr);
         if (!g_told_waiting) {
             g_told_waiting = true;
-            text::show(L"Waiting for the fight to be decided");
+            text::show(TR(L"Waiting for the fight to be decided"));
             LOG_INFO("[coop] No living teammate in this area to spectate: waiting for the fight to be decided");
         }
         return;

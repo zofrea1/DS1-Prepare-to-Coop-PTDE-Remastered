@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zofrea1. Prepare to Co-op Edition; see LICENSE and NOTICE.md.
 #include "updates.h"
+#include "lang.h"
 
 #include "game.h"
 #include "log.h"
@@ -248,8 +249,8 @@ void tick() {
             return;
         }
         const std::wstring latest = text::widen(g_latest), current = text::widen(g_ours);
-        overlay::set_notice({L"Prepare to Co-op Edition " + latest + L" is available",
-                             L"You have " + current + L". Download the new version from NexusMods or GitHub:",
+        overlay::set_notice({tr(L"Prepare to Co-op Edition ") + latest + tr(L" is available"),
+                             tr(L"You have ") + current + tr(L". Download the new version from NexusMods or GitHub:"),
                              kNexusPage, kReleasesPage});
         g_shown = true;
     }

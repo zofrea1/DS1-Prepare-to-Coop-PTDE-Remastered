@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zofrea1. Prepare to Co-op Edition; see LICENSE and NOTICE.md.
 #include "world.h"
+#include "lang.h"
 
 #include "deadlist.h"
 #include "farenemies.h"
@@ -634,13 +635,13 @@ void wither_blossoms(const char* why, bool tell) {
     }
     g_wither_pending = nullptr;
     if (!g_wither_fn) {
-        if (tell) text::show(L"Another player rested at a bonfire: the enemies are back");
+        if (tell) text::show(TR(L"Another player rested at a bonfire: the enemies are back"));
         return;
     }
     const int held = g_blossom_count_fn ? g_blossom_count_fn() : 0;
     if (tell) {
-        text::show(held > 0 ? L"Another player rested at a bonfire: the enemies are back, your Crimson Blossoms withered"
-                            : L"Another player rested at a bonfire: the enemies are back");
+        text::show(held > 0 ? tr(L"Another player rested at a bonfire: the enemies are back, your Crimson Blossoms withered")
+                            : tr(L"Another player rested at a bonfire: the enemies are back"));
     }
     if (held > 0) {
         LOG_INFO("[coop] %d Crimson Blossom(s) wither: %s", held, why);
@@ -1527,7 +1528,7 @@ void give_death_blossom() {
     if (!g_blossom_give_fn()) return;
     const int n = g_blossom_count_fn ? g_blossom_count_fn() : 1;
     LOG_INFO("[coop] A Crimson Blossom for this death (%d held)", n);
-    text::show(L"Crimson Blossom received: maximum HP lowered until anyone rests");
+    text::show(TR(L"Crimson Blossom received: maximum HP lowered until anyone rests"));
 }
 
 }  // namespace
@@ -3582,8 +3583,8 @@ static void reset_tick() {
             LOG_INFO("[coop] Lost boss fight: the others wait for our %s", sitting ? "bonfire menu" : "menu");
         }
         g_reset_told = now();
-        text::show(sitting ? L"The other players are waiting for you to leave the bonfire"
-                           : L"The other players are waiting for you to close the menu");
+        text::show(sitting ? tr(L"The other players are waiting for you to leave the bonfire")
+                           : tr(L"The other players are waiting for you to close the menu"));
     }
     if (!ready || !session::resets_ready()) return;
     const int bonfire = session::guest() ? session::guest_respawn_bonfire() : game::last_bonfire();
@@ -3596,7 +3597,7 @@ static void reset_tick() {
              g_reset_boss);
     g_reset_boss = 0;
     session::set_reset_phase(session::kResetNone);
-    text::show(L"The boss fight was lost: the world starts over", 2);
+    text::show(TR(L"The boss fight was lost: the world starts over"), 2);
     *ptr<int>(game::game_man() + game::kGmLastBonfire) = bonfire;
     rules::arm_reset_reload();
     arm_pos_drain();
@@ -3920,7 +3921,7 @@ void set_session(bool active, bool invader, bool invader_present) {
     // An invader arrives: the boss fogs shut for the co-op players until it is gone (SealBossFogsDuringInvasions).
     if (active && !invader && invader_present && !g_fog_told && session::seal_boss_fogs()) {
         g_fog_told = true;
-        text::show(L"The boss fogs are sealed while an invader is in this world");
+        text::show(TR(L"The boss fogs are sealed while an invader is in this world"));
     }
     if (!invader_present || !active) g_fog_told = false;
     // Each session (a join, an invasion) gets its own hand-off and sender lines: the 2026-12-06 invader had spent the

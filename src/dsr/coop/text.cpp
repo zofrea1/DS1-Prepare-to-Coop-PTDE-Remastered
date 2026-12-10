@@ -6,6 +6,7 @@
 // box channels instead of two, the member-left box found by its call site, and a second filter at the box's common add
 // function for the notices Remastered adds without RecallMenuEvent (D27, D58).
 #include "text.h"
+#include "lang.h"
 
 #include "hook.h"
 #include "log.h"
@@ -474,12 +475,18 @@ bool install() {
 void set_item_text(const wchar_t* (*fn)(uint32_t, Fmg)) { g_item_text = fn; }
 void set_dialog_text(const wchar_t* (*fn)(uint32_t)) { g_dialog_text = fn; }
 
+// Apart from show: its __try allows no object with a destructor.
+__declspec(noinline) void copy_shown(wchar_t* buf, size_t size, const std::wstring& line) {
+    wcsncpy_s(buf, size, tr_line(line).c_str(), _TRUNCATE);
+}
+
 void show(const std::wstring& line, int times) {
     if (!g_box_ok) return;
     uintptr_t mm = 0;
     if (!read_ptr(va(kMenuManVar), &mm) || !mm) return;
     static wchar_t buf[256];
-    wcsncpy_s(buf, line.c_str(), _TRUNCATE);
+    // In the game's language (lang.h): the callers, and the log, work in English.
+    copy_shown(buf, _countof(buf), line);
     note_our_line(buf, (std::max)(1, (std::min)(3, times)));
     const uintptr_t box = mm + kActionBox;
     const int channel = pick_channel(box);

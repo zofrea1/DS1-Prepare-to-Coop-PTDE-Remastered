@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zofrea1. Prepare to Co-op Edition; see LICENSE and NOTICE.md.
 #include "jolly.h"
+#include "lang.h"
 
 #include "game.h"
 #include "hook.h"
@@ -92,10 +93,10 @@ void try_reward(uint32_t me, double t) {
                      it->at - g_mine, dist);
             continue;
         }
-        const std::wstring with = it->name.empty() ? L"Jolly cooperation!" : L"Jolly cooperation with " + it->name + L"!";
+        const std::wstring with = it->name.empty() ? tr(L"Jolly cooperation!") : tr(L"Jolly cooperation with ") + it->name + L"!";
         if (t - g_rewarded < kCooldown) {
             const int left = static_cast<int>(kCooldown - (t - g_rewarded) + 0.5);
-            text::show(with + L" (the Sun's warmth again in " + std::to_wstring(left) + L" s)");
+            text::show(with + tr(L" (the Sun's warmth again in ") + std::to_wstring(left) + L" s)");
             LOG_INFO("[coop] Jolly cooperation with %s (%.1f m, %.1f s apart): no warmth for %d s more",
                      utf8(it->name).c_str(), dist, it->at - g_mine, left);
         } else {
@@ -132,7 +133,7 @@ bool tick() {
     if (began) {
         g_mine = t;
         LOG_INFO("[coop] Jolly: we began %s", g_test ? "Beckon (JollyTest: counts as Praise the Sun)" : "Praise the Sun");
-        if (g_test) remote_praise(0, me, L"yourself");
+        if (g_test) remote_praise(0, me, tr(L"yourself"));
     }
     g_heard.erase(std::remove_if(g_heard.begin(), g_heard.end(), [&](const Heard& h) { return t - h.at > 2 * kWindow; }),
                   g_heard.end());

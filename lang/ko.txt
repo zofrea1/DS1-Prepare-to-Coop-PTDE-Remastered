@@ -1,0 +1,1575 @@
+> off (ShowActivity)
+= 꺼짐(ShowActivity)
+
+> no answer from zors.dev
+= zors.dev 응답 없음
+
+> asking...
+= 확인 중...
+
+> none right now
+= 현재 없음
+
+> %d world%s, %d player%s
+= 세계 %d개%.0s, 플레이어 %d명%.0s
+
+> %d playing, %d world%s
+= 플레이 중 %d명, 세계 %d개%.0s
+
+> Players with Prepare to Co-op running now: %d in Prepare to Die Edition, %d in Remastered. %d of them share %d world%s: %d open, %d free play, %d with a password. Invaders: %d. Boss fights: %d. Read at %02d:%02d.
+= 현재 Prepare to Co-op을 실행 중인 플레이어: Prepare to Die Edition %d명, Remastered %d명. 그중 %d명이 세계 %d개%.0s에 모여 있습니다: 열린 세계 %d, 자유 플레이 %d, 암호 %d. 침입자: %d. 보스전: %d. %02d:%02d 기준.
+
+> Worlds with no password under the usual rules: anyone may join, and your progress is saved. Set "Who can join" to Open world, and your orbs open and join them.
+= 암호 없이 일반 규칙을 따르는 세계입니다. 누구나 참가할 수 있고 진행 상황이 저장됩니다. "참가 대상"을 열린 세계로 설정하면 안구로 이런 세계를 열거나 참가합니다.
+
+> \sPlayers now:\s
+= \s현재 플레이어:\s
+
+> The one world with no password and fixed rules, with room for 64: anyone may join, and nothing you do there is saved. Set "Who can join" to Free play, and your orbs take you there.
+= 암호가 없고 규칙이 고정된, 64명까지 들어가는 단 하나의 세계입니다. 누구나 참가할 수 있고 그곳에서 한 일은 저장되지 않습니다. "참가 대상"을 자유 플레이로 설정하면 안구로 그곳에 갑니다.
+
+> zors.dev/ptc in a browser
+= 브라우저에서 zors.dev/ptc
+
+> A / Enter: open in Steam (leaves the game's window)
+= A / Enter: Steam에서 열기(게임 창을 벗어납니다)
+
+> A / Enter: open in the Steam overlay
+= A / Enter: Steam 오버레이에서 열기
+
+> The Blue Eye Orb answers a world under invasion: not while others are in your world or you are in another's
+= 청안구는 침입당한 세계에 응합니다. 내 세계에 다른 이가 있거나 남의 세계에 있을 때는 쓸 수 없습니다
+
+> Not while in a session
+= 세션 중에는 사용할 수 없습니다
+
+> Summon sign placed: the others' Death Knell can bring them here
+= 소환 사인을 남겼습니다. 동료가 죽음의 종으로 이곳에 올 수 있습니다
+
+> Steam emulator detected
+= Steam 에뮬레이터가 감지되었습니다
+
+> This game's steam_api.dll is a Steam emulator, not the Steam client.
+= 이 게임의 steam_api.dll은 Steam 클라이언트가 아닌 Steam 에뮬레이터입니다.
+
+> Prepare to Co-op plays online through Steam's Spacewar (app 480),
+= Prepare to Co-op은 Steam의 Spacewar(앱 480)를 통해 온라인으로 연결되는데,
+
+> which an emulator cannot connect to, so other players cannot be reached.
+= 에뮬레이터는 여기에 접속할 수 없어 다른 플레이어와 만날 수 없습니다.
+
+> Start the Steam version of Dark Souls through the Steam client to play online.
+= 온라인으로 플레이하려면 Steam 클라이언트에서 Steam판 Dark Souls를 실행하십시오.
+
+> As host; applies at once, or when your current session ends
+= 호스트일 때 유효. 즉시 또는 현재 세션이 끝날 때 적용됩니다
+
+> Applies at once; in free play, when you are back at the title screen
+= 즉시 적용됩니다. 자유 플레이에서는 타이틀 화면으로 돌아갔을 때 적용됩니다
+
+> Covenant summons
+= 계약 소환
+
+> As a Forest Hunter or a Blade of the Darkmoon, alone in your own world (closed, or open with nobody in it), you are summoned when a world calls for your covenant, as wearing the covenant's ring did. Off: as with the ring taken off.
+= 숲의 사냥꾼이나 암월의 검으로서 자신의 세계에 혼자 있을 때(닫혀 있거나, 열려 있어도 아무도 없을 때), 계약의 반지를 낀 것처럼 당신의 계약을 부르는 세계에 소환됩니다. 꺼짐: 반지를 뺀 것과 같습니다.
+
+> Applies at once
+= 즉시 적용됩니다
+
+> Co-op
+= 협력
+
+> Y: Co-op activity and settings
+= Y: 협력 현황 및 설정
+
+> Prepare to Co-op Edition / FPS Unlock Settings
+= Prepare to Co-op Edition / FPS Unlock 설정
+
+> 4 (the game's)
+= 4(게임 기본)
+
+> On
+= 켜짐
+
+> Off
+= 꺼짐
+
+> 5 minutes
+= 5분
+
+> 6 minutes
+= 6분
+
+> 7 minutes
+= 7분
+
+> 8 minutes
+= 8분
+
+> 9 minutes
+= 9분
+
+> 10 minutes
+= 10분
+
+> 1 minute
+= 1분
+
+> 2 minutes
+= 2분
+
+> 3 minutes
+= 3분
+
+> 4 minutes
+= 4분
+
+> 10% + 20 levels
+= 10% + 20레벨
+
+> 10% + 30 levels
+= 10% + 30레벨
+
+> 10% + 40 levels
+= 10% + 40레벨
+
+> 10% + 60 levels
+= 10% + 60레벨
+
+> 10% + 100 levels
+= 10% + 100레벨
+
+> No limit
+= 제한 없음
+
+> Co-op players + 1
+= 협력 인원 + 1
+
+> Co-op players + 2
+= 협력 인원 + 2
+
+> Co-op players + 3
+= 협력 인원 + 3
+
+> Co-op players + 4
+= 협력 인원 + 4
+
+> Co-op players + 8
+= 협력 인원 + 8
+
+> As many as fit
+= 가능한 만큼
+
+> None
+= 없음
+
+> Name, level, ping, smoothing
+= 이름, 레벨, 핑, 보간
+
+> Name, level and ping
+= 이름, 레벨, 핑
+
+> Name and level
+= 이름, 레벨
+
+> Name and ping
+= 이름, 핑
+
+> Name and deaths
+= 이름, 사망 횟수
+
+> Name only
+= 이름만
+
+> 60 a second
+= 초당 60회
+
+> 30 a second
+= 초당 30회
+
+> 15 a second
+= 초당 15회
+
+> 6 a second (the game's)
+= 초당 6회(게임 기본)
+
+> Playing now
+= 현재 플레이 중
+
+> Who is playing with Prepare to Co-op now, from the activity page (zors.dev/ptc). Counts only: no names.
+= 지금 Prepare to Co-op으로 플레이 중인 사람들을 현황 페이지(zors.dev/ptc)에서 가져와 보여 줍니다. 인원수만 표시하며 이름은 나오지 않습니다.
+
+> Open worlds (progress saved)
+= 열린 세계(진행 저장됨)
+
+> Free play (progress not saved)
+= 자유 플레이(저장 안 됨)
+
+> Activity page
+= 현황 페이지
+
+> The whole picture, in a browser over the game: the worlds, their areas and soul levels, covenants and invasions. It is zors.dev/ptc.
+= 게임 위에 뜨는 브라우저로 전체 현황을 봅니다. 세계와 그 지역, 소울 레벨, 계약, 침입이 표시됩니다. 주소는 zors.dev/ptc입니다.
+
+> Who can join
+= 참가 대상
+
+> Password: players with your password (the row below). Open world: anyone without a password, under the usual rules, and the game saves as usual. Free play: the one world for everyone, with fixed rules and room for 64, where nothing you do is saved.
+= 암호: 같은 암호(아래 항목)를 가진 플레이어. 열린 세계: 암호가 없는 누구나 참가하며, 일반 규칙을 따르고 평소처럼 저장됩니다. 자유 플레이: 모두를 위한 단 하나의 세계로, 규칙이 고정되고 64명까지 들어가며 그곳에서 한 일은 저장되지 않습니다.
+
+> Password
+= 암호
+
+> Players with the same password find each other. Press A or Enter, type it, then Enter. Avoid #. Typing one sets "Who can join" to Password.
+= 같은 암호를 가진 플레이어끼리 만납니다. A 또는 Enter를 누르고 입력한 뒤 Enter를 누르십시오. #은 피하십시오. 암호를 입력하면 "참가 대상"이 암호로 설정됩니다.
+
+> Players in a session
+= 세션 인원
+
+> How many players your world holds as host: you, your guests and invaders together.
+= 호스트일 때 당신의 세계에 들어갈 수 있는 플레이어 수입니다. 당신, 게스트, 침입자를 모두 합친 수입니다.
+
+> Invaders
+= 침입자
+
+> Others may invade your session as evil spirits.
+= 다른 플레이어가 악령이 되어 당신의 세션에 침입할 수 있습니다.
+
+> Invasion bonus
+= 침입 보너스
+
+> While your world is open to invaders, you and your co-op players have +50 item discovery.
+= 당신의 세계가 침입자에게 열려 있는 동안 당신과 협력 플레이어의 아이템 발견율이 +50 됩니다.
+
+> Invasion cooldown
+= 침입 대기 시간
+
+> After an invasion of your world, no other invader can come in for this long.
+= 당신의 세계가 침입당한 뒤 이 시간 동안은 다른 침입자가 들어올 수 없습니다.
+
+> Invaders' soul level
+= 침입자의 소울 레벨
+
+> How far above your world's strongest co-op player an invader's soul level may be. A blade of the Darkmoon may be 10% + 60 levels above, or this if more.
+= 침입자의 소울 레벨이 당신의 세계에서 가장 강한 협력 플레이어보다 얼마나 높아도 되는지 정합니다. 암월의 검은 10% + 60레벨까지, 이 값이 더 크면 이 값까지 높을 수 있습니다.
+
+> Invaders at once
+= 동시 침입자 수
+
+> How many invaders your world takes at the same time: as many as its co-op players (you and your guests), plus this many.
+= 당신의 세계가 동시에 받아들이는 침입자 수입니다. 협력 플레이어(당신과 게스트) 수에 이 값을 더한 만큼입니다.
+
+> Blades of the Darkmoon
+= 암월의 검
+
+> How many blades of the Darkmoon may come to your aid while an invader is in your world.
+= 당신의 세계에 침입자가 있는 동안 도우러 올 수 있는 암월의 검의 수입니다.
+
+> Invasion rewards
+= 침입 보상
+
+> Humanity for the side that wins an invasion of your world: the invader, or you and your co-op players.
+= 당신의 세계에서 벌어진 침입에서 이긴 쪽이 인간성을 얻습니다. 침입자, 또는 당신과 협력 플레이어입니다.
+
+> Boss fogs shut during invasions
+= 침입 중 보스 안개 봉쇄
+
+> While an invader is in your world, boss fog stays shut for you and your guests, so a fight with an invader cannot be ended by walking into a boss.
+= 당신의 세계에 침입자가 있는 동안 당신과 게스트는 보스의 안개를 지날 수 없습니다. 보스에게 들어가는 것으로 침입자와의 싸움을 끝낼 수 없게 됩니다.
+
+> Health bars over players
+= 플레이어 위 HP 바
+
+> What the floating health bar over another co-op player shows besides the name.
+= 다른 협력 플레이어 위에 뜨는 HP 바에 이름 외에 무엇을 표시할지 정합니다.
+
+> Players' feet on the ground
+= 플레이어 발 접지
+
+> The other players' characters place their feet on stairs and slopes, as yours does.
+= 다른 플레이어의 캐릭터가 당신의 캐릭터처럼 계단과 경사면에 발을 맞춰 딛습니다.
+
+> Players' light
+= 플레이어의 빛
+
+> The other players' characters, human or hollow, carry the light around them that the game gives only yours.
+= 게임이 당신의 캐릭터에게만 주는 주변의 빛을, 인간이든 망자든 다른 플레이어의 캐릭터도 지니게 됩니다.
+
+> Phantoms' light
+= 영체의 빛
+
+> The same light on another player drawn as a phantom: white, gold, blue, red or black.
+= 영체로 표시되는 다른 플레이어에게도 같은 빛을 줍니다. 흰색, 금색, 푸른색, 붉은색, 검은색 영체입니다.
+
+> Crimson Blossoms
+= 진홍의 꽃
+
+> Each death in a session lowers your maximum HP until someone rests at a bonfire.
+= 세션에서 죽을 때마다 누군가 화톳불에서 휴식할 때까지 최대 HP가 줄어듭니다.
+
+> Bloody Mary
+= 블러디 메리
+
+> Each co-op death makes the world's enemies hardier until someone rests at a bonfire.
+= 협력 플레이어가 죽을 때마다 누군가 화톳불에서 휴식할 때까지 세계의 적이 강해집니다.
+
+> Enemies scaled by nearby players
+= 근처 인원 기준 적 강화
+
+> Each enemy is scaled for the co-op players near it rather than for the whole session.
+= 적의 강함을 세션 전체가 아니라 그 적 근처에 있는 협력 플레이어 수에 맞춥니다.
+
+> Network updates
+= 네트워크 갱신
+
+> How often your session's games send where their players are. Lower it if someone's upload is slow.
+= 세션의 각 게임이 플레이어의 위치를 보내는 빈도입니다. 누군가의 업로드 속도가 느리면 낮추십시오.
+
+> Shared drops
+= 버린 아이템 공유
+
+> An item a co-op player drops lies on everyone's floor; the first to pick it up has it.
+= 협력 플레이어가 버린 아이템이 모두의 세계 바닥에 놓이며, 먼저 줍는 사람이 가집니다.
+
+> Way of White
+= 백교
+
+> Princess's Guard
+= 여왕의 수호자
+
+> Warrior of Sunlight
+= 태양의 전사
+
+> Darkwraith
+= 다크 레이스
+
+> Path of the Dragon
+= 고룡의 길
+
+> Gravelord Servant
+= 묘왕의 권속
+
+> Forest Hunter
+= 숲의 사냥꾼
+
+> Blade of the Darkmoon
+= 암월의 검
+
+> Chaos Servant
+= 혼돈의 종자
+
+> no covenant
+= 계약 없음
+
+> Humanity
+= 인간성
+
+> Souvenir of Reprisal
+= 복수의 증거
+
+> Souvenirs of Reprisal
+= 복수의 증거
+
+> Eye of Death
+= 죽음의 눈동자
+
+> Eyes of Death
+= 죽음의 눈동자
+
+> Dragon Scale
+= 용의 비늘
+
+> Dragon Scales
+= 용의 비늘
+
+> Sunlight Medal
+= 태양의 메달
+
+> Sunlight Medals
+= 태양의 메달
+
+> item
+= 아이템
+
+> items
+= 아이템
+
+> Added to your inventory:\s
+= 소지품에 추가됨:\s
+
+> From a kill you missed:\s
+= 놓친 처치의 전리품:\s
+
+> From a kill you missed
+= 놓친 처치의 전리품
+
+> A gift you missed:\s
+= 놓친 선물:\s
+
+> A gift you missed
+= 놓친 선물
+
+> No room in your inventory for\s
+= 소지품에 공간이 없습니다:\s
+
+> ; it comes once there is room
+= . 공간이 생기면 받습니다
+
+> You were indicted
+= 당신은 고발당했습니다
+
+> Blessed Eye Orb
+= 축복의 안구
+
+> Create a co-operative session
+= 협력 세션을 만든다
+
+> A small, pale eye orb, warm in the hand.\n\nUse it to create a co-operative session. Players\nwho share your password may then join your world at any\ntime, wherever you are.
+= 작고 창백한 안구. 손에 쥐면 따스하다.\n\n사용하면 협력 세션을 만든다.\n같은 암호를 가진 플레이어는\n당신이 어디에 있든, 언제든\n당신의 세계에 참가할 수 있다.
+
+> Crystal Eye Orb
+= 결정의 안구
+
+> Join a co-operative session
+= 협력 세션에 참가한다
+
+> A small blue eye orb of clouded crystal that hums faintly.\n\nUse it to join the world of a player who shares your\npassword. You travel in your own body and keep all\nthat you gain.
+= 흐린 결정으로 된 작고 푸른 안구.\n희미하게 울리고 있다.\n\n사용하면 같은 암호를 가진\n플레이어의 세계에 참가한다.\n자신의 육체 그대로 건너가며\n얻은 것은 모두 간직한다.
+
+> Chaos Eye Orb
+= 혼돈의 안구
+
+> Invade a co-operative session
+= 협력 세션에 침입한다
+
+> A small eye orb, red with heat and spite.\n\nUse it to invade, as an evil spirit, a\nco-operative session that welcomes invaders.\n\nA host who uses it leads the whole party into\nanother world, and returns with them after.
+= 열기와 원한으로 붉게 물든 작은 안구.\n\n사용하면 침입자를 받아들이는\n협력 세션에 악령이 되어 침입한다.\n\n호스트가 사용하면 일행 전체를\n다른 세계로 이끌고, 끝난 뒤\n함께 돌아온다.
+
+> Abyssal Eye Orb
+= 심연의 안구
+
+> Leave or disband a co-operative session
+= 협력 세션을 떠나거나 해산한다
+
+> A small black eye orb whose gaze never wavers.\n\nA guest or an invader uses it to return home. A host\nuses it to disband the session, but not before an\ninvader has been in the world for three minutes.
+= 시선이 결코 흔들리지 않는\n작고 검은 안구.\n\n게스트나 침입자가 사용하면\n원래 세계로 돌아간다.\n호스트가 사용하면 세션을 해산한다.\n단, 침입자가 세계에 들어온 지\n3분이 지나야 한다.
+
+> Ominous Tome
+= 불길한 고서
+
+> Change the world rules
+= 세계의 규칙을 바꾼다
+
+> Loose pages of faded writing that describe a rite to\nlay bare one's true nature before one's allies.\n\nThe host changes the rules of the world with each use.
+= 빛바랜 글씨가 적힌 낱장들.\n동료 앞에 자신의 본성을 드러내는\n의식이 적혀 있다.\n\n호스트가 사용할 때마다\n세계의 규칙이 바뀐다.
+
+> Dried Fingers
+= 말라붙은 손가락들
+
+> Taunt invaders into joining
+= 침입자를 도발해 불러들인다
+
+> Withered fingers.\n\nThe host uses them to taunt invaders into joining,\nand again to stop.\n\nInvaders find the world more often, and may come\nagain at once after an invasion, until the world\nis closed or the taunt is stopped.
+= 시들어 말라붙은 손가락들.\n\n호스트가 사용하면 침입자를 도발해\n불러들이고, 다시 사용하면 멈춘다.\n\n세계를 닫거나 도발을 멈출 때까지\n침입자가 이 세계를 더 자주 찾아내며,\n침입이 끝난 직후에도 다시 올 수 있다.
+
+> Cursed Pendant
+= 저주받은 펜던트
+
+> Cause disasters in one's own world
+= 자신의 세계에 재앙을 일으킨다
+
+> An old pendant, scratched and dull. Some say it was\ntaken from the tomb of the Gravelord.\n\nUse it in one's own world to bring disaster upon it,\nalone or as host, and again to lift the curse.\n\nIn a cursed world the dark spirits come for the\nhollow as well as for the living.
+= 긁히고 빛바랜 낡은 펜던트.\n묘왕의 무덤에서 가져온 것이라고도 한다.\n\n혼자일 때나 호스트일 때 자신의 세계에서\n사용하면 그 세계에 재앙을 일으키고,\n다시 사용하면 저주를 푼다.\n\n저주받은 세계에서는 암령이\n산 자뿐 아니라 망자도 노린다.
+
+> Crimson Blossom
+= 진홍의 꽃
+
+> Accrues curse
+= 저주가 쌓인다
+
+> A blood-red flower rooted in the Darksign, feeding\non its bearer.\n\nOne blooms with each death and saps the bearer's\nmaximum HP. They wither when anyone rests at a\nbonfire, or when the whole party has fallen.
+= 다크링에 뿌리내려 주인을\n갉아먹는 핏빛 꽃.\n\n죽을 때마다 한 송이씩 피어나\n최대 HP를 깎는다. 누군가 화톳불에서\n휴식하거나 일행이 전멸하면 시든다.
+
+> Parchment of Deliverance
+= 구원의 양피지
+
+> No longer used
+= 더 이상 쓰이지 않는다
+
+> A parchment that once called back certain allies of\nthe world who had fallen.\n\nIts words have faded. It crumbles to dust once\ncarried.
+= 쓰러진 세계의 동료를\n다시 불러내던 양피지.\n\n글씨는 이미 바랬다.\n지니는 순간 먼지로 부서진다.
+
+> Death Knell
+= 죽음의 종
+
+> Summon yourself to a co-operator
+= 협력자의 곁으로 자신을 소환한다
+
+> The Death Knell tolls for those who have gone\nhollow. The faint ringing of this bell brings comfort\nand closeness to those we most yearn for. The bell\nlongs to answer your wish, but not without a price.\n\nUse in a co-operative session to summon yourself\nto one's position, or to the summon sign they left.\nBut did it have to be this way?\n\nYet its toll carries far, and not every ear that\nhears it belongs to a friend.
+= 죽음의 종은 망자가 된 자들을 위해\n울린다. 그 희미한 종소리는 가장\n그리운 이들에게 위안을 주고\n그들을 가까이 이어 준다. 종은 당신의\n소원에 답하고자 하나, 대가가 따른다.\n\n협력 세션에서 사용하면 동료의 곁이나\n동료가 남긴 소환 사인으로\n자신을 소환한다.\n하지만 꼭 이래야만 했을까?\n\n그러나 종소리는 멀리까지 퍼지며,\n그것을 듣는 귀가 모두\n벗의 것은 아니다.
+
+> Strengthens the world's enemies
+= 세계의 적을 강화한다
+
+> A blood-red flower that drinks from every death in the\nworld it grows in.\n\nOne blooms for everyone in the session with each\ndeath, and the world's enemies grow hardier. They\nwither when anyone rests at a bonfire, or when the\nwhole party has fallen.
+= 자라난 세계의 모든 죽음을\n들이마시는 핏빛 꽃.\n\n누군가 죽을 때마다 세션의 모두에게\n한 송이씩 피어나고, 세계의 적은\n더욱 강해진다. 누군가 화톳불에서\n휴식하거나 일행이 전멸하면 시든다.
+
+> Vigil Soapstone
+= 불침번의 납석
+
+> Leave a sign for the Death Knell
+= 죽음의 종을 위한 사인을 남긴다
+
+> Pale soapstone bound in the Death Knell's cord and\nhung with feathers of the bell's tail.\n\nUse in a co-operative session to leave a sign\nwhere you stand. An ally who rings the Death Knell\nmay come to it, for less than to your side. One\nsign is kept; a new one replaces the last.\n\nThose who keep vigil are found by the bell, but a\nsign cannot choose who answers it.
+= 죽음의 종의 끈으로 묶고\n종의 꼬리 깃털을 매단 창백한 납석.\n\n협력 세션에서 사용하면 서 있는 곳에\n사인을 남긴다. 죽음의 종을 울린\n동료는 당신의 곁으로 올 때보다\n적은 대가로 그곳에 올 수 있다.\n사인은 하나만 유지되며,\n새 사인이 이전 것을 대신한다.\n\n불침번을 서는 자는 종이 찾아내지만,\n사인은 누가 응답할지 고를 수 없다.
+
+> Open the free play world?\nNothing done there is saved.
+= 자유 플레이 세계를 엽니까?\n그곳에서 한 일은 저장되지 않습니다
+
+> Open your world to everyone without a password?\nYour progress is saved as usual.
+= 암호 없이 모두에게 세계를 엽니까?\n진행 상황은 평소처럼 저장됩니다
+
+> Prepare to Co-op items added to your inventory
+= Prepare to Co-op 아이템이 소지품에 추가되었습니다
+
+> Jolly cooperation!
+= 즐거운 협력!
+
+> Jolly cooperation with\s
+= 즐거운 협력! 상대:\s
+
+> \s(the Sun's warmth again in\s
+= \s(태양의 온기를 다시 받기까지\s
+
+> yourself
+= 자기 자신
+
+> a Crimson Blossom
+= 진홍의 꽃 한 송이
+
+> the enemies grow hardier
+= 적이 강해짐
+
+> your bloodstain halved (
+= 혈흔 반감(소울\s
+
+> \ssouls,\s
+= , 인간성\s
+
+> \shumanity left)
+= \s남음)
+
+> a soul level
+= 소울 레벨 1
+
+> The Death Knell's price:\s
+= 죽음의 종의 대가:\s
+
+> \s(far away, in\s
+= \s(먼 곳:\s
+
+> \s(far away)
+= \s(먼 곳)
+
+> 's summon sign
+= 의 소환 사인
+
+> \sm away
+= m 거리
+
+> \sm above you
+= m 위쪽
+
+> \sm below you
+= m 아래쪽
+
+> \s(the sign glowing gold)
+= \s(금빛으로 빛나는 사인)
+
+> Far away
+= 먼 곳
+
+> Far away, in\s
+= 먼 곳:\s
+
+> Watching\s
+= 지켜보는 중:\s
+
+> Summon yourself to\s
+= 소환될 곳:\s
+
+> Left / Right:\s
+= 좌 / 우:\s
+
+> \sof\s
+= \s/\s
+
+> A or Enter: go\s\s\s\s\s\s\s\s
+= A 또는 Enter: 이동\s\s\s\s\s\s\s\s
+
+> B or Esc: back
+= B 또는 Esc: 뒤로
+
+> The Death Knell falls silent
+= 죽음의 종이 침묵합니다
+
+> The Death Knell finds no one there
+= 죽음의 종이 그곳에서 아무도 찾지 못했습니다
+
+> \sis in a boss fight
+= 은(는) 보스전 중입니다
+
+> \sis in a cutscene
+= 은(는) 이벤트 장면 중입니다
+
+> \sis travelling
+= 은(는) 이동 중입니다
+
+> The summon sign is gone
+= 소환 사인이 사라졌습니다
+
+> The Death Knell cannot find the summon sign
+= 죽음의 종이 소환 사인을 찾지 못했습니다
+
+> The Death Knell cannot find\s
+= 죽음의 종이 찾지 못한 상대:\s
+
+> ! SOUL LEVEL DRAINED !
+= ! 소울 레벨 상실 !
+
+> ! DEBUFFED !
+= ! 약화 !
+
+> {} has joined!
+= {}이(가) 참가했습니다!
+
+> Evil spirit {} has invaded!
+= 악령 {}에게 침입당하였습니다!
+
+> Beware! A band of {} evil spirits is breaking into this world!
+= 조심하십시오! 악령 {}명의 무리가 이 세계에 침입하고 있습니다!
+
+> Your Death Knell tolls uneasily... an invader is spying on you!
+= 죽음의 종이 불안하게 울립니다... 침입자가 당신을 엿보고 있습니다!
+
+> Another evil spirit is in this world. Mind your blows: you can harm each other
+= 이 세계에 다른 악령이 있습니다. 서로 피해를 줄 수 있으니 공격에 주의하십시오
+
+> {} other evil spirits are in this world. Mind your blows: you can harm each other
+= 이 세계에 다른 악령이 {}명 있습니다. 서로 피해를 줄 수 있으니 공격에 주의하십시오
+
+> {} has left
+= {}이(가) 떠났습니다
+
+> Evil spirit {} has left
+= 악령 {}이(가) 원래 세계로 돌아갔습니다
+
+> {} lost the connection
+= {}와(과)의 접속이 끊겼습니다
+
+> Evil spirit {} lost the connection
+= 악령 {}와(과)의 접속이 끊겼습니다
+
+> Lost the connection to the host. Returning to your world...
+= 호스트와 단절되었습니다. 원래 세계로 돌아갑니다...
+
+> World rules: allies cannot harm each other
+= 세계의 규칙: 아군끼리 피해를 줄 수 없습니다
+
+> World rules: allies can harm each other
+= 세계의 규칙: 아군끼리 피해를 줄 수 있습니다
+
+> World rules: the host against the guests
+= 세계의 규칙: 호스트 대 게스트
+
+> World rules: free for all
+= 세계의 규칙: 개인전
+
+> Free for all needs every player on 1.4.0 or newer
+= 개인전은 모든 플레이어가 1.4.0 이상이어야 합니다
+
+> Invaders are taunted into this world
+= 침입자를 이 세계로 도발하고 있습니다
+
+> Invaders are no longer taunted into this world
+= 침입자를 이 세계로 도발하는 것을 멈췄습니다
+
+> This world is cursed
+= 이 세계가 저주받았습니다
+
+> The curse on this world is lifted
+= 이 세계의 저주가 풀렸습니다
+
+> The curse on this world has faded
+= 이 세계의 저주가 사라졌습니다
+
+> {} has died
+= {}이(가) 사망했습니다
+
+> Evil spirit {} has died
+= 악령 {}이(가) 소멸했습니다
+
+> Joining another world as a guest...
+= 게스트가 되어 다른 세계에 참가합니다...
+
+> Joined another world!
+= 다른 세계에 참가했습니다!
+
+> The power of the homeward bone consumes you...
+= 귀환의 뼈의 힘이 당신을 삼킵니다...
+
+> The Darksign consumes your souls and humanity...
+= 다크링이 당신의 소울과 인간성을 삼킵니다...
+
+> The power of Homeward consumes you...
+= 귀환의 힘이 당신을 삼킵니다...
+
+> {}'s Homeward Bone: its power consumes you...
+= {}의 귀환의 뼈: 그 힘이 당신을 삼킵니다...
+
+> {}'s Darksign consumes your souls and humanity...
+= {}의 다크링이 당신의 소울과 인간성을 삼킵니다...
+
+> {}'s Homeward consumes you...
+= {}의 귀환이 당신을 삼킵니다...
+
+> {} wants to go home: close the menu to take everyone
+= {}이(가) 귀환하려 합니다. 메뉴를 닫으면 모두 함께 갑니다
+
+> Everyone needs a Homeward Bone: {} has none
+= 모두에게 귀환의 뼈가 필요합니다. {}에게는 없습니다
+
+> Everyone needs a Homeward Bone
+= 모두에게 귀환의 뼈가 필요합니다
+
+> The Darksign was used in this world. Returning to your world...
+= 이 세계에서 다크링이 사용되었습니다. 원래 세계로 돌아갑니다...
+
+> The Darksign sends the invader away
+= 다크링이 침입자를 돌려보냅니다
+
+> Invading another world as an evil spirit
+= 악령이 되어 다른 세계에 침입합니다
+
+> Invaded another world! Defeat {} players
+= 다른 세계에 침입했습니다! 플레이어 {}명을 쓰러뜨리십시오
+
+> Invasion success! Returning to your world
+= 침입 성공! 원래 세계로 돌아갑니다
+
+> Invasion failed... Returning to your world
+= 침입 실패... 원래 세계로 돌아갑니다
+
+> Invasion reward: {}
+= 침입 보상: {}
+
+> The invader is defeated. Reward: {}
+= 침입자를 격파했습니다. 보상: {}
+
+> The invaders are defeated. Reward: {}
+= 침입자들을 격파했습니다. 보상: {}
+
+> The forest is defended: your standing with Alvina rises
+= 숲을 지켜 냈습니다. 알비나의 신뢰가 깊어집니다
+
+> Jolly co-operation! Reward: {}
+= 즐거운 협력! 보상: {}
+
+> Reward (now that there is room): {}
+= 보상(이제 공간이 생겼습니다): {}
+
+> {} has cursed this world with the Eye of Death
+= {}이(가) 죽음의 눈동자로 이 세계를 저주했습니다
+
+> A Gravelord Servant has cursed your world
+= 묘왕의 권속이 당신의 세계를 저주했습니다
+
+> Indicted by {}: your world is cursed and must stay open to invaders for {} minutes
+= {}에게 고발당했습니다. 세계가 저주받아 {}분간 침입자에게 열려 있어야 합니다
+
+> You were indicted: your world is cursed and open to invaders for another {}
+= 당신은 고발당했습니다. 세계가 저주받아 앞으로 {} 동안 침입자에게 열립니다
+
+> Black phantoms walk it for {} minutes
+= {}분간 검은 영체들이 이 세계를 떠돕니다
+
+> The curse on your world has passed
+= 당신의 세계에 걸린 저주가 지나갔습니다
+
+> This world takes no curses
+= 이 세계는 저주를 받지 않습니다
+
+> The Eye of Death seeks out other worlds...
+= 죽음의 눈동자가 다른 세계를 찾고 있습니다...
+
+> The Eye of Death found no world to curse
+= 죽음의 눈동자가 저주할 세계를 찾지 못했습니다
+
+> The Eye of Death has cursed {} world(s)
+= 죽음의 눈동자가 {}개의 세계를 저주했습니다
+
+> The Eye of Death is still seeking
+= 죽음의 눈동자가 아직 찾고 있습니다
+
+> The Gravelord Servant who cursed you is found
+= 당신을 저주한 묘왕의 권속을 찾았습니다
+
+> The Gravelord Servant is defeated
+= 묘왕의 권속을 격파했습니다
+
+> Seeking a world under invasion...
+= 침입당한 세계를 찾고 있습니다...
+
+> A trespasser is in the forest: summoned as a Forest Hunter
+= 숲에 침범자가 있습니다. 숲의 사냥꾼으로 소환됩니다
+
+> No world calls for a blade of the Darkmoon
+= 암월의 검을 부르는 세계가 없습니다
+
+> A world under invasion calls for a blade of the Darkmoon
+= 침입당한 세계가 암월의 검을 부르고 있습니다
+
+> Summoned as a blade of the Darkmoon! Defeat the invader
+= 암월의 검으로 소환되었습니다! 침입자를 쓰러뜨리십시오
+
+> No invader is left. Returning to your world
+= 남은 침입자가 없습니다. 원래 세계로 돌아갑니다
+
+> You fell in another's defense. Returning to your world
+= 남을 지키다 쓰러졌습니다. 원래 세계로 돌아갑니다
+
+> {}, a blade of the Darkmoon, has come to your aid
+= 암월의 검 {}이(가) 당신을 도우러 왔습니다
+
+> Trespassers walk the Darkroot Garden
+= 침범자들이 검은 숲의 정원을 돌아다니고 있습니다
+
+> The Darkmoon hunts the guilty
+= 암월이 죄인을 사냥합니다
+
+> {}, a blade of the Darkmoon, has come to hunt you
+= 암월의 검 {}이(가) 당신을 사냥하러 왔습니다
+
+> Forest Hunter {} has invaded: you trespass in the Darkroot Garden!
+= 숲의 사냥꾼 {}에게 침입당했습니다. 당신은 검은 숲의 정원을 침범했습니다!
+
+> Summoned as a Forest Hunter! Defeat {} trespassers
+= 숲의 사냥꾼으로 소환되었습니다! 침범자 {}명을 쓰러뜨리십시오
+
+> {}, whose world your Eye of Death cursed, has invaded for vengeance!
+= 당신의 죽음의 눈동자에 세계를 저주받은 {}이(가) 복수하러 침입했습니다!
+
+> A Gravelord Servant has cursed this world with the Eye of Death
+= 묘왕의 권속이 죽음의 눈동자로 이 세계를 저주했습니다
+
+> Your world must be open to use the Eye of Death
+= 죽음의 눈동자를 쓰려면 당신의 세계가 열려 있어야 합니다
+
+> The Eye of Death marks you: your world stays open to invaders for {} minutes
+= 죽음의 눈동자의 표식이 새겨졌습니다. 당신의 세계는 {}분간 침입자에게 열려 있습니다
+
+> Your world must stay open to invaders for another {}
+= 당신의 세계는 앞으로 {} 동안 침입자에게 열려 있어야 합니다
+
+> Your world is open to invaders: it must stay open for another {}
+= 당신의 세계가 침입자에게 열렸습니다. 앞으로 {} 동안 열려 있어야 합니다
+
+> Your world may be closed again
+= 이제 당신의 세계를 다시 닫을 수 있습니다
+
+> Your world must still stay open for {}: that time waits until you are back
+= 당신의 세계는 아직 {} 동안 열려 있어야 합니다. 이 시간은 돌아올 때까지 멈춥니다
+
+> The invaders have done what they came for: your world is free again
+= 침입자들이 목적을 이루었습니다. 당신의 세계는 다시 자유롭습니다
+
+> The curse laid on your world by another holds for another {}
+= 타인이 당신의 세계에 건 저주가 앞으로 {} 동안 이어집니다
+
+> The curse laid on your world still holds: {} left
+= 당신의 세계에 걸린 저주가 아직 이어집니다. 남은 시간: {}
+
+> Failed to create session
+= 세션 작성에 실패했습니다
+
+> Failed to find session
+= 세션을 찾지 못했습니다
+
+> Failed to find session to invade
+= 침입할 세션을 찾지 못했습니다
+
+> Failed to connect
+= 접속에 실패했습니다
+
+> No sessions found
+= 세션이 없습니다
+
+> A player in that world needs Prepare to Co-op 2.9.0 to play with your edition
+= 그 세계의 한 플레이어가 당신의 에디션과 플레이하려면 Prepare to Co-op 2.9.0이 필요합니다
+
+> A Remastered player is in that world, and your CrossPlay is off
+= 그 세계에 Remastered 플레이어가 있는데 당신의 CrossPlay가 꺼져 있습니다
+
+> A player in that world has CrossPlay off, so they can't play with your edition
+= 그 세계의 한 플레이어가 CrossPlay를 꺼 두어 당신의 에디션과 플레이할 수 없습니다
+
+> That world is in a boss fight. Try again when it is over
+= 그 세계는 보스전 중입니다. 끝난 뒤 다시 시도하십시오
+
+> That world was invaded recently. Invaders can enter again in {}
+= 그 세계는 최근에 침입당했습니다. {} 후에 다시 침입할 수 있습니다
+
+> That world is full
+= 그 세계는 가득 찼습니다
+
+> That world's host is loading or has fallen. Try again in a moment
+= 그 세계의 호스트가 로딩 중이거나 쓰러졌습니다. 잠시 후 다시 시도하십시오
+
+> That world takes no invaders right now
+= 그 세계는 지금 침입자를 받지 않습니다
+
+> No world can take an invader right now: {}
+= 지금 침입자를 받을 수 있는 세계가 없습니다: {}
+
+> No world can take you right now: {}
+= 지금 당신을 받을 수 있는 세계가 없습니다: {}
+
+> The next one takes invaders again in {}
+= 가장 빠른 세계는 {} 후에 다시 침입자를 받습니다
+
+> Your soul level is too high for that world: it takes invaders up to soul level {}
+= 그 세계에는 소울 레벨이 너무 높습니다. 소울 레벨 {}까지의 침입자만 받습니다
+
+> Your soul level is too high for the worlds open now: they take invaders up to soul level {}
+= 지금 열린 세계들에는 소울 레벨이 너무 높습니다. 소울 레벨 {}까지의 침입자만 받습니다
+
+> Use a lower-level character to invade that world
+= 그 세계에 침입하려면 레벨이 더 낮은 캐릭터를 쓰십시오
+
+> Use a lower-level character to invade these worlds
+= 이 세계들에 침입하려면 레벨이 더 낮은 캐릭터를 쓰십시오
+
+> The worlds too low in level for you take invaders up to soul level {}. Use a lower-level character for them
+= 레벨이 너무 낮은 세계들은 소울 레벨 {}까지의 침입자만 받습니다. 레벨이 더 낮은 캐릭터를 쓰십시오
+
+> Too high in soul level for the worlds open now: {}
+= 지금 열린 세계들에는 소울 레벨이 너무 높습니다: {}
+
+> They take invaders up to soul level {}. Invade with lower-level characters
+= 소울 레벨 {}까지의 침입자만 받습니다. 레벨이 더 낮은 캐릭터로 침입하십시오
+
+> Your soul level is too high to aid the worlds under invasion now: they take blades up to soul level {}
+= 지금 침입당한 세계들을 돕기에는 소울 레벨이 너무 높습니다. 소울 레벨 {}까지의 암월의 검만 받습니다
+
+> Use a lower-level character to answer their call
+= 부름에 응하려면 레벨이 더 낮은 캐릭터를 쓰십시오
+
+> The connection fell through. Trying again...
+= 접속에 실패했습니다. 다시 시도합니다...
+
+> Trying another world...
+= 다른 세계를 시도합니다...
+
+> Returning to your world...
+= 원래 세계로 돌아갑니다...
+
+> The host closed their world. Returning to your world...
+= 호스트가 세계를 닫았습니다. 원래 세계로 돌아갑니다...
+
+> This world's journey has ended. Returning to your world...
+= 이 세계의 여정이 끝났습니다. 원래 세계로 돌아갑니다...
+
+> Your world is closed. Guests return to their worlds
+= 당신의 세계가 닫혔습니다. 게스트는 각자의 세계로 돌아갑니다
+
+> Your world is open to co-operators and invaders: +50 item discovery for you and your party
+= 당신의 세계가 협력자와 침입자에게 열렸습니다. 당신과 일행의 아이템 발견율 +50
+
+> Your world is open to co-operators and invaders
+= 당신의 세계가 협력자와 침입자에게 열렸습니다
+
+> Your world is open to co-operators only. Allow invaders for +50 item discovery for you and your party
+= 당신의 세계가 협력자에게만 열렸습니다. 침입자를 허용하면 당신과 일행의 아이템 발견율 +50
+
+> Your world is open to co-operators only
+= 당신의 세계가 협력자에게만 열렸습니다
+
+> This world is open to invaders: you have +50 item discovery here
+= 이 세계는 침입자에게 열려 있습니다. 이곳에서는 아이템 발견율 +50
+
+> This world is open to invaders
+= 이 세계는 침입자에게 열려 있습니다
+
+> This world is closed to invaders: no item discovery bonus here
+= 이 세계는 침입자에게 닫혀 있습니다. 이곳에서는 아이템 발견율 보너스가 없습니다
+
+> This world is closed to invaders
+= 이 세계는 침입자에게 닫혀 있습니다
+
+> Free play: this world is cursed, and everyone here has +300 item discovery
+= 자유 플레이: 이 세계는 저주받았으며, 이곳의 모두가 아이템 발견율 +300을 얻습니다
+
+> This is the free play world: anyone may walk in, and nothing its players do here is saved
+= 이곳은 자유 플레이 세계입니다. 누구나 들어올 수 있고 이곳에서 한 일은 저장되지 않습니다
+
+> In one minute the host's party may rest at a bonfire to send you home
+= 1분 뒤부터 호스트 일행이 화톳불에서 휴식하여 당신을 돌려보낼 수 있습니다
+
+> The host's party may now rest at a bonfire to send you home
+= 이제 호스트 일행이 화톳불에서 휴식하여 당신을 돌려보낼 수 있습니다
+
+> You may now rest at a bonfire, while out of combat, to end the invasion
+= 이제 전투 중이 아닐 때 화톳불에서 휴식하면 침입을 끝낼 수 있습니다
+
+> The bonfire's rest sends the invaders home
+= 화톳불에서의 휴식이 침입자들을 돌려보냅니다
+
+> The host's party rested at a bonfire. Returning to your world...
+= 호스트 일행이 화톳불에서 휴식했습니다. 원래 세계로 돌아갑니다...
+
+> Waiting for the other players...
+= 다른 플레이어를 기다리고 있습니다...
+
+> {} is fighting a boss: no resting or travel until it is decided
+= {}이(가) 보스와 싸우고 있습니다. 결판이 날 때까지 휴식과 이동을 할 수 없습니다
+
+> {} is taking everyone to a bonfire
+= {}이(가) 모두를 화톳불로 데려갑니다
+
+> {} wants to travel: close the menu to take everyone
+= {}이(가) 이동하려 합니다. 메뉴를 닫으면 모두 함께 갑니다
+
+> The others are travelling: close the menu to follow
+= 다른 플레이어들이 이동합니다. 메뉴를 닫으면 따라갑니다
+
+> The others are travelling: leave the bonfire to follow
+= 다른 플레이어들이 이동합니다. 화톳불에서 일어나면 따라갑니다
+
+> Waiting for {} to close the menu...
+= {}이(가) 메뉴를 닫기를 기다리고 있습니다...
+
+> The host's world has no Lordvessel yet: no travel
+= 호스트의 세계에 아직 왕의 그릇이 없어 이동할 수 없습니다
+
+> The host has not rested at that bonfire yet
+= 호스트가 아직 그 화톳불에서 휴식한 적이 없습니다
+
+> The host cannot travel right now
+= 호스트가 지금은 이동할 수 없습니다
+
+> No travel right now
+= 지금은 이동할 수 없습니다
+
+> The host did not close the menu: no travel
+= 호스트가 메뉴를 닫지 않아 이동하지 못했습니다
+
+> The host's game cannot travel for guests (Prepare to Co-op 1.2.0 can)
+= 호스트의 게임은 게스트의 이동을 지원하지 않습니다(Prepare to Co-op 1.2.0부터 가능)
+
+> You fell before reaching the other world: the join is called off
+= 다른 세계에 닿기 전에 쓰러져 참가가 취소되었습니다
+
+> Looking for a world your group of {} can invade...
+= 일행 {}명이 침입할 수 있는 세계를 찾고 있습니다...
+
+> Looking for a world to invade. Your world stays open
+= 침입할 세계를 찾고 있습니다. 당신의 세계는 계속 열려 있습니다
+
+> {} is looking for a world to invade with everyone
+= {}이(가) 모두와 함께 침입할 세계를 찾고 있습니다
+
+> {} found no world your group can invade
+= {}이(가) 일행이 침입할 수 있는 세계를 찾지 못했습니다
+
+> No world can take your group right now
+= 지금 일행을 받을 수 있는 세계가 없습니다
+
+> No world can take your group right now: {}
+= 지금 일행을 받을 수 있는 세계가 없습니다: {}
+
+> No world can take an invader right now
+= 지금 침입자를 받을 수 있는 세계가 없습니다
+
+> The search for a world to invade is called off
+= 침입할 세계 찾기를 취소했습니다
+
+> The connection to Steam dropped: the search is called off. Use the orb again
+= Steam과의 접속이 끊겨 찾기를 취소했습니다. 안구를 다시 사용하십시오
+
+> You cannot invade from your world right now
+= 지금은 당신의 세계에서 침입하러 갈 수 없습니다
+
+> Not while an invader is in your world
+= 당신의 세계에 침입자가 있는 동안에는 할 수 없습니다
+
+> Not during a boss fight
+= 보스전 중에는 할 수 없습니다
+
+> Not while the party travels
+= 일행이 이동하는 동안에는 할 수 없습니다
+
+> Not while you are fallen
+= 쓰러져 있는 동안에는 할 수 없습니다
+
+> {} needs Prepare to Co-op 1.6.0 to invade together
+= 함께 침입하려면 {}에게 Prepare to Co-op 1.6.0이 필요합니다
+
+> Wait until {} stands in your world
+= {}이(가) 당신의 세계에 도착할 때까지 기다리십시오
+
+> A group invasion takes up to eight players (yours has {})
+= 집단 침입은 최대 8명까지입니다(현재 일행 {}명)
+
+> Your group invades another world. Your world closes for now
+= 일행이 다른 세계에 침입합니다. 당신의 세계는 잠시 닫힙니다
+
+> Invading another world. Your world closes for now
+= 다른 세계에 침입합니다. 당신의 세계는 잠시 닫힙니다
+
+> Your group invades another world. Going home first...
+= 일행이 다른 세계에 침입합니다. 먼저 원래 세계로 돌아갑니다...
+
+> Joining your group's invasion...
+= 일행의 침입에 합류합니다...
+
+> Your group's invasion is called off
+= 일행의 침입이 취소되었습니다
+
+> Your world is open again: your group is coming back
+= 당신의 세계가 다시 열렸습니다. 일행이 돌아오고 있습니다
+
+> Your world is open again
+= 당신의 세계가 다시 열렸습니다
+
+> Waiting for {} to open their world again...
+= {}이(가) 세계를 다시 열기를 기다리고 있습니다...
+
+> Returning to {}'s world...
+= {}의 세계로 돌아갑니다...
+
+> {} did not open their world again
+= {}이(가) 세계를 다시 열지 않았습니다
+
+> Your group is still on its way back
+= 일행이 아직 돌아오는 중입니다
+
+> Not while invaders are on their way to your world
+= 침입자가 당신의 세계로 오는 동안에는 할 수 없습니다
+
+> An invader came into your world: the search is called off
+= 침입자가 당신의 세계에 들어와 찾기를 취소했습니다
+
+> Invaders are on their way to your world: the search is called off
+= 침입자가 당신의 세계로 오고 있어 찾기를 취소했습니다
+
+> A test machine: no test host is named (testhosts HOST), so no world is searched
+= 테스트 기기: 테스트 호스트가 지정되지 않아(testhosts HOST) 세계를 찾지 않습니다
+
+> Prepare to Co-op\s
+= Prepare to Co-op\s
+
+> Prepare to Co-op 1.0.0
+= Prepare to Co-op 1.0.0
+
+> a newer Prepare to Co-op
+= 더 최신 버전의 Prepare to Co-op
+
+> an older Prepare to Co-op
+= 더 오래된 버전의 Prepare to Co-op
+
+> You have\s
+= 내 버전:\s
+
+> Can't join: the host has\s
+= 참가할 수 없습니다. 호스트의 버전:\s
+
+> . Please update to join this host
+= . 이 호스트에게 참가하려면 업데이트하십시오
+
+> . The host needs to update
+= . 호스트가 업데이트해야 합니다
+
+> Can't invade: these worlds have\s
+= 침입할 수 없습니다. 이 세계들의 버전:\s
+
+> . Please update to invade them
+= . 침입하려면 업데이트하십시오
+
+> . Their hosts need to update
+= . 해당 호스트들이 업데이트해야 합니다
+
+> Can't invade: this world has\s
+= 침입할 수 없습니다. 이 세계의 버전:\s
+
+> . Its host needs to update
+= . 해당 호스트가 업데이트해야 합니다
+
+> An evil spirit with\s
+= 악령(
+
+> \scan't invade
+= )은 침입할 수 없습니다
+
+> A player with\s
+= 플레이어(
+
+> \scan't join
+= )는 참가할 수 없습니다
+
+> . Please update to play with them
+= . 함께 플레이하려면 업데이트하십시오
+
+> Please update to play with\s
+= 다음 플레이어와 플레이하려면 업데이트하십시오:\s
+
+> . They need to update
+= . 상대가 업데이트해야 합니다
+
+> \sneeds to update, you have\s
+= 은(는) 업데이트해야 합니다. 내 버전:\s
+
+> Looking for the free play world
+= 자유 플레이 세계를 찾고 있습니다
+
+> No free play world is open. Use the orb again to open one
+= 열린 자유 플레이 세계가 없습니다. 안구를 다시 사용하면 엽니다
+
+> The free play world is full. Use the orb again to open another
+= 자유 플레이 세계가 가득 찼습니다. 안구를 다시 사용하면 새로 엽니다
+
+> The free play world is open. Nothing done here is saved
+= 자유 플레이 세계가 열렸습니다. 이곳에서 한 일은 저장되지 않습니다
+
+> Free play: nothing done here is saved. The Abyssal Eye Orb leaves
+= 자유 플레이: 이곳에서 한 일은 저장되지 않습니다. 심연의 안구로 떠납니다
+
+> The free play world closed. Looking for the next one
+= 자유 플레이 세계가 닫혔습니다. 다음 세계를 찾고 있습니다
+
+> The free play world is yours now. The others are on their way
+= 이제 당신이 자유 플레이 세계의 주인입니다. 다른 플레이어들이 오고 있습니다
+
+> Leaving free play for the title screen. Nothing was saved
+= 자유 플레이를 떠나 타이틀 화면으로 돌아갑니다. 저장된 것은 없습니다
+
+> Choose Quit Game to finish leaving free play. Nothing is saved
+= 게임 종료를 선택하면 자유 플레이를 떠납니다. 저장되는 것은 없습니다
+
+> Free play: nothing is saved. The Abyssal Eye Orb leaves for the title screen
+= 자유 플레이: 저장되지 않습니다. 심연의 안구를 쓰면 타이틀 화면으로 떠납니다
+
+> An older free play world has room. Everyone moves there
+= 먼저 열린 자유 플레이 세계에 자리가 있습니다. 모두 그곳으로 옮깁니다
+
+> Not in free play
+= 자유 플레이에서는 할 수 없습니다
+
+> Free play is not available: the save file could not be protected
+= 자유 플레이를 이용할 수 없습니다. 저장 파일을 보호하지 못했습니다
+
+> You are open to duels. Use the Ominous Tome again to stand down
+= 결투를 받고 있습니다. 불길한 고서를 다시 사용하면 그만둡니다
+
+> You stand down from duels
+= 결투 받기를 그만두었습니다
+
+> {} is open to duels
+= {}이(가) 결투를 받고 있습니다
+
+> {} is open to duels. Use the Ominous Tome to accept
+= {}이(가) 결투를 받고 있습니다. 불길한 고서를 사용하면 응합니다
+
+> {} stands down from duels
+= {}이(가) 결투 받기를 그만두었습니다
+
+> A test machine: free play needs a FreePlayRealm of its own in the INI
+= 테스트 기기: 자유 플레이를 하려면 INI에 전용 FreePlayRealm이 필요합니다
+
+> Free play: {} players are in the free play world. Use the Crystal Eye Orb to join
+= 자유 플레이: 자유 플레이 세계에 {}명이 있습니다. 결정의 안구를 사용하면 참가합니다
+
+> Free play: 1 player is in the free play world. Use the Crystal Eye Orb to join
+= 자유 플레이: 자유 플레이 세계에 1명이 있습니다. 결정의 안구를 사용하면 참가합니다
+
+> Free play: no free play world is open. Use the Crystal Eye Orb to open one
+= 자유 플레이: 열린 자유 플레이 세계가 없습니다. 결정의 안구를 사용하면 엽니다
+
+> Free play: {} players are in the free play world. Clear your password on the settings page to join
+= 자유 플레이: 자유 플레이 세계에 {}명이 있습니다. 참가하려면 설정 페이지에서 암호를 지우십시오
+
+> Free play: 1 player is in the free play world. Clear your password on the settings page to join
+= 자유 플레이: 자유 플레이 세계에 1명이 있습니다. 참가하려면 설정 페이지에서 암호를 지우십시오
+
+> Free play: no free play world is open. Clear your password on the settings page to open one
+= 자유 플레이: 열린 자유 플레이 세계가 없습니다. 열려면 설정 페이지에서 암호를 지우십시오
+
+> The host's party rested at a bonfire: the invasion is over
+= 호스트 일행이 화톳불에서 휴식하여 침입이 끝났습니다
+
+> The Darksign was used in that world: the invasion is over
+= 그 세계에서 다크링이 사용되어 침입이 끝났습니다
+
+> Remastered
+= Remastered
+
+> An evil spirit from {} can't invade
+= {}의 악령은 침입할 수 없습니다
+
+> A {} player can't join
+= {} 플레이어는 참가할 수 없습니다
+
+> Your CrossPlay is off
+= 당신의 CrossPlay가 꺼져 있습니다
+
+> They
+= 상대
+
+> Invaders need Prepare to Co-op 2.9.0 while a Remastered player is here
+= Remastered 플레이어가 있는 동안 침입자에게는 Prepare to Co-op 2.9.0이 필요합니다
+
+> \sneeds Prepare to Co-op 2.9.0 while a Remastered player is here
+= 은(는) Remastered 플레이어가 있는 동안 Prepare to Co-op 2.9.0이 필요합니다
+
+> They need Prepare to Co-op 2.9.0 while a Remastered player is here
+= Remastered 플레이어가 있는 동안 상대에게는 Prepare to Co-op 2.9.0이 필요합니다
+
+> A player here
+= 이곳의 한 플레이어
+
+> An evil spirit from Remastered can't invade
+= Remastered의 악령은 침입할 수 없습니다
+
+> A Remastered player can't join
+= Remastered 플레이어는 참가할 수 없습니다
+
+> \sneeds Prepare to Co-op 2.9.0 to play with Remastered players
+= 은(는) Remastered 플레이어와 플레이하려면 Prepare to Co-op 2.9.0이 필요합니다
+
+> A player here needs Prepare to Co-op 2.9.0 to play with Remastered players
+= 이곳의 한 플레이어가 Remastered 플레이어와 플레이하려면 Prepare to Co-op 2.9.0이 필요합니다
+
+> Prepare to Die Edition
+= Prepare to Die Edition
+
+> , and a\s
+= . 이곳에\s
+
+> \splayer is here
+= \s플레이어가 있습니다
+
+> An evil spirit with CrossPlay off can't invade
+= CrossPlay를 끈 악령은 침입할 수 없습니다
+
+> A player with CrossPlay off can't join
+= CrossPlay를 끈 플레이어는 참가할 수 없습니다
+
+> Their CrossPlay is off
+= 상대의 CrossPlay가 꺼져 있습니다
+
+> \shas CrossPlay off
+= 의 CrossPlay가 꺼져 있습니다
+
+> \shas CrossPlay off, so no\s
+= 의 CrossPlay가 꺼져 있어\s
+
+> \splayer can come in
+= \s플레이어는 들어올 수 없습니다
+
+> Nothing interesting happens
+= 아무 일도 일어나지 않습니다
+
+> \s(soul level\s
+= \s(소울 레벨\s
+
+> invaded recently
+= 최근 침입당함
+
+> in a boss fight
+= 보스전 중
+
+> full
+= 가득 참
+
+> loading or fallen
+= 로딩 중이거나 쓰러짐
+
+> closed to invaders
+= 침입자에게 닫힘
+
+> refused
+= 거부됨
+
+> too low in level for you
+= 레벨이 너무 낮음
+
+> on an older version
+= 이전 버전
+
+> on a newer version
+= 최신 버전
+
+> without room for you all
+= 전원이 들어갈 자리 없음
+
+> not answering
+= 응답 없음
+
+> A player with an older Prepare to Co-op can't join
+= 더 오래된 버전의 Prepare to Co-op을 쓰는 플레이어는 참가할 수 없습니다
+
+> \sneeds to update
+= 은(는) 업데이트해야 합니다
+
+> \sknocked without the password and was turned away
+= 이(가) 암호 없이 찾아와 돌려보냈습니다
+
+> No travel while a boss fight is on
+= 보스전 중에는 이동할 수 없습니다
+
+> No travel while an invader is in the world
+= 세계에 침입자가 있는 동안에는 이동할 수 없습니다
+
+> No travel while the world starts over after a lost boss fight
+= 보스전에서 패배해 세계가 다시 시작되는 동안에는 이동할 수 없습니다
+
+> No travel while a teammate is down
+= 동료가 쓰러져 있는 동안에는 이동할 수 없습니다
+
+> (%ls, %ls)
+= (%ls, %ls)
+
+> (%ls, SL: %d)
+= (%ls, SL: %d)
+
+> (%ls, deaths: %d)
+= (%ls, 사망: %d)
+
+> (%ls, SL: %d, %ls)
+= (%ls, SL: %d, %ls)
+
+> (%ls, SL: %d, %ls, lerp %dms)
+= (%ls, SL: %d, %ls, 보간 %dms)
+
+> Prepare to Co-op: hosting
+= Prepare to Co-op: 호스트 중
+
+> Prepare to Co-op: closing...
+= Prepare to Co-op: 닫는 중...
+
+> Prepare to Co-op: creating session...
+= Prepare to Co-op: 세션 작성 중...
+
+> Invading\s
+= 침입 중:\s
+
+> In\s
+= 현재 위치:\s
+
+> 's world
+= 의 세계
+
+> Returning home...
+= 원래 세계로 돌아가는 중...
+
+> Prepare to Co-op: invading...
+= Prepare to Co-op: 침입 중...
+
+> Prepare to Co-op: joining...
+= Prepare to Co-op: 참가 중...
+
+> \s\s(limbo)
+= \s\s(대기 중)
+
+> \s\s(spectating)
+= \s\s(관전 중)
+
+> Allies hostile\s\s
+= 아군 적대\s\s
+
+> Allies in teams\s\s
+= 아군 팀전\s\s
+
+> Free for all\s\s
+= 개인전\s\s
+
+> Cursed world\s\s
+= 저주받은 세계\s\s
+
+> Invaders taunted
+= 침입자 도발 중
+
+> \s\s%ls ms
+= \s\s%ls ms
+
+> \s\sSL %d
+= \s\sSL %d
+
+> \s\sdeaths %d
+= \s\s사망 %d
+
+> \s\sSL %d  %ls ms
+= \s\sSL %d  %ls ms
+
+> You
+= 나
+
+> \s(invader)
+= \s(침입자)
+
+> \s(dead)
+= \s(사망)
+
+> Spectating\s
+= 관전 중:\s
+
+> Waiting for the fight to be decided
+= 싸움의 결판이 나기를 기다리고 있습니다
+
+> Prepare to Co-op Edition\s
+= Prepare to Co-op Edition\s
+
+> \sis available
+= \s버전이 나왔습니다
+
+> . Download the new version from NexusMods or GitHub:
+= . NexusMods 또는 GitHub에서 새 버전을 받으십시오:
+
+> Vanilla summons are off: use the Blessed or Crystal Eye Orb
+= 기본 소환은 꺼져 있습니다. 축복의 안구나 결정의 안구를 사용하십시오
+
+> Vanilla invasions are off: use the Chaos Eye Orb
+= 기본 침입은 꺼져 있습니다. 혼돈의 안구를 사용하십시오
+
+> Another player rested at a bonfire: the enemies are back
+= 다른 플레이어가 화톳불에서 휴식하여 적이 되살아났습니다
+
+> Another player rested at a bonfire: the enemies are back, your Crimson Blossoms withered
+= 다른 플레이어가 화톳불에서 휴식하여 적이 되살아나고 진홍의 꽃이 시들었습니다
+
+> Crimson Blossom received: maximum HP lowered until anyone rests
+= 진홍의 꽃을 받았습니다. 누군가 휴식할 때까지 최대 HP가 줄어듭니다
+
+> The other players are waiting for you to leave the bonfire
+= 다른 플레이어들이 당신이 화톳불에서 일어나기를 기다리고 있습니다
+
+> The other players are waiting for you to close the menu
+= 다른 플레이어들이 당신이 메뉴를 닫기를 기다리고 있습니다
+
+> The boss fight was lost: the world starts over
+= 보스전에서 패배했습니다. 세계가 다시 시작됩니다
+
+> The boss fogs are sealed while an invader is in this world
+= 이 세계에 침입자가 있는 동안 보스의 안개는 봉인됩니다
+
+> SteamClientDll64
+= SteamClientDll64
+
+> Messages stay as long as on PTDE
+= PTDE와 같은 메시지 시간
+
+> Each showing of a message at the bottom of the screen lasts 2.2 seconds, as on Prepare to Die Edition. Off: Remastered's 1.7 seconds.
+= 화면 아래에 메시지가 한 번 표시되는 시간이 Prepare to Die Edition처럼 2.2초가 됩니다. 꺼짐: Remastered의 1.7초.
+
+> A Prepare to Die Edition player is in that world, and your CrossPlay is off
+= 그 세계에 Prepare to Die Edition 플레이어가 있는데 당신의 CrossPlay가 꺼져 있습니다
+

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zofrea1. Prepare to Co-op Edition; see LICENSE and NOTICE.md.
 #include "activity.h"
+#include "lang.h"
 
 #include "achievements.h"
 #include "achievements_ipc.h"
@@ -244,15 +245,15 @@ void put(wchar_t* out, int size, const std::wstring& text) { wcsncpy_s(out, size
 std::wstring wide(const std::string& a) { return std::wstring(a.begin(), a.end()); }
 
 void waiting(wchar_t* out, int size, const Numbers& n) {
-    put(out, size, !g_on ? L"off (ShowActivity)" : n.failed ? L"no answer from zors.dev" : L"asking...");
+    put(out, size, !g_on ? tr(L"off (ShowActivity)") : n.failed ? tr(L"no answer from zors.dev") : tr(L"asking..."));
 }
 
 void group_value(wchar_t* out, int size, const Group& g) {
     const Numbers n = numbers();
     if (!n.have) return waiting(out, size, n);
-    if (g.worlds == 0) return put(out, size, L"none right now");
+    if (g.worlds == 0) return put(out, size, tr(L"none right now"));
     wchar_t line[96];
-    _snwprintf_s(line, _TRUNCATE, L"%d world%s, %d player%s", g.worlds, s(g.worlds), g.players, s(g.players));
+    _snwprintf_s(line, _TRUNCATE, tr(L"%d world%s, %d player%s"), g.worlds, s(g.worlds), g.players, s(g.players));
     put(out, size, line);
 }
 
@@ -302,7 +303,7 @@ void row_now(wchar_t* out, int size) {
     const Numbers n = numbers();
     if (!n.have) return waiting(out, size, n);
     wchar_t line[96];
-    _snwprintf_s(line, _TRUNCATE, L"%d playing, %d world%s", n.online, n.worlds, s(n.worlds));
+    _snwprintf_s(line, _TRUNCATE, tr(L"%d playing, %d world%s"), n.online, n.worlds, s(n.worlds));
     put(out, size, line);
 }
 
@@ -311,9 +312,9 @@ void help_now(wchar_t* out, int size) {
     if (!n.have) return;
     wchar_t line[400];
     _snwprintf_s(line, _TRUNCATE,
-                 L"Players with Prepare to Co-op running now: %d in Prepare to Die Edition, %d in Remastered. %d of "
+                 tr(L"Players with Prepare to Co-op running now: %d in Prepare to Die Edition, %d in Remastered. %d of "
                  L"them share %d world%s: %d open, %d free play, %d with a password. Invaders: %d. Boss fights: %d. "
-                 L"Read at %02d:%02d.",
+                 L"Read at %02d:%02d."),
                  n.ptde, n.dsr, n.in_worlds, n.worlds, s(n.worlds), n.open.worlds, n.free.worlds, n.pass.worlds,
                  n.invaders, n.bosses, n.at.wHour, n.at.wMinute);
     put(out, size, line);
@@ -324,17 +325,17 @@ void row_free(wchar_t* out, int size) { group_value(out, size, numbers().free); 
 
 void help_open(wchar_t* out, int size) {
     const Numbers n = numbers();
-    std::wstring text = L"Worlds with no password under the usual rules: anyone may join, and your progress is saved. "
-                        L"Set \"Who can join\" to Open world, and your orbs open and join them.";
-    if (n.have && !n.open.areas.empty()) text += L" Players now: " + wide(n.open.areas) + L".";
+    std::wstring text = tr(L"Worlds with no password under the usual rules: anyone may join, and your progress is saved. "
+                        L"Set \"Who can join\" to Open world, and your orbs open and join them.");
+    if (n.have && !n.open.areas.empty()) text += tr(L" Players now: ") + wide(n.open.areas) + L".";
     put(out, size, text);
 }
 
 void help_free(wchar_t* out, int size) {
     const Numbers n = numbers();
-    std::wstring text = L"The one world with no password and fixed rules, with room for 64: anyone may join, and "
-                        L"nothing you do there is saved. Set \"Who can join\" to Free play, and your orbs take you there.";
-    if (n.have && !n.free.areas.empty()) text += L" Players now: " + wide(n.free.areas) + L".";
+    std::wstring text = tr(L"The one world with no password and fixed rules, with room for 64: anyone may join, and "
+                        L"nothing you do there is saved. Set \"Who can join\" to Free play, and your orbs take you there.");
+    if (n.have && !n.free.areas.empty()) text += tr(L" Players now: ") + wide(n.free.areas) + L".";
     put(out, size, text);
 }
 
@@ -343,9 +344,9 @@ void row_page(wchar_t* out, int size) {
     // the page then opens in Steam's own window, out of the game (the user's choice, 2026-12-09: better seen there
     // than not at all).
     const bool window = g_by_helper && !achievements::can_open_web();
-    put(out, size, !g_overlay ? L"zors.dev/ptc in a browser"
-                   : window   ? L"A / Enter: open in Steam (leaves the game's window)"
-                              : L"A / Enter: open in the Steam overlay");
+    put(out, size, !g_overlay ? tr(L"zors.dev/ptc in a browser")
+                   : window   ? tr(L"A / Enter: open in Steam (leaves the game's window)")
+                              : tr(L"A / Enter: open in the Steam overlay"));
 }
 
 bool open_url(const char* url) {

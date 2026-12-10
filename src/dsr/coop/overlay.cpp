@@ -7,6 +7,7 @@
 // with GDI as on PTDE; the picture is B, G, R, A in memory with straight alpha, as PTDE's A8R8G8B8 texture was. There
 // is no device Reset to follow: a change of the back buffer's size renders the boxes again.
 #include "overlay.h"
+#include "lang.h"
 
 #include "deathtext.h"
 
@@ -59,16 +60,20 @@ int slot_of(const Box* box) {
 
 HFONT make_font(int px) {
     return CreateFontW(-px, 0, 0, 0, FW_SEMIBOLD, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
-                       CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, L"Segoe UI");
+                       CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, lang_font(L"Segoe UI"));
 }
 
 // Renders the lines with GDI into the box's picture: text on a translucent dark box (white; a notice's first line
 // gold). The text is sized by the height a 16:9 picture as wide as the screen would have (no more than the screen's),
 // and made smaller until the box fits the screen's width: sized by the height alone, on a portrait screen (2160 x 3840,
 // FixAspect) the Death Knell's prompt was some 2900 pixels wide and was not seen at all (2026-11-06).
-void rebuild(Box& box, const std::vector<std::wstring>& lines, int screen_w, int screen_h) {
-    box.visible = !lines.empty();
+void rebuild(Box& box, const std::vector<std::wstring>& english, int screen_w, int screen_h) {
+    box.visible = !english.empty();
     if (!box.visible) return;
+    // In the game's language (lang.h); the callers keep their lines in English.
+    std::vector<std::wstring> lines;
+    lines.reserve(english.size());
+    for (const std::wstring& l : english) lines.push_back(tr_line(l));
     const int ref = std::min(screen_h, screen_w * 9 / 16);
     const int min_px = 12;
     int px = std::max(box.notice ? 16 : 14, ref / (box.notice ? 38 : 54));
@@ -171,8 +176,11 @@ void draw(IDXGISwapChain* sc) {
         const bool resized = w != g_screen_w || h != g_screen_h;
         g_screen_w = w;
         g_screen_h = h;
+        static unsigned drawn_in = 0;  // lang_generation: lines drawn before the language was known
+        const bool language = drawn_in != lang_generation();
+        drawn_in = lang_generation();
         for (Box* box : {&g_panel, &g_notice_box, &g_prompt_box}) {
-            if (box->dirty || (resized && !box->lines.empty())) {
+            if (box->dirty || ((resized || language) && !box->lines.empty())) {
                 box->dirty = false;
                 rebuild(*box, box->lines, w, h);
                 if (box == &g_notice_box) g_notice_told = false;

@@ -1,0 +1,1575 @@
+> off (ShowActivity)
+= выкл. (ShowActivity)
+
+> no answer from zors.dev
+= нет ответа от zors.dev
+
+> asking...
+= запрос...
+
+> none right now
+= сейчас никого
+
+> %d world%s, %d player%s
+= миры: %d%.0s, игроки: %d%.0s
+
+> %d playing, %d world%s
+= играют: %d, миры: %d%.0s
+
+> Players with Prepare to Co-op running now: %d in Prepare to Die Edition, %d in Remastered. %d of them share %d world%s: %d open, %d free play, %d with a password. Invaders: %d. Boss fights: %d. Read at %02d:%02d.
+= Игроки с Prepare to Co-op сейчас: %d в Prepare to Die Edition, %d в Remastered. Из них в общих мирах: %d. Таких миров: %d%.0s (открытых: %d, свободной игры: %d, с паролем: %d). Захватчиков: %d. Битв с боссами: %d. Данные на %02d:%02d.
+
+> Worlds with no password under the usual rules: anyone may join, and your progress is saved. Set "Who can join" to Open world, and your orbs open and join them.
+= Миры без пароля с обычными правилами: войти может любой, а ваш прогресс сохраняется. Выберите «Открытый мир» в строке «Кто может войти», и ваши очи будут открывать такие миры и входить в них.
+
+> \sPlayers now:\s
+= \sИгроков сейчас:\s
+
+> The one world with no password and fixed rules, with room for 64: anyone may join, and nothing you do there is saved. Set "Who can join" to Free play, and your orbs take you there.
+= Единый мир без пароля с неизменными правилами, вмещает 64 игроков: войти может любой, и ничто из сделанного там не сохраняется. Выберите «Свободная игра» в строке «Кто может войти», и ваши очи перенесут вас туда.
+
+> zors.dev/ptc in a browser
+= zors.dev/ptc в браузере
+
+> A / Enter: open in Steam (leaves the game's window)
+= A / Enter: открыть в Steam (вне окна игры)
+
+> A / Enter: open in the Steam overlay
+= A / Enter: открыть в оверлее Steam
+
+> The Blue Eye Orb answers a world under invasion: not while others are in your world or you are in another's
+= Синее око откликается на зов мира, в который вторглись: недоступно, пока в вашем мире другие или вы в чужом
+
+> Not while in a session
+= Недоступно во время сеанса
+
+> Summon sign placed: the others' Death Knell can bring them here
+= Знак призыва оставлен: Погребальный колокол может привести сюда остальных
+
+> Steam emulator detected
+= Обнаружен эмулятор Steam
+
+> This game's steam_api.dll is a Steam emulator, not the Steam client.
+= Файл steam_api.dll этой игры — эмулятор Steam, а не клиент Steam.
+
+> Prepare to Co-op plays online through Steam's Spacewar (app 480),
+= Prepare to Co-op играет по сети через Spacewar в Steam (приложение 480),
+
+> which an emulator cannot connect to, so other players cannot be reached.
+= к которому эмулятор подключиться не может, поэтому связи с другими игроками нет.
+
+> Start the Steam version of Dark Souls through the Steam client to play online.
+= Чтобы играть по сети, запустите Steam-версию Dark Souls через клиент Steam.
+
+> As host; applies at once, or when your current session ends
+= Для хозяина мира; действует сразу или по окончании текущего сеанса
+
+> Applies at once; in free play, when you are back at the title screen
+= Действует сразу; в свободной игре — после возврата на главный экран
+
+> Covenant summons
+= Призыв по ордену
+
+> As a Forest Hunter or a Blade of the Darkmoon, alone in your own world (closed, or open with nobody in it), you are summoned when a world calls for your covenant, as wearing the covenant's ring did. Off: as with the ring taken off.
+= Если вы Лесной Охотник или Клинок Темной Луны и одни в своем мире (закрытом или открытом, но пустом), вас призывают, когда какой-либо мир зовет ваш орден, — как раньше при надетом кольце ордена. Выкл.: как со снятым кольцом.
+
+> Applies at once
+= Действует сразу
+
+> Co-op
+= Кооператив
+
+> Y: Co-op activity and settings
+= Y: активность и настройки кооператива
+
+> Prepare to Co-op Edition / FPS Unlock Settings
+= Prepare to Co-op Edition / настройки FPS Unlock
+
+> 4 (the game's)
+= 4 (как в игре)
+
+> On
+= Вкл.
+
+> Off
+= Выкл.
+
+> 5 minutes
+= 5 минут
+
+> 6 minutes
+= 6 минут
+
+> 7 minutes
+= 7 минут
+
+> 8 minutes
+= 8 минут
+
+> 9 minutes
+= 9 минут
+
+> 10 minutes
+= 10 минут
+
+> 1 minute
+= 1 минута
+
+> 2 minutes
+= 2 минуты
+
+> 3 minutes
+= 3 минуты
+
+> 4 minutes
+= 4 минуты
+
+> 10% + 20 levels
+= 10% + 20 ур.
+
+> 10% + 30 levels
+= 10% + 30 ур.
+
+> 10% + 40 levels
+= 10% + 40 ур.
+
+> 10% + 60 levels
+= 10% + 60 ур.
+
+> 10% + 100 levels
+= 10% + 100 ур.
+
+> No limit
+= Без ограничений
+
+> Co-op players + 1
+= Игроки кооператива + 1
+
+> Co-op players + 2
+= Игроки кооператива + 2
+
+> Co-op players + 3
+= Игроки кооператива + 3
+
+> Co-op players + 4
+= Игроки кооператива + 4
+
+> Co-op players + 8
+= Игроки кооператива + 8
+
+> As many as fit
+= Сколько поместится
+
+> None
+= Нет
+
+> Name, level, ping, smoothing
+= Имя, уровень, пинг, сглаживание
+
+> Name, level and ping
+= Имя, уровень и пинг
+
+> Name and level
+= Имя и уровень
+
+> Name and ping
+= Имя и пинг
+
+> Name and deaths
+= Имя и смерти
+
+> Name only
+= Только имя
+
+> 60 a second
+= 60 в секунду
+
+> 30 a second
+= 30 в секунду
+
+> 15 a second
+= 15 в секунду
+
+> 6 a second (the game's)
+= 6 в секунду (как в игре)
+
+> Playing now
+= Сейчас играют
+
+> Who is playing with Prepare to Co-op now, from the activity page (zors.dev/ptc). Counts only: no names.
+= Кто сейчас играет с Prepare to Co-op, по данным страницы активности (zors.dev/ptc). Только числа, без имен.
+
+> Open worlds (progress saved)
+= Открытые миры (с сохранением)
+
+> Free play (progress not saved)
+= Свободная игра (без сохранения)
+
+> Activity page
+= Страница активности
+
+> The whole picture, in a browser over the game: the worlds, their areas and soul levels, covenants and invasions. It is zors.dev/ptc.
+= Полная картина в браузере поверх игры: миры, их области и уровни, ордены и вторжения. Адрес: zors.dev/ptc.
+
+> Who can join
+= Кто может войти
+
+> Password: players with your password (the row below). Open world: anyone without a password, under the usual rules, and the game saves as usual. Free play: the one world for everyone, with fixed rules and room for 64, where nothing you do is saved.
+= Пароль: игроки с вашим паролем (строка ниже). Открытый мир: любой игрок без пароля, обычные правила, игра сохраняется как обычно. Свободная игра: единый мир для всех с неизменными правилами, вмещает 64 игроков; ничто из сделанного там не сохраняется.
+
+> Password
+= Пароль
+
+> Players with the same password find each other. Press A or Enter, type it, then Enter. Avoid #. Typing one sets "Who can join" to Password.
+= Игроки с одинаковым паролем находят друг друга. Нажмите A или Enter, введите пароль, затем нажмите Enter. Не используйте #. Ввод пароля задает «Пароль» в строке «Кто может войти».
+
+> Players in a session
+= Игроков в сеансе
+
+> How many players your world holds as host: you, your guests and invaders together.
+= Сколько игроков вмещает ваш мир, когда вы хозяин мира: вы, ваши гости и захватчики вместе.
+
+> Invaders
+= Захватчики
+
+> Others may invade your session as evil spirits.
+= Другие игроки могут вторгаться в ваш сеанс в обличии злых духов.
+
+> Invasion bonus
+= Бонус за вторжения
+
+> While your world is open to invaders, you and your co-op players have +50 item discovery.
+= Пока ваш мир открыт для захватчиков, у вас и ваших игроков кооператива +50 к поиску предметов.
+
+> Invasion cooldown
+= Пауза между вторжениями
+
+> After an invasion of your world, no other invader can come in for this long.
+= После вторжения в ваш мир другой захватчик не сможет войти в течение этого времени.
+
+> Invaders' soul level
+= Уровень захватчиков
+
+> How far above your world's strongest co-op player an invader's soul level may be. A blade of the Darkmoon may be 10% + 60 levels above, or this if more.
+= Насколько уровень захватчика может превышать уровень сильнейшего игрока кооператива в вашем мире. Клинок Темной Луны может быть выше на 10% + 60 уровней или на это значение, если оно больше.
+
+> Invaders at once
+= Захватчиков одновременно
+
+> How many invaders your world takes at the same time: as many as its co-op players (you and your guests), plus this many.
+= Сколько захватчиков ваш мир принимает одновременно: столько же, сколько в нем игроков кооператива (вы и ваши гости), плюс это число.
+
+> Blades of the Darkmoon
+= Клинки Темной Луны
+
+> How many blades of the Darkmoon may come to your aid while an invader is in your world.
+= Сколько Клинков Темной Луны может прийти вам на помощь, пока в вашем мире захватчик.
+
+> Invasion rewards
+= Награды за вторжение
+
+> Humanity for the side that wins an invasion of your world: the invader, or you and your co-op players.
+= Человечность стороне, победившей при вторжении в ваш мир: захватчику либо вам и вашим игрокам кооператива.
+
+> Boss fogs shut during invasions
+= Туман боссов закрыт при вторжении
+
+> While an invader is in your world, boss fog stays shut for you and your guests, so a fight with an invader cannot be ended by walking into a boss.
+= Пока в вашем мире захватчик, туман боссов закрыт для вас и ваших гостей, чтобы бой с захватчиком нельзя было прервать, войдя к боссу.
+
+> Health bars over players
+= Полосы здоровья над игроками
+
+> What the floating health bar over another co-op player shows besides the name.
+= Что показывает полоса здоровья над другим игроком кооператива помимо имени.
+
+> Players' feet on the ground
+= Ноги игроков на земле
+
+> The other players' characters place their feet on stairs and slopes, as yours does.
+= Персонажи других игроков ставят ноги на ступени и склоны, как ваш.
+
+> Players' light
+= Свет игроков
+
+> The other players' characters, human or hollow, carry the light around them that the game gives only yours.
+= Персонажи других игроков, люди или полые, несут вокруг себя свет, который игра дает только вашему.
+
+> Phantoms' light
+= Свет фантомов
+
+> The same light on another player drawn as a phantom: white, gold, blue, red or black.
+= Такой же свет у другого игрока в обличии фантома: белого, золотого, синего, красного или черного.
+
+> Crimson Blossoms
+= Багровые цветки
+
+> Each death in a session lowers your maximum HP until someone rests at a bonfire.
+= Каждая смерть в сеансе снижает ваш максимум здоровья, пока кто-либо не отдохнет у костра.
+
+> Bloody Mary
+= Кровавая Мэри
+
+> Each co-op death makes the world's enemies hardier until someone rests at a bonfire.
+= Каждая смерть в кооперативе делает врагов этого мира крепче, пока кто-либо не отдохнет у костра.
+
+> Enemies scaled by nearby players
+= Сила врагов по игрокам рядом
+
+> Each enemy is scaled for the co-op players near it rather than for the whole session.
+= Сила каждого врага рассчитывается по игрокам кооператива рядом с ним, а не по всему сеансу.
+
+> Network updates
+= Сетевые обновления
+
+> How often your session's games send where their players are. Lower it if someone's upload is slow.
+= Как часто игры вашего сеанса сообщают, где находятся их игроки. Уменьшите, если у кого-то медленная отдача.
+
+> Shared drops
+= Общие выброшенные предметы
+
+> An item a co-op player drops lies on everyone's floor; the first to pick it up has it.
+= Предмет, выброшенный игроком кооператива, лежит на земле у всех; он достается тому, кто подберет его первым.
+
+> Way of White
+= Белый Путь
+
+> Princess's Guard
+= Страж Принцессы
+
+> Warrior of Sunlight
+= Воин Света
+
+> Darkwraith
+= Темный Дух
+
+> Path of the Dragon
+= Путь Дракона
+
+> Gravelord Servant
+= Слуга Повелителя Могил
+
+> Forest Hunter
+= Лесной Охотник
+
+> Blade of the Darkmoon
+= Клинок Темной Луны
+
+> Chaos Servant
+= Слуга Хаоса
+
+> no covenant
+= без ордена
+
+> Humanity
+= Человечность
+
+> Souvenir of Reprisal
+= Знак Возмездия
+
+> Souvenirs of Reprisal
+= Знака Возмездия
+
+> Eye of Death
+= Око смерти
+
+> Eyes of Death
+= Ока смерти
+
+> Dragon Scale
+= Драконья чешуя
+
+> Dragon Scales
+= Драконьи чешуи
+
+> Sunlight Medal
+= Медаль Света
+
+> Sunlight Medals
+= Медали Света
+
+> item
+= предмет
+
+> items
+= предмета
+
+> Added to your inventory:\s
+= Добавлено в инвентарь:\s
+
+> From a kill you missed:\s
+= Трофей с пропущенного убийства:\s
+
+> From a kill you missed
+= Трофей с пропущенного убийства
+
+> A gift you missed:\s
+= Пропущенный подарок:\s
+
+> A gift you missed
+= Пропущенный подарок
+
+> No room in your inventory for\s
+= В инвентаре нет места для предмета:\s
+
+> ; it comes once there is room
+= ; он появится, когда место освободится
+
+> You were indicted
+= Вы были обвинены
+
+> Blessed Eye Orb
+= Благословенное око
+
+> Create a co-operative session
+= Создать сеанс совместной игры
+
+> A small, pale eye orb, warm in the hand.\n\nUse it to create a co-operative session. Players\nwho share your password may then join your world at any\ntime, wherever you are.
+= Маленькое бледное око, теплое на ощупь.\n\nИспользуйте, чтобы создать сеанс совместной игры.\nИгроки с вашим паролем смогут войти в ваш мир\nв любое время, где бы вы ни находились.
+
+> Crystal Eye Orb
+= Кристальное око
+
+> Join a co-operative session
+= Войти в сеанс совместной игры
+
+> A small blue eye orb of clouded crystal that hums faintly.\n\nUse it to join the world of a player who shares your\npassword. You travel in your own body and keep all\nthat you gain.
+= Маленькое синее око из мутного кристалла,\nиздающее тихий гул.\n\nИспользуйте, чтобы войти в мир игрока с тем же\nпаролем. Вы странствуете в собственном теле\nи сохраняете все, что обретете.
+
+> Chaos Eye Orb
+= Око Хаоса
+
+> Invade a co-operative session
+= Вторгнуться в сеанс совместной игры
+
+> A small eye orb, red with heat and spite.\n\nUse it to invade, as an evil spirit, a\nco-operative session that welcomes invaders.\n\nA host who uses it leads the whole party into\nanother world, and returns with them after.
+= Маленькое око, красное от жара и злобы.\n\nИспользуйте, чтобы вторгнуться злым духом в сеанс\nсовместной игры, открытый для захватчиков.\n\nХозяин мира, применив его, ведет всю группу\nв чужой мир, а после возвращается вместе с ней.
+
+> Abyssal Eye Orb
+= Око Бездны
+
+> Leave or disband a co-operative session
+= Покинуть или распустить сеанс совместной игры
+
+> A small black eye orb whose gaze never wavers.\n\nA guest or an invader uses it to return home. A host\nuses it to disband the session, but not before an\ninvader has been in the world for three minutes.
+= Маленькое черное око с немигающим взглядом.\n\nГость или захватчик возвращается с его помощью\nдомой. Хозяин мира распускает им сеанс, но не\nраньше, чем захватчик пробудет в мире три минуты.
+
+> Ominous Tome
+= Зловещий фолиант
+
+> Change the world rules
+= Изменить правила мира
+
+> Loose pages of faded writing that describe a rite to\nlay bare one's true nature before one's allies.\n\nThe host changes the rules of the world with each use.
+= Разрозненные страницы с выцветшими письменами.\nОни описывают обряд, обнажающий истинную суть\nчеловека перед союзниками.\n\nС каждым применением хозяин мира меняет\nправила мира.
+
+> Dried Fingers
+= Засушенные пальцы
+
+> Taunt invaders into joining
+= Приманить захватчиков
+
+> Withered fingers.\n\nThe host uses them to taunt invaders into joining,\nand again to stop.\n\nInvaders find the world more often, and may come\nagain at once after an invasion, until the world\nis closed or the taunt is stopped.
+= Иссохшие пальцы.\n\nХозяин мира применяет их, чтобы приманивать\nзахватчиков, и повторно — чтобы прекратить.\n\nЗахватчики чаще находят этот мир и могут прийти\nснова сразу после вторжения, пока мир не закрыт\nили приманивание не прекращено.
+
+> Cursed Pendant
+= Проклятая подвеска
+
+> Cause disasters in one's own world
+= Навлечь бедствия на свой мир
+
+> An old pendant, scratched and dull. Some say it was\ntaken from the tomb of the Gravelord.\n\nUse it in one's own world to bring disaster upon it,\nalone or as host, and again to lift the curse.\n\nIn a cursed world the dark spirits come for the\nhollow as well as for the living.
+= Старая подвеска, исцарапанная и тусклая. Говорят,\nее вынесли из гробницы Повелителя Могил.\n\nПримените в своем мире, в одиночку или как хозяин,\nчтобы навлечь на него бедствия, и повторно —\nчтобы снять проклятие.\n\nВ проклятом мире темные души приходят не только\nза живыми, но и за полыми.
+
+> Crimson Blossom
+= Багровый цветок
+
+> Accrues curse
+= Накапливает проклятие
+
+> A blood-red flower rooted in the Darksign, feeding\non its bearer.\n\nOne blooms with each death and saps the bearer's\nmaximum HP. They wither when anyone rests at a\nbonfire, or when the whole party has fallen.
+= Кроваво-красный цветок, пустивший корни в Знак Тьмы\nи питающийся своим носителем.\n\nС каждой смертью распускается один цветок и отнимает\nчасть максимального здоровья. Цветы увядают, когда\nкто-либо отдыхает у костра или когда пала вся группа.
+
+> Parchment of Deliverance
+= Пергамент избавления
+
+> No longer used
+= Больше не используется
+
+> A parchment that once called back certain allies of\nthe world who had fallen.\n\nIts words have faded. It crumbles to dust once\ncarried.
+= Пергамент, некогда возвращавший некоторых павших\nсоюзников мира.\n\nЕго слова выцвели. Он рассыпается в прах, едва\nоказавшись в руках.
+
+> Death Knell
+= Погребальный колокол
+
+> Summon yourself to a co-operator
+= Призвать себя к союзнику
+
+> The Death Knell tolls for those who have gone\nhollow. The faint ringing of this bell brings comfort\nand closeness to those we most yearn for. The bell\nlongs to answer your wish, but not without a price.\n\nUse in a co-operative session to summon yourself\nto one's position, or to the summon sign they left.\nBut did it have to be this way?\n\nYet its toll carries far, and not every ear that\nhears it belongs to a friend.
+= Погребальный колокол звонит по тем, кто стал полым.\nЕго тихий звон дарует утешение и близость к тем,\nпо кому мы тоскуем сильнее всего. Колокол жаждет\nисполнить ваше желание, но не без платы.\n\nПримените в сеансе совместной игры, чтобы призвать\nсебя к союзнику или к оставленному им знаку призыва.\nНо неужели иначе было нельзя?\n\nОднако звон его разносится далеко, и не всякое ухо,\nчто его слышит, принадлежит другу.
+
+> Strengthens the world's enemies
+= Усиливает врагов этого мира
+
+> A blood-red flower that drinks from every death in the\nworld it grows in.\n\nOne blooms for everyone in the session with each\ndeath, and the world's enemies grow hardier. They\nwither when anyone rests at a bonfire, or when the\nwhole party has fallen.
+= Кроваво-красный цветок, что пьет каждую смерть в мире,\nгде он растет.\n\nС каждой смертью у всех участников сеанса\nраспускается один цветок, а враги этого мира\nстановятся крепче. Цветы увядают, когда кто-либо\nотдыхает у костра или когда пала вся группа.
+
+> Vigil Soapstone
+= Мелок бдения
+
+> Leave a sign for the Death Knell
+= Оставить знак для Погребального колокола
+
+> Pale soapstone bound in the Death Knell's cord and\nhung with feathers of the bell's tail.\n\nUse in a co-operative session to leave a sign\nwhere you stand. An ally who rings the Death Knell\nmay come to it, for less than to your side. One\nsign is kept; a new one replaces the last.\n\nThose who keep vigil are found by the bell, but a\nsign cannot choose who answers it.
+= Бледный мелок, обвязанный шнуром Погребального\nколокола и украшенный перьями с его хвоста.\n\nПримените в сеансе совместной игры, чтобы оставить\nзнак там, где стоите. Союзник, позвонивший\nв Погребальный колокол, может явиться к знаку —\nза меньшую плату, чем к вам самим. Хранится один\nзнак: новый заменяет прежний.\n\nТех, кто несет бдение, колокол находит, но знак\nне выбирает, кто на него откликнется.
+
+> Open the free play world?\nNothing done there is saved.
+= Открыть мир свободной игры?\nНичто из сделанного там не сохраняется.
+
+> Open your world to everyone without a password?\nYour progress is saved as usual.
+= Открыть ваш мир для всех без пароля?\nВаш прогресс сохраняется как обычно.
+
+> Prepare to Co-op items added to your inventory
+= Предметы Prepare to Co-op добавлены в инвентарь
+
+> Jolly cooperation!
+= Веселое сотрудничество!
+
+> Jolly cooperation with\s
+= Веселое сотрудничество! Партнер:\s
+
+> \s(the Sun's warmth again in\s
+= \s(тепло Солнца вернется через\s
+
+> yourself
+= вы сами
+
+> a Crimson Blossom
+= Багровый цветок
+
+> the enemies grow hardier
+= враги становятся крепче
+
+> your bloodstain halved (
+= кровавое пятно уменьшено вдвое (осталось душ:\s
+
+> \ssouls,\s
+= , человечности:\s
+
+> \shumanity left)
+= )
+
+> a soul level
+= один уровень
+
+> The Death Knell's price:\s
+= Плата Погребальному колоколу:\s
+
+> \s(far away, in\s
+= \s(далеко, место:\s
+
+> \s(far away)
+= \s(далеко)
+
+> 's summon sign
+= \s(знак призыва)
+
+> \sm away
+= \sм от вас
+
+> \sm above you
+= \sм выше вас
+
+> \sm below you
+= \sм ниже вас
+
+> \s(the sign glowing gold)
+= \s(знак светится золотом)
+
+> Far away
+= Далеко
+
+> Far away, in\s
+= Далеко, место:\s
+
+> Watching\s
+= Наблюдение:\s
+
+> Summon yourself to\s
+= Призвать себя к игроку:\s
+
+> Left / Right:\s
+= Влево / вправо:\s
+
+> \sof\s
+= \sиз\s
+
+> A or Enter: go\s\s\s\s\s\s\s\s
+= A или Enter: вперед\s\s\s\s\s\s\s\s
+
+> B or Esc: back
+= B или Esc: назад
+
+> The Death Knell falls silent
+= Погребальный колокол умолкает
+
+> The Death Knell finds no one there
+= Погребальный колокол никого там не находит
+
+> \sis in a boss fight
+= \sсражается с боссом
+
+> \sis in a cutscene
+= \sсмотрит видеовставку
+
+> \sis travelling
+= \sв пути
+
+> The summon sign is gone
+= Знак призыва исчез
+
+> The Death Knell cannot find the summon sign
+= Погребальный колокол не может найти знак призыва
+
+> The Death Knell cannot find\s
+= Погребальный колокол не находит игрока:\s
+
+> ! SOUL LEVEL DRAINED !
+= ! УРОВЕНЬ ОТНЯТ !
+
+> ! DEBUFFED !
+= ! ОСЛАБЛЕНИЕ !
+
+> {} has joined!
+= В мир входит {}!
+
+> Evil spirit {} has invaded!
+= Вторжение злого духа: {}!
+
+> Beware! A band of {} evil spirits is breaking into this world!
+= Берегитесь! В этот мир врывается отряд злых духов: {}!
+
+> Your Death Knell tolls uneasily... an invader is spying on you!
+= Ваш Погребальный колокол тревожно звонит... за вами следит захватчик!
+
+> Another evil spirit is in this world. Mind your blows: you can harm each other
+= В этом мире есть еще один злой дух. Осторожнее с ударами: вы можете ранить друг друга
+
+> {} other evil spirits are in this world. Mind your blows: you can harm each other
+= Других злых духов в этом мире: {}. Осторожнее с ударами: вы можете ранить друг друга
+
+> {} has left
+= {} покидает мир
+
+> Evil spirit {} has left
+= Злой дух {} покинул мир
+
+> {} lost the connection
+= {}: связь потеряна
+
+> Evil spirit {} lost the connection
+= Злой дух {}: связь потеряна
+
+> Lost the connection to the host. Returning to your world...
+= Вы потеряли связь с хозяином мира. Возвращение в ваш мир...
+
+> World rules: allies cannot harm each other
+= Правила мира: союзники не могут ранить друг друга
+
+> World rules: allies can harm each other
+= Правила мира: союзники могут ранить друг друга
+
+> World rules: the host against the guests
+= Правила мира: хозяин мира против гостей
+
+> World rules: free for all
+= Правила мира: каждый сам за себя
+
+> Free for all needs every player on 1.4.0 or newer
+= Для правила «каждый сам за себя» всем игрокам нужна версия 1.4.0 или новее
+
+> Invaders are taunted into this world
+= Захватчиков приманивают в этот мир
+
+> Invaders are no longer taunted into this world
+= Захватчиков больше не приманивают в этот мир
+
+> This world is cursed
+= Этот мир проклят
+
+> The curse on this world is lifted
+= Проклятие с этого мира снято
+
+> The curse on this world has faded
+= Проклятие этого мира рассеялось
+
+> {} has died
+= {} погибает
+
+> Evil spirit {} has died
+= Злой дух {} побежден
+
+> Joining another world as a guest...
+= Вход в другой мир в обличии гостя...
+
+> Joined another world!
+= Вы вошли в другой мир!
+
+> The power of the homeward bone consumes you...
+= Сила косточки возвращения поглощает вас...
+
+> The Darksign consumes your souls and humanity...
+= Знак Тьмы поглощает ваши души и человечность...
+
+> The power of Homeward consumes you...
+= Сила чуда «Возвращение» поглощает вас...
+
+> {}'s Homeward Bone: its power consumes you...
+= Косточка возвращения ({}): ее сила поглощает вас...
+
+> {}'s Darksign consumes your souls and humanity...
+= Знак Тьмы ({}) поглощает ваши души и человечность...
+
+> {}'s Homeward consumes you...
+= Чудо «Возвращение» ({}) поглощает вас...
+
+> {} wants to go home: close the menu to take everyone
+= {} хочет вернуться домой: закройте меню, чтобы перенести всех
+
+> Everyone needs a Homeward Bone: {} has none
+= Косточка возвращения нужна каждому: у игрока {} ее нет
+
+> Everyone needs a Homeward Bone
+= Косточка возвращения нужна каждому
+
+> The Darksign was used in this world. Returning to your world...
+= В этом мире использован Знак Тьмы. Возвращение в ваш мир...
+
+> The Darksign sends the invader away
+= Знак Тьмы изгоняет захватчика
+
+> Invading another world as an evil spirit
+= Вторжение в другой мир в обличии злого духа
+
+> Invaded another world! Defeat {} players
+= Вы вторглись в другой мир! Победите игроков: {}
+
+> Invasion success! Returning to your world
+= Вторжение удалось! Возвращение в ваш мир
+
+> Invasion failed... Returning to your world
+= Вторжение не удалось... Возвращение в ваш мир
+
+> Invasion reward: {}
+= Награда за вторжение: {}
+
+> The invader is defeated. Reward: {}
+= Захватчик побежден. Награда: {}
+
+> The invaders are defeated. Reward: {}
+= Захватчики побеждены. Награда: {}
+
+> The forest is defended: your standing with Alvina rises
+= Лес защищен: Альвина благоволит вам все больше
+
+> Jolly co-operation! Reward: {}
+= Веселое сотрудничество! Награда: {}
+
+> Reward (now that there is room): {}
+= Награда (теперь, когда есть место): {}
+
+> {} has cursed this world with the Eye of Death
+= {} проклинает этот мир Оком смерти
+
+> A Gravelord Servant has cursed your world
+= Слуга Повелителя Могил проклял ваш мир
+
+> Indicted by {}: your world is cursed and must stay open to invaders for {} minutes
+= Вас обвиняет {}: ваш мир проклят и должен быть открыт для захватчиков (минут: {})
+
+> You were indicted: your world is cursed and open to invaders for another {}
+= Вы были обвинены: ваш мир проклят и открыт для захватчиков еще {}
+
+> Black phantoms walk it for {} minutes
+= Черные фантомы бродят по нему (минут: {})
+
+> The curse on your world has passed
+= Проклятие вашего мира прошло
+
+> This world takes no curses
+= Этот мир нельзя проклясть
+
+> The Eye of Death seeks out other worlds...
+= Око смерти ищет другие миры...
+
+> The Eye of Death found no world to curse
+= Око смерти не нашло мира для проклятия
+
+> The Eye of Death has cursed {} world(s)
+= Око смерти прокляло миров: {}
+
+> The Eye of Death is still seeking
+= Око смерти все еще ищет
+
+> The Gravelord Servant who cursed you is found
+= Слуга Повелителя Могил, проклявший вас, найден
+
+> The Gravelord Servant is defeated
+= Слуга Повелителя Могил побежден
+
+> Seeking a world under invasion...
+= Поиск мира, в который вторглись...
+
+> A trespasser is in the forest: summoned as a Forest Hunter
+= В лесу нарушитель: вас призывают как Лесного Охотника
+
+> No world calls for a blade of the Darkmoon
+= Ни один мир не зовет Клинок Темной Луны
+
+> A world under invasion calls for a blade of the Darkmoon
+= Мир, в который вторглись, зовет Клинок Темной Луны
+
+> Summoned as a blade of the Darkmoon! Defeat the invader
+= Вы призваны как Клинок Темной Луны! Победите захватчика
+
+> No invader is left. Returning to your world
+= Захватчиков не осталось. Возвращение в ваш мир
+
+> You fell in another's defense. Returning to your world
+= Вы пали, защищая другого. Возвращение в ваш мир
+
+> {}, a blade of the Darkmoon, has come to your aid
+= {}, Клинок Темной Луны, приходит вам на помощь
+
+> Trespassers walk the Darkroot Garden
+= По Саду Темных Корней бродят нарушители
+
+> The Darkmoon hunts the guilty
+= Темная Луна охотится на виновных
+
+> {}, a blade of the Darkmoon, has come to hunt you
+= {}, Клинок Темной Луны, приходит охотиться на вас
+
+> Forest Hunter {} has invaded: you trespass in the Darkroot Garden!
+= Вторжение Лесного Охотника: {}. Вы нарушили границы Сада Темных Корней!
+
+> Summoned as a Forest Hunter! Defeat {} trespassers
+= Вы призваны как Лесной Охотник! Победите нарушителей: {}
+
+> {}, whose world your Eye of Death cursed, has invaded for vengeance!
+= Вторжение духа мести: {}! Ваше Око смерти прокляло его мир
+
+> A Gravelord Servant has cursed this world with the Eye of Death
+= Слуга Повелителя Могил проклял этот мир Оком смерти
+
+> Your world must be open to use the Eye of Death
+= Чтобы использовать Око смерти, ваш мир должен быть открыт
+
+> The Eye of Death marks you: your world stays open to invaders for {} minutes
+= Око смерти метит вас: ваш мир останется открыт для захватчиков (минут: {})
+
+> Your world must stay open to invaders for another {}
+= Ваш мир должен оставаться открытым для захватчиков еще {}
+
+> Your world is open to invaders: it must stay open for another {}
+= Ваш мир открыт для захватчиков: он должен оставаться открытым еще {}
+
+> Your world may be closed again
+= Ваш мир снова можно закрыть
+
+> Your world must still stay open for {}: that time waits until you are back
+= Ваш мир должен оставаться открытым еще {}: отсчет ждет вашего возвращения
+
+> The invaders have done what they came for: your world is free again
+= Захватчики добились своего: ваш мир снова свободен
+
+> The curse laid on your world by another holds for another {}
+= Чужое проклятие на вашем мире продержится еще {}
+
+> The curse laid on your world still holds: {} left
+= Чужое проклятие на вашем мире еще действует: осталось {}
+
+> Failed to create session
+= Не удалось создать сеанс
+
+> Failed to find session
+= Не удалось найти сеанс
+
+> Failed to find session to invade
+= Не удалось найти сеанс для вторжения
+
+> Failed to connect
+= Не удалось подключиться
+
+> No sessions found
+= Сеансы не найдены
+
+> A player in that world needs Prepare to Co-op 2.9.0 to play with your edition
+= Игроку в том мире нужен Prepare to Co-op 2.9.0, чтобы играть с вашим изданием
+
+> A Remastered player is in that world, and your CrossPlay is off
+= В том мире есть игрок из Remastered, а ваш CrossPlay выключен
+
+> A player in that world has CrossPlay off, so they can't play with your edition
+= У игрока в том мире выключен CrossPlay: он не может играть с вашим изданием
+
+> That world is in a boss fight. Try again when it is over
+= В том мире идет битва с боссом. Повторите попытку, когда она закончится
+
+> That world was invaded recently. Invaders can enter again in {}
+= В тот мир недавно вторгались. Захватчики смогут войти снова через {}
+
+> That world is full
+= Тот мир заполнен
+
+> That world's host is loading or has fallen. Try again in a moment
+= Хозяин того мира загружается или пал. Повторите попытку чуть позже
+
+> That world takes no invaders right now
+= Тот мир сейчас не принимает захватчиков
+
+> No world can take an invader right now: {}
+= Сейчас ни один мир не может принять захватчика: {}
+
+> No world can take you right now: {}
+= Сейчас ни один мир не может принять вас: {}
+
+> The next one takes invaders again in {}
+= Ближайший снова примет захватчиков через {}
+
+> Your soul level is too high for that world: it takes invaders up to soul level {}
+= Ваш уровень слишком высок для того мира: он принимает захватчиков до уровня {}
+
+> Your soul level is too high for the worlds open now: they take invaders up to soul level {}
+= Ваш уровень слишком высок для открытых сейчас миров: они принимают захватчиков до уровня {}
+
+> Use a lower-level character to invade that world
+= Для вторжения в тот мир возьмите персонажа уровнем ниже
+
+> Use a lower-level character to invade these worlds
+= Для вторжения в эти миры возьмите персонажа уровнем ниже
+
+> The worlds too low in level for you take invaders up to soul level {}. Use a lower-level character for them
+= Миры слишком низкого для вас уровня принимают захватчиков до уровня {}. Нужен персонаж уровнем ниже
+
+> Too high in soul level for the worlds open now: {}
+= Уровень слишком высок для открытых сейчас миров: {}
+
+> They take invaders up to soul level {}. Invade with lower-level characters
+= Они принимают захватчиков до уровня {}. Вторгайтесь персонажами уровнем ниже
+
+> Your soul level is too high to aid the worlds under invasion now: they take blades up to soul level {}
+= Ваш уровень слишком высок для помощи мирам, в которые вторглись: они принимают Клинки до уровня {}
+
+> Use a lower-level character to answer their call
+= Чтобы ответить на их зов, возьмите персонажа уровнем ниже
+
+> The connection fell through. Trying again...
+= Соединение сорвалось. Повторная попытка...
+
+> Trying another world...
+= Пробуем другой мир...
+
+> Returning to your world...
+= Возвращение в ваш мир...
+
+> The host closed their world. Returning to your world...
+= Хозяин мира закрыл свой мир. Возвращение в ваш мир...
+
+> This world's journey has ended. Returning to your world...
+= Странствие этого мира завершено. Возвращение в ваш мир...
+
+> Your world is closed. Guests return to their worlds
+= Ваш мир закрыт. Гости возвращаются в свои миры
+
+> Your world is open to co-operators and invaders: +50 item discovery for you and your party
+= Ваш мир открыт для союзников и захватчиков: +50 к поиску предметов вам и вашей группе
+
+> Your world is open to co-operators and invaders
+= Ваш мир открыт для союзников и захватчиков
+
+> Your world is open to co-operators only. Allow invaders for +50 item discovery for you and your party
+= Ваш мир открыт только для союзников. Впустите захватчиков: +50 к поиску предметов вам и группе
+
+> Your world is open to co-operators only
+= Ваш мир открыт только для союзников
+
+> This world is open to invaders: you have +50 item discovery here
+= Этот мир открыт для захватчиков: здесь у вас +50 к поиску предметов
+
+> This world is open to invaders
+= Этот мир открыт для захватчиков
+
+> This world is closed to invaders: no item discovery bonus here
+= Этот мир закрыт для захватчиков: бонуса к поиску предметов здесь нет
+
+> This world is closed to invaders
+= Этот мир закрыт для захватчиков
+
+> Free play: this world is cursed, and everyone here has +300 item discovery
+= Свободная игра: этот мир проклят, и у всех здесь +300 к поиску предметов
+
+> This is the free play world: anyone may walk in, and nothing its players do here is saved
+= Это мир свободной игры: войти может любой, и ничто из сделанного здесь не сохраняется
+
+> In one minute the host's party may rest at a bonfire to send you home
+= Через минуту группа хозяина мира сможет отдохнуть у костра и отправить вас домой
+
+> The host's party may now rest at a bonfire to send you home
+= Теперь группа хозяина мира может отдохнуть у костра и отправить вас домой
+
+> You may now rest at a bonfire, while out of combat, to end the invasion
+= Теперь вы можете отдохнуть у костра вне боя, чтобы завершить вторжение
+
+> The bonfire's rest sends the invaders home
+= Отдых у костра отправляет захватчиков домой
+
+> The host's party rested at a bonfire. Returning to your world...
+= Группа хозяина мира отдохнула у костра. Возвращение в ваш мир...
+
+> Waiting for the other players...
+= Ожидание остальных игроков...
+
+> {} is fighting a boss: no resting or travel until it is decided
+= {} сражается с боссом: никакого отдыха и перемещений до исхода битвы
+
+> {} is taking everyone to a bonfire
+= {} переносит всех к костру
+
+> {} wants to travel: close the menu to take everyone
+= {} хочет переместиться: закройте меню, чтобы перенести всех
+
+> The others are travelling: close the menu to follow
+= Остальные перемещаются: закройте меню, чтобы последовать за ними
+
+> The others are travelling: leave the bonfire to follow
+= Остальные перемещаются: отойдите от костра, чтобы последовать за ними
+
+> Waiting for {} to close the menu...
+= Ожидание, пока {} закроет меню...
+
+> The host's world has no Lordvessel yet: no travel
+= В мире хозяина еще нет Великой Чаши: перемещение невозможно
+
+> The host has not rested at that bonfire yet
+= Хозяин мира еще не отдыхал у этого костра
+
+> The host cannot travel right now
+= Хозяин мира сейчас не может перемещаться
+
+> No travel right now
+= Перемещение сейчас невозможно
+
+> The host did not close the menu: no travel
+= Хозяин мира не закрыл меню: перемещение отменено
+
+> The host's game cannot travel for guests (Prepare to Co-op 1.2.0 can)
+= Игра хозяина мира не умеет перемещать гостей (нужен Prepare to Co-op 1.2.0)
+
+> You fell before reaching the other world: the join is called off
+= Вы пали, не достигнув другого мира: вход отменен
+
+> Looking for a world your group of {} can invade...
+= Поиск мира для вторжения вашей группы (игроков: {})...
+
+> Looking for a world to invade. Your world stays open
+= Поиск мира для вторжения. Ваш мир остается открытым
+
+> {} is looking for a world to invade with everyone
+= {} ищет мир для вторжения всей группой
+
+> {} found no world your group can invade
+= {}: мир для вторжения вашей группы не найден
+
+> No world can take your group right now
+= Сейчас ни один мир не может принять вашу группу
+
+> No world can take your group right now: {}
+= Сейчас ни один мир не может принять вашу группу: {}
+
+> No world can take an invader right now
+= Сейчас ни один мир не может принять захватчика
+
+> The search for a world to invade is called off
+= Поиск мира для вторжения отменен
+
+> The connection to Steam dropped: the search is called off. Use the orb again
+= Связь со Steam прервалась: поиск отменен. Используйте око снова
+
+> You cannot invade from your world right now
+= Сейчас вы не можете вторгаться из своего мира
+
+> Not while an invader is in your world
+= Недоступно, пока в вашем мире захватчик
+
+> Not during a boss fight
+= Недоступно во время битвы с боссом
+
+> Not while the party travels
+= Недоступно, пока группа перемещается
+
+> Not while you are fallen
+= Недоступно, пока вы повержены
+
+> {} needs Prepare to Co-op 1.6.0 to invade together
+= {}: для совместного вторжения нужен Prepare to Co-op 1.6.0
+
+> Wait until {} stands in your world
+= Подождите, пока {} появится в вашем мире
+
+> A group invasion takes up to eight players (yours has {})
+= В групповом вторжении участвует до восьми игроков (в вашей группе: {})
+
+> Your group invades another world. Your world closes for now
+= Ваша группа вторгается в другой мир. Ваш мир пока закрывается
+
+> Invading another world. Your world closes for now
+= Вторжение в другой мир. Ваш мир пока закрывается
+
+> Your group invades another world. Going home first...
+= Ваша группа вторгается в другой мир. Сначала возвращение домой...
+
+> Joining your group's invasion...
+= Присоединение к вторжению вашей группы...
+
+> Your group's invasion is called off
+= Вторжение вашей группы отменено
+
+> Your world is open again: your group is coming back
+= Ваш мир снова открыт: ваша группа возвращается
+
+> Your world is open again
+= Ваш мир снова открыт
+
+> Waiting for {} to open their world again...
+= Ожидание, пока {} снова откроет свой мир...
+
+> Returning to {}'s world...
+= Возвращение в мир персонажа {}...
+
+> {} did not open their world again
+= {}: мир не был открыт снова
+
+> Your group is still on its way back
+= Ваша группа еще на пути назад
+
+> Not while invaders are on their way to your world
+= Недоступно, пока захватчики на пути в ваш мир
+
+> An invader came into your world: the search is called off
+= В ваш мир вошел захватчик: поиск отменен
+
+> Invaders are on their way to your world: the search is called off
+= Захватчики на пути в ваш мир: поиск отменен
+
+> A test machine: no test host is named (testhosts HOST), so no world is searched
+= Тестовая машина: тестовый хозяин не задан (testhosts HOST), поэтому поиск миров не ведется
+
+> Prepare to Co-op\s
+= Prepare to Co-op\s
+
+> Prepare to Co-op 1.0.0
+= Prepare to Co-op 1.0.0
+
+> a newer Prepare to Co-op
+= Prepare to Co-op более новой версии
+
+> an older Prepare to Co-op
+= Prepare to Co-op более старой версии
+
+> You have\s
+= У вас\s
+
+> Can't join: the host has\s
+= Вход невозможен: у хозяина мира\s
+
+> . Please update to join this host
+= . Обновите мод, чтобы войти к этому хозяину
+
+> . The host needs to update
+= . Хозяину мира нужно обновить мод
+
+> Can't invade: these worlds have\s
+= Вторжение невозможно: в этих мирах\s
+
+> . Please update to invade them
+= . Обновите мод, чтобы вторгаться в них
+
+> . Their hosts need to update
+= . Их хозяевам нужно обновить мод
+
+> Can't invade: this world has\s
+= Вторжение невозможно: в этом мире\s
+
+> . Its host needs to update
+= . Его хозяину нужно обновить мод
+
+> An evil spirit with\s
+= Злой дух с\s
+
+> \scan't invade
+= \sне может вторгнуться
+
+> A player with\s
+= Игрок с\s
+
+> \scan't join
+= \sне может войти
+
+> . Please update to play with them
+= . Обновите мод, чтобы играть с ними
+
+> Please update to play with\s
+= Обновите мод, чтобы играть с игроком\s
+
+> . They need to update
+= . Этому игроку нужно обновить мод
+
+> \sneeds to update, you have\s
+= : требуется обновление мода, у вас\s
+
+> Looking for the free play world
+= Поиск мира свободной игры
+
+> No free play world is open. Use the orb again to open one
+= Нет открытого мира свободной игры. Используйте око снова, чтобы открыть его
+
+> The free play world is full. Use the orb again to open another
+= Мир свободной игры заполнен. Используйте око снова, чтобы открыть другой
+
+> The free play world is open. Nothing done here is saved
+= Мир свободной игры открыт. Ничто из сделанного здесь не сохраняется
+
+> Free play: nothing done here is saved. The Abyssal Eye Orb leaves
+= Свободная игра: здесь ничто не сохраняется. Выход — Око Бездны
+
+> The free play world closed. Looking for the next one
+= Мир свободной игры закрылся. Поиск следующего
+
+> The free play world is yours now. The others are on their way
+= Мир свободной игры теперь ваш. Остальные уже в пути
+
+> Leaving free play for the title screen. Nothing was saved
+= Выход из свободной игры на главный экран. Ничего не сохранено
+
+> Choose Quit Game to finish leaving free play. Nothing is saved
+= Выберите «Выйти из игры», чтобы завершить выход из свободной игры. Ничто не сохраняется
+
+> Free play: nothing is saved. The Abyssal Eye Orb leaves for the title screen
+= Свободная игра: ничто не сохраняется. Око Бездны — выход на главный экран
+
+> An older free play world has room. Everyone moves there
+= В более старом мире свободной игры есть место. Все переходят туда
+
+> Not in free play
+= Недоступно в свободной игре
+
+> Free play is not available: the save file could not be protected
+= Свободная игра недоступна: не удалось защитить файл сохранения
+
+> You are open to duels. Use the Ominous Tome again to stand down
+= Вы принимаете вызовы на поединок. Используйте Зловещий фолиант снова, чтобы отказаться
+
+> You stand down from duels
+= Вы больше не принимаете вызовы на поединок
+
+> {} is open to duels
+= {} принимает вызовы на поединок
+
+> {} is open to duels. Use the Ominous Tome to accept
+= {} принимает вызовы на поединок. Используйте Зловещий фолиант, чтобы сразиться
+
+> {} stands down from duels
+= {} больше не принимает вызовы на поединок
+
+> A test machine: free play needs a FreePlayRealm of its own in the INI
+= Тестовая машина: для свободной игры нужен собственный FreePlayRealm в INI
+
+> Free play: {} players are in the free play world. Use the Crystal Eye Orb to join
+= Свободная игра: игроков в мире свободной игры — {}. Чтобы войти, используйте Кристальное око
+
+> Free play: 1 player is in the free play world. Use the Crystal Eye Orb to join
+= Свободная игра: в мире свободной игры 1 игрок. Чтобы войти, используйте Кристальное око
+
+> Free play: no free play world is open. Use the Crystal Eye Orb to open one
+= Свободная игра: нет открытого мира. Чтобы открыть его, используйте Кристальное око
+
+> Free play: {} players are in the free play world. Clear your password on the settings page to join
+= Свободная игра: игроков в мире свободной игры — {}. Чтобы войти, сотрите пароль на странице настроек
+
+> Free play: 1 player is in the free play world. Clear your password on the settings page to join
+= Свободная игра: в мире свободной игры 1 игрок. Чтобы войти, сотрите пароль на странице настроек
+
+> Free play: no free play world is open. Clear your password on the settings page to open one
+= Свободная игра: нет открытого мира. Чтобы открыть его, сотрите пароль на странице настроек
+
+> The host's party rested at a bonfire: the invasion is over
+= Группа хозяина мира отдохнула у костра: вторжение окончено
+
+> The Darksign was used in that world: the invasion is over
+= В том мире использован Знак Тьмы: вторжение окончено
+
+> Remastered
+= Remastered
+
+> An evil spirit from {} can't invade
+= Злой дух из {} не может вторгнуться
+
+> A {} player can't join
+= Игрок из {} не может войти
+
+> Your CrossPlay is off
+= Ваш CrossPlay выключен
+
+> They
+= Этот игрок
+
+> Invaders need Prepare to Co-op 2.9.0 while a Remastered player is here
+= Захватчикам нужен Prepare to Co-op 2.9.0, пока здесь игрок из Remastered
+
+> \sneeds Prepare to Co-op 2.9.0 while a Remastered player is here
+= : нужен Prepare to Co-op 2.9.0, пока здесь игрок из Remastered
+
+> They need Prepare to Co-op 2.9.0 while a Remastered player is here
+= Этому игроку нужен Prepare to Co-op 2.9.0, пока здесь игрок из Remastered
+
+> A player here
+= Игрок в этом мире
+
+> An evil spirit from Remastered can't invade
+= Злой дух из Remastered не может вторгнуться
+
+> A Remastered player can't join
+= Игрок из Remastered не может войти
+
+> \sneeds Prepare to Co-op 2.9.0 to play with Remastered players
+= : нужен Prepare to Co-op 2.9.0 для игры с игроками из Remastered
+
+> A player here needs Prepare to Co-op 2.9.0 to play with Remastered players
+= Игроку в этом мире нужен Prepare to Co-op 2.9.0 для игры с игроками из Remastered
+
+> Prepare to Die Edition
+= Prepare to Die Edition
+
+> , and a\s
+= , а из\s
+
+> \splayer is here
+= \sздесь есть игрок
+
+> An evil spirit with CrossPlay off can't invade
+= Злой дух с выключенным CrossPlay не может вторгнуться
+
+> A player with CrossPlay off can't join
+= Игрок с выключенным CrossPlay не может войти
+
+> Their CrossPlay is off
+= У этого игрока CrossPlay выключен
+
+> \shas CrossPlay off
+= : CrossPlay выключен
+
+> \shas CrossPlay off, so no\s
+= : CrossPlay выключен, поэтому из\s
+
+> \splayer can come in
+= \sникто не может войти
+
+> Nothing interesting happens
+= Ничего интересного не происходит
+
+> \s(soul level\s
+= \s(уровень\s
+
+> invaded recently
+= недавнее вторжение
+
+> in a boss fight
+= битва с боссом
+
+> full
+= нет мест
+
+> loading or fallen
+= загрузка или гибель хозяина
+
+> closed to invaders
+= закрыт для захватчиков
+
+> refused
+= отказ
+
+> too low in level for you
+= слишком низкий уровень для вас
+
+> on an older version
+= более старая версия
+
+> on a newer version
+= более новая версия
+
+> without room for you all
+= нет мест для всей группы
+
+> not answering
+= нет ответа
+
+> A player with an older Prepare to Co-op can't join
+= Игрок с Prepare to Co-op более старой версии не может войти
+
+> \sneeds to update
+= : требуется обновление мода
+
+> \sknocked without the password and was turned away
+= \sстучится без пароля и получает отказ
+
+> No travel while a boss fight is on
+= Перемещение невозможно во время битвы с боссом
+
+> No travel while an invader is in the world
+= Перемещение невозможно, пока в мире захватчик
+
+> No travel while the world starts over after a lost boss fight
+= Перемещение невозможно, пока мир начинается заново после проигранной битвы с боссом
+
+> No travel while a teammate is down
+= Перемещение невозможно, пока союзник повержен
+
+> (%ls, %ls)
+= (%ls, %ls)
+
+> (%ls, SL: %d)
+= (%ls, ур.: %d)
+
+> (%ls, deaths: %d)
+= (%ls, смертей: %d)
+
+> (%ls, SL: %d, %ls)
+= (%ls, ур.: %d, %ls)
+
+> (%ls, SL: %d, %ls, lerp %dms)
+= (%ls, ур.: %d, %ls, сглаж. %dms)
+
+> Prepare to Co-op: hosting
+= Prepare to Co-op: вы хозяин мира
+
+> Prepare to Co-op: closing...
+= Prepare to Co-op: закрытие...
+
+> Prepare to Co-op: creating session...
+= Prepare to Co-op: создание сеанса...
+
+> Invading\s
+= Вторжение:\s
+
+> In\s
+= В гостях:\s
+
+> 's world
+= \s— хозяин мира
+
+> Returning home...
+= Возвращение домой...
+
+> Prepare to Co-op: invading...
+= Prepare to Co-op: вторжение...
+
+> Prepare to Co-op: joining...
+= Prepare to Co-op: вход...
+
+> \s\s(limbo)
+= \s\s(лимб)
+
+> \s\s(spectating)
+= \s\s(наблюдение)
+
+> Allies hostile\s\s
+= Союзники враждебны\s\s
+
+> Allies in teams\s\s
+= Союзники по командам\s\s
+
+> Free for all\s\s
+= Каждый сам за себя\s\s
+
+> Cursed world\s\s
+= Проклятый мир\s\s
+
+> Invaders taunted
+= Захватчиков приманивают
+
+> \s\s%ls ms
+= \s\s%ls ms
+
+> \s\sSL %d
+= \s\sур. %d
+
+> \s\sdeaths %d
+= \s\sсмертей: %d
+
+> \s\sSL %d  %ls ms
+= \s\sур. %d  %ls ms
+
+> You
+= Вы
+
+> \s(invader)
+= \s(захватчик)
+
+> \s(dead)
+= \s(мертв)
+
+> Spectating\s
+= Наблюдение:\s
+
+> Waiting for the fight to be decided
+= Ожидание исхода битвы
+
+> Prepare to Co-op Edition\s
+= Вышла версия Prepare to Co-op Edition\s
+
+> \sis available
+= \s— обновление доступно
+
+> . Download the new version from NexusMods or GitHub:
+= . Загрузите новую версию с NexusMods или GitHub:
+
+> Vanilla summons are off: use the Blessed or Crystal Eye Orb
+= Обычный призыв отключен: используйте Благословенное или Кристальное око
+
+> Vanilla invasions are off: use the Chaos Eye Orb
+= Обычные вторжения отключены: используйте Око Хаоса
+
+> Another player rested at a bonfire: the enemies are back
+= Другой игрок отдохнул у костра: враги вернулись
+
+> Another player rested at a bonfire: the enemies are back, your Crimson Blossoms withered
+= Другой игрок отдохнул у костра: враги вернулись, ваши Багровые цветки увяли
+
+> Crimson Blossom received: maximum HP lowered until anyone rests
+= Получен Багровый цветок: максимум здоровья снижен, пока кто-либо не отдохнет
+
+> The other players are waiting for you to leave the bonfire
+= Остальные игроки ждут, когда вы отойдете от костра
+
+> The other players are waiting for you to close the menu
+= Остальные игроки ждут, когда вы закроете меню
+
+> The boss fight was lost: the world starts over
+= Битва с боссом проиграна: мир начинается заново
+
+> The boss fogs are sealed while an invader is in this world
+= Туман боссов запечатан, пока в этом мире захватчик
+
+> SteamClientDll64
+= SteamClientDll64
+
+> Messages stay as long as on PTDE
+= Длительность сообщений как в PTDE
+
+> Each showing of a message at the bottom of the screen lasts 2.2 seconds, as on Prepare to Die Edition. Off: Remastered's 1.7 seconds.
+= Каждый показ сообщения внизу экрана длится 2,2 секунды, как в Prepare to Die Edition. Выкл.: 1,7 секунды, как в Remastered.
+
+> A Prepare to Die Edition player is in that world, and your CrossPlay is off
+= В том мире есть игрок из Prepare to Die Edition, а ваш CrossPlay выключен
+

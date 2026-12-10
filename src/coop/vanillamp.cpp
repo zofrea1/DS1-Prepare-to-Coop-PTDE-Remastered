@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zofrea1. Prepare to Co-op Edition; see LICENSE and NOTICE.md.
 #include "vanillamp.h"
+#include "lang.h"
 
 #include "hook.h"
 #include "log.h"
@@ -91,12 +92,12 @@ const wchar_t* item_note(int32_t goods) {
     switch (goods) {
         case 100:  // White Sign Soapstone
         case 101:  // Red Sign Soapstone
-            return L"Vanilla summons are off: use the Blessed or Crystal Eye Orb";
+            return tr(L"Vanilla summons are off: use the Blessed or Crystal Eye Orb");
         case 102:  // Red Eye Orb
         case 111:  // Cracked Red Eye Orb
         case 113:  // Blue Eye Orb
         case 114:  // Dragon Eye
-            return L"Vanilla invasions are off: use the Chaos Eye Orb";
+            return tr(L"Vanilla invasions are off: use the Chaos Eye Orb");
         default:
             return nullptr;
     }

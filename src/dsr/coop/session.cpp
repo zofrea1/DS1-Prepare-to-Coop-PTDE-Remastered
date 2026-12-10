@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zofrea1. Prepare to Co-op Edition; see LICENSE and NOTICE.md.
 #include "session.h"
+#include "lang.h"
 
 #include "achievements.h"
 #include "freeplay.h"
@@ -145,209 +146,209 @@ std::wstring fmt(const wchar_t* pattern, const std::wstring& arg) {
 constexpr const wchar_t* kTagPtde = L" [PTDE]";
 constexpr const wchar_t* kTagRemastered = L" [Remastered]";
 constexpr uint8_t kGameUnknown = 0xFF;  // PeerInfo.game before their hello or Info
-constexpr const wchar_t* kMsgJoined = L"{} has joined!";
-constexpr const wchar_t* kMsgInvaded = L"Evil spirit {} has invaded!";
+constexpr const wchar_t* kMsgJoined = TR(L"{} has joined!");
+constexpr const wchar_t* kMsgInvaded = TR(L"Evil spirit {} has invaded!");
 // A group invasion (1.6.0) is coming in: its first player's knock was let in (1.7.0, kGroupComing).
-constexpr const wchar_t* kMsgGroupComing = L"Beware! A band of {} evil spirits is breaking into this world!";
+constexpr const wchar_t* kMsgGroupComing = TR(L"Beware! A band of {} evil spirits is breaking into this world!");
 // An invader's Death Knell view is on us (1.7.0, kKnellSpy; at most once every kKnellSpyEvery).
-constexpr const wchar_t* kMsgKnellSpied = L"Your Death Knell tolls uneasily... an invader is spying on you!";
+constexpr const wchar_t* kMsgKnellSpied = TR(L"Your Death Knell tolls uneasily... an invader is spying on you!");
 // An invader among other invaders, who can harm each other (2.8.0, friendly_fire_tick).
 constexpr const wchar_t* kMsgFellowInvader =
-    L"Another evil spirit is in this world. Mind your blows: you can harm each other";
+    TR(L"Another evil spirit is in this world. Mind your blows: you can harm each other");
 constexpr const wchar_t* kMsgFellowInvaders =
-    L"{} other evil spirits are in this world. Mind your blows: you can harm each other";
-constexpr const wchar_t* kMsgLeft = L"{} has left";
-constexpr const wchar_t* kMsgInvaderLeft = L"Evil spirit {} has left";
-constexpr const wchar_t* kMsgLost = L"{} lost the connection";
-constexpr const wchar_t* kMsgInvaderLost = L"Evil spirit {} lost the connection";
-constexpr const wchar_t* kMsgHostLost = L"Lost the connection to the host. Returning to your world...";
-constexpr const wchar_t* kMsgRulesNone = L"World rules: allies cannot harm each other";
-constexpr const wchar_t* kMsgRulesHostile = L"World rules: allies can harm each other";
-constexpr const wchar_t* kMsgRulesTeams = L"World rules: the host against the guests";
-constexpr const wchar_t* kMsgRulesFreeForAll = L"World rules: free for all";
-constexpr const wchar_t* kMsgRulesNeedsNew = L"Free for all needs every player on 1.4.0 or newer";
-constexpr const wchar_t* kMsgTaunt = L"Invaders are taunted into this world";
-constexpr const wchar_t* kMsgTauntOff = L"Invaders are no longer taunted into this world";
-constexpr const wchar_t* kMsgCursed = L"This world is cursed";
-constexpr const wchar_t* kMsgCurseLifted = L"The curse on this world is lifted";
-constexpr const wchar_t* kMsgCurseFaded = L"The curse on this world has faded";  // a curse of a previous game
-constexpr const wchar_t* kMsgDied = L"{} has died";
-constexpr const wchar_t* kMsgInvaderDied = L"Evil spirit {} has died";
-constexpr const wchar_t* kMsgGuestStart = L"Joining another world as a guest...";
-constexpr const wchar_t* kMsgGuestMission = L"Joined another world!";
-constexpr const wchar_t* kMsgHostWarpOut = L"The power of the homeward bone consumes you...";
-constexpr const wchar_t* kMsgDarksignOut = L"The Darksign consumes your souls and humanity...";
-constexpr const wchar_t* kMsgMiracleOut = L"The power of Homeward consumes you...";
-constexpr const wchar_t* kMsgBoneBy = L"{}'s Homeward Bone: its power consumes you...";
-constexpr const wchar_t* kMsgDarksignBy = L"{}'s Darksign consumes your souls and humanity...";
-constexpr const wchar_t* kMsgMiracleBy = L"{}'s Homeward consumes you...";
-constexpr const wchar_t* kMsgHomewardHostMenu = L"{} wants to go home: close the menu to take everyone";
-constexpr const wchar_t* kMsgNoBone = L"Everyone needs a Homeward Bone: {} has none";
-constexpr const wchar_t* kMsgNoBoneAnyone = L"Everyone needs a Homeward Bone";
-constexpr const wchar_t* kMsgDarksignInvader = L"The Darksign was used in this world. Returning to your world...";
-constexpr const wchar_t* kMsgDarksignSends = L"The Darksign sends the invader away";
-constexpr const wchar_t* kMsgBreakInStart = L"Invading another world as an evil spirit";
-constexpr const wchar_t* kMsgBreakInMission = L"Invaded another world! Defeat {} players";
-constexpr const wchar_t* kMsgBreakInSuccess = L"Invasion success! Returning to your world";
-constexpr const wchar_t* kMsgBreakInFailed = L"Invasion failed... Returning to your world";
-constexpr const wchar_t* kMsgRewardInvader = L"Invasion reward: {}";
-constexpr const wchar_t* kMsgRewardTeam = L"The invader is defeated. Reward: {}";
-constexpr const wchar_t* kMsgRewardTeamMany = L"The invaders are defeated. Reward: {}";
-constexpr const wchar_t* kMsgRewardForest = L"The forest is defended: your standing with Alvina rises";
-constexpr const wchar_t* kMsgRewardBoss = L"Jolly co-operation! Reward: {}";
-constexpr const wchar_t* kMsgRewardLater = L"Reward (now that there is room): {}";
-constexpr const wchar_t* kMsgCurseBy = L"{} has cursed this world with the Eye of Death";
-constexpr const wchar_t* kMsgCurseFar = L"A Gravelord Servant has cursed your world";
+    TR(L"{} other evil spirits are in this world. Mind your blows: you can harm each other");
+constexpr const wchar_t* kMsgLeft = TR(L"{} has left");
+constexpr const wchar_t* kMsgInvaderLeft = TR(L"Evil spirit {} has left");
+constexpr const wchar_t* kMsgLost = TR(L"{} lost the connection");
+constexpr const wchar_t* kMsgInvaderLost = TR(L"Evil spirit {} lost the connection");
+constexpr const wchar_t* kMsgHostLost = TR(L"Lost the connection to the host. Returning to your world...");
+constexpr const wchar_t* kMsgRulesNone = TR(L"World rules: allies cannot harm each other");
+constexpr const wchar_t* kMsgRulesHostile = TR(L"World rules: allies can harm each other");
+constexpr const wchar_t* kMsgRulesTeams = TR(L"World rules: the host against the guests");
+constexpr const wchar_t* kMsgRulesFreeForAll = TR(L"World rules: free for all");
+constexpr const wchar_t* kMsgRulesNeedsNew = TR(L"Free for all needs every player on 1.4.0 or newer");
+constexpr const wchar_t* kMsgTaunt = TR(L"Invaders are taunted into this world");
+constexpr const wchar_t* kMsgTauntOff = TR(L"Invaders are no longer taunted into this world");
+constexpr const wchar_t* kMsgCursed = TR(L"This world is cursed");
+constexpr const wchar_t* kMsgCurseLifted = TR(L"The curse on this world is lifted");
+constexpr const wchar_t* kMsgCurseFaded = TR(L"The curse on this world has faded");  // a curse of a previous game
+constexpr const wchar_t* kMsgDied = TR(L"{} has died");
+constexpr const wchar_t* kMsgInvaderDied = TR(L"Evil spirit {} has died");
+constexpr const wchar_t* kMsgGuestStart = TR(L"Joining another world as a guest...");
+constexpr const wchar_t* kMsgGuestMission = TR(L"Joined another world!");
+constexpr const wchar_t* kMsgHostWarpOut = TR(L"The power of the homeward bone consumes you...");
+constexpr const wchar_t* kMsgDarksignOut = TR(L"The Darksign consumes your souls and humanity...");
+constexpr const wchar_t* kMsgMiracleOut = TR(L"The power of Homeward consumes you...");
+constexpr const wchar_t* kMsgBoneBy = TR(L"{}'s Homeward Bone: its power consumes you...");
+constexpr const wchar_t* kMsgDarksignBy = TR(L"{}'s Darksign consumes your souls and humanity...");
+constexpr const wchar_t* kMsgMiracleBy = TR(L"{}'s Homeward consumes you...");
+constexpr const wchar_t* kMsgHomewardHostMenu = TR(L"{} wants to go home: close the menu to take everyone");
+constexpr const wchar_t* kMsgNoBone = TR(L"Everyone needs a Homeward Bone: {} has none");
+constexpr const wchar_t* kMsgNoBoneAnyone = TR(L"Everyone needs a Homeward Bone");
+constexpr const wchar_t* kMsgDarksignInvader = TR(L"The Darksign was used in this world. Returning to your world...");
+constexpr const wchar_t* kMsgDarksignSends = TR(L"The Darksign sends the invader away");
+constexpr const wchar_t* kMsgBreakInStart = TR(L"Invading another world as an evil spirit");
+constexpr const wchar_t* kMsgBreakInMission = TR(L"Invaded another world! Defeat {} players");
+constexpr const wchar_t* kMsgBreakInSuccess = TR(L"Invasion success! Returning to your world");
+constexpr const wchar_t* kMsgBreakInFailed = TR(L"Invasion failed... Returning to your world");
+constexpr const wchar_t* kMsgRewardInvader = TR(L"Invasion reward: {}");
+constexpr const wchar_t* kMsgRewardTeam = TR(L"The invader is defeated. Reward: {}");
+constexpr const wchar_t* kMsgRewardTeamMany = TR(L"The invaders are defeated. Reward: {}");
+constexpr const wchar_t* kMsgRewardForest = TR(L"The forest is defended: your standing with Alvina rises");
+constexpr const wchar_t* kMsgRewardBoss = TR(L"Jolly co-operation! Reward: {}");
+constexpr const wchar_t* kMsgRewardLater = TR(L"Reward (now that there is room): {}");
+constexpr const wchar_t* kMsgCurseBy = TR(L"{} has cursed this world with the Eye of Death");
+constexpr const wchar_t* kMsgCurseFar = TR(L"A Gravelord Servant has cursed your world");
 constexpr const wchar_t* kMsgCurseIndicted =
-    L"Indicted by {}: your world is cursed and must stay open to invaders for {} minutes";
+    TR(L"Indicted by {}: your world is cursed and must stay open to invaders for {} minutes");
 // Home after an indictment, when our world opens (shown three times, 4 s apart: flash).
 constexpr const wchar_t* kMsgIndictedHome =
-    L"You were indicted: your world is cursed and open to invaders for another {}";
-constexpr const wchar_t* kMsgCurseLasts = L"Black phantoms walk it for {} minutes";
-constexpr const wchar_t* kMsgCursePassed = L"The curse on your world has passed";
-constexpr const wchar_t* kMsgCurseOff = L"This world takes no curses";
-constexpr const wchar_t* kMsgEyeSeeks = L"The Eye of Death seeks out other worlds...";
-constexpr const wchar_t* kMsgEyeNone = L"The Eye of Death found no world to curse";
-constexpr const wchar_t* kMsgEyeCursed = L"The Eye of Death has cursed {} world(s)";
-constexpr const wchar_t* kMsgEyeBusy = L"The Eye of Death is still seeking";
-constexpr const wchar_t* kMsgGravelordFound = L"The Gravelord Servant who cursed you is found";
-constexpr const wchar_t* kMsgGravelordSlain = L"The Gravelord Servant is defeated";
-constexpr const wchar_t* kMsgBladeSearch = L"Seeking a world under invasion...";
-constexpr const wchar_t* kMsgForestCalled = L"A trespasser is in the forest: summoned as a Forest Hunter";
-constexpr const wchar_t* kMsgBladeNone = L"No world calls for a blade of the Darkmoon";
-constexpr const wchar_t* kMsgBladeCalled = L"A world under invasion calls for a blade of the Darkmoon";
-constexpr const wchar_t* kMsgBladeMission = L"Summoned as a blade of the Darkmoon! Defeat the invader";
-constexpr const wchar_t* kMsgBladeDone = L"No invader is left. Returning to your world";
-constexpr const wchar_t* kMsgBladeFell = L"You fell in another's defense. Returning to your world";
-constexpr const wchar_t* kMsgBladeCame = L"{}, a blade of the Darkmoon, has come to your aid";
-constexpr const wchar_t* kMsgPullForest = L"Trespassers walk the Darkroot Garden";
-constexpr const wchar_t* kMsgPullSin = L"The Darkmoon hunts the guilty";
+    TR(L"You were indicted: your world is cursed and open to invaders for another {}");
+constexpr const wchar_t* kMsgCurseLasts = TR(L"Black phantoms walk it for {} minutes");
+constexpr const wchar_t* kMsgCursePassed = TR(L"The curse on your world has passed");
+constexpr const wchar_t* kMsgCurseOff = TR(L"This world takes no curses");
+constexpr const wchar_t* kMsgEyeSeeks = TR(L"The Eye of Death seeks out other worlds...");
+constexpr const wchar_t* kMsgEyeNone = TR(L"The Eye of Death found no world to curse");
+constexpr const wchar_t* kMsgEyeCursed = TR(L"The Eye of Death has cursed {} world(s)");
+constexpr const wchar_t* kMsgEyeBusy = TR(L"The Eye of Death is still seeking");
+constexpr const wchar_t* kMsgGravelordFound = TR(L"The Gravelord Servant who cursed you is found");
+constexpr const wchar_t* kMsgGravelordSlain = TR(L"The Gravelord Servant is defeated");
+constexpr const wchar_t* kMsgBladeSearch = TR(L"Seeking a world under invasion...");
+constexpr const wchar_t* kMsgForestCalled = TR(L"A trespasser is in the forest: summoned as a Forest Hunter");
+constexpr const wchar_t* kMsgBladeNone = TR(L"No world calls for a blade of the Darkmoon");
+constexpr const wchar_t* kMsgBladeCalled = TR(L"A world under invasion calls for a blade of the Darkmoon");
+constexpr const wchar_t* kMsgBladeMission = TR(L"Summoned as a blade of the Darkmoon! Defeat the invader");
+constexpr const wchar_t* kMsgBladeDone = TR(L"No invader is left. Returning to your world");
+constexpr const wchar_t* kMsgBladeFell = TR(L"You fell in another's defense. Returning to your world");
+constexpr const wchar_t* kMsgBladeCame = TR(L"{}, a blade of the Darkmoon, has come to your aid");
+constexpr const wchar_t* kMsgPullForest = TR(L"Trespassers walk the Darkroot Garden");
+constexpr const wchar_t* kMsgPullSin = TR(L"The Darkmoon hunts the guilty");
 // 2.8.0 after the first review: the covenants' consequences and arrivals.
-constexpr const wchar_t* kMsgBladeHunts = L"{}, a blade of the Darkmoon, has come to hunt you";
-constexpr const wchar_t* kMsgForestInvaded = L"Forest Hunter {} has invaded: you trespass in the Darkroot Garden!";
-constexpr const wchar_t* kMsgForestMission = L"Summoned as a Forest Hunter! Defeat {} trespassers";
-constexpr const wchar_t* kMsgVengeance = L"{}, whose world your Eye of Death cursed, has invaded for vengeance!";
-constexpr const wchar_t* kMsgCurseFarHost = L"A Gravelord Servant has cursed this world with the Eye of Death";
-constexpr const wchar_t* kMsgEyeNeedsOpen = L"Your world must be open to use the Eye of Death";
-constexpr const wchar_t* kMsgEyeMarked = L"The Eye of Death marks you: your world stays open to invaders for {} minutes";
-constexpr const wchar_t* kMsgStaysOpen = L"Your world must stay open to invaders for another {}";
-constexpr const wchar_t* kMsgForcedOpenNow = L"Your world is open to invaders: it must stay open for another {}";
-constexpr const wchar_t* kMsgForcedOver = L"Your world may be closed again";
-constexpr const wchar_t* kMsgForcedWaits = L"Your world must still stay open for {}: that time waits until you are back";
-constexpr const wchar_t* kMsgPenaltyServed = L"The invaders have done what they came for: your world is free again";
-constexpr const wchar_t* kMsgCurseHolds = L"The curse laid on your world by another holds for another {}";
-constexpr const wchar_t* kMsgCurseRemains = L"The curse laid on your world still holds: {} left";
-constexpr const wchar_t* kMsgHostTimeout = L"Failed to create session";
-constexpr const wchar_t* kMsgJoinTimeout = L"Failed to find session";
-constexpr const wchar_t* kMsgBreakInTimeout = L"Failed to find session to invade";
-constexpr const wchar_t* kMsgConnectTimeout = L"Failed to connect";
-constexpr const wchar_t* kMsgNoOne = L"No sessions found";
+constexpr const wchar_t* kMsgBladeHunts = TR(L"{}, a blade of the Darkmoon, has come to hunt you");
+constexpr const wchar_t* kMsgForestInvaded = TR(L"Forest Hunter {} has invaded: you trespass in the Darkroot Garden!");
+constexpr const wchar_t* kMsgForestMission = TR(L"Summoned as a Forest Hunter! Defeat {} trespassers");
+constexpr const wchar_t* kMsgVengeance = TR(L"{}, whose world your Eye of Death cursed, has invaded for vengeance!");
+constexpr const wchar_t* kMsgCurseFarHost = TR(L"A Gravelord Servant has cursed this world with the Eye of Death");
+constexpr const wchar_t* kMsgEyeNeedsOpen = TR(L"Your world must be open to use the Eye of Death");
+constexpr const wchar_t* kMsgEyeMarked = TR(L"The Eye of Death marks you: your world stays open to invaders for {} minutes");
+constexpr const wchar_t* kMsgStaysOpen = TR(L"Your world must stay open to invaders for another {}");
+constexpr const wchar_t* kMsgForcedOpenNow = TR(L"Your world is open to invaders: it must stay open for another {}");
+constexpr const wchar_t* kMsgForcedOver = TR(L"Your world may be closed again");
+constexpr const wchar_t* kMsgForcedWaits = TR(L"Your world must still stay open for {}: that time waits until you are back");
+constexpr const wchar_t* kMsgPenaltyServed = TR(L"The invaders have done what they came for: your world is free again");
+constexpr const wchar_t* kMsgCurseHolds = TR(L"The curse laid on your world by another holds for another {}");
+constexpr const wchar_t* kMsgCurseRemains = TR(L"The curse laid on your world still holds: {} left");
+constexpr const wchar_t* kMsgHostTimeout = TR(L"Failed to create session");
+constexpr const wchar_t* kMsgJoinTimeout = TR(L"Failed to find session");
+constexpr const wchar_t* kMsgBreakInTimeout = TR(L"Failed to find session to invade");
+constexpr const wchar_t* kMsgConnectTimeout = TR(L"Failed to connect");
+constexpr const wchar_t* kMsgNoOne = TR(L"No sessions found");
 // 2.9.0: kEditionMix, from a host whose world holds a PTDE game of 2.8.0 or older.
 constexpr const wchar_t* kMsgEditionMix =
-    L"A player in that world needs Prepare to Co-op 2.9.0 to play with your edition";
+    TR(L"A player in that world needs Prepare to Co-op 2.9.0 to play with your edition");
 // 2.9.0: kCrossPlayOff, with our CrossPlay off (a player of the other edition is in that world) or on (a player there
 // turned theirs off).
 constexpr const wchar_t* kMsgCrossPlayOffOurs =
-    L"A Prepare to Die Edition player is in that world, and your CrossPlay is off";
+    TR(L"A Prepare to Die Edition player is in that world, and your CrossPlay is off");
 constexpr const wchar_t* kMsgCrossPlayOffTheirs =
-    L"A player in that world has CrossPlay off, so they can't play with your edition";
-constexpr const wchar_t* kMsgBossFight = L"That world is in a boss fight. Try again when it is over";
-constexpr const wchar_t* kMsgCooldown = L"That world was invaded recently. Invaders can enter again in {}";
-constexpr const wchar_t* kMsgWorldFull = L"That world is full";
-constexpr const wchar_t* kMsgWorldBusy = L"That world's host is loading or has fallen. Try again in a moment";
-constexpr const wchar_t* kMsgNoInvaders = L"That world takes no invaders right now";
-constexpr const wchar_t* kMsgNoWorldInvade = L"No world can take an invader right now: {}";
-constexpr const wchar_t* kMsgNoWorldJoin = L"No world can take you right now: {}";
-constexpr const wchar_t* kMsgNextOpens = L"The next one takes invaders again in {}";
+    TR(L"A player in that world has CrossPlay off, so they can't play with your edition");
+constexpr const wchar_t* kMsgBossFight = TR(L"That world is in a boss fight. Try again when it is over");
+constexpr const wchar_t* kMsgCooldown = TR(L"That world was invaded recently. Invaders can enter again in {}");
+constexpr const wchar_t* kMsgWorldFull = TR(L"That world is full");
+constexpr const wchar_t* kMsgWorldBusy = TR(L"That world's host is loading or has fallen. Try again in a moment");
+constexpr const wchar_t* kMsgNoInvaders = TR(L"That world takes no invaders right now");
+constexpr const wchar_t* kMsgNoWorldInvade = TR(L"No world can take an invader right now: {}");
+constexpr const wchar_t* kMsgNoWorldJoin = TR(L"No world can take you right now: {}");
+constexpr const wchar_t* kMsgNextOpens = TR(L"The next one takes invaders again in {}");
 // The level limit (src/shared/levelcap.h): our soul level is too high for that world (its host's answer, or the only
 // world found), for every world open now, or for some of them; the second line says what to do. A group's lead hears
 // who is too high; a blade of the Darkmoon the same of the worlds that call for one.
-constexpr const wchar_t* kMsgLevelThat = L"Your soul level is too high for that world: it takes invaders up to soul level {}";
+constexpr const wchar_t* kMsgLevelThat = TR(L"Your soul level is too high for that world: it takes invaders up to soul level {}");
 constexpr const wchar_t* kMsgLevelThese =
-    L"Your soul level is too high for the worlds open now: they take invaders up to soul level {}";
-constexpr const wchar_t* kMsgLevelUseThat = L"Use a lower-level character to invade that world";
-constexpr const wchar_t* kMsgLevelUseThese = L"Use a lower-level character to invade these worlds";
+    TR(L"Your soul level is too high for the worlds open now: they take invaders up to soul level {}");
+constexpr const wchar_t* kMsgLevelUseThat = TR(L"Use a lower-level character to invade that world");
+constexpr const wchar_t* kMsgLevelUseThese = TR(L"Use a lower-level character to invade these worlds");
 constexpr const wchar_t* kMsgLevelSome =
-    L"The worlds too low in level for you take invaders up to soul level {}. Use a lower-level character for them";
-constexpr const wchar_t* kMsgLevelGroup = L"Too high in soul level for the worlds open now: {}";
-constexpr const wchar_t* kMsgLevelGroupUse = L"They take invaders up to soul level {}. Invade with lower-level characters";
+    TR(L"The worlds too low in level for you take invaders up to soul level {}. Use a lower-level character for them");
+constexpr const wchar_t* kMsgLevelGroup = TR(L"Too high in soul level for the worlds open now: {}");
+constexpr const wchar_t* kMsgLevelGroupUse = TR(L"They take invaders up to soul level {}. Invade with lower-level characters");
 constexpr const wchar_t* kMsgBladeLevel =
-    L"Your soul level is too high to aid the worlds under invasion now: they take blades up to soul level {}";
-constexpr const wchar_t* kMsgBladeLevelUse = L"Use a lower-level character to answer their call";
-constexpr const wchar_t* kMsgJoinRetry = L"The connection fell through. Trying again...";
-constexpr const wchar_t* kMsgTryAnother = L"Trying another world...";
-constexpr const wchar_t* kMsgReturnHome = L"Returning to your world...";
-constexpr const wchar_t* kMsgHostClosed = L"The host closed their world. Returning to your world...";
+    TR(L"Your soul level is too high to aid the worlds under invasion now: they take blades up to soul level {}");
+constexpr const wchar_t* kMsgBladeLevelUse = TR(L"Use a lower-level character to answer their call");
+constexpr const wchar_t* kMsgJoinRetry = TR(L"The connection fell through. Trying again...");
+constexpr const wchar_t* kMsgTryAnother = TR(L"Trying another world...");
+constexpr const wchar_t* kMsgReturnHome = TR(L"Returning to your world...");
+constexpr const wchar_t* kMsgHostClosed = TR(L"The host closed their world. Returning to your world...");
 // To an invader or a blade of the Darkmoon as the co-op players' ending starts (the user, 2026-12-09).
-constexpr const wchar_t* kMsgEndingHome = L"This world's journey has ended. Returning to your world...";
-constexpr const wchar_t* kMsgWorldClosed = L"Your world is closed. Guests return to their worlds";
+constexpr const wchar_t* kMsgEndingHome = TR(L"This world's journey has ended. Returning to your world...");
+constexpr const wchar_t* kMsgWorldClosed = TR(L"Your world is closed. Guests return to their worlds");
 // What our world is open to, and the item discovery bonus for taking invaders (InvasionDiscoveryBonus, 3.1.0).
 constexpr const wchar_t* kMsgOpenBonus =
-    L"Your world is open to co-operators and invaders: +50 item discovery for you and your party";
-constexpr const wchar_t* kMsgOpenInvaders = L"Your world is open to co-operators and invaders";
+    TR(L"Your world is open to co-operators and invaders: +50 item discovery for you and your party");
+constexpr const wchar_t* kMsgOpenInvaders = TR(L"Your world is open to co-operators and invaders");
 constexpr const wchar_t* kMsgOpenOffer =
-    L"Your world is open to co-operators only. Allow invaders for +50 item discovery for you and your party";
-constexpr const wchar_t* kMsgOpenCoop = L"Your world is open to co-operators only";
-constexpr const wchar_t* kMsgGuestBonus = L"This world is open to invaders: you have +50 item discovery here";
-constexpr const wchar_t* kMsgGuestInvaders = L"This world is open to invaders";
-constexpr const wchar_t* kMsgGuestOffer = L"This world is closed to invaders: no item discovery bonus here";
-constexpr const wchar_t* kMsgGuestCoop = L"This world is closed to invaders";
-constexpr const wchar_t* kMsgFreeBonus = L"Free play: this world is cursed, and everyone here has +300 item discovery";
+    TR(L"Your world is open to co-operators only. Allow invaders for +50 item discovery for you and your party");
+constexpr const wchar_t* kMsgOpenCoop = TR(L"Your world is open to co-operators only");
+constexpr const wchar_t* kMsgGuestBonus = TR(L"This world is open to invaders: you have +50 item discovery here");
+constexpr const wchar_t* kMsgGuestInvaders = TR(L"This world is open to invaders");
+constexpr const wchar_t* kMsgGuestOffer = TR(L"This world is closed to invaders: no item discovery bonus here");
+constexpr const wchar_t* kMsgGuestCoop = TR(L"This world is closed to invaders");
+constexpr const wchar_t* kMsgFreeBonus = TR(L"Free play: this world is cursed, and everyone here has +300 item discovery");
 constexpr const wchar_t* kMsgFreeInvaded =
-    L"This is the free play world: anyone may walk in, and nothing its players do here is saved";
+    TR(L"This is the free play world: anyone may walk in, and nothing its players do here is saved");
 // The rest that ends an invasion (3.1.0, set_rest_state).
-constexpr const wchar_t* kMsgRestSoonInvader = L"In one minute the host's party may rest at a bonfire to send you home";
-constexpr const wchar_t* kMsgRestOpenInvader = L"The host's party may now rest at a bonfire to send you home";
-constexpr const wchar_t* kMsgRestOpen = L"You may now rest at a bonfire, while out of combat, to end the invasion";
-constexpr const wchar_t* kMsgRestSends = L"The bonfire's rest sends the invaders home";
-constexpr const wchar_t* kMsgRestInvader = L"The host's party rested at a bonfire. Returning to your world...";
-constexpr const wchar_t* kMsgTeamRespawn = L"Waiting for the other players...";  // a team wipe (1.1.0)
-constexpr const wchar_t* kMsgMateBossFight = L"{} is fighting a boss: no resting or travel until it is decided";
-constexpr const wchar_t* kMsgTravelAsked = L"{} is taking everyone to a bonfire";
-constexpr const wchar_t* kMsgTravelHostMenu = L"{} wants to travel: close the menu to take everyone";
-constexpr const wchar_t* kMsgTravelFollowMenu = L"The others are travelling: close the menu to follow";
-constexpr const wchar_t* kMsgTravelFollowSit = L"The others are travelling: leave the bonfire to follow";
-constexpr const wchar_t* kMsgTravelWaiting = L"Waiting for {} to close the menu...";
-constexpr const wchar_t* kMsgTravelNoVessel = L"The host's world has no Lordvessel yet: no travel";
-constexpr const wchar_t* kMsgTravelNotThere = L"The host has not rested at that bonfire yet";
-constexpr const wchar_t* kMsgTravelBusy = L"The host cannot travel right now";
-constexpr const wchar_t* kMsgTripBusy = L"No travel right now";
-constexpr const wchar_t* kMsgTravelTimedOut = L"The host did not close the menu: no travel";
-constexpr const wchar_t* kMsgTravelOld = L"The host's game cannot travel for guests (Prepare to Co-op 1.2.0 can)";
-constexpr const wchar_t* kMsgFellJoining = L"You fell before reaching the other world: the join is called off";
+constexpr const wchar_t* kMsgRestSoonInvader = TR(L"In one minute the host's party may rest at a bonfire to send you home");
+constexpr const wchar_t* kMsgRestOpenInvader = TR(L"The host's party may now rest at a bonfire to send you home");
+constexpr const wchar_t* kMsgRestOpen = TR(L"You may now rest at a bonfire, while out of combat, to end the invasion");
+constexpr const wchar_t* kMsgRestSends = TR(L"The bonfire's rest sends the invaders home");
+constexpr const wchar_t* kMsgRestInvader = TR(L"The host's party rested at a bonfire. Returning to your world...");
+constexpr const wchar_t* kMsgTeamRespawn = TR(L"Waiting for the other players...");  // a team wipe (1.1.0)
+constexpr const wchar_t* kMsgMateBossFight = TR(L"{} is fighting a boss: no resting or travel until it is decided");
+constexpr const wchar_t* kMsgTravelAsked = TR(L"{} is taking everyone to a bonfire");
+constexpr const wchar_t* kMsgTravelHostMenu = TR(L"{} wants to travel: close the menu to take everyone");
+constexpr const wchar_t* kMsgTravelFollowMenu = TR(L"The others are travelling: close the menu to follow");
+constexpr const wchar_t* kMsgTravelFollowSit = TR(L"The others are travelling: leave the bonfire to follow");
+constexpr const wchar_t* kMsgTravelWaiting = TR(L"Waiting for {} to close the menu...");
+constexpr const wchar_t* kMsgTravelNoVessel = TR(L"The host's world has no Lordvessel yet: no travel");
+constexpr const wchar_t* kMsgTravelNotThere = TR(L"The host has not rested at that bonfire yet");
+constexpr const wchar_t* kMsgTravelBusy = TR(L"The host cannot travel right now");
+constexpr const wchar_t* kMsgTripBusy = TR(L"No travel right now");
+constexpr const wchar_t* kMsgTravelTimedOut = TR(L"The host did not close the menu: no travel");
+constexpr const wchar_t* kMsgTravelOld = TR(L"The host's game cannot travel for guests (Prepare to Co-op 1.2.0 can)");
+constexpr const wchar_t* kMsgFellJoining = TR(L"You fell before reaching the other world: the join is called off");
 // 1.6.0, group invasions.
-constexpr const wchar_t* kMsgGroupSearch = L"Looking for a world your group of {} can invade...";
-constexpr const wchar_t* kMsgGroupSearchSolo = L"Looking for a world to invade. Your world stays open";
-constexpr const wchar_t* kMsgGroupSearchMate = L"{} is looking for a world to invade with everyone";
-constexpr const wchar_t* kMsgGroupNoneMate = L"{} found no world your group can invade";
-constexpr const wchar_t* kMsgGroupNone = L"No world can take your group right now";
-constexpr const wchar_t* kMsgGroupNoneWhy = L"No world can take your group right now: {}";
-constexpr const wchar_t* kMsgGroupNoneSolo = L"No world can take an invader right now";
-constexpr const wchar_t* kMsgGroupNoneSoloWhy = L"No world can take an invader right now: {}";
-constexpr const wchar_t* kMsgGroupCalledOff = L"The search for a world to invade is called off";
-constexpr const wchar_t* kMsgGroupSteam = L"The connection to Steam dropped: the search is called off. Use the orb again";
-constexpr const wchar_t* kMsgGroupNotNow = L"You cannot invade from your world right now";
-constexpr const wchar_t* kMsgGroupInvader = L"Not while an invader is in your world";
-constexpr const wchar_t* kMsgGroupBoss = L"Not during a boss fight";
-constexpr const wchar_t* kMsgGroupTravel = L"Not while the party travels";
-constexpr const wchar_t* kMsgGroupFallen = L"Not while you are fallen";
-constexpr const wchar_t* kMsgGroupOld = L"{} needs Prepare to Co-op 1.6.0 to invade together";
-constexpr const wchar_t* kMsgGroupWait = L"Wait until {} stands in your world";
-constexpr const wchar_t* kMsgGroupTooMany = L"A group invasion takes up to eight players (yours has {})";
-constexpr const wchar_t* kMsgGroupGoLeader = L"Your group invades another world. Your world closes for now";
-constexpr const wchar_t* kMsgGroupGoSolo = L"Invading another world. Your world closes for now";
-constexpr const wchar_t* kMsgGroupGoMember = L"Your group invades another world. Going home first...";
-constexpr const wchar_t* kMsgGroupJoining = L"Joining your group's invasion...";
-constexpr const wchar_t* kMsgGroupOff = L"Your group's invasion is called off";
-constexpr const wchar_t* kMsgGroupBack = L"Your world is open again: your group is coming back";
-constexpr const wchar_t* kMsgGroupBackSolo = L"Your world is open again";
-constexpr const wchar_t* kMsgGroupWaiting = L"Waiting for {} to open their world again...";
-constexpr const wchar_t* kMsgGroupReturning = L"Returning to {}'s world...";
-constexpr const wchar_t* kMsgGroupNotBack = L"{} did not open their world again";
-constexpr const wchar_t* kMsgGroupGathering = L"Your group is still on its way back";
-constexpr const wchar_t* kMsgGroupIncoming = L"Not while invaders are on their way to your world";
-constexpr const wchar_t* kMsgGroupOffInvader = L"An invader came into your world: the search is called off";
-constexpr const wchar_t* kMsgGroupOffIncoming = L"Invaders are on their way to your world: the search is called off";
+constexpr const wchar_t* kMsgGroupSearch = TR(L"Looking for a world your group of {} can invade...");
+constexpr const wchar_t* kMsgGroupSearchSolo = TR(L"Looking for a world to invade. Your world stays open");
+constexpr const wchar_t* kMsgGroupSearchMate = TR(L"{} is looking for a world to invade with everyone");
+constexpr const wchar_t* kMsgGroupNoneMate = TR(L"{} found no world your group can invade");
+constexpr const wchar_t* kMsgGroupNone = TR(L"No world can take your group right now");
+constexpr const wchar_t* kMsgGroupNoneWhy = TR(L"No world can take your group right now: {}");
+constexpr const wchar_t* kMsgGroupNoneSolo = TR(L"No world can take an invader right now");
+constexpr const wchar_t* kMsgGroupNoneSoloWhy = TR(L"No world can take an invader right now: {}");
+constexpr const wchar_t* kMsgGroupCalledOff = TR(L"The search for a world to invade is called off");
+constexpr const wchar_t* kMsgGroupSteam = TR(L"The connection to Steam dropped: the search is called off. Use the orb again");
+constexpr const wchar_t* kMsgGroupNotNow = TR(L"You cannot invade from your world right now");
+constexpr const wchar_t* kMsgGroupInvader = TR(L"Not while an invader is in your world");
+constexpr const wchar_t* kMsgGroupBoss = TR(L"Not during a boss fight");
+constexpr const wchar_t* kMsgGroupTravel = TR(L"Not while the party travels");
+constexpr const wchar_t* kMsgGroupFallen = TR(L"Not while you are fallen");
+constexpr const wchar_t* kMsgGroupOld = TR(L"{} needs Prepare to Co-op 1.6.0 to invade together");
+constexpr const wchar_t* kMsgGroupWait = TR(L"Wait until {} stands in your world");
+constexpr const wchar_t* kMsgGroupTooMany = TR(L"A group invasion takes up to eight players (yours has {})");
+constexpr const wchar_t* kMsgGroupGoLeader = TR(L"Your group invades another world. Your world closes for now");
+constexpr const wchar_t* kMsgGroupGoSolo = TR(L"Invading another world. Your world closes for now");
+constexpr const wchar_t* kMsgGroupGoMember = TR(L"Your group invades another world. Going home first...");
+constexpr const wchar_t* kMsgGroupJoining = TR(L"Joining your group's invasion...");
+constexpr const wchar_t* kMsgGroupOff = TR(L"Your group's invasion is called off");
+constexpr const wchar_t* kMsgGroupBack = TR(L"Your world is open again: your group is coming back");
+constexpr const wchar_t* kMsgGroupBackSolo = TR(L"Your world is open again");
+constexpr const wchar_t* kMsgGroupWaiting = TR(L"Waiting for {} to open their world again...");
+constexpr const wchar_t* kMsgGroupReturning = TR(L"Returning to {}'s world...");
+constexpr const wchar_t* kMsgGroupNotBack = TR(L"{} did not open their world again");
+constexpr const wchar_t* kMsgGroupGathering = TR(L"Your group is still on its way back");
+constexpr const wchar_t* kMsgGroupIncoming = TR(L"Not while invaders are on their way to your world");
+constexpr const wchar_t* kMsgGroupOffInvader = TR(L"An invader came into your world: the search is called off");
+constexpr const wchar_t* kMsgGroupOffIncoming = TR(L"Invaders are on their way to your world: the search is called off");
 
 // ---------------------------------------------------------------- state
 enum class Role { None, Host, Guest };
@@ -410,8 +411,8 @@ std::string g_forest_host;          // diagnostics: only a world whose host's na
 int g_test_invader = 0;           // diagnostics: the host counts this many invaders that are not there (fakeinvader N)
 std::string g_test_target;        // diagnostics: our next invasion or join: only a world whose host's name holds this
 // A test machine's search that test_search_held keeps from being made (no orb or eye is used up).
-constexpr const wchar_t* kMsgTestNoHosts = L"A test machine: no test host is named (testhosts HOST), so no world is "
-                                           L"searched";
+constexpr const wchar_t* kMsgTestNoHosts = TR(L"A test machine: no test host is named (testhosts HOST), so no world is "
+                                           L"searched");
 uint64_t g_lobby = 0;
 uint64_t g_host = 0;
 std::string g_key;
@@ -1198,9 +1199,16 @@ std::wstring wrap_to_box(const std::wstring& line, int lines = 3) {
     double best_wide = 0;
     for (int pass = 0; pass < 3 && best == std::wstring::npos; ++pass) {
         for (size_t i = 1; i + 1 < line.size(); ++i) {
-            if (line[i] != L' ') continue;
-            if (pass == 0 && line[i - 1] != L':' && line[i - 1] != L',') continue;
-            const double left = text_width(line.substr(0, i)), right = text_width(line.substr(i + 1));
+            // At a space, or before a Chinese, Japanese or Korean letter (written without spaces), not before a mark.
+            const bool cjk = line[i] >= 0x2E80 && !std::wcschr(L"\x3001\x3002\xFF0C\xFF01\xFF1A\xFF1B\xFF1F\xFF09\x300D\x300F", line[i]);
+            if (line[i] != L' ' && !cjk) continue;
+            const wchar_t before = line[i - 1];
+            if (pass == 0 && before != L':' && before != L',' && before != 0x3001 && before != 0x3002 &&
+                before != 0xFF0C && before != 0xFF1A) {
+                continue;
+            }
+            const double left = text_width(line.substr(0, i)),
+                         right = text_width(line.substr(i + (line[i] == L' ' ? 1 : 0)));
             if (pass < 2 && (left > kBoxWidth || right > kBoxWidth)) continue;
             const double wide = (std::max)(left, right);
             if (best == std::wstring::npos || wide < best_wide) {
@@ -1210,9 +1218,31 @@ std::wstring wrap_to_box(const std::wstring& line, int lines = 3) {
         }
     }
     if (best == std::wstring::npos) return line;
-    const std::wstring left = line.substr(0, best), right = line.substr(best + 1);
+    const std::wstring left = line.substr(0, best), right = line.substr(best + (line[best] == L' ' ? 1 : 0));
     if (text_width(left) >= text_width(right)) return wrap_to_box(left, lines - 1) + L"\n" + right;
     return left + L"\n" + wrap_to_box(right, lines - 1);
+}
+
+// The line as it is shown: in the game's language (lang.h tr_line: the line itself or the template it fills). A line
+// with the world's edition tag behind its first sentence (tag_first_sentence) is looked up without the tag, which
+// goes back behind the translation's first sentence. The log, and everything that reads a line, keeps the English.
+std::wstring shown_line(const std::wstring& w) {
+    const std::wstring whole = tr_line(w);
+    if (whole != w) return whole;
+    for (const wchar_t* tag : {kTagPtde, kTagRemastered}) {
+        const std::wstring t(tag);
+        const size_t at = w.find(t);
+        if (at == std::wstring::npos) continue;
+        std::wstring bare = w;
+        bare.erase(at, t.size());
+        std::wstring to = tr_line(bare);
+        if (to == bare) continue;
+        const size_t end = to.find_first_of(L"!\xFF01");
+        if (end == std::wstring::npos) return to + t;
+        to.insert(end + 1, t);
+        return to;
+    }
+    return w;
 }
 
 // `times`: how many times running (1-3); 0 looks it up (importance).
@@ -1224,7 +1254,7 @@ void say(const std::wstring& w, int times = 0) {
         return;
     }
     if (times <= 0) times = importance(w);
-    for (const std::wstring& piece : box_pieces(w)) text::show(wrap_to_box(piece), times);
+    for (const std::wstring& piece : box_pieces(shown_line(w))) text::show(wrap_to_box(piece), times);
     LOG_INFO("[coop] %s", narrow);
 }
 
@@ -1347,9 +1377,9 @@ bool is_newer(const PeerVersion& v) {
 
 // "Prepare to Co-op 1.1.0", or "an older / a newer Prepare to Co-op" when the other side did not say which.
 std::wstring version_words(const PeerVersion& v) {
-    if (!v.mod.empty()) return L"Prepare to Co-op " + text::widen(v.mod);
-    if (v.protocol == 8) return L"Prepare to Co-op 1.0.0";
-    return is_newer(v) ? L"a newer Prepare to Co-op" : L"an older Prepare to Co-op";
+    if (!v.mod.empty()) return tr(L"Prepare to Co-op ") + text::widen(v.mod);
+    if (v.protocol == 8) return tr(L"Prepare to Co-op 1.0.0");
+    return is_newer(v) ? tr(L"a newer Prepare to Co-op") : tr(L"an older Prepare to Co-op");
 }
 
 std::string version_text(const PeerVersion& v) {
@@ -1373,9 +1403,9 @@ std::set<uint64_t> g_version_knocked;
 void show_join_mismatch(const PeerVersion& host) {
     LOG_INFO("[coop] The host speaks protocol %u (Prepare to Co-op %s), we speak %u (%s)", host.protocol,
              version_text(host).c_str(), g_protocol, g_version.c_str());
-    const std::wstring you = L"You have " + our_version();
-    flash(L"Can't join: the host has " + version_words(host),
-          is_newer(host) ? you + L". Please update to join this host" : you + L". The host needs to update");
+    const std::wstring you = tr(L"You have ") + our_version();
+    flash(tr(L"Can't join: the host has ") + version_words(host),
+          is_newer(host) ? you + tr(L". Please update to join this host") : you + tr(L". The host needs to update"));
 }
 
 void show_invade_mismatch(const std::vector<uint64_t>& lobbies) {
@@ -1390,18 +1420,18 @@ void show_invade_mismatch(const std::vector<uint64_t>& lobbies) {
     LOG_INFO("[coop] %zu world(s) to invade, none with our protocol %u and version %s (newest found: %u, "
              "Prepare to Co-op %s)",
              lobbies.size(), g_protocol, g_version.c_str(), newest.protocol, version_text(newest).c_str());
-    const std::wstring you = L"You have " + our_version();
-    flash(L"Can't invade: these worlds have " + version_words(newest),
-          is_newer(newest) ? you + L". Please update to invade them" : you + L". Their hosts need to update");
+    const std::wstring you = tr(L"You have ") + our_version();
+    flash(tr(L"Can't invade: these worlds have ") + version_words(newest),
+          is_newer(newest) ? you + tr(L". Please update to invade them") : you + tr(L". Their hosts need to update"));
 }
 
 // After the knock on an other-version world (g_mismatch): the invader's own notice for that host's version.
 void show_invade_mismatch_host(const PeerVersion& host) {
     LOG_INFO("[coop] The world's host speaks protocol %u (Prepare to Co-op %s), we speak %u (%s): told by our knock",
              host.protocol, version_text(host).c_str(), g_protocol, g_version.c_str());
-    const std::wstring you = L"You have " + our_version();
-    flash(L"Can't invade: this world has " + version_words(host),
-          is_newer(host) ? you + L". Please update to invade them" : you + L". Its host needs to update");
+    const std::wstring you = tr(L"You have ") + our_version();
+    flash(tr(L"Can't invade: this world has ") + version_words(host),
+          is_newer(host) ? you + tr(L". Please update to invade them") : you + tr(L". Its host needs to update"));
 }
 
 // `invading`: read before finish(), which ends the search (and its g_invade).
@@ -1454,18 +1484,18 @@ void show_hello_mismatch(uint64_t from, const Hello& m, const PeerVersion& them)
     auto it = g_version_notice.find(from);
     if (it != g_version_notice.end() && now() - it->second < 60.0) return;
     g_version_notice[from] = now();
-    const std::wstring line = m.invade ? L"An evil spirit with " + version_words(them) + L" can't invade"
-                                       : L"A player with " + version_words(them) + L" can't join";
+    const std::wstring line = m.invade ? tr(L"An evil spirit with ") + version_words(them) + tr(L" can't invade")
+                                       : tr(L"A player with ") + version_words(them) + tr(L" can't join");
     // The middle showing names a guest when the name fits; an invader stays an evil spirit.
-    const std::wstring you = L"You have " + our_version();
+    const std::wstring you = tr(L"You have ") + our_version();
     const std::wstring who = m.invade ? std::wstring() : text::widen(name);
     std::wstring middle;
     if (is_newer(them)) {
-        middle = you + L". Please update to play with them";
-        if (!who.empty()) middle = fit_or(L"Please update to play with " + who, middle);
+        middle = you + tr(L". Please update to play with them");
+        if (!who.empty()) middle = fit_or(tr(L"Please update to play with ") + who, middle);
     } else {
-        middle = you + L". They need to update";
-        if (!who.empty()) middle = fit_or(who + L" needs to update, you have " + our_version(), middle);
+        middle = you + tr(L". They need to update");
+        if (!who.empty()) middle = fit_or(who + tr(L" needs to update, you have ") + our_version(), middle);
     }
     flash(line, middle);
 }
@@ -2709,25 +2739,25 @@ constexpr double kFreeYieldWait = 120.0;    // a host who closed its world for a
 constexpr double kFreeRemindEvery = 900.0;  // "nothing is saved", this often
 constexpr double kFreeTitleWait = 25.0;     // the title screen should have come this long after it was asked for
 
-constexpr const wchar_t* kMsgFreeSearch = L"Looking for the free play world";
-constexpr const wchar_t* kMsgFreeNone = L"No free play world is open. Use the orb again to open one";
-constexpr const wchar_t* kMsgFreeFull = L"The free play world is full. Use the orb again to open another";
-constexpr const wchar_t* kMsgFreeOpened = L"The free play world is open. Nothing done here is saved";
-constexpr const wchar_t* kMsgFreeArrived = L"Free play: nothing done here is saved. The Abyssal Eye Orb leaves";
-constexpr const wchar_t* kMsgFreeBetween = L"The free play world closed. Looking for the next one";
-constexpr const wchar_t* kMsgFreeHeir = L"The free play world is yours now. The others are on their way";
-constexpr const wchar_t* kMsgFreeLeave = L"Leaving free play for the title screen. Nothing was saved";
-constexpr const wchar_t* kMsgFreeQuit = L"Choose Quit Game to finish leaving free play. Nothing is saved";
-constexpr const wchar_t* kMsgFreeRemind = L"Free play: nothing is saved. The Abyssal Eye Orb leaves for the title screen";
-constexpr const wchar_t* kMsgFreeMerge = L"An older free play world has room. Everyone moves there";
-constexpr const wchar_t* kMsgFreeNot = L"Not in free play";
-constexpr const wchar_t* kMsgFreeNoVault = L"Free play is not available: the save file could not be protected";
-constexpr const wchar_t* kMsgFreeDuelOn = L"You are open to duels. Use the Ominous Tome again to stand down";
-constexpr const wchar_t* kMsgFreeDuelOff = L"You stand down from duels";
-constexpr const wchar_t* kMsgFreeDuelTheirs = L"{} is open to duels";
+constexpr const wchar_t* kMsgFreeSearch = TR(L"Looking for the free play world");
+constexpr const wchar_t* kMsgFreeNone = TR(L"No free play world is open. Use the orb again to open one");
+constexpr const wchar_t* kMsgFreeFull = TR(L"The free play world is full. Use the orb again to open another");
+constexpr const wchar_t* kMsgFreeOpened = TR(L"The free play world is open. Nothing done here is saved");
+constexpr const wchar_t* kMsgFreeArrived = TR(L"Free play: nothing done here is saved. The Abyssal Eye Orb leaves");
+constexpr const wchar_t* kMsgFreeBetween = TR(L"The free play world closed. Looking for the next one");
+constexpr const wchar_t* kMsgFreeHeir = TR(L"The free play world is yours now. The others are on their way");
+constexpr const wchar_t* kMsgFreeLeave = TR(L"Leaving free play for the title screen. Nothing was saved");
+constexpr const wchar_t* kMsgFreeQuit = TR(L"Choose Quit Game to finish leaving free play. Nothing is saved");
+constexpr const wchar_t* kMsgFreeRemind = TR(L"Free play: nothing is saved. The Abyssal Eye Orb leaves for the title screen");
+constexpr const wchar_t* kMsgFreeMerge = TR(L"An older free play world has room. Everyone moves there");
+constexpr const wchar_t* kMsgFreeNot = TR(L"Not in free play");
+constexpr const wchar_t* kMsgFreeNoVault = TR(L"Free play is not available: the save file could not be protected");
+constexpr const wchar_t* kMsgFreeDuelOn = TR(L"You are open to duels. Use the Ominous Tome again to stand down");
+constexpr const wchar_t* kMsgFreeDuelOff = TR(L"You stand down from duels");
+constexpr const wchar_t* kMsgFreeDuelTheirs = TR(L"{} is open to duels");
 // To a player who is not open to duels themselves: how to answer (the user, 2026-12-09).
-constexpr const wchar_t* kMsgFreeDuelAsk = L"{} is open to duels. Use the Ominous Tome to accept";
-constexpr const wchar_t* kMsgFreeDuelTheirsOff = L"{} stands down from duels";
+constexpr const wchar_t* kMsgFreeDuelAsk = TR(L"{} is open to duels. Use the Ominous Tome to accept");
+constexpr const wchar_t* kMsgFreeDuelTheirsOff = TR(L"{} stands down from duels");
 
 struct Free {
     bool member = false;     // we are in free play: nothing is saved, until the title screen
@@ -2962,7 +2992,7 @@ void free_open(const char* why) {
     if (test_free_realm_missing()) {
         // A test machine would open the players' free play world, and then turn every one of them away at its door
         // (test_knock_refused): their searches would keep finding it instead of opening their own.
-        say(L"A test machine: free play needs a FreePlayRealm of its own in the INI");
+        say(TR(L"A test machine: free play needs a FreePlayRealm of its own in the INI"));
         g_free.open_now = false;
         g_free.offer_until = 0;
         items::set_free_confirm(false);
@@ -3217,22 +3247,22 @@ void free_exit_tick() {
 // none is open, and how to get there: with the orb, or by clearing the password first (the user, 2026-12-07). Once
 // for each time the game is entered from the title screen, three seconds after the character stands, while no session
 // runs. The count is the fullest free play world's of our version.
-constexpr const wchar_t* kMsgFreeHere = L"Free play: {} players are in the free play world. Use the Crystal Eye Orb to join";
-constexpr const wchar_t* kMsgFreeHereOne = L"Free play: 1 player is in the free play world. Use the Crystal Eye Orb to join";
-constexpr const wchar_t* kMsgFreeEmpty = L"Free play: no free play world is open. Use the Crystal Eye Orb to open one";
+constexpr const wchar_t* kMsgFreeHere = TR(L"Free play: {} players are in the free play world. Use the Crystal Eye Orb to join");
+constexpr const wchar_t* kMsgFreeHereOne = TR(L"Free play: 1 player is in the free play world. Use the Crystal Eye Orb to join");
+constexpr const wchar_t* kMsgFreeEmpty = TR(L"Free play: no free play world is open. Use the Crystal Eye Orb to open one");
 constexpr const wchar_t* kMsgFreeHerePw =
-    L"Free play: {} players are in the free play world. Clear your password on the settings page to join";
+    TR(L"Free play: {} players are in the free play world. Clear your password on the settings page to join");
 constexpr const wchar_t* kMsgFreeHereOnePw =
-    L"Free play: 1 player is in the free play world. Clear your password on the settings page to join";
+    TR(L"Free play: 1 player is in the free play world. Clear your password on the settings page to join");
 constexpr const wchar_t* kMsgFreeEmptyPw =
-    L"Free play: no free play world is open. Clear your password on the settings page to open one";
+    TR(L"Free play: no free play world is open. Clear your password on the settings page to open one");
 
 // An invader sent home (the Darksign, or a rest at a bonfire three minutes in): the line said as the trip starts is
 // soon under the loading screen (user test, 2026-12-07: under a second on screen), so why is said once more at home.
 std::wstring g_home_line;
 double g_home_line_at = 0;  // (not said after a minute: a quit to the title on the way)
-constexpr const wchar_t* kMsgRestHome = L"The host's party rested at a bonfire: the invasion is over";
-constexpr const wchar_t* kMsgDarksignHome = L"The Darksign was used in that world: the invasion is over";
+constexpr const wchar_t* kMsgRestHome = TR(L"The host's party rested at a bonfire: the invasion is over");
+constexpr const wchar_t* kMsgDarksignHome = TR(L"The Darksign was used in that world: the invasion is over");
 
 void home_line_tick() {
     static double standing_since = 0;
@@ -4013,9 +4043,9 @@ void tell_cross_play_off(uint64_t from, bool invade) {
     auto told = g_version_notice.find(from);
     if (told != g_version_notice.end() && now() - told->second < 60.0) return;
     g_version_notice[from] = now();
-    const std::wstring other = L"Prepare to Die Edition";
-    flash(invade ? L"An evil spirit from " + other + L" can't invade" : L"A " + other + L" player can't join",
-          L"Your CrossPlay is off");
+    const std::wstring other = tr(L"Prepare to Die Edition");
+    flash(invade ? fmt(tr(L"An evil spirit from {} can't invade"), other) : fmt(tr(L"A {} player can't join"), other),
+          tr(L"Your CrossPlay is off"));
 }
 
 void host_answer(const Pending& p) {
@@ -4095,7 +4125,7 @@ void host_answer(const Pending& p) {
             return it != g_peer_game.end() && it->second != kGameRemastered;
         };
         auto edition = [](bool is_ptde) {
-            return std::wstring(is_ptde ? L"Prepare to Die Edition" : L"Remastered");
+            return std::wstring(is_ptde ? tr(L"Prepare to Die Edition") : tr(L"Remastered"));
         };
         const bool joiner_ptde = ptde(p.from);
         const bool joiner_off = g_cross_off.count(p.from) > 0;
@@ -4110,20 +4140,20 @@ void host_answer(const Pending& p) {
                 mix = "their CrossPlay is off, while " + steam::persona(id) + " plays " +
                       (joiner_ptde ? "Remastered" : "Prepare to Die Edition");
                 // An invader stays an evil spirit (as show_hello_mismatch).
-                const std::wstring other = L", and a " + edition(!joiner_ptde) + L" player is here";
-                line = p.invade ? L"An evil spirit with CrossPlay off can't invade"
-                                : L"A player with CrossPlay off can't join";
-                middle = L"Their CrossPlay is off" + other;
+                const std::wstring other = tr(L", and a ") + edition(!joiner_ptde) + tr(L" player is here");
+                line = p.invade ? tr(L"An evil spirit with CrossPlay off can't invade")
+                                : tr(L"A player with CrossPlay off can't join");
+                middle = tr(L"Their CrossPlay is off") + other;
                 if (!p.invade && j && !j->char_name.empty()) {
-                    middle = fit_or(j->char_name + L" has CrossPlay off" + other, middle);
+                    middle = fit_or(j->char_name + tr(L" has CrossPlay off") + other, middle);
                 }
             } else {
                 mix = std::string(joiner_ptde ? "Prepare to Die Edition" : "Remastered") + ", while " +
                       steam::persona(id) + " has CrossPlay off";
-                const std::wstring rest = L" has CrossPlay off, so no " + edition(joiner_ptde) + L" player can come in";
-                line = p.invade ? L"An evil spirit from " + edition(joiner_ptde) + L" can't invade"
-                                : L"A " + edition(joiner_ptde) + L" player can't join";
-                middle = L"A player here" + rest;
+                const std::wstring rest = tr(L" has CrossPlay off, so no ") + edition(joiner_ptde) + tr(L" player can come in");
+                line = p.invade ? fmt(tr(L"An evil spirit from {} can't invade"), edition(joiner_ptde))
+                                : fmt(tr(L"A {} player can't join"), edition(joiner_ptde));
+                middle = tr(L"A player here") + rest;
                 if (q && !q->char_name.empty()) middle = fit_or(q->char_name + rest, middle);
             }
             auto told = g_version_notice.find(p.from);
@@ -4901,7 +4931,7 @@ void homeward_refused(uint32_t why, HomewardKind kind) {
         case kTravelReload: say(travel_hold_text(kHoldReload)); break;
         case kTravelNoBone: {
             const std::wstring who = guest_without_bone();
-            say(who.empty() ? std::wstring(L"Nothing interesting happens") : fmt(kMsgNoBone, who));
+            say(who.empty() ? std::wstring(tr(L"Nothing interesting happens")) : fmt(kMsgNoBone, who));
             break;
         }
         default: say(kMsgTripBusy); break;
@@ -5286,7 +5316,7 @@ bool level_fits(uint64_t lobby, int* cap, std::wstring* who) {
             worst = o.sl;
             if (cap) *cap = c;
         }
-        names += (names.empty() ? L"" : L", ") + o.name + L" (soul level " + std::to_wstring(o.sl) + L")";
+        names += (names.empty() ? L"" : L", ") + o.name + tr(L" (soul level ") + std::to_wstring(o.sl) + L")";
     }
     if (who) *who = names;
     return worst == 0;
@@ -5511,15 +5541,15 @@ void finish_search(const wchar_t* fallback) {
         auto add = [&parts](int n, const wchar_t* what) {
             if (n > 0) parts += (parts.empty() ? L"" : L", ") + std::to_wstring(n) + L" " + what;
         };
-        add(r.cooldown, L"invaded recently");
-        add(r.boss, L"in a boss fight");
-        add(r.full, L"full");
-        add(r.busy, L"loading or fallen");
+        add(r.cooldown, tr(L"invaded recently"));
+        add(r.boss, tr(L"in a boss fight"));
+        add(r.full, tr(L"full"));
+        add(r.busy, tr(L"loading or fallen"));
         const bool invade = g_invade;  // finish clears it
-        add(r.refused, invade ? L"closed to invaders" : L"refused");
-        add(r.level, L"too low in level for you");
-        add(r.older, L"on an older version");
-        add(r.newer, L"on a newer version");
+        add(r.refused, invade ? tr(L"closed to invaders") : tr(L"refused"));
+        add(r.level, tr(L"too low in level for you"));
+        add(r.older, tr(L"on an older version"));
+        add(r.newer, tr(L"on a newer version"));
         finish(fmt(invade ? kMsgNoWorldInvade : kMsgNoWorldJoin, parts));
         if (wait) say(fmt(kMsgNextOpens, minutes_seconds(wait)));
         if (r.level) say(fmt(kMsgLevelSome, std::to_wstring(r.level_cap)));
@@ -5953,7 +5983,7 @@ void guest_on_welcome(const Welcome& w, uint32_t wait_s, uint8_t arrival) {
         // The level limit: our soul level is above what that world takes now (wait_s, its highest).
         LOG_INFO("[coop] The host refused us: its world takes %s up to soul level %u, and ours is %d",
                  g_protect ? "blades" : "invaders", wait_s, game::soul_level());
-        note_refusal(w.status, wait_s, own_name() + L" (soul level " + std::to_wstring(game::soul_level()) + L")");
+        note_refusal(w.status, wait_s, own_name() + tr(L" (soul level ") + std::to_wstring(game::soul_level()) + L")");
         if (try_next_world("too low in level for us")) return;
         finish_search(kMsgNoOne);
         return;
@@ -8262,14 +8292,14 @@ std::wstring group_none_line() {
     auto add = [&parts](int n, const wchar_t* what) {
         if (n > 0) parts += (parts.empty() ? L"" : L", ") + std::to_wstring(n) + L" " + what;
     };
-    add(r.cooldown, L"invaded recently");
-    add(r.boss, L"in a boss fight");
-    add(r.full, solo ? L"full" : L"without room for you all");
-    add(r.busy, L"loading or fallen");
-    add(r.quiet, L"not answering");
-    add(r.refused, L"closed to invaders");
-    add(r.level, L"too low in level for you");
-    add(g_group.older, L"on an older version");
+    add(r.cooldown, tr(L"invaded recently"));
+    add(r.boss, tr(L"in a boss fight"));
+    add(r.full, solo ? tr(L"full") : tr(L"without room for you all"));
+    add(r.busy, tr(L"loading or fallen"));
+    add(r.quiet, tr(L"not answering"));
+    add(r.refused, tr(L"closed to invaders"));
+    add(r.level, tr(L"too low in level for you"));
+    add(g_group.older, tr(L"on an older version"));
     if (parts.empty()) return solo ? kMsgGroupNoneSolo : kMsgGroupNone;
     return fmt(solo ? kMsgGroupNoneSoloWhy : kMsgGroupNoneWhy, parts);
 }
@@ -8543,7 +8573,7 @@ std::wstring group_above(int cap) {
         const int sl = id == steam::self() ? game::soul_level() : p ? p->soul_level : 0;
         if (sl <= cap) continue;
         const std::wstring name = id == steam::self() ? own_name() : p ? shown_name(*p) : std::wstring(L"?");
-        names += (names.empty() ? L"" : L", ") + name + L" (soul level " + std::to_wstring(sl) + L")";
+        names += (names.empty() ? L"" : L", ") + name + tr(L" (soul level ") + std::to_wstring(sl) + L")";
     }
     return names;
 }
@@ -10939,13 +10969,13 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
                                 LOG_INFO("[coop] %s knocked as a co-op guest with a game from before the password check "
                                          "(Prepare to Co-op %s): told to update", steam::persona(from).c_str(),
                                          version_text(them).c_str());
-                                flash(L"A player with an older Prepare to Co-op can't join",
-                                      text::widen(steam::persona(from)) + L" needs to update");
+                                flash(TR(L"A player with an older Prepare to Co-op can't join"),
+                                      text::widen(steam::persona(from)) + tr(L" needs to update"));
                             }
                         } else if (tell) {
                             LOG_INFO("[coop] %s knocked as a co-op guest without our password: turned away",
                                      steam::persona(from).c_str());
-                            say(text::widen(steam::persona(from)) + L" knocked without the password and was turned away");
+                            say(text::widen(steam::persona(from)) + tr(L" knocked without the password and was turned away"));
                         }
                         return;
                     }
@@ -15456,10 +15486,10 @@ int travel_hold() {
 
 const wchar_t* travel_hold_text(int hold) {
     switch (hold) {
-        case kHoldBossFight: return L"No travel while a boss fight is on";
-        case kHoldInvader: return L"No travel while an invader is in the world";
-        case kHoldReload: return L"No travel while the world starts over after a lost boss fight";
-        default: return L"No travel while a teammate is down";
+        case kHoldBossFight: return tr(L"No travel while a boss fight is on");
+        case kHoldInvader: return tr(L"No travel while an invader is in the world");
+        case kHoldReload: return tr(L"No travel while the world starts over after a lost boss fight");
+        default: return tr(L"No travel while a teammate is down");
     }
 }
 
@@ -15581,17 +15611,17 @@ const wchar_t* plate_text(const PeerInfo& p, int mine, uintptr_t chr) {
     constexpr size_t kCap = sizeof(g_nameplate[0][0]) / sizeof(wchar_t);
     switch (mode) {
         case 0: swprintf_s(out, kCap, L"%ls", who); break;
-        case 1: swprintf_s(out, kCap, L"(%ls, %ls)", who, ms); break;
-        case 2: swprintf_s(out, kCap, L"(%ls, SL: %d)", who, p.soul_level); break;
-        case 3: swprintf_s(out, kCap, L"(%ls, deaths: %d)", who, p.deaths); break;
-        case 4: swprintf_s(out, kCap, L"(%ls, SL: %d, %ls)", who, p.soul_level, ms); break;
+        case 1: swprintf_s(out, kCap, tr(L"(%ls, %ls)"), who, ms); break;
+        case 2: swprintf_s(out, kCap, tr(L"(%ls, SL: %d)"), who, p.soul_level); break;
+        case 3: swprintf_s(out, kCap, tr(L"(%ls, deaths: %d)"), who, p.deaths); break;
+        case 4: swprintf_s(out, kCap, tr(L"(%ls, SL: %d, %ls)"), who, p.soul_level, ms); break;
         default: {
             // The smoothing ("lerp", as the shooters' net graphs call their interpolation delay).
             const int lerp = chr_smoothing(chr);
             if (lerp >= 0) {
-                swprintf_s(out, kCap, L"(%ls, SL: %d, %ls, lerp %dms)", who, p.soul_level, ms, lerp);
+                swprintf_s(out, kCap, tr(L"(%ls, SL: %d, %ls, lerp %dms)"), who, p.soul_level, ms, lerp);
             } else {
-                swprintf_s(out, kCap, L"(%ls, SL: %d, %ls)", who, p.soul_level, ms);
+                swprintf_s(out, kCap, tr(L"(%ls, SL: %d, %ls)"), who, p.soul_level, ms);
             }
             break;
         }
@@ -15750,49 +15780,49 @@ std::vector<std::wstring> panel_lines(int mode) {
     if (g_role == Role::None) return out;
     std::wstring head;
     if (g_role == Role::Host) {
-        head = g_step == Step::Hosting   ? L"Prepare to Co-op: hosting"
-               : g_step == Step::Closing ? L"Prepare to Co-op: closing..."
-                                         : L"Prepare to Co-op: creating session...";
+        head = g_step == Step::Hosting   ? tr(L"Prepare to Co-op: hosting")
+               : g_step == Step::Closing ? tr(L"Prepare to Co-op: closing...")
+                                         : tr(L"Prepare to Co-op: creating session...");
     } else if (g_step == Step::InWorld) {
         std::wstring host_name = text::widen(steam::persona(g_host));
         for (const auto& p : g_peers) host_name = p.id == g_host ? shown_name(p) : host_name;
-        head = (g_invade ? L"Invading " : L"In ") + host_name + L"'s world";
+        head = (g_invade ? tr(L"Invading ") : tr(L"In ")) + host_name + tr(L"'s world");
     } else if (g_step == Step::GoingHome) {
-        head = L"Returning home...";
+        head = tr(L"Returning home...");
     } else {
-        head = g_invade ? L"Prepare to Co-op: invading..." : L"Prepare to Co-op: joining...";
+        head = g_invade ? tr(L"Prepare to Co-op: invading...") : tr(L"Prepare to Co-op: joining...");
     }
-    if (world::in_limbo()) head += L"  (limbo)";
-    if (spectate::holding()) head += L"  (spectating)";
+    if (world::in_limbo()) head += tr(L"  (limbo)");
+    if (spectate::holding()) head += tr(L"  (spectating)");
     out.push_back(head);
     const auto& st = rules::state();
     if (st.active && (st.world_rules || st.infection || st.taunt)) {
         std::wstring rules_line = L"  ";
-        if (st.world_rules == 1) rules_line += L"Allies hostile  ";
-        if (st.world_rules == 2) rules_line += L"Allies in teams  ";
-        if (st.world_rules == 3) rules_line += L"Free for all  ";
-        if (st.infection) rules_line += L"Cursed world  ";
-        if (st.taunt) rules_line += L"Invaders taunted";
+        if (st.world_rules == 1) rules_line += tr(L"Allies hostile  ");
+        if (st.world_rules == 2) rules_line += tr(L"Allies in teams  ");
+        if (st.world_rules == 3) rules_line += tr(L"Free for all  ");
+        if (st.infection) rules_line += tr(L"Cursed world  ");
+        if (st.taunt) rules_line += tr(L"Invaders taunted");
         out.push_back(rules_line);
     }
     auto detail = [mode](int sl, int deaths, int ping) {
         wchar_t b[96] = L"";
         const std::wstring p = ping < 0 ? L"--" : std::to_wstring(ping);
         switch (mode) {
-            case 1: swprintf_s(b, L"  %ls ms", p.c_str()); break;
-            case 2: swprintf_s(b, L"  SL %d", sl); break;
-            case 3: swprintf_s(b, L"  deaths %d", deaths); break;
-            case 4: swprintf_s(b, L"  SL %d  %ls ms", sl, p.c_str()); break;
+            case 1: swprintf_s(b, tr(L"  %ls ms"), p.c_str()); break;
+            case 2: swprintf_s(b, tr(L"  SL %d"), sl); break;
+            case 3: swprintf_s(b, tr(L"  deaths %d"), deaths); break;
+            case 4: swprintf_s(b, tr(L"  SL %d  %ls ms"), sl, p.c_str()); break;
             default: break;
         }
         return std::wstring(b);
     };
-    out.push_back(L"You" + detail(game::soul_level(), game::death_count(), g_role == Role::Host ? 0 : g_ping_ms));
+    out.push_back(tr(L"You") + detail(game::soul_level(), game::death_count(), g_role == Role::Host ? 0 : g_ping_ms));
     for (const auto& p : g_peers) {
         if (now() - p.last_seen > 10.0) continue;
         std::wstring line = shown_name(p);
-        if (p.invader) line += L" (invader)";
-        if (p.dead) line += L" (dead)";
+        if (p.invader) line += tr(L" (invader)");
+        if (p.dead) line += tr(L" (dead)");
         line += detail(p.soul_level, p.deaths, shown_ping(p));
         out.push_back(line);
     }

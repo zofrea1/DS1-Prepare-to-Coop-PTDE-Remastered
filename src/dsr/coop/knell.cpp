@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zofrea1. Prepare to Co-op Edition; see LICENSE and NOTICE.md.
 #include "knell.h"
+#include "lang.h"
 
 #include "coop.h"
 #include "deadlist.h"
@@ -632,14 +633,14 @@ struct Stain {
 std::wstring price_line(bool blossom, bool mary, const Stain& stain, bool level) {
     std::wstring what;
     auto add = [&](const std::wstring& part) { what += (what.empty() ? L"" : L"; ") + part; };
-    if (blossom) add(L"a Crimson Blossom");
-    if (mary) add(L"the enemies grow hardier");
+    if (blossom) add(tr(L"a Crimson Blossom"));
+    if (mary) add(tr(L"the enemies grow hardier"));
     if (stain.halved) {
-        add(L"your bloodstain halved (" + std::to_wstring(stain.souls_now) + L" souls, " +
-            std::to_wstring(stain.humanity_now) + L" humanity left)");
+        add(tr(L"your bloodstain halved (") + std::to_wstring(stain.souls_now) + tr(L" souls, ") +
+            std::to_wstring(stain.humanity_now) + tr(L" humanity left)"));
     }
-    if (level) add(L"a soul level");
-    return what.empty() ? std::wstring() : L"The Death Knell's price: " + what;
+    if (level) add(tr(L"a soul level"));
+    return what.empty() ? std::wstring() : tr(L"The Death Knell's price: ") + what;
 }
 
 // A guest's price line waits for the host's answer about the Bloody Mary (its next State), as long as
@@ -878,14 +879,14 @@ const Choice* find_choice(const std::vector<Choice>& can, uint64_t id, bool sign
 std::wstring where(const spectate::Teammate& t) {
     if (t.chr && remote_character(t.chr)) return L"";
     const char* area = area_name(t.map);
-    return area ? L" (far away, in " + text::widen(area) + L")" : L" (far away)";
+    return area ? tr(L" (far away, in ") + text::widen(area) + L")" : tr(L" (far away)");
 }
 
 // "<name>" for a teammate (and where), "<name>'s summon sign (<area>)" for a sign.
 std::wstring label(const Choice& c) {
     if (!c.sign) return c.name + where(*c.mate);
     const char* area = area_name(c.map);
-    return c.name + L"'s summon sign" + (area ? L" (" + text::widen(area) + L")" : std::wstring());
+    return c.name + tr(L"'s summon sign") + (area ? L" (" + text::widen(area) + L")" : std::wstring());
 }
 
 // Why the Death Knell cannot be rung now, or null.
@@ -907,9 +908,9 @@ std::wstring distance_text(const game::Vec3& q) {
     if (!game::position(&me, nullptr)) return L"";
     const float dx = q.x - me.x, dy = q.y - me.y, dz = q.z - me.z;
     const long d = std::lround(std::sqrt(dx * dx + dy * dy + dz * dz));
-    std::wstring s = std::to_wstring(std::max(d, 1L)) + L" m away";
+    std::wstring s = std::to_wstring(std::max(d, 1L)) + tr(L" m away");
     if (std::fabs(dy) >= 3.0f) {
-        s += L", " + std::to_wstring(std::lround(std::fabs(dy))) + (dy > 0 ? L" m above you" : L" m below you");
+        s += L", " + std::to_wstring(std::lround(std::fabs(dy))) + (dy > 0 ? tr(L" m above you") : tr(L" m below you"));
     }
     return s;
 }
@@ -923,15 +924,15 @@ std::wstring where_line(const Choice& c) {
         if (rules::map_in_use(c.map)) {
             const game::Vec3 q{c.at.pos[0], c.at.pos[1], c.at.pos[2]};
             const std::wstring d = distance_text(q);
-            return (in.empty() ? L"" : in + L", ") + d + L" (the sign glowing gold)";
+            return (in.empty() ? L"" : in + L", ") + d + tr(L" (the sign glowing gold)");
         }
-        return in.empty() ? L"Far away" : L"Far away, in " + in;
+        return in.empty() ? tr(L"Far away") : tr(L"Far away, in ") + in;
     }
     game::Vec3 q{};
     if (c.mate->chr && remote_character(c.mate->chr) && game::chr_position(c.mate->chr, &q)) {
         return (in.empty() ? L"" : in + L", ") + distance_text(q);
     }
-    return in.empty() ? L"Far away" : L"Far away, in " + in;
+    return in.empty() ? tr(L"Far away") : tr(L"Far away, in ") + in;
 }
 
 // The view's prompt (bottom centre): the choice, where it is, and the buttons.
@@ -940,15 +941,15 @@ void show_box(const Choice& c, int at, int count) {
     const bool watch_only = !c.sign && session::invader();
     std::vector<std::wstring> lines;
     if (watch_only) {
-        lines.push_back(L"Watching " + c.name);
+        lines.push_back(tr(L"Watching ") + c.name);
     } else {
-        lines.push_back(L"Summon yourself to " + (c.sign ? c.name + L"'s summon sign" : c.name));
+        lines.push_back(tr(L"Summon yourself to ") + (c.sign ? c.name + tr(L"'s summon sign") : c.name));
     }
     lines.push_back(where_line(c));
     std::wstring keys;
-    if (count > 1) keys = L"Left / Right: " + std::to_wstring(at + 1) + L" of " + std::to_wstring(count) + L"        ";
-    if (!watch_only) keys += L"A or Enter: go        ";
-    keys += L"B or Esc: back";
+    if (count > 1) keys = tr(L"Left / Right: ") + std::to_wstring(at + 1) + tr(L" of ") + std::to_wstring(count) + L"        ";
+    if (!watch_only) keys += tr(L"A or Enter: go        ");
+    keys += tr(L"B or Esc: back");
     lines.push_back(keys);
     overlay::set_prompt(lines);
     g_box_at = now();
@@ -1114,7 +1115,7 @@ void view_tick() {
     if (!why && cancel_pressed()) why = "B or Esc";
     if (why) {
         close_view(why);
-        if (std::strcmp(why, "B or Esc") != 0 && std::strcmp(why, "time limit") != 0) say(L"The Death Knell falls silent");
+        if (std::strcmp(why, "B or Esc") != 0 && std::strcmp(why, "time limit") != 0) say(TR(L"The Death Knell falls silent"));
         return;
     }
     const auto can = choices();
@@ -1177,7 +1178,7 @@ void confirm() {
     const auto can = choices();
     const Choice* c = find_choice(can, g_target_id, g_target_sign);
     if (!c) {
-        say(L"The Death Knell finds no one there");
+        say(TR(L"The Death Knell finds no one there"));
         return;
     }
     // An invader goes to no one, only to their summon signs (the prompt offers no A for a person).
@@ -1198,7 +1199,7 @@ void confirm() {
     }
     const spectate::Teammate* t = c->mate;
     if (t->boss_fight) {
-        say(t->name + L" is in a boss fight");
+        say(t->name + tr(L" is in a boss fight"));
         LOG_INFO("[coop] Death Knell: %s is in a boss fight; not going", narrow(t->name).c_str());
         return;
     }
@@ -1206,7 +1207,7 @@ void confirm() {
     // landing point in the Asylum's map; the load put us there in the Asylum, and we fell, 2026-11-04), nor during a
     // load (no character of theirs: no position yet).
     if (t->cutscene || t->loading) {
-        say(t->name + (t->cutscene ? L" is in a cutscene" : L" is travelling"));
+        say(t->name + (t->cutscene ? tr(L" is in a cutscene") : tr(L" is travelling")));
         LOG_INFO("[coop] Death Knell: %s is %s; not going", narrow(t->name).c_str(),
                  t->cutscene ? "in a cutscene" : "in a load");
         return;
@@ -1451,7 +1452,7 @@ void go_to_sign() {
         if (x.owner == g_dest.id) sg = &x;
     }
     if (!sg) {
-        say(L"The summon sign is gone");
+        say(TR(L"The summon sign is gone"));
         LOG_INFO("[coop] Death Knell: %s's summon sign is gone", narrow(g_dest.name).c_str());
         close_view("the sign is gone");
         g_state = State::Idle;
@@ -1467,13 +1468,13 @@ void go_to_sign() {
     }
     close_view("loading");
     if (!valid_map(g_dest.map)) {
-        say(L"The Death Knell cannot find the summon sign");
+        say(TR(L"The Death Knell cannot find the summon sign"));
         LOG_INFO("[coop] Death Knell: %s's summon sign is in no map we know (%08X)", narrow(g_dest.name).c_str(),
                  static_cast<uint32_t>(g_dest.map));
         g_state = State::Idle;
         return;
     }
-    load_into(g_dest.map, g_dest.pos, g_dest.angle, g_dest.name + L"'s summon sign");
+    load_into(g_dest.map, g_dest.pos, g_dest.angle, g_dest.name + tr(L"'s summon sign"));
 }
 
 void going_tick() {
@@ -1491,14 +1492,14 @@ void going_tick() {
     }
     const spectate::Teammate* t = find(g_dest.id);
     if (!t) {
-        say(L"The Death Knell finds no one there");
+        say(TR(L"The Death Knell finds no one there"));
         LOG_INFO("[coop] Death Knell: %s is gone", narrow(g_dest.name).c_str());
         close_view("they are gone");
         g_state = State::Idle;
         return;
     }
     if (t->cutscene || t->loading) {
-        say(t->name + (t->cutscene ? L" is in a cutscene" : L" is travelling"));
+        say(t->name + (t->cutscene ? tr(L" is in a cutscene") : tr(L" is travelling")));
         LOG_INFO("[coop] Death Knell: %s went into a %s; not going", narrow(t->name).c_str(),
                  t->cutscene ? "cutscene" : "load");
         close_view(t->cutscene ? "their cutscene" : "their load");
@@ -1514,7 +1515,7 @@ void going_tick() {
     // Elsewhere: a load into their map, stood where they last said they stand.
     if (!valid_map(t->map) || t->pos_at <= 0 || now() - t->pos_at > kPosFresh || !std::isfinite(t->pos[0]) ||
         !std::isfinite(t->pos[1]) || !std::isfinite(t->pos[2])) {
-        say(L"The Death Knell cannot find " + t->name);
+        say(tr(L"The Death Knell cannot find ") + t->name);
         close_view("no position");
         LOG_INFO("[coop] Death Knell: no fresh position of %s (map %08X, %.1f s old)", narrow(t->name).c_str(),
                  static_cast<uint32_t>(t->map), t->pos_at > 0 ? now() - t->pos_at : -1.0);
@@ -1549,7 +1550,7 @@ void loading_tick() {
     if (!g_load_seen) {
         if (now() - g_load_since > 8.0) {
             LOG_INFO("[coop] Death Knell: the load into %08X never began", static_cast<uint32_t>(g_dest.map));
-            say(L"The Death Knell falls silent");
+            say(TR(L"The Death Knell falls silent"));
             g_invader_keys.clear();  // nothing was emptied
             g_state = State::Idle;
         }
@@ -1661,7 +1662,7 @@ void tick() {
                 close_view("interrupted");
             } else if (hit_since()) {
                 close_view("we were hit");
-                say(L"The Death Knell falls silent");
+                say(TR(L"The Death Knell falls silent"));
             } else if (cancel_pressed()) {
                 close_view("B or Esc");
             } else if (now() >= g_at) {
@@ -1699,8 +1700,8 @@ void set_soul_level_price(bool on) {
 }
 
 const wchar_t* text(uint32_t id) {
-    if (id == kDrainedText) return L"! SOUL LEVEL DRAINED !";
-    if (id == kDebuffedText) return L"! DEBUFFED !";
+    if (id == kDrainedText) return tr(L"! SOUL LEVEL DRAINED !");
+    if (id == kDebuffedText) return tr(L"! DEBUFFED !");
     return nullptr;
 }
 

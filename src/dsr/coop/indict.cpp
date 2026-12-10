@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zofrea1. Prepare to Co-op Edition; see LICENSE and NOTICE.md.
 #include "indict.h"
+#include "lang.h"
 
 #include "game.h"
 #include "hook.h"
@@ -236,7 +237,7 @@ void indicted_by(const std::string& who) {
     const bool ok = add_sin_point();
     LOG_INFO("[coop] Indicted by %s: sin points %d -> %d%s", who.c_str(), before, bounty_points(),
              ok ? "" : " (SetBountyRankPoint faulted)");
-    text::show(event_text(kIndictedText, L"You were indicted"), 3);
+    text::show(event_text(kIndictedText, tr(L"You were indicted")), 3);
 }
 
 void test_request() {

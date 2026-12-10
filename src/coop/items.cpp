@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zofrea1. Prepare to Co-op Edition; see LICENSE and NOTICE.md.
 #include "items.h"
+#include "lang.h"
 
 #include "covenant.h"
 #include "game.h"
@@ -92,60 +93,60 @@ struct Def {
 };
 
 const Def kDefs[kCount] = {
-    {-100, 40, 2008, L"Blessed Eye Orb", L"Create a co-operative session",
-     L"A small, pale eye orb, warm in the hand.\n\nUse it to create a co-operative session. Players\n"
-     L"who share your password may then join your world at any\ntime, wherever you are."},
-    {-99, 80, 2010, L"Crystal Eye Orb", L"Join a co-operative session",
-     L"A small blue eye orb of clouded crystal that hums faintly.\n\nUse it to join the world of a player who "
-     L"shares your\npassword. You travel in your own body and keep all\nthat you gain."},
-    {-98, 81, 2002, L"Chaos Eye Orb", L"Invade a co-operative session",
-     L"A small eye orb, red with heat and spite.\n\nUse it to invade, as an evil spirit, a\n"
+    {-100, 40, 2008, TR(L"Blessed Eye Orb"), TR(L"Create a co-operative session"),
+     TR(L"A small, pale eye orb, warm in the hand.\n\nUse it to create a co-operative session. Players\n"
+     L"who share your password may then join your world at any\ntime, wherever you are.")},
+    {-99, 80, 2010, TR(L"Crystal Eye Orb"), TR(L"Join a co-operative session"),
+     TR(L"A small blue eye orb of clouded crystal that hums faintly.\n\nUse it to join the world of a player who "
+     L"shares your\npassword. You travel in your own body and keep all\nthat you gain.")},
+    {-98, 81, 2002, TR(L"Chaos Eye Orb"), TR(L"Invade a co-operative session"),
+     TR(L"A small eye orb, red with heat and spite.\n\nUse it to invade, as an evil spirit, a\n"
      L"co-operative session that welcomes invaders.\n\nA host who uses it leads the whole party into\n"
-     L"another world, and returns with them after."},
-    {-97, 0, 2132, L"Abyssal Eye Orb", L"Leave or disband a co-operative session",
-     L"A small black eye orb whose gaze never wavers.\n\nA guest or an invader uses it to return home. A host\n"
-     L"uses it to disband the session, but not before an\ninvader has been in the world for three minutes."},
-    {-96, 0, 2007, L"Ominous Tome", L"Change the world rules",
-     L"Loose pages of faded writing that describe a rite to\nlay bare one's true nature before one's allies.\n\n"
-     L"The host changes the rules of the world with each use."},
-    {-95, 0, 2129, L"Dried Fingers", L"Taunt invaders into joining",
-     L"Withered fingers.\n\nThe host uses them to taunt invaders into joining,\nand again to stop.\n\n"
+     L"another world, and returns with them after.")},
+    {-97, 0, 2132, TR(L"Abyssal Eye Orb"), TR(L"Leave or disband a co-operative session"),
+     TR(L"A small black eye orb whose gaze never wavers.\n\nA guest or an invader uses it to return home. A host\n"
+     L"uses it to disband the session, but not before an\ninvader has been in the world for three minutes.")},
+    {-96, 0, 2007, TR(L"Ominous Tome"), TR(L"Change the world rules"),
+     TR(L"Loose pages of faded writing that describe a rite to\nlay bare one's true nature before one's allies.\n\n"
+     L"The host changes the rules of the world with each use.")},
+    {-95, 0, 2129, TR(L"Dried Fingers"), TR(L"Taunt invaders into joining"),
+     TR(L"Withered fingers.\n\nThe host uses them to taunt invaders into joining,\nand again to stop.\n\n"
      L"Invaders find the world more often, and may come\nagain at once after an invasion, until the world\n"
-     L"is closed or the taunt is stopped."},
-    {-94, 0, 2037, L"Cursed Pendant", L"Cause disasters in one's own world",
-     L"An old pendant, scratched and dull. Some say it was\ntaken from the tomb of the Gravelord.\n\n"
+     L"is closed or the taunt is stopped.")},
+    {-94, 0, 2037, TR(L"Cursed Pendant"), TR(L"Cause disasters in one's own world"),
+     TR(L"An old pendant, scratched and dull. Some say it was\ntaken from the tomb of the Gravelord.\n\n"
      L"Use it in one's own world to bring disaster upon it,\nalone or as host, and again to lift the curse.\n\n"
-     L"In a cursed world the dark spirits come for the\nhollow as well as for the living."},
-    {0, 0, 2033, L"Crimson Blossom", L"Accrues curse",
-     L"A blood-red flower rooted in the Darksign, feeding\non its bearer.\n\nOne blooms with each death and saps "
-     L"the bearer's\nmaximum HP. They wither when anyone rests at a\nbonfire, or when the whole party has fallen."},
+     L"In a cursed world the dark spirits come for the\nhollow as well as for the living.")},
+    {0, 0, 2033, TR(L"Crimson Blossom"), TR(L"Accrues curse"),
+     TR(L"A blood-red flower rooted in the Darksign, feeding\non its bearer.\n\nOne blooms with each death and saps "
+     L"the bearer's\nmaximum HP. They wither when anyone rests at a\nbonfire, or when the whole party has fallen.")},
     // Retired (1.8.0): no longer given or usable, and taken out of the carried inventory (retired_tick). The row stays so
     // that one kept in the Bottomless Box or an old save is still an item the game knows.
-    {-93, 0, 2067, L"Parchment of Deliverance", L"No longer used",
-     L"A parchment that once called back certain allies of\nthe world who had fallen.\n\nIts words have faded. It "
-     L"crumbles to dust once\ncarried."},
+    {-93, 0, 2067, TR(L"Parchment of Deliverance"), TR(L"No longer used"),
+     TR(L"A parchment that once called back certain allies of\nthe world who had fallen.\n\nIts words have faded. It "
+     L"crumbles to dust once\ncarried.")},
     // Prepare to Co-op's own (1.5.0): the Blessed Eye Orb's animation and effect (sfx 40); icon 2159, a cell of the atlas
     // Icon21 that the game leaves empty, painted at run time (knell.cpp).
-    {-92, 40, 2159, L"Death Knell", L"Summon yourself to a co-operator",
-     L"The Death Knell tolls for those who have gone\nhollow. The faint ringing of this bell brings comfort\n"
+    {-92, 40, 2159, TR(L"Death Knell"), TR(L"Summon yourself to a co-operator"),
+     TR(L"The Death Knell tolls for those who have gone\nhollow. The faint ringing of this bell brings comfort\n"
      L"and closeness to those we most yearn for. The bell\nlongs to answer your wish, but not without a price.\n\n"
      L"Use in a co-operative session to summon yourself\nto one's position, or to the summon sign they left.\n"
      L"But did it have to be this way?\n\n"
-     L"Yet its toll carries far, and not every ear that\nhears it belongs to a friend."},
+     L"Yet its toll carries far, and not every ear that\nhears it belongs to a friend.")},
     // 1.5.0: the Crimson Blossom's icon, a key item as it is.
-    {0, 0, 2033, L"Bloody Mary", L"Strengthens the world's enemies",
-     L"A blood-red flower that drinks from every death in the\nworld it grows in.\n\nOne blooms for everyone in the "
+    {0, 0, 2033, TR(L"Bloody Mary"), TR(L"Strengthens the world's enemies"),
+     TR(L"A blood-red flower that drinks from every death in the\nworld it grows in.\n\nOne blooms for everyone in the "
      L"session with each\ndeath, and the world's enemies grow hardier. They\nwither when anyone rests at a bonfire, "
-     L"or when the\nwhole party has fallen."},
+     L"or when the\nwhole party has fallen.")},
     // 1.5.0: the summon signs the Death Knell goes to (session.cpp), in place of the White Sign Soapstone, which stays
     // the game's own. The soapstone's effect (sfx 80) and its animation (6, as these items'); icon 2160, the next empty
     // cell of Icon21 after the Death Knell's: the soapstone's own icon in the Death Knell's cord and feathers
     // (tools/paint_vigil_soapstone.py), painted in at run time as the bell is (knell.cpp).
-    {-91, 80, 2160, L"Vigil Soapstone", L"Leave a sign for the Death Knell",
-     L"Pale soapstone bound in the Death Knell's cord and\nhung with feathers of the bell's tail.\n\n"
+    {-91, 80, 2160, TR(L"Vigil Soapstone"), TR(L"Leave a sign for the Death Knell"),
+     TR(L"Pale soapstone bound in the Death Knell's cord and\nhung with feathers of the bell's tail.\n\n"
      L"Use in a co-operative session to leave a sign\nwhere you stand. An ally who rings the Death Knell\n"
      L"may come to it, for less than to your side. One\nsign is kept; a new one replaces the last.\n\n"
-     L"Those who keep vigil are found by the bell, but a\nsign cannot choose who answers it."},
+     L"Those who keep vigil are found by the bell, but a\nsign cannot choose who answers it.")},
 };
 
 void put32(uint8_t* r, int off, int32_t v) { std::memcpy(r + off, &v, 4); }
@@ -246,17 +247,17 @@ const wchar_t* item_text(uint32_t id, text::Fmg kind) {
     if (id < static_cast<uint32_t>(kFirst) || id > static_cast<uint32_t>(kLast)) return nullptr;
     const Def& d = kDefs[id - kFirst];
     switch (kind) {
-        case text::Fmg::GoodsName: return d.name;
-        case text::Fmg::GoodsInfo: return d.info;
-        case text::Fmg::GoodsCaption: return d.caption;
+        case text::Fmg::GoodsName: return tr(d.name);
+        case text::Fmg::GoodsInfo: return tr(d.info);
+        case text::Fmg::GoodsCaption: return tr(d.caption);
         default: return nullptr;
     }
 }
 
 const wchar_t* dialog_text(uint32_t id) {
     if (const wchar_t* t = knell::text(id)) return t;
-    if (id == kFreeDialog) return L"Open the free play world?\nNothing done there is saved.";
-    if (id == kOpenDialog) return L"Open your world to everyone without a password?\nYour progress is saved as usual.";
+    if (id == kFreeDialog) return tr(L"Open the free play world?\nNothing done there is saved.");
+    if (id == kOpenDialog) return tr(L"Open your world to everyone without a password?\nYour progress is saved as usual.");
     return (id == kParchmentDialog && g_dialog_fn) ? g_dialog_fn() : nullptr;
 }
 
@@ -776,7 +777,7 @@ void tick() {
         all &= show_obtained(s.category, s.id, n);
     }
     g_announce.clear();
-    if (!all) text::show(L"Prepare to Co-op items added to your inventory");
+    if (!all) text::show(TR(L"Prepare to Co-op items added to your inventory"));
 }
 
 // A key item (goodsType 1, the Crimson Blossom) sits in the key range. The slot byte at +0x10 is "in use":

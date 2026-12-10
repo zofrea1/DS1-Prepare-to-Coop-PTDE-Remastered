@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zofrea1. Prepare to Co-op Edition; see LICENSE and NOTICE.md.
 #include "coop.h"
+#include "lang.h"
 
 #include "achievements.h"
 
@@ -63,6 +64,8 @@
 #include <cstring>
 #include <cwchar>
 #include <cwctype>
+
+extern const LangBlob kCoopLang[];  // coop_lang_data.cpp
 
 namespace {
 
@@ -247,13 +250,13 @@ bool use_item(int32_t id) {
         if (id == 113) {
             // Alone in our own world, closed or open with nobody in it (2.8.0).
             if (session::in_session() && !session::alone_in_open_world()) {
-                text::show(L"The Blue Eye Orb answers a world under invasion: not while others are in your world or "
-                           L"you are in another's");
+                text::show(TR(L"The Blue Eye Orb answers a world under invasion: not while others are in your world or "
+                           L"you are in another's"));
             } else {
                 session::protect();
             }
         } else if (session::in_session() && !session::group_invade_open()) {
-            text::show(L"Not while in a session");
+            text::show(TR(L"Not while in a session"));
         } else if (id == 114) {
             session::invade_dragon();  // the Dragon Eye: a Dragon Spirit, drawn dark (session.cpp own_look)
         } else {
@@ -285,7 +288,7 @@ bool use_item(int32_t id) {
             if (!session::in_session()) return true;
             const char* why = session::place_summon_sign();
             text::show(why ? text::widen(why)
-                           : std::wstring(L"Summon sign placed: the others' Death Knell can bring them here"));
+                           : std::wstring(tr(L"Summon sign placed: the others' Death Knell can bring them here")));
             return true;
         }
         case 109:
@@ -550,11 +553,11 @@ void steam_check() {
                         : "the official Steam client, as another app than the one asked for (only logged)");
     if (official || g_emu_told) return;
     g_emu_told = true;
-    coop::overlay::set_notice({L"Steam emulator detected",
-                               L"This game's steam_api.dll is a Steam emulator, not the Steam client.",
-                               L"Prepare to Co-op plays online through Steam's Spacewar (app 480),",
-                               L"which an emulator cannot connect to, so other players cannot be reached.",
-                               L"Start the Steam version of Dark Souls through the Steam client to play online."});
+    coop::overlay::set_notice({TR(L"Steam emulator detected"),
+                               tr(L"This game's steam_api.dll is a Steam emulator, not the Steam client."),
+                               tr(L"Prepare to Co-op plays online through Steam's Spacewar (app 480),"),
+                               tr(L"which an emulator cannot connect to, so other players cannot be reached."),
+                               tr(L"Start the Steam version of Dark Souls through the Steam client to play online.")});
     g_emu_notice = true;
     coop::updates::hold(true);  // the update notice does not replace this one (it comes after)
     g_emu_notice_in_game = coop::game::in_game();
@@ -711,8 +714,8 @@ const SettingsMenuChoice kMenuOverhead[] = {{"5", L"Name, level, ping, smoothing
 const SettingsMenuChoice kMenuRate[] = {{"60", L"60 a second"}, {"30", L"30 a second"}, {"15", L"15 a second"},
                                         {"6", L"6 a second (the game's)"}};
 constexpr const wchar_t* kMenuNext = L"Applies at once, or when your current session ends";
-constexpr const wchar_t* kMenuHost = L"As host; applies at once, or when your current session ends";
-constexpr const wchar_t* kMenuFree = L"Applies at once; in free play, when you are back at the title screen";
+constexpr const wchar_t* kMenuHost = TR(L"As host; applies at once, or when your current session ends");
+constexpr const wchar_t* kMenuFree = TR(L"Applies at once; in free play, when you are back at the title screen");
 constexpr SettingsMenuChoice kMenuWho[] = {{"password", L"Password"},
                                            {"open", L"Open world (progress saved)"},
                                            {"freeplay", L"Free play (progress not saved)"}};
@@ -774,10 +777,10 @@ const SettingsMenuRow kMenuRows[] = {
      L"if someone's upload is slow.", kMenuRate, _countof(kMenuRate), menu_rate, false, kMenuHost},
     {"ShareDroppedItems", L"Shared drops", L"An item a co-op player drops lies on everyone's floor; the first to pick it "
      L"up has it.", kMenuOnOff, _countof(kMenuOnOff), menu_share, false, kMenuHost},
-    {"CovenantSummons", L"Covenant summons", L"As a Forest Hunter or a Blade of the Darkmoon, alone in your own world "
+    {"CovenantSummons", TR(L"Covenant summons"), TR(L"As a Forest Hunter or a Blade of the Darkmoon, alone in your own world "
      L"(closed, or open with nobody in it), you are summoned when a world calls for your covenant, as wearing the "
-     L"covenant's ring did. Off: as with the ring taken off.", kMenuOnOff, _countof(kMenuOnOff),
-     menu_covenant_summons, false, L"Applies at once"},
+     L"covenant's ring did. Off: as with the ring taken off."), kMenuOnOff, _countof(kMenuOnOff),
+     menu_covenant_summons, false, TR(L"Applies at once")},
 };
 }  // namespace
 
@@ -941,11 +944,13 @@ void coop_install(const CoopConfig& config) {
                                       : "");
     g_menu_cfg = cfg;
     g_menu_last_password = g_cfg.password[0] ? g_cfg.password : g_cfg.last_password;
+    // The co-op mod's translations (lang/<code>.txt, built into coop_lang_data.cpp) beside the FPS Unlock's.
+    lang_register(kCoopLang);
     // 3.3.0 (the user, 2026-12-09): the Co-op page first, and the hint names what it holds.
-    settingspage_add_page_first(L"Co-op", kMenuRows, _countof(kMenuRows));
+    settingspage_add_page_first(TR(L"Co-op"), kMenuRows, _countof(kMenuRows));
     settingspage_set("WhoCanJoin", menu_who_now());
-    settingspage_set_hint_words(L"Y: Co-op activity and settings");
-    settingspage_set_title(L"Prepare to Co-op Edition / FPS Unlock Settings");
+    settingspage_set_hint_words(TR(L"Y: Co-op activity and settings"));
+    settingspage_set_title(TR(L"Prepare to Co-op Edition / FPS Unlock Settings"));
     coop::activity::start(g_cfg.show_activity);
     static const char* const kOverhead[] = {"name only", "name and ping", "name and soul level", "name and deaths",
                                             "name, soul level and ping",

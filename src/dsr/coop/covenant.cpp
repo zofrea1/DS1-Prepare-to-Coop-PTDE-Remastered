@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zofrea1. Prepare to Co-op Edition; see LICENSE and NOTICE.md.
 #include "covenant.h"
+#include "lang.h"
 
 #include "game.h"
 #include "hook.h"
@@ -50,16 +51,16 @@ int vow() {
 
 const wchar_t* vow_name(int v) {
     switch (v) {
-        case kWayOfWhite: return L"Way of White";
-        case kPrincessGuard: return L"Princess's Guard";
-        case kSunlight: return L"Warrior of Sunlight";
-        case kDarkwraith: return L"Darkwraith";
-        case kDragon: return L"Path of the Dragon";
-        case kGravelord: return L"Gravelord Servant";
-        case kForest: return L"Forest Hunter";
-        case kDarkmoon: return L"Blade of the Darkmoon";
-        case kChaos: return L"Chaos Servant";
-        default: return L"no covenant";
+        case kWayOfWhite: return tr(L"Way of White");
+        case kPrincessGuard: return tr(L"Princess's Guard");
+        case kSunlight: return tr(L"Warrior of Sunlight");
+        case kDarkwraith: return tr(L"Darkwraith");
+        case kDragon: return tr(L"Path of the Dragon");
+        case kGravelord: return tr(L"Gravelord Servant");
+        case kForest: return tr(L"Forest Hunter");
+        case kDarkmoon: return tr(L"Blade of the Darkmoon");
+        case kChaos: return tr(L"Chaos Servant");
+        default: return tr(L"no covenant");
     }
 }
 
@@ -113,12 +114,12 @@ int sunlight_medals(int v, bool sunlight_here) {
 const wchar_t* item_name(int32_t goods, int n) {
     const bool one = n == 1;
     switch (goods) {
-        case kHumanity: return L"Humanity";
-        case kSouvenir: return one ? L"Souvenir of Reprisal" : L"Souvenirs of Reprisal";
-        case kEyeOfDeath: return one ? L"Eye of Death" : L"Eyes of Death";
-        case kDragonScale: return one ? L"Dragon Scale" : L"Dragon Scales";
-        case kSunlightMedal: return one ? L"Sunlight Medal" : L"Sunlight Medals";
-        default: return one ? L"item" : L"items";
+        case kHumanity: return tr(L"Humanity");
+        case kSouvenir: return one ? tr(L"Souvenir of Reprisal") : tr(L"Souvenirs of Reprisal");
+        case kEyeOfDeath: return one ? tr(L"Eye of Death") : tr(L"Eyes of Death");
+        case kDragonScale: return one ? tr(L"Dragon Scale") : tr(L"Dragon Scales");
+        case kSunlightMedal: return one ? tr(L"Sunlight Medal") : tr(L"Sunlight Medals");
+        default: return one ? tr(L"item") : tr(L"items");
     }
 }
 

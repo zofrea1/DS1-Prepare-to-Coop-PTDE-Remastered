@@ -273,6 +273,8 @@ constexpr const wchar_t* kMsgJoinRetry = L"The connection fell through. Trying a
 constexpr const wchar_t* kMsgTryAnother = L"Trying another world...";
 constexpr const wchar_t* kMsgReturnHome = L"Returning to your world...";
 constexpr const wchar_t* kMsgHostClosed = L"The host closed their world. Returning to your world...";
+// To an invader or a blade of the Darkmoon as the co-op players' ending starts (the user, 2026-12-09).
+constexpr const wchar_t* kMsgEndingHome = L"This world's journey has ended. Returning to your world...";
 constexpr const wchar_t* kMsgWorldClosed = L"Your world is closed. Guests return to their worlds";
 // What our world is open to, and the item discovery bonus for taking invaders (InvasionDiscoveryBonus, 3.1.0).
 constexpr const wchar_t* kMsgOpenBonus =
@@ -944,6 +946,8 @@ constexpr double kGroupBackResend = 0.75;  // the host's lobby to a player of th
 constexpr double kGroupBeat = 5.0;
 constexpr double kGroupQuietFor = 90.0;
 constexpr const char* kGroupVersion = "1.6.0";
+// 3.3.0: an invader's game takes no ending flag and goes home at one (an older one would take the ending itself).
+constexpr const char* kEndingHomeVersion = "3.3.0";
 
 double now() { return GetTickCount64() / 1000.0; }
 
@@ -1081,6 +1085,7 @@ const Importance kImportance[] = {
     {kMsgFellowInvader, 2},
     {kMsgFellowInvaders, 2},
     {kMsgHostClosed, 2},
+    {kMsgEndingHome, 2},
     {kMsgGuestMission, 2},
     {kMsgBladeMission, 2},
     {kMsgForestMission, 2},
@@ -10943,6 +10948,12 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
                     LOG_INFO("[coop] %s's game %s (flag %d): not taken, the ending is the co-op players'",
                              steam::persona(from).c_str(), m.f[i].on ? "began its ending" : "cleared its ending",
                              m.f[i].id);
+                    // And the visitor goes home (the user, 2026-12-09): the co-op games play their credits and start
+                    // their next journey, and nothing of this world is left to visit.
+                    if (m.f[i].on && g_role == Role::Guest && g_step != Step::GoingHome) {
+                        guest_go_home(kMsgEndingHome, "the co-op players' ending began");
+                        return;
+                    }
                     continue;
                 }
                 if (++flag_lines <= 300) {
@@ -12013,10 +12024,16 @@ void flush_flags() {
                 }
                 // An invader hears where our own trips leave the lifts (it hears the guests' flags as they are
                 // passed on): a lift we rode in a map it was not in stood at the other end in its game.
+                // And that our ending began (flag 20 or 21 going on), if its game goes home at that and takes no
+                // ending of ours (kEndingHomeVersion).
+                const PeerInfo* inv = find_peer(member);
+                const bool ending = inv && compare_versions(inv->mod, kEndingHomeVersion) >= 0;
                 FlagsMsg lifts = m;
                 int kept = 0;
                 for (size_t i = 0; i < n; ++i) {
-                    if (rules::lift_place_flag(m.f[i].id)) lifts.f[kept++] = m.f[i];
+                    if (rules::lift_place_flag(m.f[i].id) || (ending && (m.f[i].id == 20 || m.f[i].id == 21) && m.f[i].on)) {
+                        lifts.f[kept++] = m.f[i];
+                    }
                 }
                 if (!kept) continue;
                 lifts.count = static_cast<uint16_t>(kept);

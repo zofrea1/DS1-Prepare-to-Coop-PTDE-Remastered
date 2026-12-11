@@ -61,6 +61,10 @@ using LobbyResult = std::function<void(bool ok, uint64_t lobby)>;
 void create_lobby(int max_members, LobbyResult done);
 // `not_equal`: keys whose value must differ; a lobby without the key does not pass (Steam, 2026-11-26). Steam returns
 // at most 50.
+// 3.5.0: a search nobody waits for (the friends list's). Taken only while no other search is queued or out, and
+// taken out again, unanswered, as soon as any other search is asked for. false: not now.
+bool find_lobbies_background(const std::vector<std::pair<std::string, std::string>>& equal, int max_results,
+                             std::function<void(std::vector<uint64_t>)> done);
 void find_lobbies_except(const std::vector<std::pair<std::string, std::string>>& equal,
                          const std::vector<std::pair<std::string, std::string>>& not_equal, int max_results,
                          std::function<void(std::vector<uint64_t>)> done);

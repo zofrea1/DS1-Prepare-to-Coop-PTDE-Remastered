@@ -658,6 +658,8 @@ void menu_who(const char* v) {
         menu_friends_only(friends);
         if (friends) {
             g_menu_cfg.password = friends_secret();
+            g_menu_cfg.free_play = false;
+            settingspage_set("FreePlay", "false");
             LOG_INFO("[coop] Settings page: who can join: friends only: the Blessed Eye Orb opens a world for our Steam "
                      "friends and the players we invite, the Crystal Eye Orb joins a friend's world");
         } else {
@@ -995,6 +997,7 @@ void coop_install(const CoopConfig& config) {
     if (friends_only) cfg.password = friends_secret();
     cfg.allow_invaders = g_cfg.allow_invaders;
     cfg.friends_join = g_cfg.friends_join || friends_only;
+    if (friends_only) cfg.free_play = false;  // (an INI with both: friends only)
     cfg.invasion_rewards = g_cfg.invasion_rewards;
     cfg.darkmoon_protectors = g_cfg.darkmoon_protectors;
     cfg.covenant_summons = g_cfg.covenant_summons;

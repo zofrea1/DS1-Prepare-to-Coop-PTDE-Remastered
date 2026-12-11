@@ -177,6 +177,7 @@ struct FriendLobby {
 };
 bool friend_lobby(uint64_t lobby, FriendLobby* out);
 bool can_open_for_friend();  // the Blessed Eye Orb would open a world a friend can be invited to
+size_t friend_stamp();  // changes when the world the orb would open does (the password, "Who can join")
 bool friends_may_search();  // no search or join of the player's own is under way
 void join_friend(uint64_t lobby, uint64_t who);
 bool invite_friend(uint64_t who);

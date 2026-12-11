@@ -13,6 +13,7 @@
 #include "text.h"
 
 #define NOMINMAX
+#include <functional>
 #include <windows.h>
 
 #include <algorithm>
@@ -103,6 +104,7 @@ std::map<uint64_t, Invite> g_invites;   // friends who invited us
 std::map<uint64_t, double> g_invited;   // friends we invited
 uint64_t g_pending_invite = 0;          // the friend to invite once the world we opened for it is open
 double g_pending_at = 0;
+size_t g_pending_world = 0;             // ... and that world (session::friend_stamp when it was asked for)
 std::map<uint64_t, double> g_noticed;   // friends we announced
 std::map<uint64_t, double> g_asked;     // lobbies whose data we asked Steam for
 std::map<std::string, std::string> g_published;
@@ -116,7 +118,16 @@ std::mutex g_lock;
 std::vector<Slot> g_slots;
 int g_total = 0;        // friends playing (may be more than the slots)
 bool g_ready = false;   // Steam's friends calls are there
-LONG g_request_slot = -1;  // the row chosen on the page (render thread -> game thread)
+// The row chosen on the page (render thread -> game thread), under g_lock: the friend and what the row offered, not
+// the row's number (an invitation arriving in between sorts the rows anew).
+struct Request {
+    bool set = false;
+    uint64_t id = 0;
+    State state = State::Playing;
+};
+Request g_request;
+// Diagnostics: a test's changes to the game thread's own lists are made by the game thread (tick), under g_lock here.
+std::vector<std::function<void()>> g_deferred;
 LONG64 g_test_join = 0;    // diagnostics: a lobby to join as if its friend's row had been chosen
 // Diagnostics (`friends self 1`): our own account counts as a friend, so that two games of one account on one PC
 // (one of each edition) find each other's lobbies.
@@ -184,7 +195,7 @@ void look_at(uint64_t id) {
 
 void search() {
     std::weak_ptr<bool> alive = g_alive;
-    steam::find_lobbies({{"ptdesc", "1"}}, kSearchMax, [alive](std::vector<uint64_t> found) {
+    steam::find_lobbies_background({{"ptdesc", "1"}}, kSearchMax, [alive](std::vector<uint64_t> found) {
         if (alive.expired()) return;
         g_by_worlds.clear();
         g_worlds_at = now();
@@ -195,7 +206,7 @@ void search() {
             }
         }
     });
-    steam::find_lobbies({{protocol::kLobbyKeyExtras, "1"}}, kSearchMax, [alive](std::vector<uint64_t> found) {
+    steam::find_lobbies_background({{protocol::kLobbyKeyExtras, "1"}}, kSearchMax, [alive](std::vector<uint64_t> found) {
         if (alive.expired()) return;
         g_by_alone.clear();
         g_alone_at = now();
@@ -383,13 +394,20 @@ void handle_request() {
     if (const LONG64 lobby = InterlockedExchange64(&g_test_join, 0)) {
         session::join_friend(static_cast<uint64_t>(lobby), steam::self());
     }
-    const LONG slot = InterlockedExchange(&g_request_slot, -1);
-    if (slot < 0) return;
     Slot s;
     {
         std::lock_guard<std::mutex> lock(g_lock);
-        if (slot >= static_cast<LONG>(g_slots.size())) return;
-        s = g_slots[slot];
+        if (!g_request.set) return;
+        const Request r = g_request;
+        g_request = Request{};
+        bool found = false;
+        for (const Slot& have : g_slots) {
+            if (have.id != r.id || have.state != r.state) continue;
+            s = have;
+            found = true;
+            break;
+        }
+        if (!found) return;  // (the row is no longer what was chosen)
     }
     char name[128];
     WideCharToMultiByte(CP_UTF8, 0, s.name.c_str(), -1, name, sizeof(name), nullptr, nullptr);
@@ -413,6 +431,7 @@ void handle_request() {
             if (!session::can_open_for_friend()) break;
             g_pending_invite = s.id;
             g_pending_at = now();
+            g_pending_world = session::friend_stamp();
             session::host();
             break;
         default:
@@ -426,8 +445,17 @@ void handle_request() {
 void pending_invite() {
     if (!g_pending_invite) return;
     session::FriendWorld mine;
-    if (session::friend_world(&mine) && mine.hosting) {
+    if (session::friend_stamp() != g_pending_world) {
+        // "Who can join" or the password changed since: the world that opens is not the one this friend was chosen for.
+        LOG_INFO("[coop] Friends: who can join changed before our world opened; %s is not invited",
+                 steam::persona(g_pending_invite).c_str());
+        g_pending_invite = 0;
+    } else if (session::friend_world(&mine) && mine.hosting) {
         if (g_fakes.count(g_pending_invite) || session::invite_friend(g_pending_invite)) g_invited[g_pending_invite] = now();
+        g_pending_invite = 0;
+    } else if (now() - g_pending_at > 1.0 && session::can_open_for_friend()) {
+        // (We are in no session again: the world did not open.)
+        LOG_INFO("[coop] Friends: our world did not open; %s is not invited", steam::persona(g_pending_invite).c_str());
         g_pending_invite = 0;
     } else if (now() - g_pending_at > 30.0) {
         LOG_INFO("[coop] Friends: our world did not open in time; %s is not invited",
@@ -513,6 +541,14 @@ void tick() {
         }
         look_at(g_list[g_cursor++]);
     }
+    {
+        std::vector<std::function<void()>> deferred;
+        {
+            std::lock_guard<std::mutex> lock(g_lock);
+            deferred.swap(g_deferred);
+        }
+        for (auto& fn : deferred) fn();
+    }
     handle_request();
     pending_invite();
     if (t - g_known_at >= kKnownEvery) {
@@ -525,6 +561,9 @@ void tick() {
         }
         for (auto it = g_invited.begin(); it != g_invited.end();) {
             it = t - it->second > kInviteFor ? g_invited.erase(it) : std::next(it);
+        }
+        for (auto it = g_asked.begin(); it != g_asked.end();) {
+            it = t - it->second > 120.0 ? g_asked.erase(it) : std::next(it);
         }
         const std::map<uint64_t, Friend> all = everyone();
         rebuild(all);
@@ -654,11 +693,13 @@ void slot_action(int slot) {
         std::lock_guard<std::mutex> lock(g_lock);
         if (slot < 0 || slot >= static_cast<int>(g_slots.size())) return;
         state = g_slots[slot].state;
+        if (state != State::Invites && state != State::Join && state != State::CanInvite && state != State::OpenInvite) {
+            return;
+        }
+        g_request.set = true;
+        g_request.id = g_slots[slot].id;
+        g_request.state = state;
     }
-    if (state != State::Invites && state != State::Join && state != State::CanInvite && state != State::OpenInvite) {
-        return;
-    }
-    InterlockedExchange(&g_request_slot, slot);
     // A join is watched in the game, not on the page.
     if (state == State::Invites || state == State::Join) settingspage_set_open(false);
 }
@@ -671,6 +712,22 @@ void join_best() {
     session::FriendWorld mine;
     session::friend_world(&mine);
     const std::map<uint64_t, Friend> all = everyone();
+    // An invitation first, the latest: also one from a friend found neither by a search nor by their words yet (the
+    // page lists those too, rebuild).
+    {
+        const std::pair<const uint64_t, Invite>* latest = nullptr;
+        for (const auto& kv : g_invites) {
+            if (g_fakes.count(kv.first)) continue;
+            if (!latest || kv.second.at > latest->second.at) latest = &kv;
+        }
+        if (latest) {
+            const uint64_t who = latest->first, lobby = latest->second.lobby;
+            LOG_INFO("[coop] Friends: the orb takes %s's invitation", steam::persona(who).c_str());
+            session::join_friend(lobby, who);
+            g_invites.erase(who);
+            return;
+        }
+    }
     const Friend* best = nullptr;
     State best_state = State::Playing;
     uint64_t lobby = 0;
@@ -702,15 +759,19 @@ bool remote(const char* line, char* reply, size_t size) {
     char cmd[32] = "", a[64] = "", b[32] = "", c[32] = "", d[32] = "";
     const int n = std::sscanf(line, "%31s %63s %31s %31s %31s", cmd, a, b, c, d);
     if (n < 1 || std::strcmp(cmd, "friends") != 0) return false;
-    // (Read by the game thread's tick too: a test's commands come between frames often enough, and a torn read here
-    // costs one wrong line of a diagnostics answer.)
+    // (The game thread's lists are changed by the game thread: g_deferred. The answer's counts are read here as they
+    // are; a torn count costs one wrong number of a diagnostics answer.)
     if (n >= 2 && std::strcmp(a, "clear") == 0) {
-        g_fakes.clear();
+        std::lock_guard<std::mutex> lock(g_lock);
+        g_deferred.push_back([] {
+            for (const auto& kv : g_fakes) g_invites.erase(kv.first);
+            g_fakes.clear();
+        });
         std::snprintf(reply, size, "stand-in friends cleared");
         return true;
     }
     if (n >= 3 && std::strcmp(a, "choose") == 0) {
-        InterlockedExchange(&g_request_slot, std::atoi(b));
+        slot_action(std::atoi(b));
         std::snprintf(reply, size, "line %d chosen", std::atoi(b));
         return true;
     }
@@ -737,9 +798,10 @@ bool remote(const char* line, char* reply, size_t size) {
     if (n >= 4 && std::strcmp(a, "fake") == 0) {
         session::FriendWorld mine;
         session::friend_world(&mine);
+        static LONG made = 0;
         Friend f;
         f.fake = true;
-        f.id = 0x0110000100000000ull + 0x900000 + g_fakes.size();
+        f.id = 0x0110000100000000ull + 0x900000 + static_cast<uint64_t>(InterlockedIncrement(&made));
         f.name = b;
         const std::string kind = c;
         if (kind != "idle" && kind != "invite") {
@@ -753,8 +815,14 @@ bool remote(const char* line, char* reply, size_t size) {
             f.facts.key = kind == "samekey" ? mine.key : "0000000000000000";
             f.facts.compatible = kind != "old";
         }
-        g_fakes[f.id] = f;
-        if (kind == "invite") g_invites[f.id] = Invite{0x0186000000000000ull + f.id, now()};
+        {
+            const bool invite = kind == "invite";
+            std::lock_guard<std::mutex> lock(g_lock);
+            g_deferred.push_back([f, invite] {
+                g_fakes[f.id] = f;
+                if (invite) g_invites[f.id] = Invite{0x0186000000000000ull + f.id, now()};
+            });
+        }
         std::snprintf(reply, size, "stand-in friend %s (%s) added", b, c);
         return true;
     }

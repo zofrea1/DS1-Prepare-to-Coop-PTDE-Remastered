@@ -474,6 +474,7 @@ struct LobbySearch {
     std::vector<std::function<void()>> lost;  // told when it is left unanswered (find_lobbies_or_lost)
     uint32_t send = 0;  // our send whose answer is awaited (0: not out)
     ULONGLONG sent_at = 0;
+    bool background = false;  // nobody waits for it (the friends list's): it gives way to any other (drop_background)
 };
 std::deque<LobbySearch> g_searches;  // ours: the first is out or goes next
 uint32_t g_search_sends = 0;
@@ -988,9 +989,11 @@ void find_lobbies(const std::vector<std::pair<std::string, std::string>>& equal,
     find_lobbies_except(equal, {}, max_results, std::move(done));
 }
 
+void drop_background();  // below
 void find_lobbies_or_lost(const std::vector<std::pair<std::string, std::string>>& equal, int max_results,
                            std::function<void(std::vector<uint64_t>)> done, std::function<void()> lost) {
     if (!g_mm) return done({});
+    drop_background();
     bool queued = false;
     for (LobbySearch& s : g_searches) {
         if (s.equal != equal || !s.not_equal.empty() || s.max_results != max_results) continue;
@@ -1008,10 +1011,38 @@ void find_lobbies_or_lost(const std::vector<std::pair<std::string, std::string>>
     find_lobbies(equal, max_results, std::move(done));  // joins the search above
 }
 
+// 3.5.0: a search someone waits for (a join, an invasion, the entry notice) never stands behind a background one:
+// those still queued are taken out, and so is one that is out (its answer, if it comes, finds its send gone and is
+// dropped; Steam keeps one search at a time, so ours going next would have cancelled it anyway). Nobody is told: a
+// background search's asker asks again in its own time.
+void drop_background() {
+    for (auto it = g_searches.begin(); it != g_searches.end();) {
+        it = it->background ? g_searches.erase(it) : std::next(it);
+    }
+}
+
+// A search nobody waits for. Taken only while no other search is queued or out (false: not now, ask again later).
+bool find_lobbies_background(const std::vector<std::pair<std::string, std::string>>& equal, int max_results,
+                             std::function<void(std::vector<uint64_t>)> done) {
+    if (!g_mm) return false;
+    for (const LobbySearch& s : g_searches) {
+        if (!s.background) return false;
+    }
+    LobbySearch s;
+    s.equal = equal;
+    s.max_results = max_results;
+    s.background = true;
+    s.done.push_back(std::move(done));
+    g_searches.push_back(std::move(s));
+    pump_searches();
+    return true;
+}
+
 void find_lobbies_except(const std::vector<std::pair<std::string, std::string>>& equal,
                          const std::vector<std::pair<std::string, std::string>>& not_equal, int max_results,
                          std::function<void(std::vector<uint64_t>)> done) {
     if (!g_mm) return done({});
+    drop_background();
     for (LobbySearch& s : g_searches) {
         if (s.equal != equal || s.not_equal != not_equal || s.max_results != max_results) continue;
         // The same search asked for again (a join's second ask): one answer for both; if it has been out this long

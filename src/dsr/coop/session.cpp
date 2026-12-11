@@ -15266,6 +15266,9 @@ bool can_join_friend() {
 // not the open world, which asks before it opens, nor free play.
 bool can_open_for_friend() { return can_join_friend() && !g_cfg.password.empty() && !forced_open(); }
 
+// Which world the Blessed Eye Orb would open, as a number to compare: it changes with "Who can join" and the password.
+size_t friend_stamp() { return std::hash<std::string>{}(g_cfg.password); }
+
 bool friends_may_search() {
     if (g_role == Role::None) return true;
     if (g_role == Role::Host) return g_step == Step::Hosting;

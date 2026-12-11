@@ -599,6 +599,7 @@ void tick() {
     }
     handle_request();
     pending_invite();
+    if (session::take_friend_fallback()) join_best();
     if (t - g_known_at >= kKnownEvery) {
         g_known_at = t;
         std::vector<uint64_t> ids;
@@ -728,8 +729,8 @@ void slot_help(int slot, wchar_t* out, int size) {
                       L"your world is open.");
             break;
         default:
-            text = tr(L"This friend is playing in their own world. To invite them, set \"Who can join\" to Friends "
-                      L"only or Password and choose this line again, or wait for them to open their world.");
+            text = tr(L"This friend is playing in their own world. To invite them, set \"Who can join\" to Friends / "
+                      L"Password and choose this line again, or wait for them to open their world.");
             break;
     }
     put(out, size, text);
@@ -752,33 +753,12 @@ void slot_action(int slot) {
     if (state == State::Invites || state == State::Join) settingspage_set_open(false);
 }
 
-void join_best() {
-    if (!g_on) {
-        session::tell(TR(L"The friends list is off (ShowFriends): no friend's world can be found"));
-        return;
-    }
+// The friend whose world we would enter: one who invited us before one whose world lets us in.
+static const Friend* best_world(const std::map<uint64_t, Friend>& all, uint64_t* lobby) {
     session::FriendWorld mine;
     session::friend_world(&mine);
-    const std::map<uint64_t, Friend> all = everyone();
-    // An invitation first, the latest: also one from a friend found neither by a search nor by their words yet (the
-    // page lists those too, rebuild).
-    {
-        const std::pair<const uint64_t, Invite>* latest = nullptr;
-        for (const auto& kv : g_invites) {
-            if (g_fakes.count(kv.first)) continue;
-            if (!latest || kv.second.at > latest->second.at) latest = &kv;
-        }
-        if (latest) {
-            const uint64_t who = latest->first, lobby = latest->second.lobby;
-            LOG_INFO("[coop] Friends: the orb takes %s's invitation", steam::persona(who).c_str());
-            session::join_friend(lobby, who);
-            g_invites.erase(who);
-            return;
-        }
-    }
     const Friend* best = nullptr;
     State best_state = State::Playing;
-    uint64_t lobby = 0;
     for (const auto& kv : all) {
         session::FriendLobby facts;
         const State state = state_of(kv.second, mine, false, &facts);
@@ -786,8 +766,45 @@ void join_best() {
         if (best && rank(state) >= rank(best_state)) continue;
         best = &kv.second;
         best_state = state;
-        lobby = state == State::Invites && g_invites.count(kv.first) ? g_invites[kv.first].lobby : kv.second.lobby;
+        *lobby = state == State::Invites && g_invites.count(kv.first) ? g_invites[kv.first].lobby : kv.second.lobby;
     }
+    return best;
+}
+
+// An invitation, the latest: also one from a friend found neither by a search nor by their words yet (the page lists
+// those too, rebuild).
+bool join_invited() {
+    if (!g_on || !g_started || !session::can_join_friend()) return false;
+    const std::pair<const uint64_t, Invite>* latest = nullptr;
+    for (const auto& kv : g_invites) {
+        if (g_fakes.count(kv.first)) continue;
+        if (!latest || kv.second.at > latest->second.at) latest = &kv;
+    }
+    if (!latest) return false;
+    const uint64_t who = latest->first, lobby = latest->second.lobby;
+    LOG_INFO("[coop] Friends: the orb takes %s's invitation", steam::persona(who).c_str());
+    session::join_friend(lobby, who);
+    g_invites.erase(who);
+    return true;
+}
+
+bool joinable() {
+    if (!g_on || !g_started) return false;
+    const std::map<uint64_t, Friend> all = everyone();
+    uint64_t lobby = 0;
+    const Friend* best = best_world(all, &lobby);
+    return best && !best->fake;
+}
+
+void join_best() {
+    if (!g_on) {
+        session::tell(TR(L"The friends list is off (ShowFriends): no friend's world can be found"));
+        return;
+    }
+    if (join_invited()) return;
+    const std::map<uint64_t, Friend> all = everyone();
+    uint64_t lobby = 0;
+    const Friend* best = best_world(all, &lobby);
     if (!best || best->fake) {
         LOG_INFO("[coop] Friends: the orb found no friend's world we may enter (%zu friend(s) seen playing)", all.size());
         session::tell(TR(L"No friend's world is open to you right now"));

@@ -217,8 +217,8 @@
 > Password
 = 암호
 
-> Players with the same password find each other. Press A or Enter, type it, then Enter. Avoid #. Typing one sets "Who can join" to Password.
-= 같은 암호를 가진 플레이어끼리 만납니다. A 또는 Enter를 누르고 입력한 뒤 Enter를 누르십시오. #은 피하십시오. 암호를 입력하면 "참가 대상"이 암호로 설정됩니다.
+> Optional. Players with the same password find each other, Steam friends or not. Leave it empty for a world of your Steam friends alone. Press A or Enter, type it, then Enter. Avoid #.
+= 선택 사항입니다. 같은 암호를 가진 플레이어끼리는 Steam 친구가 아니어도 만납니다. 비워 두면 Steam 친구만의 세계가 됩니다. A 또는 Enter를 누르고 입력한 뒤 Enter를 누르십시오. #은 피하십시오.
 
 > Players in a session
 = 세션 인원
@@ -1585,8 +1585,8 @@
 > As host; applies at once
 = 호스트일 때 유효. 즉시 적용됩니다
 
-> Friends only (progress saved)
-= 친구만(진행 저장됨)
+> Friends / Password (progress saved)
+= 친구 / 암호(진행 저장됨)
 
 > Open world (progress saved)
 = 열린 세계(진행 저장됨)
@@ -1594,8 +1594,8 @@
 > Steam friends
 = Steam 친구
 
-> Password: players with your password (the row below). Friends only: your Steam friends, from the Steam friends lines above, and players you invite; no password. Open world: anyone without a password. In these three the game saves as usual. Free play: the one world for everyone, with fixed rules and room for 64, where nothing you do is saved.
-= 암호: 같은 암호(아래 항목)를 가진 플레이어. 친구만: 위의 Steam 친구 항목에 있는 Steam 친구와 당신이 초대한 플레이어. 암호는 필요 없습니다. 열린 세계: 암호가 없는 누구나 참가합니다. 이 세 가지에서는 평소처럼 저장됩니다. 자유 플레이: 모두를 위한 단 하나의 세계로, 규칙이 고정되고 64명까지 들어가며 그곳에서 한 일은 저장되지 않습니다.
+> Friends / Password: your Steam friends, players you invite and, with a password set (the row below), anyone who has it. Open world: anyone. Both save as usual. Free play: one world for all, room for 64, nothing is saved.
+= 친구 / 암호: Steam 친구, 초대한 플레이어, 그리고 암호(아래 항목)를 설정했다면 그 암호를 가진 누구나. 열린 세계: 누구나. 둘 다 평소처럼 저장됩니다. 자유 플레이: 모두를 위한 하나의 세계, 64명까지, 저장되지 않습니다.
 
 > Friends join without the password
 = 친구는 암호 없이 참가
@@ -1702,8 +1702,8 @@
 > You invited this friend. They join from their own Co-op settings; the invitation stands while your world is open.
 = 이 친구를 초대했습니다. 친구는 자신의 협력 설정에서 참가합니다. 초대는 당신의 세계가 열려 있는 동안 유효합니다.
 
-> This friend is playing in their own world. To invite them, set "Who can join" to Friends only or Password and choose this line again, or wait for them to open their world.
-= 이 친구는 자신의 세계에서 플레이 중입니다. 초대하려면 "참가 대상"을 친구만 또는 암호로 설정하고 이 항목을 다시 선택하거나, 친구가 세계를 열 때까지 기다리십시오.
+> This friend is playing in their own world. To invite them, set "Who can join" to Friends / Password and choose this line again, or wait for them to open their world.
+= 이 친구는 자신의 세계에서 플레이 중입니다. 초대하려면 "참가 대상"을 친구 / 암호로 설정하고 이 항목을 다시 선택하거나, 친구가 세계를 열 때까지 기다리십시오.
 
 > The friends list is off (ShowFriends): no friend's world can be found
 = 친구 목록이 꺼져 있습니다(ShowFriends). 친구의 세계를 찾을 수 없습니다

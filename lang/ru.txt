@@ -217,8 +217,8 @@
 > Password
 = Пароль
 
-> Players with the same password find each other. Press A or Enter, type it, then Enter. Avoid #. Typing one sets "Who can join" to Password.
-= Игроки с одинаковым паролем находят друг друга. Нажмите A или Enter, введите пароль, затем нажмите Enter. Не используйте #. Ввод пароля задает «Пароль» в строке «Кто может войти».
+> Optional. Players with the same password find each other, Steam friends or not. Leave it empty for a world of your Steam friends alone. Press A or Enter, type it, then Enter. Avoid #.
+= Необязательно. Игроки с одинаковым паролем находят друг друга, даже не будучи друзьями в Steam. Оставьте пустым, чтобы мир был только для ваших друзей в Steam. Нажмите A или Enter, введите пароль, затем Enter. Не используйте #.
 
 > Players in a session
 = Игроков в сеансе
@@ -1585,8 +1585,8 @@
 > As host; applies at once
 = Для хозяина мира; действует сразу
 
-> Friends only (progress saved)
-= Только друзья (с сохранением)
+> Friends / Password (progress saved)
+= Друзья / Пароль (с сохранением)
 
 > Open world (progress saved)
 = Открытый мир (с сохранением)
@@ -1594,8 +1594,8 @@
 > Steam friends
 = Друзья в Steam
 
-> Password: players with your password (the row below). Friends only: your Steam friends, from the Steam friends lines above, and players you invite; no password. Open world: anyone without a password. In these three the game saves as usual. Free play: the one world for everyone, with fixed rules and room for 64, where nothing you do is saved.
-= Пароль: игроки с вашим паролем (строка ниже). Только друзья: ваши друзья в Steam из строк «Друзья в Steam» выше и приглашенные вами игроки; без пароля. Открытый мир: любой игрок без пароля. В этих трех случаях игра сохраняется как обычно. Свободная игра: единый мир для всех с неизменными правилами, вмещает 64 игроков; ничто из сделанного там не сохраняется.
+> Friends / Password: your Steam friends, players you invite and, with a password set (the row below), anyone who has it. Open world: anyone. Both save as usual. Free play: one world for all, room for 64, nothing is saved.
+= Друзья / Пароль: ваши друзья в Steam, приглашенные игроки и, если задан пароль (строка ниже), все, у кого он есть. Открытый мир: любой игрок. В обоих игра сохраняется как обычно. Свободная игра: один мир для всех, 64 места, ничего не сохраняется.
 
 > Friends join without the password
 = Друзья входят без пароля
@@ -1702,8 +1702,8 @@
 > You invited this friend. They join from their own Co-op settings; the invitation stands while your world is open.
 = Вы пригласили этого друга. Он войдет из своих настроек кооператива; приглашение действует, пока ваш мир открыт.
 
-> This friend is playing in their own world. To invite them, set "Who can join" to Friends only or Password and choose this line again, or wait for them to open their world.
-= Этот друг играет в своем мире. Чтобы пригласить его, выберите «Только друзья» или «Пароль» в строке «Кто может войти» и снова выберите эту строку либо подождите, пока он откроет свой мир.
+> This friend is playing in their own world. To invite them, set "Who can join" to Friends / Password and choose this line again, or wait for them to open their world.
+= Этот друг играет в своем мире. Чтобы пригласить его, выберите «Друзья / Пароль» в строке «Кто может войти» и снова выберите эту строку либо подождите, пока он откроет свой мир.
 
 > The friends list is off (ShowFriends): no friend's world can be found
 = Список друзей выключен (ShowFriends): найти мир друга невозможно

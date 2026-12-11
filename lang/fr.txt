@@ -214,14 +214,14 @@
 > Who can join
 = Qui peut rejoindre
 
-> Password: players with your password (the row below). Friends only: your Steam friends, from the Steam friends lines above, and players you invite; no password. Open world: anyone without a password. In these three the game saves as usual. Free play: the one world for everyone, with fixed rules and room for 64, where nothing you do is saved.
-= Mot de passe : les joueurs ayant votre mot de passe (ligne ci-dessous). Amis seulement : vos amis Steam, depuis les lignes Amis Steam ci-dessus, et les joueurs que vous invitez ; sans mot de passe. Monde ouvert : tout le monde, sans mot de passe. Dans ces trois cas, le jeu sauvegarde comme d'habitude. Jeu libre : le monde unique pour tous, aux règles fixes et à 64 places, où rien de ce que vous faites n'est sauvegardé.
+> Friends / Password: your Steam friends, players you invite and, with a password set (the row below), anyone who has it. Open world: anyone. Both save as usual. Free play: one world for all, room for 64, nothing is saved.
+= Amis / Mot de passe : vos amis Steam, les joueurs invités et, avec un mot de passe défini (ligne ci-dessous), tous ceux qui l'ont. Monde ouvert : tout le monde. Les deux sauvegardent comme d'habitude. Jeu libre : un monde pour tous, 64 places, rien n'est sauvegardé.
 
 > Password
 = Mot de passe
 
-> Players with the same password find each other. Press A or Enter, type it, then Enter. Avoid #. Typing one sets "Who can join" to Password.
-= Les joueurs ayant le même mot de passe se trouvent. Appuyez sur A ou Enter, saisissez-le, puis Enter. Évitez #. En saisir un règle "Qui peut rejoindre" sur Mot de passe.
+> Optional. Players with the same password find each other, Steam friends or not. Leave it empty for a world of your Steam friends alone. Press A or Enter, type it, then Enter. Avoid #.
+= Facultatif. Les joueurs ayant le même mot de passe se trouvent, amis Steam ou non. Laissez-le vide pour un monde réservé à vos amis Steam. Appuyez sur A ou Enter, saisissez-le, puis Enter. Évitez #.
 
 > Players in a session
 = Joueurs par session
@@ -1588,8 +1588,8 @@
 > As host; applies at once
 = En tant qu'hôte ; s'applique immédiatement
 
-> Friends only (progress saved)
-= Amis seulement (sauvegardé)
+> Friends / Password (progress saved)
+= Amis / Mot de passe (sauvegardé)
 
 > Open world (progress saved)
 = Monde ouvert (sauvegardé)
@@ -1702,8 +1702,8 @@
 > You invited this friend. They join from their own Co-op settings; the invitation stands while your world is open.
 = Vous avez invité cet ami. Il rejoint depuis ses propres paramètres coop ; l'invitation reste valable tant que votre monde est ouvert.
 
-> This friend is playing in their own world. To invite them, set "Who can join" to Friends only or Password and choose this line again, or wait for them to open their world.
-= Cet ami joue dans son propre monde. Pour l'inviter, réglez "Qui peut rejoindre" sur Amis seulement ou Mot de passe et choisissez de nouveau cette ligne, ou attendez qu'il ouvre son monde.
+> This friend is playing in their own world. To invite them, set "Who can join" to Friends / Password and choose this line again, or wait for them to open their world.
+= Cet ami joue dans son propre monde. Pour l'inviter, réglez "Qui peut rejoindre" sur Amis / Mot de passe et choisissez de nouveau cette ligne, ou attendez qu'il ouvre son monde.
 
 > The friends list is off (ShowFriends): no friend's world can be found
 = La liste d'amis est désactivée (ShowFriends) : aucun monde d'ami ne peut être trouvé

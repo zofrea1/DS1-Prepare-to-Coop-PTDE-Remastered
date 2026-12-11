@@ -425,6 +425,18 @@ std::string g_key_password;
 // with no search (0: a join by search). g_invited: the players this host invited to its world (their Steam ids), let
 // in without the password while the world stays open.
 uint64_t g_friend_join = 0;
+bool g_join_then_friends = false;  // this join is a password's search that goes on to a friend's world if it finds none
+bool g_friend_fallback = false;    // ... and it found none: friends::tick joins the friend's world (take_friend_fallback)
+void finish(const std::wstring& why);
+// A password's search that found no world: ended quietly when a friend's world is open to us, which friends::tick
+// then joins (true).
+bool friends_instead() {
+    if (!g_join_then_friends || g_friend_join || g_invade || g_protect || !friends::joinable()) return false;
+    LOG_INFO("[coop] No world with our password: a friend's world is open to us, joining that");
+    finish(L"");
+    g_friend_fallback = true;
+    return true;
+}
 std::set<uint64_t> g_invited;
 // 3.5.0, friends of friends (vouch_ask): the knocks that wait for a guest's word, and the words that came.
 struct VouchWait {
@@ -3537,6 +3549,7 @@ void finish(const std::wstring& why) {
     g_role = Role::None;
     g_invade = false;
     g_friend_join = 0;
+    g_join_then_friends = false;
     g_invited.clear();
     g_vouch_wait.clear();
     g_vouched.clear();
@@ -5760,6 +5773,9 @@ void finish_search(const wchar_t* fallback) {
                  "level %d)", r.cooldown, wait, r.boss, r.full, r.busy, r.refused, r.level, r.level_cap);
     }
     if (worlds + r.older + r.newer == 0) {
+        // 3.5.0, the Crystal Eye Orb with a password: no world of the password, so a friend's world if one is open
+        // to us (friends::tick takes it from here, once this search is over).
+        if (friends_instead()) return;
         finish(fallback);
     } else if (r.level == worlds && r.older + r.newer == 0) {
         // Only the level limit kept us out: what that world, or the most lenient of these, takes, and what to do.
@@ -6002,6 +6018,7 @@ void issue_search() {
             }
         }
         if (found.empty()) {
+            if (friends_instead()) return;
             finish(g_protect ? (g_protect_quiet ? L"" : kMsgBladeNone) : kMsgNoOne);
             return;
         }
@@ -14125,6 +14142,8 @@ void join() {
     g_role = Role::Guest;
     g_invade = false;
     g_protect = false;
+    // 3.5.0: with a password, a search that finds no world goes on to a friend's world (finish_search).
+    g_join_then_friends = !g_cfg.password.empty();
     LOG_INFO("[coop] Searching for a session");
     guest_search();
 }
@@ -14903,6 +14922,12 @@ bool friend_world(FriendWorld* out) {
         out->players = static_cast<int>(g_peers.size()) + 1;
     }
     return true;
+}
+
+bool take_friend_fallback() {
+    const bool due = g_friend_fallback;
+    g_friend_fallback = false;
+    return due && can_join_friend();
 }
 
 bool can_join_friend() {

@@ -217,8 +217,8 @@
 > Password
 = 暗号
 
-> Players with the same password find each other. Press A or Enter, type it, then Enter. Avoid #. Typing one sets "Who can join" to Password.
-= 暗号相同的玩家可以找到彼此。按 A 或 Enter，输入暗号后再按 Enter。请勿使用 #。输入暗号后，“谁可以加入”会设为“暗号”。
+> Optional. Players with the same password find each other, Steam friends or not. Leave it empty for a world of your Steam friends alone. Press A or Enter, type it, then Enter. Avoid #.
+= 可选。暗号相同的玩家可以找到彼此，无论是否为 Steam 好友。留空则世界仅限您的 Steam 好友。按 A 或 Enter，输入暗号后再按 Enter。请勿使用 #。
 
 > Players in a session
 = 联机人数
@@ -1585,8 +1585,8 @@
 > As host; applies at once
 = 身为世界主人时有效；立即生效
 
-> Friends only (progress saved)
-= 仅限好友（保存进度）
+> Friends / Password (progress saved)
+= 好友 / 暗号（保存进度）
 
 > Open world (progress saved)
 = 公开世界（保存进度）
@@ -1594,8 +1594,8 @@
 > Steam friends
 = Steam 好友
 
-> Password: players with your password (the row below). Friends only: your Steam friends, from the Steam friends lines above, and players you invite; no password. Open world: anyone without a password. In these three the game saves as usual. Free play: the one world for everyone, with fixed rules and room for 64, where nothing you do is saved.
-= 暗号：拥有您的暗号（见下一行）的玩家。仅限好友：上方 Steam 好友各行中的 Steam 好友，以及您邀请的玩家；无需暗号。公开世界：任何未设暗号的玩家。以上三种，游戏照常保存。自由游玩：所有人共用的唯一世界，规则固定，可容纳 64 人，在其中所做的一切都不会保存。
+> Friends / Password: your Steam friends, players you invite and, with a password set (the row below), anyone who has it. Open world: anyone. Both save as usual. Free play: one world for all, room for 64, nothing is saved.
+= 好友 / 暗号：您的 Steam 好友、您邀请的玩家，以及设置暗号（见下一行）时拥有该暗号的任何玩家。公开世界：任何人。两者均照常保存。自由游玩：所有人共用的世界，可容纳 64 人，不会保存。
 
 > Friends join without the password
 = 好友无需暗号即可加入
@@ -1702,8 +1702,8 @@
 > You invited this friend. They join from their own Co-op settings; the invitation stands while your world is open.
 = 您已邀请这位好友。对方可从自己的合作设定加入；在您的世界开放期间，邀请一直有效。
 
-> This friend is playing in their own world. To invite them, set "Who can join" to Friends only or Password and choose this line again, or wait for them to open their world.
-= 这位好友正在自己的世界中游玩。若要邀请对方，请将“谁可以加入”设为“仅限好友”或“暗号”，再重新选择此行；或等待对方开放其世界。
+> This friend is playing in their own world. To invite them, set "Who can join" to Friends / Password and choose this line again, or wait for them to open their world.
+= 这位好友正在自己的世界中游玩。若要邀请对方，请将“谁可以加入”设为“好友 / 暗号”，再重新选择此行；或等待对方开放其世界。
 
 > The friends list is off (ShowFriends): no friend's world can be found
 = 好友列表已关闭 (ShowFriends)：无法找到好友的世界

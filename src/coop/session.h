@@ -177,6 +177,8 @@ struct FriendWorld {
 };
 bool friend_world(FriendWorld* out);
 bool can_join_friend();
+// A password's search found no world and a friend's is open to us (asked once; friends::tick joins it).
+bool take_friend_fallback();
 // A lobby a search found (or whose data Steam has): what a friends line says of it. False: no data of it here yet.
 struct FriendLobby {
     uint64_t host = 0;

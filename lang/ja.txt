@@ -217,8 +217,8 @@
 > Password
 = 合言葉
 
-> Players with the same password find each other. Press A or Enter, type it, then Enter. Avoid #. Typing one sets "Who can join" to Password.
-= 同じ合言葉のプレイヤー同士が出会えます。A か Enter を押して入力し、Enter で確定します。# は使わないでください。入力すると「参加できる相手」が合言葉になります。
+> Optional. Players with the same password find each other, Steam friends or not. Leave it empty for a world of your Steam friends alone. Press A or Enter, type it, then Enter. Avoid #.
+= 任意です。同じ合言葉のプレイヤー同士は、Steam フレンドでなくても出会えます。空欄にすると Steam フレンドだけの世界になります。A か Enter を押して入力し、Enter で確定します。# は使わないでください。
 
 > Players in a session
 = セッションの人数
@@ -1585,8 +1585,8 @@
 > As host; applies at once
 = 世界の主として。すぐに反映されます
 
-> Friends only (progress saved)
-= フレンドのみ (進行は保存)
+> Friends / Password (progress saved)
+= フレンド / 合言葉 (進行は保存)
 
 > Open world (progress saved)
 = 公開世界 (進行は保存)
@@ -1594,8 +1594,8 @@
 > Steam friends
 = Steam フレンド
 
-> Password: players with your password (the row below). Friends only: your Steam friends, from the Steam friends lines above, and players you invite; no password. Open world: anyone without a password. In these three the game saves as usual. Free play: the one world for everyone, with fixed rules and room for 64, where nothing you do is saved.
-= 合言葉：同じ合言葉のプレイヤー (下の行)。フレンドのみ：上の Steam フレンドの行にいる Steam フレンドと、あなたが招待したプレイヤー。合言葉は不要です。公開世界：合言葉なしで誰でも参加できます。この3つでは、ゲームは通常どおり保存されます。フリープレイ：ルールが固定された、64人まで入れる全員共通の唯一の世界で、行動は一切保存されません。
+> Friends / Password: your Steam friends, players you invite and, with a password set (the row below), anyone who has it. Open world: anyone. Both save as usual. Free play: one world for all, room for 64, nothing is saved.
+= フレンド / 合言葉：Steam フレンド、招待したプレイヤー、合言葉 (下の行) を設定した場合はその合言葉を持つプレイヤー。公開世界：誰でも。どちらも通常どおり保存されます。フリープレイ：全員共通の世界、64人まで、保存されません。
 
 > Friends join without the password
 = フレンドは合言葉なしで参加
@@ -1702,8 +1702,8 @@
 > You invited this friend. They join from their own Co-op settings; the invitation stands while your world is open.
 = このフレンドを招待しました。相手は自分の協力プレイの設定から参加します。招待は、あなたの世界が開いている間有効です。
 
-> This friend is playing in their own world. To invite them, set "Who can join" to Friends only or Password and choose this line again, or wait for them to open their world.
-= このフレンドは自分の世界でプレイ中です。招待するには、「参加できる相手」をフレンドのみか合言葉にして、もう一度この行を選んでください。または、相手が世界を開くのを待ってください。
+> This friend is playing in their own world. To invite them, set "Who can join" to Friends / Password and choose this line again, or wait for them to open their world.
+= このフレンドは自分の世界でプレイ中です。招待するには、「参加できる相手」をフレンド / 合言葉にして、もう一度この行を選んでください。または、相手が世界を開くのを待ってください。
 
 > The friends list is off (ShowFriends): no friend's world can be found
 = フレンド一覧がオフです (ShowFriends)。フレンドの世界は見つけられません

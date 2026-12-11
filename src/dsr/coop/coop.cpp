@@ -318,6 +318,9 @@ bool use_item(int32_t id) {
             return true;
         case items::kJoin:
             if (session::free_entry()) return true;
+            // An invitation first; then, with a password, a world of that password and after it a friend's world
+            // (session::join), with none a friend's world.
+            if (friends::join_invited()) return true;
             if (g_friends_only) {
                 friends::join_best();
             } else {
@@ -497,6 +500,7 @@ void hotkeys() {
                         break;
                     case 1:
                         if (coop::session::free_entry()) break;
+                        if (coop::friends::join_invited()) break;
                         if (g_friends_only) {
                             coop::friends::join_best();
                         } else {
@@ -668,53 +672,70 @@ void menu_friends_only(bool on_now) {
     settingspage_set("FriendsOnly", on_now ? "true" : "false");
     g_menu_cfg.friends_join = on_now || g_menu_friends_join;
 }
+// 3.5.0 (the user, 2026-12-11): "Password" and "Friends only" are one choice, "Friends / Password": the player's
+// Steam friends and invited players come in, and with a password typed so does anyone who has it. With no password it
+// is the friends-only world above (FriendsOnly in the INI); with one, the password's world as it always was.
 const char* menu_who_now() {
-    return g_menu_friends_only ? "friends" : !g_menu_cfg.password.empty() ? "password" : g_menu_cfg.free_play ? "freeplay"
-                                                                                                           : "open";
+    return g_menu_friends_only || !g_menu_cfg.password.empty() ? "password" : g_menu_cfg.free_play ? "freeplay" : "open";
+}
+// The world with no password that friends alone enter.
+void menu_friends_world() {
+    menu_friends_only(true);
+    g_menu_cfg.password = friends_secret();
+    g_menu_cfg.free_play = false;
+    settingspage_set("FreePlay", "false");
 }
 void menu_who(const char* v) {
-    const bool password = std::strcmp(v, "password") == 0, free = std::strcmp(v, "freeplay") == 0;
-    const bool friends = std::strcmp(v, "friends") == 0;
-    // The password the player typed, if one is in use (a friends-only world's secret is not one).
-    if (g_menu_friends_only) g_menu_cfg.password.clear();
-    if (password) {
-        menu_friends_only(false);
-        if (g_menu_cfg.password.empty() && !g_menu_last_password.empty()) {
-            g_menu_cfg.password = g_menu_last_password;
-            settingspage_set("Password", g_menu_cfg.password.c_str());
+    const bool friends = std::strcmp(v, "password") == 0 || std::strcmp(v, "friends") == 0;
+    const bool free = std::strcmp(v, "freeplay") == 0;
+    if (friends) {
+        if (!g_menu_friends_only && g_menu_cfg.password.empty()) {
+            // From the open world or free play: the password put by when the player left this choice, else none.
+            if (!g_menu_last_password.empty()) {
+                g_menu_cfg.password = g_menu_last_password;
+                settingspage_set("Password", g_menu_cfg.password.c_str());
+            } else {
+                menu_friends_world();
+            }
         }
-        LOG_INFO("[coop] Settings page: who can join: players with the password%s",
-                 g_menu_cfg.password.empty() ? " (none typed yet: until then the world stays as it was)" : "");
+        LOG_INFO("[coop] Settings page: who can join: friends / password: our Steam friends and the players we invite%s",
+                 g_menu_friends_only ? " (no password)" : ", and players with the password");
     } else {
-        if (!g_menu_cfg.password.empty()) {
+        // The password the player typed, if one is in use, is put by (a friends-only world's secret is not one).
+        if (g_menu_friends_only) {
+            g_menu_cfg.password.clear();
+        } else if (!g_menu_cfg.password.empty()) {
             g_menu_last_password = g_menu_cfg.password;
             settingspage_set("LastPassword", g_menu_last_password.c_str());
             g_menu_cfg.password.clear();
             settingspage_set("Password", "");
         }
-        menu_friends_only(friends);
-        if (friends) {
-            g_menu_cfg.password = friends_secret();
-            g_menu_cfg.free_play = false;
-            settingspage_set("FreePlay", "false");
-            LOG_INFO("[coop] Settings page: who can join: friends only: the Blessed Eye Orb opens a world for our Steam "
-                     "friends and the players we invite, the Crystal Eye Orb joins a friend's world");
-        } else {
-            g_menu_cfg.free_play = free;
-            settingspage_set("FreePlay", free ? "true" : "false");
-            LOG_INFO("[coop] Settings page: who can join: %s",
-                     free ? "free play: with no Password the orbs look for the free play world, where nothing is saved"
-                          : "the open world: with no Password the orbs open and join the worlds of players without one, "
-                            "under the usual rules and saved as usual");
-        }
+        menu_friends_only(false);
+        g_menu_cfg.free_play = free;
+        settingspage_set("FreePlay", free ? "true" : "false");
+        LOG_INFO("[coop] Settings page: who can join: %s",
+                 free ? "free play: with no Password the orbs look for the free play world, where nothing is saved"
+                      : "the open world: with no Password the orbs open and join the worlds of players without one, "
+                        "under the usual rules and saved as usual");
     }
     menu_apply();
 }
 void menu_password(const char* v) {
-    if (g_menu_friends_only && !v[0]) return;  // (nothing typed: the friends-only world stays)
-    menu_friends_only(false);
-    g_menu_cfg.password = v;
-    if (v[0]) g_menu_last_password = v;
+    if (!v[0]) {
+        // Nothing typed. In the open world or free play nothing changes; in "Friends / Password" the password is
+        // taken away for good (not put by), and the world is the friends' alone.
+        if (!g_menu_friends_only && g_menu_cfg.password.empty()) return;
+        if (!g_menu_friends_only) {
+            g_menu_last_password.clear();
+            settingspage_set("LastPassword", "");
+            menu_friends_world();
+            LOG_INFO("[coop] Settings page: the password taken away: friends / password with no password");
+        }
+    } else {
+        menu_friends_only(false);
+        g_menu_cfg.password = v;
+        g_menu_last_password = v;
+    }
     settingspage_set("WhoCanJoin", menu_who_now());
     menu_apply();
 }
@@ -821,8 +842,7 @@ const SettingsMenuChoice kMenuRate[] = {{"60", L"60 a second"}, {"30", L"30 a se
 constexpr const wchar_t* kMenuNext = TR(L"Applies at once, or when your current session ends");
 constexpr const wchar_t* kMenuHost = TR(L"As host; applies at once, or when your current session ends");
 constexpr const wchar_t* kMenuFree = TR(L"Applies at once; in free play, when you are back at the title screen");
-const SettingsMenuChoice kMenuWho[] = {{"password", L"Password"},
-                                       {"friends", L"Friends only (progress saved)"},
+const SettingsMenuChoice kMenuWho[] = {{"password", L"Friends / Password (progress saved)"},
                                        {"open", L"Open world (progress saved)"},
                                        {"freeplay", L"Free play (progress not saved)"}};
 
@@ -853,13 +873,12 @@ const SettingsMenuRow kMenuRows[] = {
      coop::friends::action<4>, false, coop::friends::shown<4>, coop::friends::label<4>},
     {nullptr, L"", L"", nullptr, 0, nullptr, false, nullptr, nullptr, coop::friends::value<5>, coop::friends::help<5>,
      coop::friends::action<5>, false, coop::friends::shown<5>, coop::friends::label<5>},
-    {"WhoCanJoin", L"Who can join", L"Password: players with your password (the row below). Friends only: your Steam "
-     L"friends, from the Steam friends lines above, and players you invite; no password. Open world: anyone without a "
-     L"password. In these three the game saves as usual. Free play: the one world for everyone, with fixed rules and "
-     L"room for 64, where nothing you do is saved.", kMenuWho, _countof(kMenuWho), menu_who,
+    {"WhoCanJoin", L"Who can join", L"Friends / Password: your Steam friends, players you invite and, with a password "
+     L"set (the row below), anyone who has it. Open world: anyone. Both save as usual. Free play: one world for "
+     L"all, room for 64, nothing is saved.", kMenuWho, _countof(kMenuWho), menu_who,
      false, kMenuFree, nullptr, nullptr, nullptr, nullptr, true},
-    {"Password", L"Password", L"Players with the same password find each other. Press A or Enter, type it, then Enter. "
-     L"Avoid #. Typing one sets \"Who can join\" to Password.", nullptr, 0, menu_password, true, kMenuNext},
+    {"Password", L"Password", L"Optional. Players with the same password find each other, Steam friends or not. Leave it "
+     L"empty for a world of your Steam friends alone. Press A or Enter, type it, then Enter. Avoid #.", nullptr, 0, menu_password, true, kMenuNext},
     {"FriendsJoin", L"Friends join without the password", L"As host: your Steam friends, and the Steam "
      L"friends of the players in your world, join from the Steam friends lines of their Co-op settings, without the "
      L"password. Off: friends need the password too. Players you invite come in either way.", kMenuOnOff, _countof(kMenuOnOff), menu_friends_join, false,
@@ -1106,8 +1125,8 @@ std::string coop_install(const CoopConfig& config) {
     g_friends_only = friends_only;
     g_menu_friends_join = g_cfg.friends_join;
     if (friends_only) {
-        LOG_INFO("[coop] Who can join: friends only (FriendsOnly, no Password): the Blessed Eye Orb opens a world for "
-                 "our Steam friends and the players we invite; the Crystal Eye Orb joins a friend's world");
+        LOG_INFO("[coop] Who can join: friends / password with no password (FriendsOnly): the Blessed Eye Orb opens a "
+                 "world for our Steam friends and the players we invite; the Crystal Eye Orb joins a friend's world");
     }
     g_menu_last_password = g_cfg.password[0] ? g_cfg.password : g_cfg.last_password;
     // The co-op mod's translations (lang/<code>.txt, built into coop_lang_data.cpp) beside the FPS Unlock's.

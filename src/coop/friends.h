@@ -26,6 +26,10 @@ void tick();  // the co-op tick (game thread)
 // The Crystal Eye Orb with "Who can join" on Friends only: joins the world of a friend who invited us, else of the
 // first friend whose world we may enter; says so when there is none. Game thread.
 void join_best();
+// The orb in any mode but free play: an invitation, the latest, is taken first (false: there is none). Game thread.
+bool join_invited();
+// A friend's world is open to us now (session's password search goes on to it when it finds no world). Game thread.
+bool joinable();
 // The notice on entering the game (session's world_notice_say): with friends playing, they are what is said, and true
 // comes back (also when they were said a moment ago); false with none, and the open worlds are said. Game thread.
 bool entry_notice();

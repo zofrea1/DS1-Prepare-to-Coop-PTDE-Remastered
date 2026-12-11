@@ -1,2315 +1,2315 @@
 # Every English text the mod shows to the player (tools/lang.py extract). Not a translation: the list the
 # translation files are checked against.
 
-# src/coop/activity.cpp:248, src/dsr/coop/activity.cpp:248
+# C:/Users/john/src/ptc-r/freeplay/src/coop/activity.cpp:248, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/activity.cpp:248
 > off (ShowActivity)
 = off (ShowActivity)
 
-# src/coop/activity.cpp:248, src/dsr/coop/activity.cpp:248
+# C:/Users/john/src/ptc-r/freeplay/src/coop/activity.cpp:248, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/activity.cpp:248
 > no answer from zors.dev
 = no answer from zors.dev
 
-# src/coop/activity.cpp:248, src/dsr/coop/activity.cpp:248
+# C:/Users/john/src/ptc-r/freeplay/src/coop/activity.cpp:248, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/activity.cpp:248
 > asking...
 = asking...
 
-# src/coop/activity.cpp:254, src/dsr/coop/activity.cpp:254
+# C:/Users/john/src/ptc-r/freeplay/src/coop/activity.cpp:254, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/activity.cpp:254
 > none right now
 = none right now
 
-# src/coop/activity.cpp:256, src/dsr/coop/activity.cpp:256
+# C:/Users/john/src/ptc-r/freeplay/src/coop/activity.cpp:256, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/activity.cpp:256
 > %d world%s, %d player%s
 = %d world%s, %d player%s
 
-# src/coop/activity.cpp:306, src/dsr/coop/activity.cpp:306
+# C:/Users/john/src/ptc-r/freeplay/src/coop/activity.cpp:306, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/activity.cpp:306
 > %d playing, %d world%s
 = %d playing, %d world%s
 
-# src/coop/activity.cpp:315, src/dsr/coop/activity.cpp:315
+# C:/Users/john/src/ptc-r/freeplay/src/coop/activity.cpp:315, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/activity.cpp:315
 > Players with Prepare to Co-op running now: %d in Prepare to Die Edition, %d in Remastered. %d of them share %d world%s: %d open, %d free play, %d with a password. Invaders: %d. Boss fights: %d. Read at %02d:%02d.
 = Players with Prepare to Co-op running now: %d in Prepare to Die Edition, %d in Remastered. %d of them share %d world%s: %d open, %d free play, %d with a password. Invaders: %d. Boss fights: %d. Read at %02d:%02d.
 
-# src/coop/activity.cpp:328, src/dsr/coop/activity.cpp:328
+# C:/Users/john/src/ptc-r/freeplay/src/coop/activity.cpp:328, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/activity.cpp:328
 > Worlds with no password under the usual rules: anyone may join, and your progress is saved. Set "Who can join" to Open world, and your orbs open and join them.
 = Worlds with no password under the usual rules: anyone may join, and your progress is saved. Set "Who can join" to Open world, and your orbs open and join them.
 
-# src/coop/activity.cpp:330, src/coop/activity.cpp:338, src/dsr/coop/activity.cpp:330
+# C:/Users/john/src/ptc-r/freeplay/src/coop/activity.cpp:330, C:/Users/john/src/ptc-r/freeplay/src/coop/activity.cpp:338, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/activity.cpp:330
 > \sPlayers now:\s
 = \sPlayers now:\s
 
-# src/coop/activity.cpp:336, src/dsr/coop/activity.cpp:336
+# C:/Users/john/src/ptc-r/freeplay/src/coop/activity.cpp:336, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/activity.cpp:336
 > The one world with no password and fixed rules, with room for 64: anyone may join, and nothing you do there is saved. Set "Who can join" to Free play, and your orbs take you there.
 = The one world with no password and fixed rules, with room for 64: anyone may join, and nothing you do there is saved. Set "Who can join" to Free play, and your orbs take you there.
 
-# src/coop/activity.cpp:347, src/dsr/coop/activity.cpp:347
+# C:/Users/john/src/ptc-r/freeplay/src/coop/activity.cpp:347, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/activity.cpp:347
 > zors.dev/ptc in a browser
 = zors.dev/ptc in a browser
 
-# src/coop/activity.cpp:348, src/dsr/coop/activity.cpp:348
+# C:/Users/john/src/ptc-r/freeplay/src/coop/activity.cpp:348, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/activity.cpp:348
 > A / Enter: open in Steam (leaves the game's window)
 = A / Enter: open in Steam (leaves the game's window)
 
-# src/coop/activity.cpp:349, src/dsr/coop/activity.cpp:349
+# C:/Users/john/src/ptc-r/freeplay/src/coop/activity.cpp:349, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/activity.cpp:349
 > A / Enter: open in the Steam overlay
 = A / Enter: open in the Steam overlay
 
-# src/coop/coop.cpp:258, src/dsr/coop/coop.cpp:295
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:258, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:295
 > The Blue Eye Orb answers a world under invasion: not while others are in your world or you are in another's
 = The Blue Eye Orb answers a world under invasion: not while others are in your world or you are in another's
 
-# src/coop/coop.cpp:264, src/dsr/coop/coop.cpp:301
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:264, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:301
 > Not while in a session
 = Not while in a session
 
-# src/coop/coop.cpp:301, src/dsr/coop/coop.cpp:338
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:304, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:341
 > Summon sign placed: the others' Death Knell can bring them here
 = Summon sign placed: the others' Death Knell can bring them here
 
-# src/coop/coop.cpp:573, src/dsr/coop/coop.cpp:610
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:577, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:614
 > Steam emulator detected
 = Steam emulator detected
 
-# src/coop/coop.cpp:574, src/dsr/coop/coop.cpp:611
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:578, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:615
 > This game's steam_api.dll is a Steam emulator, not the Steam client.
 = This game's steam_api.dll is a Steam emulator, not the Steam client.
 
-# src/coop/coop.cpp:575, src/dsr/coop/coop.cpp:612
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:579, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:616
 > Prepare to Co-op plays online through Steam's Spacewar (app 480),
 = Prepare to Co-op plays online through Steam's Spacewar (app 480),
 
-# src/coop/coop.cpp:576, src/dsr/coop/coop.cpp:613
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:580, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:617
 > which an emulator cannot connect to, so other players cannot be reached.
 = which an emulator cannot connect to, so other players cannot be reached.
 
-# src/coop/coop.cpp:577, src/dsr/coop/coop.cpp:614
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:581, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:618
 > Start the Steam version of Dark Souls through the Steam client to play online.
 = Start the Steam version of Dark Souls through the Steam client to play online.
 
-# src/coop/coop.cpp:781, src/dsr/coop/coop.cpp:821
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:802, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:842
 > Applies at once, or when your current session ends
 = Applies at once, or when your current session ends
 
-# src/coop/coop.cpp:782, src/dsr/coop/coop.cpp:822
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:803, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:843
 > As host; applies at once, or when your current session ends
 = As host; applies at once, or when your current session ends
 
-# src/coop/coop.cpp:783, src/dsr/coop/coop.cpp:823
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:804, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:844
 > Applies at once; in free play, when you are back at the title screen
 = Applies at once; in free play, when you are back at the title screen
 
-# src/coop/coop.cpp:826, src/coop/coop.cpp:826, src/dsr/coop/coop.cpp:866
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:845, C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:845, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:885
 > As host; applies at once
 = As host; applies at once
 
-# src/coop/coop.cpp:867, src/coop/coop.cpp:867, src/dsr/coop/coop.cpp:907
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:886, C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:886, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:926
 > Covenant summons
 = Covenant summons
 
-# src/coop/coop.cpp:867, src/coop/coop.cpp:867, src/dsr/coop/coop.cpp:907
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:886, C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:886, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:926
 > As a Forest Hunter or a Blade of the Darkmoon, alone in your own world (closed, or open with nobody in it), you are summoned when a world calls for your covenant, as wearing the covenant's ring did. Off: as with the ring taken off.
 = As a Forest Hunter or a Blade of the Darkmoon, alone in your own world (closed, or open with nobody in it), you are summoned when a world calls for your covenant, as wearing the covenant's ring did. Off: as with the ring taken off.
 
-# src/coop/coop.cpp:870, src/coop/coop.cpp:849, src/coop/coop.cpp:851
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:889, C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:868, C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:870
 > Applies at once
 = Applies at once
 
-# src/coop/coop.cpp:1048, src/dsr/coop/coop.cpp:1115
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:1068, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:1135
 > Co-op
 = Co-op
 
-# src/coop/coop.cpp:1050, src/dsr/coop/coop.cpp:1117
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:1070, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:1137
 > Y: Co-op activity and settings
 = Y: Co-op activity and settings
 
-# src/coop/coop.cpp:1051, src/dsr/coop/coop.cpp:1118
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:1071, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:1138
 > Prepare to Co-op Edition / FPS Unlock Settings
 = Prepare to Co-op Edition / FPS Unlock Settings
 
-# src/coop/coop.cpp:760, src/dsr/coop/coop.cpp:800
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:781, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:821
 > 4 (the game's)
 = 4 (the game's)
 
-# src/coop/coop.cpp:762, src/coop/coop.cpp:771, src/dsr/coop/coop.cpp:802
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:783, C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:792, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:823
 > On
 = On
 
-# src/coop/coop.cpp:762, src/coop/coop.cpp:766, src/coop/coop.cpp:771
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:783, C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:787, C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:792
 > Off
 = Off
 
-# src/coop/coop.cpp:764, src/dsr/coop/coop.cpp:804
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:785, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:825
 > 5 minutes
 = 5 minutes
 
-# src/coop/coop.cpp:764, src/dsr/coop/coop.cpp:804
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:785, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:825
 > 6 minutes
 = 6 minutes
 
-# src/coop/coop.cpp:764, src/dsr/coop/coop.cpp:804
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:785, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:825
 > 7 minutes
 = 7 minutes
 
-# src/coop/coop.cpp:765, src/dsr/coop/coop.cpp:805
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:786, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:826
 > 8 minutes
 = 8 minutes
 
-# src/coop/coop.cpp:765, src/dsr/coop/coop.cpp:805
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:786, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:826
 > 9 minutes
 = 9 minutes
 
-# src/coop/coop.cpp:765, src/dsr/coop/coop.cpp:805
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:786, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:826
 > 10 minutes
 = 10 minutes
 
-# src/coop/coop.cpp:766, src/dsr/coop/coop.cpp:806
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:787, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:827
 > 1 minute
 = 1 minute
 
-# src/coop/coop.cpp:766, src/dsr/coop/coop.cpp:806
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:787, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:827
 > 2 minutes
 = 2 minutes
 
-# src/coop/coop.cpp:767, src/dsr/coop/coop.cpp:807
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:788, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:828
 > 3 minutes
 = 3 minutes
 
-# src/coop/coop.cpp:767, src/dsr/coop/coop.cpp:807
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:788, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:828
 > 4 minutes
 = 4 minutes
 
-# src/coop/coop.cpp:768, src/dsr/coop/coop.cpp:808
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:789, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:829
 > 10% + 20 levels
 = 10% + 20 levels
 
-# src/coop/coop.cpp:768, src/dsr/coop/coop.cpp:808
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:789, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:829
 > 10% + 30 levels
 = 10% + 30 levels
 
-# src/coop/coop.cpp:769, src/dsr/coop/coop.cpp:809
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:790, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:830
 > 10% + 40 levels
 = 10% + 40 levels
 
-# src/coop/coop.cpp:769, src/dsr/coop/coop.cpp:809
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:790, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:830
 > 10% + 60 levels
 = 10% + 60 levels
 
-# src/coop/coop.cpp:770, src/dsr/coop/coop.cpp:810
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:791, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:831
 > 10% + 100 levels
 = 10% + 100 levels
 
-# src/coop/coop.cpp:770, src/dsr/coop/coop.cpp:810
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:791, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:831
 > No limit
 = No limit
 
-# src/coop/coop.cpp:772, src/dsr/coop/coop.cpp:812
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:793, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:833
 > Co-op players + 1
 = Co-op players + 1
 
-# src/coop/coop.cpp:772, src/dsr/coop/coop.cpp:812
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:793, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:833
 > Co-op players + 2
 = Co-op players + 2
 
-# src/coop/coop.cpp:773, src/dsr/coop/coop.cpp:813
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:794, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:834
 > Co-op players + 3
 = Co-op players + 3
 
-# src/coop/coop.cpp:773, src/dsr/coop/coop.cpp:813
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:794, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:834
 > Co-op players + 4
 = Co-op players + 4
 
-# src/coop/coop.cpp:774, src/dsr/coop/coop.cpp:814
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:795, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:835
 > Co-op players + 8
 = Co-op players + 8
 
-# src/coop/coop.cpp:774, src/dsr/coop/coop.cpp:814
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:795, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:835
 > As many as fit
 = As many as fit
 
-# src/coop/coop.cpp:775, src/dsr/coop/coop.cpp:815
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:796, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:836
 > None
 = None
 
-# src/coop/coop.cpp:776, src/dsr/coop/coop.cpp:816
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:797, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:837
 > Name, level, ping, smoothing
 = Name, level, ping, smoothing
 
-# src/coop/coop.cpp:776, src/dsr/coop/coop.cpp:816
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:797, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:837
 > Name, level and ping
 = Name, level and ping
 
-# src/coop/coop.cpp:777, src/dsr/coop/coop.cpp:817
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:798, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:838
 > Name and level
 = Name and level
 
-# src/coop/coop.cpp:777, src/dsr/coop/coop.cpp:817
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:798, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:838
 > Name and ping
 = Name and ping
 
-# src/coop/coop.cpp:778, src/dsr/coop/coop.cpp:818
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:799, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:839
 > Name and deaths
 = Name and deaths
 
-# src/coop/coop.cpp:778, src/dsr/coop/coop.cpp:818
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:799, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:839
 > Name only
 = Name only
 
-# src/coop/coop.cpp:779, src/dsr/coop/coop.cpp:819
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:800, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:840
 > 60 a second
 = 60 a second
 
-# src/coop/coop.cpp:779, src/dsr/coop/coop.cpp:819
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:800, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:840
 > 30 a second
 = 30 a second
 
-# src/coop/coop.cpp:779, src/dsr/coop/coop.cpp:819
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:800, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:840
 > 15 a second
 = 15 a second
 
-# src/coop/coop.cpp:780, src/dsr/coop/coop.cpp:820
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:801, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:841
 > 6 a second (the game's)
 = 6 a second (the game's)
 
-# src/coop/coop.cpp:784, src/coop/coop.cpp:821, src/dsr/coop/coop.cpp:824
-> Password
-= Password
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:805, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:845
+> Friends / Password (progress saved)
+= Friends / Password (progress saved)
 
-# src/coop/coop.cpp:785, src/dsr/coop/coop.cpp:825
-> Friends only (progress saved)
-= Friends only (progress saved)
-
-# src/coop/coop.cpp:786, src/dsr/coop/coop.cpp:826
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:806, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:846
 > Open world (progress saved)
 = Open world (progress saved)
 
-# src/coop/coop.cpp:787, src/coop/coop.cpp:795, src/dsr/coop/coop.cpp:827
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:807, C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:815, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:847
 > Free play (progress not saved)
 = Free play (progress not saved)
 
-# src/coop/coop.cpp:790, src/dsr/coop/coop.cpp:830
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:810, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:850
 > Playing now
 = Playing now
 
-# src/coop/coop.cpp:790, src/dsr/coop/coop.cpp:830
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:810, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:850
 > Who is playing with Prepare to Co-op now, from the activity page (zors.dev/ptc). Counts only: no names.
 = Who is playing with Prepare to Co-op now, from the activity page (zors.dev/ptc). Counts only: no names.
 
-# src/coop/coop.cpp:793, src/dsr/coop/coop.cpp:833
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:813, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:853
 > Open worlds (progress saved)
 = Open worlds (progress saved)
 
-# src/coop/coop.cpp:797, src/dsr/coop/coop.cpp:837
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:817, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:857
 > Activity page
 = Activity page
 
-# src/coop/coop.cpp:797, src/dsr/coop/coop.cpp:837
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:817, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:857
 > The whole picture, in a browser over the game: the worlds, their areas and soul levels, covenants and invasions. It is zors.dev/ptc.
 = The whole picture, in a browser over the game: the worlds, their areas and soul levels, covenants and invasions. It is zors.dev/ptc.
 
-# src/coop/coop.cpp:802, src/dsr/coop/coop.cpp:842
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:822, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:862
 > Steam friends
 = Steam friends
 
-# src/coop/coop.cpp:816, src/dsr/coop/coop.cpp:856
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:836, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:876
 > Who can join
 = Who can join
 
-# src/coop/coop.cpp:816, src/dsr/coop/coop.cpp:856
-> Password: players with your password (the row below). Friends only: your Steam friends, from the Steam friends lines above, and players you invite; no password. Open world: anyone without a password. In these three the game saves as usual. Free play: the one world for everyone, with fixed rules and room for 64, where nothing you do is saved.
-= Password: players with your password (the row below). Friends only: your Steam friends, from the Steam friends lines above, and players you invite; no password. Open world: anyone without a password. In these three the game saves as usual. Free play: the one world for everyone, with fixed rules and room for 64, where nothing you do is saved.
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:836, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:876
+> Friends / Password: your Steam friends, players you invite and, with a password set (the row below), anyone who has it. Open world: anyone. Both save as usual. Free play: one world for all, room for 64, nothing is saved.
+= Friends / Password: your Steam friends, players you invite and, with a password set (the row below), anyone who has it. Open world: anyone. Both save as usual. Free play: one world for all, room for 64, nothing is saved.
 
-# src/coop/coop.cpp:821, src/dsr/coop/coop.cpp:861
-> Players with the same password find each other. Press A or Enter, type it, then Enter. Avoid #. Typing one sets "Who can join" to Password.
-= Players with the same password find each other. Press A or Enter, type it, then Enter. Avoid #. Typing one sets "Who can join" to Password.
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:840, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:880
+> Password
+= Password
 
-# src/coop/coop.cpp:823, src/dsr/coop/coop.cpp:863
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:840, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:880
+> Optional. Players with the same password find each other, Steam friends or not. Leave it empty for a world of your Steam friends alone. Press A or Enter, type it, then Enter. Avoid #.
+= Optional. Players with the same password find each other, Steam friends or not. Leave it empty for a world of your Steam friends alone. Press A or Enter, type it, then Enter. Avoid #.
+
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:842, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:882
 > Friends join without the password
 = Friends join without the password
 
-# src/coop/coop.cpp:823, src/dsr/coop/coop.cpp:863
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:842, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:882
 > As host: your Steam friends, and the Steam friends of the players in your world, join from the Steam friends lines of their Co-op settings, without the password. Off: friends need the password too. Players you invite come in either way.
 = As host: your Steam friends, and the Steam friends of the players in your world, join from the Steam friends lines of their Co-op settings, without the password. Off: friends need the password too. Players you invite come in either way.
 
-# src/coop/coop.cpp:827, src/dsr/coop/coop.cpp:867
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:846, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:886
 > Players in a session
 = Players in a session
 
-# src/coop/coop.cpp:827, src/dsr/coop/coop.cpp:867
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:846, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:886
 > How many players your world holds as host: you, your guests and invaders together.
 = How many players your world holds as host: you, your guests and invaders together.
 
-# src/coop/coop.cpp:829, src/dsr/coop/coop.cpp:869
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:848, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:888
 > Invaders
 = Invaders
 
-# src/coop/coop.cpp:829, src/dsr/coop/coop.cpp:869
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:848, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:888
 > Others may invade your session as evil spirits.
 = Others may invade your session as evil spirits.
 
-# src/coop/coop.cpp:831, src/dsr/coop/coop.cpp:871
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:850, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:890
 > Invasion bonus
 = Invasion bonus
 
-# src/coop/coop.cpp:831, src/dsr/coop/coop.cpp:871
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:850, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:890
 > While your world is open to invaders, you and your co-op players have +50 item discovery.
 = While your world is open to invaders, you and your co-op players have +50 item discovery.
 
-# src/coop/coop.cpp:833, src/dsr/coop/coop.cpp:873
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:852, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:892
 > Invasion cooldown
 = Invasion cooldown
 
-# src/coop/coop.cpp:833, src/dsr/coop/coop.cpp:873
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:852, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:892
 > After an invasion of your world, no other invader can come in for this long.
 = After an invasion of your world, no other invader can come in for this long.
 
-# src/coop/coop.cpp:835, src/dsr/coop/coop.cpp:875
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:854, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:894
 > Invaders' soul level
 = Invaders' soul level
 
-# src/coop/coop.cpp:835, src/dsr/coop/coop.cpp:875
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:854, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:894
 > How far above your world's strongest co-op player an invader's soul level may be. A blade of the Darkmoon may be 10% + 60 levels above, or this if more.
 = How far above your world's strongest co-op player an invader's soul level may be. A blade of the Darkmoon may be 10% + 60 levels above, or this if more.
 
-# src/coop/coop.cpp:838, src/dsr/coop/coop.cpp:878
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:857, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:897
 > Invaders at once
 = Invaders at once
 
-# src/coop/coop.cpp:838, src/dsr/coop/coop.cpp:878
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:857, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:897
 > How many invaders your world takes at the same time: as many as its co-op players (you and your guests), plus this many.
 = How many invaders your world takes at the same time: as many as its co-op players (you and your guests), plus this many.
 
-# src/coop/coop.cpp:841, src/dsr/coop/coop.cpp:881
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:860, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:900
 > Blades of the Darkmoon
 = Blades of the Darkmoon
 
-# src/coop/coop.cpp:841, src/dsr/coop/coop.cpp:881
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:860, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:900
 > How many blades of the Darkmoon may come to your aid while an invader is in your world.
 = How many blades of the Darkmoon may come to your aid while an invader is in your world.
 
-# src/coop/coop.cpp:843, src/dsr/coop/coop.cpp:883
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:862, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:902
 > Invasion rewards
 = Invasion rewards
 
-# src/coop/coop.cpp:843, src/dsr/coop/coop.cpp:883
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:862, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:902
 > Humanity for the side that wins an invasion of your world: the invader, or you and your co-op players.
 = Humanity for the side that wins an invasion of your world: the invader, or you and your co-op players.
 
-# src/coop/coop.cpp:845, src/dsr/coop/coop.cpp:885
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:864, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:904
 > Boss fogs shut during invasions
 = Boss fogs shut during invasions
 
-# src/coop/coop.cpp:845, src/dsr/coop/coop.cpp:885
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:864, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:904
 > While an invader is in your world, boss fog stays shut for you and your guests, so a fight with an invader cannot be ended by walking into a boss.
 = While an invader is in your world, boss fog stays shut for you and your guests, so a fight with an invader cannot be ended by walking into a boss.
 
-# src/coop/coop.cpp:848, src/dsr/coop/coop.cpp:888
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:867, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:907
 > Health bars over players
 = Health bars over players
 
-# src/coop/coop.cpp:848, src/dsr/coop/coop.cpp:888
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:867, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:907
 > What the floating health bar over another co-op player shows besides the name.
 = What the floating health bar over another co-op player shows besides the name.
 
-# src/coop/coop.cpp:850, src/dsr/coop/coop.cpp:890
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:869, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:909
 > Players' feet on the ground
 = Players' feet on the ground
 
-# src/coop/coop.cpp:850, src/dsr/coop/coop.cpp:890
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:869, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:909
 > The other players' characters place their feet on stairs and slopes, as yours does.
 = The other players' characters place their feet on stairs and slopes, as yours does.
 
-# src/coop/coop.cpp:852, src/dsr/coop/coop.cpp:892
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:871, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:911
 > Players' light
 = Players' light
 
-# src/coop/coop.cpp:852, src/dsr/coop/coop.cpp:892
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:871, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:911
 > The other players' characters, human or hollow, carry the light around them that the game gives only yours.
 = The other players' characters, human or hollow, carry the light around them that the game gives only yours.
 
-# src/coop/coop.cpp:855, src/dsr/coop/coop.cpp:895
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:874, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:914
 > Phantoms' light
 = Phantoms' light
 
-# src/coop/coop.cpp:855, src/dsr/coop/coop.cpp:895
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:874, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:914
 > The same light on another player drawn as a phantom: white, gold, blue, red or black.
 = The same light on another player drawn as a phantom: white, gold, blue, red or black.
 
-# src/coop/coop.cpp:857, src/dsr/coop/coop.cpp:897
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:876, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:916
 > Crimson Blossoms
 = Crimson Blossoms
 
-# src/coop/coop.cpp:857, src/dsr/coop/coop.cpp:897
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:876, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:916
 > Each death in a session lowers your maximum HP until someone rests at a bonfire.
 = Each death in a session lowers your maximum HP until someone rests at a bonfire.
 
-# src/coop/coop.cpp:859, src/coop/items.cpp:137, src/dsr/coop/coop.cpp:899
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:878, C:/Users/john/src/ptc-r/freeplay/src/coop/items.cpp:137, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:918
 > Bloody Mary
 = Bloody Mary
 
-# src/coop/coop.cpp:859, src/dsr/coop/coop.cpp:899
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:878, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:918
 > Each co-op death makes the world's enemies hardier until someone rests at a bonfire.
 = Each co-op death makes the world's enemies hardier until someone rests at a bonfire.
 
-# src/coop/coop.cpp:861, src/dsr/coop/coop.cpp:901
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:880, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:920
 > Enemies scaled by nearby players
 = Enemies scaled by nearby players
 
-# src/coop/coop.cpp:861, src/dsr/coop/coop.cpp:901
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:880, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:920
 > Each enemy is scaled for the co-op players near it rather than for the whole session.
 = Each enemy is scaled for the co-op players near it rather than for the whole session.
 
-# src/coop/coop.cpp:863, src/dsr/coop/coop.cpp:903
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:882, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:922
 > Network updates
 = Network updates
 
-# src/coop/coop.cpp:863, src/dsr/coop/coop.cpp:903
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:882, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:922
 > How often your session's games send where their players are. Lower it if someone's upload is slow.
 = How often your session's games send where their players are. Lower it if someone's upload is slow.
 
-# src/coop/coop.cpp:865, src/dsr/coop/coop.cpp:905
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:884, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:924
 > Shared drops
 = Shared drops
 
-# src/coop/coop.cpp:865, src/dsr/coop/coop.cpp:905
+# C:/Users/john/src/ptc-r/freeplay/src/coop/coop.cpp:884, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:924
 > An item a co-op player drops lies on everyone's floor; the first to pick it up has it.
 = An item a co-op player drops lies on everyone's floor; the first to pick it up has it.
 
-# src/coop/covenant.cpp:51, src/dsr/coop/covenant.cpp:54
+# C:/Users/john/src/ptc-r/freeplay/src/coop/covenant.cpp:51, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/covenant.cpp:54
 > Way of White
 = Way of White
 
-# src/coop/covenant.cpp:52, src/dsr/coop/covenant.cpp:55
+# C:/Users/john/src/ptc-r/freeplay/src/coop/covenant.cpp:52, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/covenant.cpp:55
 > Princess's Guard
 = Princess's Guard
 
-# src/coop/covenant.cpp:53, src/dsr/coop/covenant.cpp:56
+# C:/Users/john/src/ptc-r/freeplay/src/coop/covenant.cpp:53, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/covenant.cpp:56
 > Warrior of Sunlight
 = Warrior of Sunlight
 
-# src/coop/covenant.cpp:54, src/dsr/coop/covenant.cpp:57
+# C:/Users/john/src/ptc-r/freeplay/src/coop/covenant.cpp:54, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/covenant.cpp:57
 > Darkwraith
 = Darkwraith
 
-# src/coop/covenant.cpp:55, src/dsr/coop/covenant.cpp:58
+# C:/Users/john/src/ptc-r/freeplay/src/coop/covenant.cpp:55, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/covenant.cpp:58
 > Path of the Dragon
 = Path of the Dragon
 
-# src/coop/covenant.cpp:56, src/dsr/coop/covenant.cpp:59
+# C:/Users/john/src/ptc-r/freeplay/src/coop/covenant.cpp:56, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/covenant.cpp:59
 > Gravelord Servant
 = Gravelord Servant
 
-# src/coop/covenant.cpp:57, src/dsr/coop/covenant.cpp:60
+# C:/Users/john/src/ptc-r/freeplay/src/coop/covenant.cpp:57, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/covenant.cpp:60
 > Forest Hunter
 = Forest Hunter
 
-# src/coop/covenant.cpp:58, src/dsr/coop/covenant.cpp:61
+# C:/Users/john/src/ptc-r/freeplay/src/coop/covenant.cpp:58, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/covenant.cpp:61
 > Blade of the Darkmoon
 = Blade of the Darkmoon
 
-# src/coop/covenant.cpp:59, src/dsr/coop/covenant.cpp:62
+# C:/Users/john/src/ptc-r/freeplay/src/coop/covenant.cpp:59, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/covenant.cpp:62
 > Chaos Servant
 = Chaos Servant
 
-# src/coop/covenant.cpp:60, src/dsr/coop/covenant.cpp:63
+# C:/Users/john/src/ptc-r/freeplay/src/coop/covenant.cpp:60, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/covenant.cpp:63
 > no covenant
 = no covenant
 
-# src/coop/covenant.cpp:114, src/dsr/coop/covenant.cpp:117
+# C:/Users/john/src/ptc-r/freeplay/src/coop/covenant.cpp:114, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/covenant.cpp:117
 > Humanity
 = Humanity
 
-# src/coop/covenant.cpp:115, src/dsr/coop/covenant.cpp:118
+# C:/Users/john/src/ptc-r/freeplay/src/coop/covenant.cpp:115, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/covenant.cpp:118
 > Souvenir of Reprisal
 = Souvenir of Reprisal
 
-# src/coop/covenant.cpp:115, src/dsr/coop/covenant.cpp:118
+# C:/Users/john/src/ptc-r/freeplay/src/coop/covenant.cpp:115, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/covenant.cpp:118
 > Souvenirs of Reprisal
 = Souvenirs of Reprisal
 
-# src/coop/covenant.cpp:116, src/dsr/coop/covenant.cpp:119
+# C:/Users/john/src/ptc-r/freeplay/src/coop/covenant.cpp:116, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/covenant.cpp:119
 > Eye of Death
 = Eye of Death
 
-# src/coop/covenant.cpp:116, src/dsr/coop/covenant.cpp:119
+# C:/Users/john/src/ptc-r/freeplay/src/coop/covenant.cpp:116, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/covenant.cpp:119
 > Eyes of Death
 = Eyes of Death
 
-# src/coop/covenant.cpp:117, src/dsr/coop/covenant.cpp:120
+# C:/Users/john/src/ptc-r/freeplay/src/coop/covenant.cpp:117, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/covenant.cpp:120
 > Dragon Scale
 = Dragon Scale
 
-# src/coop/covenant.cpp:117, src/dsr/coop/covenant.cpp:120
+# C:/Users/john/src/ptc-r/freeplay/src/coop/covenant.cpp:117, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/covenant.cpp:120
 > Dragon Scales
 = Dragon Scales
 
-# src/coop/covenant.cpp:118, src/dsr/coop/covenant.cpp:121
+# C:/Users/john/src/ptc-r/freeplay/src/coop/covenant.cpp:118, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/covenant.cpp:121
 > Sunlight Medal
 = Sunlight Medal
 
-# src/coop/covenant.cpp:118, src/dsr/coop/covenant.cpp:121
+# C:/Users/john/src/ptc-r/freeplay/src/coop/covenant.cpp:118, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/covenant.cpp:121
 > Sunlight Medals
 = Sunlight Medals
 
-# src/coop/covenant.cpp:119, src/dsr/coop/covenant.cpp:122
+# C:/Users/john/src/ptc-r/freeplay/src/coop/covenant.cpp:119, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/covenant.cpp:122
 > item
 = item
 
-# src/coop/covenant.cpp:119, src/dsr/coop/covenant.cpp:122
+# C:/Users/john/src/ptc-r/freeplay/src/coop/covenant.cpp:119, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/covenant.cpp:122
 > items
 = items
 
-# src/coop/drops.cpp:746, src/dsr/coop/drops.cpp:734
+# C:/Users/john/src/ptc-r/freeplay/src/coop/drops.cpp:746, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/drops.cpp:734
 > Added to your inventory:\s
 = Added to your inventory:\s
 
-# src/coop/drops.cpp:748, src/dsr/coop/drops.cpp:736
+# C:/Users/john/src/ptc-r/freeplay/src/coop/drops.cpp:748, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/drops.cpp:736
 > From a kill you missed:\s
 = From a kill you missed:\s
 
-# src/coop/drops.cpp:750, src/dsr/coop/drops.cpp:738
+# C:/Users/john/src/ptc-r/freeplay/src/coop/drops.cpp:750, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/drops.cpp:738
 > From a kill you missed
 = From a kill you missed
 
-# src/coop/drops.cpp:753, src/dsr/coop/drops.cpp:741
+# C:/Users/john/src/ptc-r/freeplay/src/coop/drops.cpp:753, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/drops.cpp:741
 > A gift you missed:\s
 = A gift you missed:\s
 
-# src/coop/drops.cpp:755, src/dsr/coop/drops.cpp:743
+# C:/Users/john/src/ptc-r/freeplay/src/coop/drops.cpp:755, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/drops.cpp:743
 > A gift you missed
 = A gift you missed
 
-# src/coop/drops.cpp:757, src/dsr/coop/drops.cpp:745
+# C:/Users/john/src/ptc-r/freeplay/src/coop/drops.cpp:757, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/drops.cpp:745
 > No room in your inventory for\s
 = No room in your inventory for\s
 
-# src/coop/drops.cpp:757, src/dsr/coop/drops.cpp:745
+# C:/Users/john/src/ptc-r/freeplay/src/coop/drops.cpp:757, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/drops.cpp:745
 > ; it comes once there is room
 = ; it comes once there is room
 
-# src/coop/friends.cpp:366, src/dsr/coop/friends.cpp:366
+# C:/Users/john/src/ptc-r/freeplay/src/coop/friends.cpp:366, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/friends.cpp:366
 > To join: the Co-op settings (F1, or Y in the start menu), then their name
 = To join: the Co-op settings (F1, or Y in the start menu), then their name
 
-# src/coop/friends.cpp:393, src/dsr/coop/friends.cpp:393
+# C:/Users/john/src/ptc-r/freeplay/src/coop/friends.cpp:393, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/friends.cpp:393
 > Your friend {} is playing: invite them from the Co-op settings
 = Your friend {} is playing: invite them from the Co-op settings
 
-# src/coop/friends.cpp:397, src/dsr/coop/friends.cpp:397
+# C:/Users/john/src/ptc-r/freeplay/src/coop/friends.cpp:397, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/friends.cpp:397
 > Your friend {} is playing Prepare to Co-op
 = Your friend {} is playing Prepare to Co-op
 
-# src/coop/friends.cpp:401, src/dsr/coop/friends.cpp:401
+# C:/Users/john/src/ptc-r/freeplay/src/coop/friends.cpp:401, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/friends.cpp:401
 > Your friend {} opened a world
 = Your friend {} opened a world
 
-# src/coop/friends.cpp:402, src/dsr/coop/friends.cpp:402
+# C:/Users/john/src/ptc-r/freeplay/src/coop/friends.cpp:402, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/friends.cpp:402
 > Your friend {} is playing in {}
 = Your friend {} is playing in {}
 
-# src/coop/friends.cpp:421, src/dsr/coop/friends.cpp:421
+# C:/Users/john/src/ptc-r/freeplay/src/coop/friends.cpp:426, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/friends.cpp:426
 > {} of your friends are playing: see the Co-op settings (F1, or Y in the start menu)
 = {} of your friends are playing: see the Co-op settings (F1, or Y in the start menu)
 
-# src/coop/friends.cpp:515, src/dsr/coop/friends.cpp:515
+# C:/Users/john/src/ptc-r/freeplay/src/coop/friends.cpp:523, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/friends.cpp:523
 > {} invites you to their world
 = {} invites you to their world
 
-# src/coop/friends.cpp:617, src/dsr/coop/friends.cpp:617
+# C:/Users/john/src/ptc-r/freeplay/src/coop/friends.cpp:627, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/friends.cpp:627
 > not available with this steam_api.dll
 = not available with this steam_api.dll
 
-# src/coop/friends.cpp:617, src/dsr/coop/friends.cpp:617
+# C:/Users/john/src/ptc-r/freeplay/src/coop/friends.cpp:627, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/friends.cpp:627
 > off (ShowFriends)
 = off (ShowFriends)
 
-# src/coop/friends.cpp:619, src/dsr/coop/friends.cpp:619
+# C:/Users/john/src/ptc-r/freeplay/src/coop/friends.cpp:629, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/friends.cpp:629
 > none playing right now
 = none playing right now
 
-# src/coop/friends.cpp:622, src/dsr/coop/friends.cpp:622
+# C:/Users/john/src/ptc-r/freeplay/src/coop/friends.cpp:632, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/friends.cpp:632
 > %d playing
 = %d playing
 
-# src/coop/friends.cpp:628, src/dsr/coop/friends.cpp:628
+# C:/Users/john/src/ptc-r/freeplay/src/coop/friends.cpp:638, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/friends.cpp:638
 > Your Steam friends who are playing Prepare to Co-op, on either edition, are listed below this line. Choose a friend who is in a world to join it without the password; as host, choose one who is not to invite them. Only your Steam friends see where you play (ShowFriends).
 = Your Steam friends who are playing Prepare to Co-op, on either edition, are listed below this line. Choose a friend who is in a world to join it without the password; as host, choose one who is not to invite them. Only your Steam friends see where you play (ShowFriends).
 
-# src/coop/friends.cpp:654, src/dsr/coop/friends.cpp:654
+# C:/Users/john/src/ptc-r/freeplay/src/coop/friends.cpp:664, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/friends.cpp:664
 > %d players
 = %d players
 
-# src/coop/friends.cpp:659, src/dsr/coop/friends.cpp:659
+# C:/Users/john/src/ptc-r/freeplay/src/coop/friends.cpp:669, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/friends.cpp:669
 > invites you. A / Enter: join
 = invites you. A / Enter: join
 
-# src/coop/friends.cpp:660, src/dsr/coop/friends.cpp:660
+# C:/Users/john/src/ptc-r/freeplay/src/coop/friends.cpp:670, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/friends.cpp:670
 > A / Enter: join
 = A / Enter: join
 
-# src/coop/friends.cpp:662, src/coop/friends.cpp:663, src/dsr/coop/friends.cpp:662
+# C:/Users/john/src/ptc-r/freeplay/src/coop/friends.cpp:672, C:/Users/john/src/ptc-r/freeplay/src/coop/friends.cpp:673, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/friends.cpp:672
 > needs their password
 = needs their password
 
-# src/coop/friends.cpp:665, src/dsr/coop/friends.cpp:665
+# C:/Users/john/src/ptc-r/freeplay/src/coop/friends.cpp:675, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/friends.cpp:675
 > in free play
 = in free play
 
-# src/coop/friends.cpp:666, src/dsr/coop/friends.cpp:666
+# C:/Users/john/src/ptc-r/freeplay/src/coop/friends.cpp:676, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/friends.cpp:676
 > on another version of the mod
 = on another version of the mod
 
-# src/coop/friends.cpp:667, src/dsr/coop/friends.cpp:667
+# C:/Users/john/src/ptc-r/freeplay/src/coop/friends.cpp:677, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/friends.cpp:677
 > in a world
 = in a world
 
-# src/coop/friends.cpp:668, src/dsr/coop/friends.cpp:668
+# C:/Users/john/src/ptc-r/freeplay/src/coop/friends.cpp:678, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/friends.cpp:678
 > A / Enter: invite to your world
 = A / Enter: invite to your world
 
-# src/coop/friends.cpp:669, src/dsr/coop/friends.cpp:669
+# C:/Users/john/src/ptc-r/freeplay/src/coop/friends.cpp:679, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/friends.cpp:679
 > A / Enter: open your world and invite
 = A / Enter: open your world and invite
 
-# src/coop/friends.cpp:670, src/dsr/coop/friends.cpp:670
+# C:/Users/john/src/ptc-r/freeplay/src/coop/friends.cpp:680, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/friends.cpp:680
 > invited
 = invited
 
-# src/coop/friends.cpp:671, src/dsr/coop/friends.cpp:671
+# C:/Users/john/src/ptc-r/freeplay/src/coop/friends.cpp:681, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/friends.cpp:681
 > playing, in no world
 = playing, in no world
 
-# src/coop/friends.cpp:685, src/dsr/coop/friends.cpp:685
+# C:/Users/john/src/ptc-r/freeplay/src/coop/friends.cpp:695, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/friends.cpp:695
 > This friend invited you to their world. A or Enter joins it now, as the Crystal Eye Orb does: you arrive at the host's last bonfire, in your own body. No password is needed.
 = This friend invited you to their world. A or Enter joins it now, as the Crystal Eye Orb does: you arrive at the host's last bonfire, in your own body. No password is needed.
 
-# src/coop/friends.cpp:689, src/coop/friends.cpp:694, src/dsr/coop/friends.cpp:689
+# C:/Users/john/src/ptc-r/freeplay/src/coop/friends.cpp:699, C:/Users/john/src/ptc-r/freeplay/src/coop/friends.cpp:704, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/friends.cpp:699
 > This friend is in {}'s world.\s
 = This friend is in {}'s world.\s
 
-# src/coop/friends.cpp:690, src/dsr/coop/friends.cpp:690
+# C:/Users/john/src/ptc-r/freeplay/src/coop/friends.cpp:700, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/friends.cpp:700
 > A or Enter joins this world now, as the Crystal Eye Orb does: you arrive at the host's last bonfire, in your own body. No password is needed.
 = A or Enter joins this world now, as the Crystal Eye Orb does: you arrive at the host's last bonfire, in your own body. No password is needed.
 
-# src/coop/friends.cpp:695, src/dsr/coop/friends.cpp:695
+# C:/Users/john/src/ptc-r/freeplay/src/coop/friends.cpp:705, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/friends.cpp:705
 > Its host lets in players with its password only. Ask for the password, or ask the host to invite you or to turn on "Friends join without the password".
 = Its host lets in players with its password only. Ask for the password, or ask the host to invite you or to turn on "Friends join without the password".
 
-# src/coop/friends.cpp:699, src/dsr/coop/friends.cpp:699
+# C:/Users/john/src/ptc-r/freeplay/src/coop/friends.cpp:709, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/friends.cpp:709
 > This friend is in the free play world, where nothing is saved. To go there too, set "Who can join" to Free play and use the Crystal Eye Orb.
 = This friend is in the free play world, where nothing is saved. To go there too, set "Who can join" to Free play and use the Crystal Eye Orb.
 
-# src/coop/friends.cpp:703, src/dsr/coop/friends.cpp:703
+# C:/Users/john/src/ptc-r/freeplay/src/coop/friends.cpp:713, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/friends.cpp:713
 > This friend's Prepare to Co-op speaks another version of the co-op: update both games to play together.
 = This friend's Prepare to Co-op speaks another version of the co-op: update both games to play together.
 
-# src/coop/friends.cpp:707, src/dsr/coop/friends.cpp:707
+# C:/Users/john/src/ptc-r/freeplay/src/coop/friends.cpp:717, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/friends.cpp:717
 > This friend is in a world. What it is and whether you can join shows here in a moment.
 = This friend is in a world. What it is and whether you can join shows here in a moment.
 
-# src/coop/friends.cpp:710, src/dsr/coop/friends.cpp:710
+# C:/Users/john/src/ptc-r/freeplay/src/coop/friends.cpp:720, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/friends.cpp:720
 > A or Enter invites this friend to your world. Their game tells them at once, and they join from their own Co-op settings without the password.
 = A or Enter invites this friend to your world. Their game tells them at once, and they join from their own Co-op settings without the password.
 
-# src/coop/friends.cpp:714, src/dsr/coop/friends.cpp:714
+# C:/Users/john/src/ptc-r/freeplay/src/coop/friends.cpp:724, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/friends.cpp:724
 > A or Enter opens your world, as the Blessed Eye Orb does, and invites this friend to it. Their game tells them at once, and they join from their own Co-op settings without the password.
 = A or Enter opens your world, as the Blessed Eye Orb does, and invites this friend to it. Their game tells them at once, and they join from their own Co-op settings without the password.
 
-# src/coop/friends.cpp:718, src/dsr/coop/friends.cpp:718
+# C:/Users/john/src/ptc-r/freeplay/src/coop/friends.cpp:728, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/friends.cpp:728
 > You invited this friend. They join from their own Co-op settings; the invitation stands while your world is open.
 = You invited this friend. They join from their own Co-op settings; the invitation stands while your world is open.
 
-# src/coop/friends.cpp:722, src/dsr/coop/friends.cpp:722
-> This friend is playing in their own world. To invite them, set "Who can join" to Friends only or Password and choose this line again, or wait for them to open their world.
-= This friend is playing in their own world. To invite them, set "Who can join" to Friends only or Password and choose this line again, or wait for them to open their world.
+# C:/Users/john/src/ptc-r/freeplay/src/coop/friends.cpp:732, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/friends.cpp:732
+> This friend is playing in their own world. To invite them, set "Who can join" to Friends / Password and choose this line again, or wait for them to open their world.
+= This friend is playing in their own world. To invite them, set "Who can join" to Friends / Password and choose this line again, or wait for them to open their world.
 
-# src/coop/friends.cpp:748, src/dsr/coop/friends.cpp:748
+# C:/Users/john/src/ptc-r/freeplay/src/coop/friends.cpp:801, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/friends.cpp:801
 > The friends list is off (ShowFriends): no friend's world can be found
 = The friends list is off (ShowFriends): no friend's world can be found
 
-# src/coop/friends.cpp:784, src/dsr/coop/friends.cpp:784
+# C:/Users/john/src/ptc-r/freeplay/src/coop/friends.cpp:810, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/friends.cpp:810
 > No friend's world is open to you right now
 = No friend's world is open to you right now
 
-# src/coop/friends.cpp:785, src/dsr/coop/friends.cpp:785
+# C:/Users/john/src/ptc-r/freeplay/src/coop/friends.cpp:811, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/friends.cpp:811
 > Your friends who play are listed in the Co-op settings (F1, or Y in the start menu)
 = Your friends who play are listed in the Co-op settings (F1, or Y in the start menu)
 
-# src/coop/indict.cpp:245, src/dsr/coop/indict.cpp:240
+# C:/Users/john/src/ptc-r/freeplay/src/coop/indict.cpp:245, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/indict.cpp:240
 > You were indicted
 = You were indicted
 
-# src/coop/items.cpp:96, src/dsr/coop/items.cpp:133
+# C:/Users/john/src/ptc-r/freeplay/src/coop/items.cpp:96, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/items.cpp:133
 > Blessed Eye Orb
 = Blessed Eye Orb
 
-# src/coop/items.cpp:96, src/dsr/coop/items.cpp:133
+# C:/Users/john/src/ptc-r/freeplay/src/coop/items.cpp:96, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/items.cpp:133
 > Create a co-operative session
 = Create a co-operative session
 
-# src/coop/items.cpp:97, src/dsr/coop/items.cpp:134
+# C:/Users/john/src/ptc-r/freeplay/src/coop/items.cpp:97, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/items.cpp:134
 > A small, pale eye orb, warm in the hand.\n\nUse it to create a co-operative session. Players\nwho share your password may then join your world at any\ntime, wherever you are.
 = A small, pale eye orb, warm in the hand.\n\nUse it to create a co-operative session. Players\nwho share your password may then join your world at any\ntime, wherever you are.
 
-# src/coop/items.cpp:99, src/dsr/coop/items.cpp:136
+# C:/Users/john/src/ptc-r/freeplay/src/coop/items.cpp:99, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/items.cpp:136
 > Crystal Eye Orb
 = Crystal Eye Orb
 
-# src/coop/items.cpp:99, src/dsr/coop/items.cpp:136
+# C:/Users/john/src/ptc-r/freeplay/src/coop/items.cpp:99, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/items.cpp:136
 > Join a co-operative session
 = Join a co-operative session
 
-# src/coop/items.cpp:100, src/dsr/coop/items.cpp:137
+# C:/Users/john/src/ptc-r/freeplay/src/coop/items.cpp:100, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/items.cpp:137
 > A small blue eye orb of clouded crystal that hums faintly.\n\nUse it to join the world of a player who shares your\npassword. You travel in your own body and keep all\nthat you gain.
 = A small blue eye orb of clouded crystal that hums faintly.\n\nUse it to join the world of a player who shares your\npassword. You travel in your own body and keep all\nthat you gain.
 
-# src/coop/items.cpp:102, src/dsr/coop/items.cpp:139
+# C:/Users/john/src/ptc-r/freeplay/src/coop/items.cpp:102, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/items.cpp:139
 > Chaos Eye Orb
 = Chaos Eye Orb
 
-# src/coop/items.cpp:102, src/dsr/coop/items.cpp:139
+# C:/Users/john/src/ptc-r/freeplay/src/coop/items.cpp:102, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/items.cpp:139
 > Invade a co-operative session
 = Invade a co-operative session
 
-# src/coop/items.cpp:103, src/dsr/coop/items.cpp:140
+# C:/Users/john/src/ptc-r/freeplay/src/coop/items.cpp:103, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/items.cpp:140
 > A small eye orb, red with heat and spite.\n\nUse it to invade, as an evil spirit, a\nco-operative session that welcomes invaders.\n\nA host who uses it leads the whole party into\nanother world, and returns with them after.
 = A small eye orb, red with heat and spite.\n\nUse it to invade, as an evil spirit, a\nco-operative session that welcomes invaders.\n\nA host who uses it leads the whole party into\nanother world, and returns with them after.
 
-# src/coop/items.cpp:106, src/dsr/coop/items.cpp:143
+# C:/Users/john/src/ptc-r/freeplay/src/coop/items.cpp:106, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/items.cpp:143
 > Abyssal Eye Orb
 = Abyssal Eye Orb
 
-# src/coop/items.cpp:106, src/dsr/coop/items.cpp:143
+# C:/Users/john/src/ptc-r/freeplay/src/coop/items.cpp:106, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/items.cpp:143
 > Leave or disband a co-operative session
 = Leave or disband a co-operative session
 
-# src/coop/items.cpp:107, src/dsr/coop/items.cpp:144
+# C:/Users/john/src/ptc-r/freeplay/src/coop/items.cpp:107, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/items.cpp:144
 > A small black eye orb whose gaze never wavers.\n\nA guest or an invader uses it to return home. A host\nuses it to disband the session, but not before an\ninvader has been in the world for three minutes.
 = A small black eye orb whose gaze never wavers.\n\nA guest or an invader uses it to return home. A host\nuses it to disband the session, but not before an\ninvader has been in the world for three minutes.
 
-# src/coop/items.cpp:109, src/dsr/coop/items.cpp:146
+# C:/Users/john/src/ptc-r/freeplay/src/coop/items.cpp:109, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/items.cpp:146
 > Ominous Tome
 = Ominous Tome
 
-# src/coop/items.cpp:109, src/dsr/coop/items.cpp:146
+# C:/Users/john/src/ptc-r/freeplay/src/coop/items.cpp:109, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/items.cpp:146
 > Change the world rules
 = Change the world rules
 
-# src/coop/items.cpp:110, src/dsr/coop/items.cpp:147
+# C:/Users/john/src/ptc-r/freeplay/src/coop/items.cpp:110, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/items.cpp:147
 > Loose pages of faded writing that describe a rite to\nlay bare one's true nature before one's allies.\n\nThe host changes the rules of the world with each use.
 = Loose pages of faded writing that describe a rite to\nlay bare one's true nature before one's allies.\n\nThe host changes the rules of the world with each use.
 
-# src/coop/items.cpp:112, src/dsr/coop/items.cpp:149
+# C:/Users/john/src/ptc-r/freeplay/src/coop/items.cpp:112, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/items.cpp:149
 > Dried Fingers
 = Dried Fingers
 
-# src/coop/items.cpp:112, src/dsr/coop/items.cpp:149
+# C:/Users/john/src/ptc-r/freeplay/src/coop/items.cpp:112, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/items.cpp:149
 > Taunt invaders into joining
 = Taunt invaders into joining
 
-# src/coop/items.cpp:113, src/dsr/coop/items.cpp:150
+# C:/Users/john/src/ptc-r/freeplay/src/coop/items.cpp:113, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/items.cpp:150
 > Withered fingers.\n\nThe host uses them to taunt invaders into joining,\nand again to stop.\n\nInvaders find the world more often, and may come\nagain at once after an invasion, until the world\nis closed or the taunt is stopped.
 = Withered fingers.\n\nThe host uses them to taunt invaders into joining,\nand again to stop.\n\nInvaders find the world more often, and may come\nagain at once after an invasion, until the world\nis closed or the taunt is stopped.
 
-# src/coop/items.cpp:116, src/dsr/coop/items.cpp:153
+# C:/Users/john/src/ptc-r/freeplay/src/coop/items.cpp:116, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/items.cpp:153
 > Cursed Pendant
 = Cursed Pendant
 
-# src/coop/items.cpp:116, src/dsr/coop/items.cpp:153
+# C:/Users/john/src/ptc-r/freeplay/src/coop/items.cpp:116, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/items.cpp:153
 > Cause disasters in one's own world
 = Cause disasters in one's own world
 
-# src/coop/items.cpp:117, src/dsr/coop/items.cpp:154
+# C:/Users/john/src/ptc-r/freeplay/src/coop/items.cpp:117, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/items.cpp:154
 > An old pendant, scratched and dull. Some say it was\ntaken from the tomb of the Gravelord.\n\nUse it in one's own world to bring disaster upon it,\nalone or as host, and again to lift the curse.\n\nIn a cursed world the dark spirits come for the\nhollow as well as for the living.
 = An old pendant, scratched and dull. Some say it was\ntaken from the tomb of the Gravelord.\n\nUse it in one's own world to bring disaster upon it,\nalone or as host, and again to lift the curse.\n\nIn a cursed world the dark spirits come for the\nhollow as well as for the living.
 
-# src/coop/items.cpp:120, src/dsr/coop/items.cpp:157
+# C:/Users/john/src/ptc-r/freeplay/src/coop/items.cpp:120, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/items.cpp:157
 > Crimson Blossom
 = Crimson Blossom
 
-# src/coop/items.cpp:120, src/dsr/coop/items.cpp:157
+# C:/Users/john/src/ptc-r/freeplay/src/coop/items.cpp:120, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/items.cpp:157
 > Accrues curse
 = Accrues curse
 
-# src/coop/items.cpp:121, src/dsr/coop/items.cpp:158
+# C:/Users/john/src/ptc-r/freeplay/src/coop/items.cpp:121, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/items.cpp:158
 > A blood-red flower rooted in the Darksign, feeding\non its bearer.\n\nOne blooms with each death and saps the bearer's\nmaximum HP. They wither when anyone rests at a\nbonfire, or when the whole party has fallen.
 = A blood-red flower rooted in the Darksign, feeding\non its bearer.\n\nOne blooms with each death and saps the bearer's\nmaximum HP. They wither when anyone rests at a\nbonfire, or when the whole party has fallen.
 
-# src/coop/items.cpp:125, src/dsr/coop/items.cpp:162
+# C:/Users/john/src/ptc-r/freeplay/src/coop/items.cpp:125, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/items.cpp:162
 > Parchment of Deliverance
 = Parchment of Deliverance
 
-# src/coop/items.cpp:125, src/dsr/coop/items.cpp:162
+# C:/Users/john/src/ptc-r/freeplay/src/coop/items.cpp:125, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/items.cpp:162
 > No longer used
 = No longer used
 
-# src/coop/items.cpp:126, src/dsr/coop/items.cpp:163
+# C:/Users/john/src/ptc-r/freeplay/src/coop/items.cpp:126, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/items.cpp:163
 > A parchment that once called back certain allies of\nthe world who had fallen.\n\nIts words have faded. It crumbles to dust once\ncarried.
 = A parchment that once called back certain allies of\nthe world who had fallen.\n\nIts words have faded. It crumbles to dust once\ncarried.
 
-# src/coop/items.cpp:130, src/dsr/coop/items.cpp:168
+# C:/Users/john/src/ptc-r/freeplay/src/coop/items.cpp:130, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/items.cpp:168
 > Death Knell
 = Death Knell
 
-# src/coop/items.cpp:130, src/dsr/coop/items.cpp:168
+# C:/Users/john/src/ptc-r/freeplay/src/coop/items.cpp:130, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/items.cpp:168
 > Summon yourself to a co-operator
 = Summon yourself to a co-operator
 
-# src/coop/items.cpp:131, src/dsr/coop/items.cpp:169
+# C:/Users/john/src/ptc-r/freeplay/src/coop/items.cpp:131, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/items.cpp:169
 > The Death Knell tolls for those who have gone\nhollow. The faint ringing of this bell brings comfort\nand closeness to those we most yearn for. The bell\nlongs to answer your wish, but not without a price.\n\nUse in a co-operative session to summon yourself\nto one's position, or to the summon sign they left.\nBut did it have to be this way?\n\nYet its toll carries far, and not every ear that\nhears it belongs to a friend.
 = The Death Knell tolls for those who have gone\nhollow. The faint ringing of this bell brings comfort\nand closeness to those we most yearn for. The bell\nlongs to answer your wish, but not without a price.\n\nUse in a co-operative session to summon yourself\nto one's position, or to the summon sign they left.\nBut did it have to be this way?\n\nYet its toll carries far, and not every ear that\nhears it belongs to a friend.
 
-# src/coop/items.cpp:137, src/dsr/coop/items.cpp:175
+# C:/Users/john/src/ptc-r/freeplay/src/coop/items.cpp:137, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/items.cpp:175
 > Strengthens the world's enemies
 = Strengthens the world's enemies
 
-# src/coop/items.cpp:138, src/dsr/coop/items.cpp:176
+# C:/Users/john/src/ptc-r/freeplay/src/coop/items.cpp:138, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/items.cpp:176
 > A blood-red flower that drinks from every death in the\nworld it grows in.\n\nOne blooms for everyone in the session with each\ndeath, and the world's enemies grow hardier. They\nwither when anyone rests at a bonfire, or when the\nwhole party has fallen.
 = A blood-red flower that drinks from every death in the\nworld it grows in.\n\nOne blooms for everyone in the session with each\ndeath, and the world's enemies grow hardier. They\nwither when anyone rests at a bonfire, or when the\nwhole party has fallen.
 
-# src/coop/items.cpp:145, src/dsr/coop/items.cpp:183
+# C:/Users/john/src/ptc-r/freeplay/src/coop/items.cpp:145, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/items.cpp:183
 > Vigil Soapstone
 = Vigil Soapstone
 
-# src/coop/items.cpp:145, src/dsr/coop/items.cpp:183
+# C:/Users/john/src/ptc-r/freeplay/src/coop/items.cpp:145, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/items.cpp:183
 > Leave a sign for the Death Knell
 = Leave a sign for the Death Knell
 
-# src/coop/items.cpp:146, src/dsr/coop/items.cpp:184
+# C:/Users/john/src/ptc-r/freeplay/src/coop/items.cpp:146, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/items.cpp:184
 > Pale soapstone bound in the Death Knell's cord and\nhung with feathers of the bell's tail.\n\nUse in a co-operative session to leave a sign\nwhere you stand. An ally who rings the Death Knell\nmay come to it, for less than to your side. One\nsign is kept; a new one replaces the last.\n\nThose who keep vigil are found by the bell, but a\nsign cannot choose who answers it.
 = Pale soapstone bound in the Death Knell's cord and\nhung with feathers of the bell's tail.\n\nUse in a co-operative session to leave a sign\nwhere you stand. An ally who rings the Death Knell\nmay come to it, for less than to your side. One\nsign is kept; a new one replaces the last.\n\nThose who keep vigil are found by the bell, but a\nsign cannot choose who answers it.
 
-# src/coop/items.cpp:259, src/dsr/coop/items.cpp:302
+# C:/Users/john/src/ptc-r/freeplay/src/coop/items.cpp:259, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/items.cpp:302
 > Open the free play world?\nNothing done there is saved.
 = Open the free play world?\nNothing done there is saved.
 
-# src/coop/items.cpp:260, src/dsr/coop/items.cpp:303
+# C:/Users/john/src/ptc-r/freeplay/src/coop/items.cpp:260, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/items.cpp:303
 > Open your world to everyone without a password?\nYour progress is saved as usual.
 = Open your world to everyone without a password?\nYour progress is saved as usual.
 
-# src/coop/items.cpp:780, src/dsr/coop/items.cpp:836
+# C:/Users/john/src/ptc-r/freeplay/src/coop/items.cpp:780, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/items.cpp:836
 > Prepare to Co-op items added to your inventory
 = Prepare to Co-op items added to your inventory
 
-# src/coop/jolly.cpp:96, src/dsr/coop/jolly.cpp:100
+# C:/Users/john/src/ptc-r/freeplay/src/coop/jolly.cpp:96, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/jolly.cpp:100
 > Jolly cooperation!
 = Jolly cooperation!
 
-# src/coop/jolly.cpp:96, src/dsr/coop/jolly.cpp:100
+# C:/Users/john/src/ptc-r/freeplay/src/coop/jolly.cpp:96, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/jolly.cpp:100
 > Jolly cooperation with\s
 = Jolly cooperation with\s
 
-# src/coop/jolly.cpp:99, src/dsr/coop/jolly.cpp:103
+# C:/Users/john/src/ptc-r/freeplay/src/coop/jolly.cpp:99, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/jolly.cpp:103
 > \s(the Sun's warmth again in\s
 = \s(the Sun's warmth again in\s
 
-# src/coop/jolly.cpp:136, src/dsr/coop/jolly.cpp:140
+# C:/Users/john/src/ptc-r/freeplay/src/coop/jolly.cpp:136, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/jolly.cpp:140
 > yourself
 = yourself
 
-# src/coop/knell.cpp:882, src/dsr/coop/knell.cpp:636
+# C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:882, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/knell.cpp:636
 > a Crimson Blossom
 = a Crimson Blossom
 
-# src/coop/knell.cpp:883, src/dsr/coop/knell.cpp:637
+# C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:883, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/knell.cpp:637
 > the enemies grow hardier
 = the enemies grow hardier
 
-# src/coop/knell.cpp:885, src/dsr/coop/knell.cpp:639
+# C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:885, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/knell.cpp:639
 > your bloodstain halved (
 = your bloodstain halved (
 
-# src/coop/knell.cpp:885, src/dsr/coop/knell.cpp:639
+# C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:885, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/knell.cpp:639
 > \ssouls,\s
 = \ssouls,\s
 
-# src/coop/knell.cpp:886, src/dsr/coop/knell.cpp:640
+# C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:886, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/knell.cpp:640
 > \shumanity left)
 = \shumanity left)
 
-# src/coop/knell.cpp:888, src/dsr/coop/knell.cpp:642
+# C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:888, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/knell.cpp:642
 > a soul level
 = a soul level
 
-# src/coop/knell.cpp:889, src/dsr/coop/knell.cpp:643
+# C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:889, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/knell.cpp:643
 > The Death Knell's price:\s
 = The Death Knell's price:\s
 
-# src/coop/knell.cpp:1128, src/dsr/coop/knell.cpp:882
+# C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:1128, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/knell.cpp:882
 > \s(far away, in\s
 = \s(far away, in\s
 
-# src/coop/knell.cpp:1128, src/dsr/coop/knell.cpp:882
+# C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:1128, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/knell.cpp:882
 > \s(far away)
 = \s(far away)
 
-# src/coop/knell.cpp:1135, src/coop/knell.cpp:1193, src/coop/knell.cpp:1734
+# C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:1135, C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:1193, C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:1734
 > 's summon sign
 = 's summon sign
 
-# src/coop/knell.cpp:1157, src/dsr/coop/knell.cpp:911
+# C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:1157, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/knell.cpp:911
 > \sm away
 = \sm away
 
-# src/coop/knell.cpp:1159, src/dsr/coop/knell.cpp:913
+# C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:1159, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/knell.cpp:913
 > \sm above you
 = \sm above you
 
-# src/coop/knell.cpp:1159, src/dsr/coop/knell.cpp:913
+# C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:1159, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/knell.cpp:913
 > \sm below you
 = \sm below you
 
-# src/coop/knell.cpp:1173, src/dsr/coop/knell.cpp:927
+# C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:1173, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/knell.cpp:927
 > \s(the sign glowing gold)
 = \s(the sign glowing gold)
 
-# src/coop/knell.cpp:1175, src/coop/knell.cpp:1181, src/dsr/coop/knell.cpp:929
+# C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:1175, C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:1181, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/knell.cpp:929
 > Far away
 = Far away
 
-# src/coop/knell.cpp:1175, src/coop/knell.cpp:1181, src/dsr/coop/knell.cpp:929
+# C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:1175, C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:1181, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/knell.cpp:929
 > Far away, in\s
 = Far away, in\s
 
-# src/coop/knell.cpp:1191, src/dsr/coop/knell.cpp:945
+# C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:1191, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/knell.cpp:945
 > Watching\s
 = Watching\s
 
-# src/coop/knell.cpp:1193, src/dsr/coop/knell.cpp:947
+# C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:1193, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/knell.cpp:947
 > Summon yourself to\s
 = Summon yourself to\s
 
-# src/coop/knell.cpp:1197, src/dsr/coop/knell.cpp:951
+# C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:1197, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/knell.cpp:951
 > Left / Right:\s
 = Left / Right:\s
 
-# src/coop/knell.cpp:1197, src/dsr/coop/knell.cpp:951
+# C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:1197, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/knell.cpp:951
 > \sof\s
 = \sof\s
 
-# src/coop/knell.cpp:1198, src/dsr/coop/knell.cpp:952
+# C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:1198, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/knell.cpp:952
 > A or Enter: go\s\s\s\s\s\s\s\s
 = A or Enter: go\s\s\s\s\s\s\s\s
 
-# src/coop/knell.cpp:1199, src/dsr/coop/knell.cpp:953
+# C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:1199, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/knell.cpp:953
 > B or Esc: back
 = B or Esc: back
 
-# src/coop/knell.cpp:1363, src/coop/knell.cpp:1810, src/coop/knell.cpp:2053
+# C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:1363, C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:1810, C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:2053
 > The Death Knell falls silent
 = The Death Knell falls silent
 
-# src/coop/knell.cpp:1426, src/coop/knell.cpp:1752, src/dsr/coop/knell.cpp:1182
+# C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:1426, C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:1752, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/knell.cpp:1182
 > The Death Knell finds no one there
 = The Death Knell finds no one there
 
-# src/coop/knell.cpp:1447, src/dsr/coop/knell.cpp:1203
+# C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:1447, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/knell.cpp:1203
 > \sis in a boss fight
 = \sis in a boss fight
 
-# src/coop/knell.cpp:1455, src/coop/knell.cpp:1759, src/dsr/coop/knell.cpp:1211
+# C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:1455, C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:1759, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/knell.cpp:1211
 > \sis in a cutscene
 = \sis in a cutscene
 
-# src/coop/knell.cpp:1455, src/coop/knell.cpp:1759, src/dsr/coop/knell.cpp:1211
+# C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:1455, C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:1759, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/knell.cpp:1211
 > \sis travelling
 = \sis travelling
 
-# src/coop/knell.cpp:1712, src/dsr/coop/knell.cpp:1456
+# C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:1712, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/knell.cpp:1456
 > The summon sign is gone
 = The summon sign is gone
 
-# src/coop/knell.cpp:1728, src/dsr/coop/knell.cpp:1472
+# C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:1728, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/knell.cpp:1472
 > The Death Knell cannot find the summon sign
 = The Death Knell cannot find the summon sign
 
-# src/coop/knell.cpp:1775, src/dsr/coop/knell.cpp:1519
+# C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:1775, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/knell.cpp:1519
 > The Death Knell cannot find\s
 = The Death Knell cannot find\s
 
-# src/coop/knell.cpp:2091, src/dsr/coop/knell.cpp:1704
+# C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:2091, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/knell.cpp:1704
 > ! SOUL LEVEL DRAINED !
 = ! SOUL LEVEL DRAINED !
 
-# src/coop/knell.cpp:2092, src/dsr/coop/knell.cpp:1705
+# C:/Users/john/src/ptc-r/freeplay/src/coop/knell.cpp:2092, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/knell.cpp:1705
 > ! DEBUFFED !
 = ! DEBUFFED !
 
-# src/coop/session.cpp:146, src/dsr/coop/session.cpp:150
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:146, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:150
 > {} has joined!
 = {} has joined!
 
-# src/coop/session.cpp:147, src/dsr/coop/session.cpp:151
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:147, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:151
 > Evil spirit {} has invaded!
 = Evil spirit {} has invaded!
 
-# src/coop/session.cpp:149, src/dsr/coop/session.cpp:153
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:149, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:153
 > Beware! A band of {} evil spirits is breaking into this world!
 = Beware! A band of {} evil spirits is breaking into this world!
 
-# src/coop/session.cpp:151, src/dsr/coop/session.cpp:155
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:151, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:155
 > Your Death Knell tolls uneasily... an invader is spying on you!
 = Your Death Knell tolls uneasily... an invader is spying on you!
 
-# src/coop/session.cpp:154, src/dsr/coop/session.cpp:158
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:154, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:158
 > Another evil spirit is in this world. Mind your blows: you can harm each other
 = Another evil spirit is in this world. Mind your blows: you can harm each other
 
-# src/coop/session.cpp:156, src/dsr/coop/session.cpp:160
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:156, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:160
 > {} other evil spirits are in this world. Mind your blows: you can harm each other
 = {} other evil spirits are in this world. Mind your blows: you can harm each other
 
-# src/coop/session.cpp:157, src/dsr/coop/session.cpp:161
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:157, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:161
 > {} has left
 = {} has left
 
-# src/coop/session.cpp:158, src/dsr/coop/session.cpp:162
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:158, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:162
 > Evil spirit {} has left
 = Evil spirit {} has left
 
-# src/coop/session.cpp:159, src/dsr/coop/session.cpp:163
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:159, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:163
 > {} lost the connection
 = {} lost the connection
 
-# src/coop/session.cpp:160, src/dsr/coop/session.cpp:164
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:160, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:164
 > Evil spirit {} lost the connection
 = Evil spirit {} lost the connection
 
-# src/coop/session.cpp:161, src/dsr/coop/session.cpp:165
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:161, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:165
 > Lost the connection to the host. Returning to your world...
 = Lost the connection to the host. Returning to your world...
 
-# src/coop/session.cpp:162, src/dsr/coop/session.cpp:166
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:162, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:166
 > World rules: allies cannot harm each other
 = World rules: allies cannot harm each other
 
-# src/coop/session.cpp:163, src/dsr/coop/session.cpp:167
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:163, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:167
 > World rules: allies can harm each other
 = World rules: allies can harm each other
 
-# src/coop/session.cpp:164, src/dsr/coop/session.cpp:168
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:164, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:168
 > World rules: the host against the guests
 = World rules: the host against the guests
 
-# src/coop/session.cpp:165, src/dsr/coop/session.cpp:169
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:165, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:169
 > World rules: free for all
 = World rules: free for all
 
-# src/coop/session.cpp:166, src/dsr/coop/session.cpp:170
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:166, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:170
 > Free for all needs every player on 1.4.0 or newer
 = Free for all needs every player on 1.4.0 or newer
 
-# src/coop/session.cpp:167, src/dsr/coop/session.cpp:171
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:167, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:171
 > Invaders are taunted into this world
 = Invaders are taunted into this world
 
-# src/coop/session.cpp:168, src/dsr/coop/session.cpp:172
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:168, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:172
 > Invaders are no longer taunted into this world
 = Invaders are no longer taunted into this world
 
-# src/coop/session.cpp:169, src/dsr/coop/session.cpp:173
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:169, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:173
 > This world is cursed
 = This world is cursed
 
-# src/coop/session.cpp:170, src/dsr/coop/session.cpp:174
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:170, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:174
 > The curse on this world is lifted
 = The curse on this world is lifted
 
-# src/coop/session.cpp:171, src/dsr/coop/session.cpp:175
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:171, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:175
 > The curse on this world has faded
 = The curse on this world has faded
 
-# src/coop/session.cpp:172, src/dsr/coop/session.cpp:176
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:172, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:176
 > {} has died
 = {} has died
 
-# src/coop/session.cpp:173, src/dsr/coop/session.cpp:177
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:173, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:177
 > Evil spirit {} has died
 = Evil spirit {} has died
 
-# src/coop/session.cpp:174, src/dsr/coop/session.cpp:178
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:174, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:178
 > Joining another world as a guest...
 = Joining another world as a guest...
 
-# src/coop/session.cpp:175, src/dsr/coop/session.cpp:179
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:175, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:179
 > Joined another world!
 = Joined another world!
 
-# src/coop/session.cpp:176, src/dsr/coop/session.cpp:180
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:176, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:180
 > The power of the homeward bone consumes you...
 = The power of the homeward bone consumes you...
 
-# src/coop/session.cpp:177, src/dsr/coop/session.cpp:181
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:177, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:181
 > The Darksign consumes your souls and humanity...
 = The Darksign consumes your souls and humanity...
 
-# src/coop/session.cpp:178, src/dsr/coop/session.cpp:182
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:178, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:182
 > The power of Homeward consumes you...
 = The power of Homeward consumes you...
 
-# src/coop/session.cpp:179, src/dsr/coop/session.cpp:183
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:179, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:183
 > {}'s Homeward Bone: its power consumes you...
 = {}'s Homeward Bone: its power consumes you...
 
-# src/coop/session.cpp:180, src/dsr/coop/session.cpp:184
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:180, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:184
 > {}'s Darksign consumes your souls and humanity...
 = {}'s Darksign consumes your souls and humanity...
 
-# src/coop/session.cpp:181, src/dsr/coop/session.cpp:185
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:181, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:185
 > {}'s Homeward consumes you...
 = {}'s Homeward consumes you...
 
-# src/coop/session.cpp:182, src/dsr/coop/session.cpp:186
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:182, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:186
 > {} wants to go home: close the menu to take everyone
 = {} wants to go home: close the menu to take everyone
 
-# src/coop/session.cpp:183, src/dsr/coop/session.cpp:187
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:183, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:187
 > Everyone needs a Homeward Bone: {} has none
 = Everyone needs a Homeward Bone: {} has none
 
-# src/coop/session.cpp:184, src/dsr/coop/session.cpp:188
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:184, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:188
 > Everyone needs a Homeward Bone
 = Everyone needs a Homeward Bone
 
-# src/coop/session.cpp:185, src/dsr/coop/session.cpp:189
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:185, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:189
 > The Darksign was used in this world. Returning to your world...
 = The Darksign was used in this world. Returning to your world...
 
-# src/coop/session.cpp:186, src/dsr/coop/session.cpp:190
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:186, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:190
 > The Darksign sends the invader away
 = The Darksign sends the invader away
 
-# src/coop/session.cpp:187, src/dsr/coop/session.cpp:191
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:187, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:191
 > Invading another world as an evil spirit
 = Invading another world as an evil spirit
 
-# src/coop/session.cpp:188, src/dsr/coop/session.cpp:192
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:188, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:192
 > Invaded another world! Defeat {} players
 = Invaded another world! Defeat {} players
 
-# src/coop/session.cpp:189, src/dsr/coop/session.cpp:193
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:189, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:193
 > Invasion success! Returning to your world
 = Invasion success! Returning to your world
 
-# src/coop/session.cpp:190, src/dsr/coop/session.cpp:194
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:190, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:194
 > Invasion failed... Returning to your world
 = Invasion failed... Returning to your world
 
-# src/coop/session.cpp:191, src/dsr/coop/session.cpp:195
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:191, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:195
 > Invasion reward: {}
 = Invasion reward: {}
 
-# src/coop/session.cpp:192, src/dsr/coop/session.cpp:196
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:192, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:196
 > The invader is defeated. Reward: {}
 = The invader is defeated. Reward: {}
 
-# src/coop/session.cpp:193, src/dsr/coop/session.cpp:197
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:193, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:197
 > The invaders are defeated. Reward: {}
 = The invaders are defeated. Reward: {}
 
-# src/coop/session.cpp:194, src/dsr/coop/session.cpp:198
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:194, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:198
 > The forest is defended: your standing with Alvina rises
 = The forest is defended: your standing with Alvina rises
 
-# src/coop/session.cpp:195, src/dsr/coop/session.cpp:199
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:195, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:199
 > Jolly co-operation! Reward: {}
 = Jolly co-operation! Reward: {}
 
-# src/coop/session.cpp:196, src/dsr/coop/session.cpp:200
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:196, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:200
 > Reward (now that there is room): {}
 = Reward (now that there is room): {}
 
-# src/coop/session.cpp:197, src/dsr/coop/session.cpp:201
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:197, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:201
 > {} has cursed this world with the Eye of Death
 = {} has cursed this world with the Eye of Death
 
-# src/coop/session.cpp:198, src/dsr/coop/session.cpp:202
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:198, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:202
 > A Gravelord Servant has cursed your world
 = A Gravelord Servant has cursed your world
 
-# src/coop/session.cpp:200, src/dsr/coop/session.cpp:204
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:200, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:204
 > Indicted by {}: your world is cursed and must stay open to invaders for {} minutes
 = Indicted by {}: your world is cursed and must stay open to invaders for {} minutes
 
-# src/coop/session.cpp:203, src/dsr/coop/session.cpp:207
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:203, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:207
 > You were indicted: your world is cursed and open to invaders for another {}
 = You were indicted: your world is cursed and open to invaders for another {}
 
-# src/coop/session.cpp:204, src/dsr/coop/session.cpp:208
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:204, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:208
 > Black phantoms walk it for {} minutes
 = Black phantoms walk it for {} minutes
 
-# src/coop/session.cpp:205, src/dsr/coop/session.cpp:209
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:205, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:209
 > The curse on your world has passed
 = The curse on your world has passed
 
-# src/coop/session.cpp:206, src/dsr/coop/session.cpp:210
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:206, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:210
 > This world takes no curses
 = This world takes no curses
 
-# src/coop/session.cpp:207, src/dsr/coop/session.cpp:211
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:207, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:211
 > The Eye of Death seeks out other worlds...
 = The Eye of Death seeks out other worlds...
 
-# src/coop/session.cpp:208, src/dsr/coop/session.cpp:212
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:208, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:212
 > The Eye of Death found no world to curse
 = The Eye of Death found no world to curse
 
-# src/coop/session.cpp:209, src/dsr/coop/session.cpp:213
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:209, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:213
 > The Eye of Death has cursed {} world(s)
 = The Eye of Death has cursed {} world(s)
 
-# src/coop/session.cpp:210, src/dsr/coop/session.cpp:214
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:210, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:214
 > The Eye of Death is still seeking
 = The Eye of Death is still seeking
 
-# src/coop/session.cpp:211, src/dsr/coop/session.cpp:215
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:211, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:215
 > The Gravelord Servant who cursed you is found
 = The Gravelord Servant who cursed you is found
 
-# src/coop/session.cpp:212, src/dsr/coop/session.cpp:216
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:212, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:216
 > The Gravelord Servant is defeated
 = The Gravelord Servant is defeated
 
-# src/coop/session.cpp:213, src/dsr/coop/session.cpp:217
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:213, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:217
 > Seeking a world under invasion...
 = Seeking a world under invasion...
 
-# src/coop/session.cpp:214, src/dsr/coop/session.cpp:218
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:214, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:218
 > A trespasser is in the forest: summoned as a Forest Hunter
 = A trespasser is in the forest: summoned as a Forest Hunter
 
-# src/coop/session.cpp:215, src/dsr/coop/session.cpp:219
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:215, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:219
 > No world calls for a blade of the Darkmoon
 = No world calls for a blade of the Darkmoon
 
-# src/coop/session.cpp:216, src/dsr/coop/session.cpp:220
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:216, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:220
 > A world under invasion calls for a blade of the Darkmoon
 = A world under invasion calls for a blade of the Darkmoon
 
-# src/coop/session.cpp:217, src/dsr/coop/session.cpp:221
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:217, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:221
 > Summoned as a blade of the Darkmoon! Defeat the invader
 = Summoned as a blade of the Darkmoon! Defeat the invader
 
-# src/coop/session.cpp:218, src/dsr/coop/session.cpp:222
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:218, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:222
 > No invader is left. Returning to your world
 = No invader is left. Returning to your world
 
-# src/coop/session.cpp:219, src/dsr/coop/session.cpp:223
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:219, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:223
 > You fell in another's defense. Returning to your world
 = You fell in another's defense. Returning to your world
 
-# src/coop/session.cpp:220, src/dsr/coop/session.cpp:224
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:220, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:224
 > {}, a blade of the Darkmoon, has come to your aid
 = {}, a blade of the Darkmoon, has come to your aid
 
-# src/coop/session.cpp:221, src/dsr/coop/session.cpp:225
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:221, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:225
 > Trespassers walk the Darkroot Garden
 = Trespassers walk the Darkroot Garden
 
-# src/coop/session.cpp:222, src/dsr/coop/session.cpp:226
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:222, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:226
 > The Darkmoon hunts the guilty
 = The Darkmoon hunts the guilty
 
-# src/coop/session.cpp:224, src/dsr/coop/session.cpp:228
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:224, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:228
 > {}, a blade of the Darkmoon, has come to hunt you
 = {}, a blade of the Darkmoon, has come to hunt you
 
-# src/coop/session.cpp:225, src/dsr/coop/session.cpp:229
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:225, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:229
 > Forest Hunter {} has invaded: you trespass in the Darkroot Garden!
 = Forest Hunter {} has invaded: you trespass in the Darkroot Garden!
 
-# src/coop/session.cpp:226, src/dsr/coop/session.cpp:230
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:226, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:230
 > Summoned as a Forest Hunter! Defeat {} trespassers
 = Summoned as a Forest Hunter! Defeat {} trespassers
 
-# src/coop/session.cpp:227, src/dsr/coop/session.cpp:231
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:227, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:231
 > {}, whose world your Eye of Death cursed, has invaded for vengeance!
 = {}, whose world your Eye of Death cursed, has invaded for vengeance!
 
-# src/coop/session.cpp:228, src/dsr/coop/session.cpp:232
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:228, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:232
 > A Gravelord Servant has cursed this world with the Eye of Death
 = A Gravelord Servant has cursed this world with the Eye of Death
 
-# src/coop/session.cpp:229, src/dsr/coop/session.cpp:233
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:229, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:233
 > Your world must be open to use the Eye of Death
 = Your world must be open to use the Eye of Death
 
-# src/coop/session.cpp:230, src/dsr/coop/session.cpp:234
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:230, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:234
 > The Eye of Death marks you: your world stays open to invaders for {} minutes
 = The Eye of Death marks you: your world stays open to invaders for {} minutes
 
-# src/coop/session.cpp:231, src/dsr/coop/session.cpp:235
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:231, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:235
 > Your world must stay open to invaders for another {}
 = Your world must stay open to invaders for another {}
 
-# src/coop/session.cpp:232, src/dsr/coop/session.cpp:236
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:232, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:236
 > Your world is open to invaders: it must stay open for another {}
 = Your world is open to invaders: it must stay open for another {}
 
-# src/coop/session.cpp:233, src/dsr/coop/session.cpp:237
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:233, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:237
 > Your world may be closed again
 = Your world may be closed again
 
-# src/coop/session.cpp:234, src/dsr/coop/session.cpp:238
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:234, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:238
 > Your world must still stay open for {}: that time waits until you are back
 = Your world must still stay open for {}: that time waits until you are back
 
-# src/coop/session.cpp:235, src/dsr/coop/session.cpp:239
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:235, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:239
 > The invaders have done what they came for: your world is free again
 = The invaders have done what they came for: your world is free again
 
-# src/coop/session.cpp:236, src/dsr/coop/session.cpp:240
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:236, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:240
 > The curse laid on your world by another holds for another {}
 = The curse laid on your world by another holds for another {}
 
-# src/coop/session.cpp:237, src/dsr/coop/session.cpp:241
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:237, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:241
 > The curse laid on your world still holds: {} left
 = The curse laid on your world still holds: {} left
 
-# src/coop/session.cpp:238, src/dsr/coop/session.cpp:242
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:238, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:242
 > Failed to create session
 = Failed to create session
 
-# src/coop/session.cpp:239, src/dsr/coop/session.cpp:243
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:239, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:243
 > Failed to find session
 = Failed to find session
 
-# src/coop/session.cpp:240, src/dsr/coop/session.cpp:244
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:240, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:244
 > Failed to find session to invade
 = Failed to find session to invade
 
-# src/coop/session.cpp:241, src/dsr/coop/session.cpp:245
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:241, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:245
 > Failed to connect
 = Failed to connect
 
-# src/coop/session.cpp:242, src/dsr/coop/session.cpp:246
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:242, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:246
 > No sessions found
 = No sessions found
 
-# src/coop/session.cpp:243, src/dsr/coop/session.cpp:247
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:243, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:247
 > Joining {}'s world
 = Joining {}'s world
 
-# src/coop/session.cpp:244, src/dsr/coop/session.cpp:248
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:244, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:248
 > {} did not let you in: their world asks friends for its password
 = {} did not let you in: their world asks friends for its password
 
-# src/coop/session.cpp:245, src/dsr/coop/session.cpp:249
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:245, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:249
 > {}'s world is no longer open
 = {}'s world is no longer open
 
-# src/coop/session.cpp:246, src/dsr/coop/session.cpp:250
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:246, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:250
 > Leave your session first to join a friend
 = Leave your session first to join a friend
 
-# src/coop/session.cpp:247, src/dsr/coop/session.cpp:251
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:247, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:251
 > Load your character first to join a friend
 = Load your character first to join a friend
 
-# src/coop/session.cpp:248, src/dsr/coop/session.cpp:252
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:248, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:252
 > Invited {}
 = Invited {}
 
-# src/coop/session.cpp:251, src/dsr/coop/session.cpp:255
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:251, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:255
 > A player in that world needs Prepare to Co-op 2.9.0 to play with your edition
 = A player in that world needs Prepare to Co-op 2.9.0 to play with your edition
 
-# src/coop/session.cpp:254
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:254
 > A Remastered player is in that world, and your CrossPlay is off
 = A Remastered player is in that world, and your CrossPlay is off
 
-# src/coop/session.cpp:256, src/dsr/coop/session.cpp:261
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:256, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:261
 > A player in that world has CrossPlay off, so they can't play with your edition
 = A player in that world has CrossPlay off, so they can't play with your edition
 
-# src/coop/session.cpp:257, src/dsr/coop/session.cpp:262
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:257, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:262
 > That world is in a boss fight. Try again when it is over
 = That world is in a boss fight. Try again when it is over
 
-# src/coop/session.cpp:258, src/dsr/coop/session.cpp:263
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:258, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:263
 > That world was invaded recently. Invaders can enter again in {}
 = That world was invaded recently. Invaders can enter again in {}
 
-# src/coop/session.cpp:259, src/dsr/coop/session.cpp:264
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:259, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:264
 > That world is full
 = That world is full
 
-# src/coop/session.cpp:260, src/dsr/coop/session.cpp:265
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:260, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:265
 > That world's host is loading or has fallen. Try again in a moment
 = That world's host is loading or has fallen. Try again in a moment
 
-# src/coop/session.cpp:261, src/dsr/coop/session.cpp:266
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:261, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:266
 > That world takes no invaders right now
 = That world takes no invaders right now
 
-# src/coop/session.cpp:262, src/coop/session.cpp:329, src/dsr/coop/session.cpp:267
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:262, C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:329, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:267
 > No world can take an invader right now: {}
 = No world can take an invader right now: {}
 
-# src/coop/session.cpp:263, src/dsr/coop/session.cpp:268
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:263, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:268
 > No world can take you right now: {}
 = No world can take you right now: {}
 
-# src/coop/session.cpp:264, src/dsr/coop/session.cpp:269
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:264, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:269
 > The next one takes invaders again in {}
 = The next one takes invaders again in {}
 
-# src/coop/session.cpp:268, src/dsr/coop/session.cpp:273
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:268, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:273
 > Your soul level is too high for that world: it takes invaders up to soul level {}
 = Your soul level is too high for that world: it takes invaders up to soul level {}
 
-# src/coop/session.cpp:270, src/dsr/coop/session.cpp:275
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:270, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:275
 > Your soul level is too high for the worlds open now: they take invaders up to soul level {}
 = Your soul level is too high for the worlds open now: they take invaders up to soul level {}
 
-# src/coop/session.cpp:271, src/dsr/coop/session.cpp:276
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:271, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:276
 > Use a lower-level character to invade that world
 = Use a lower-level character to invade that world
 
-# src/coop/session.cpp:272, src/dsr/coop/session.cpp:277
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:272, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:277
 > Use a lower-level character to invade these worlds
 = Use a lower-level character to invade these worlds
 
-# src/coop/session.cpp:274, src/dsr/coop/session.cpp:279
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:274, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:279
 > The worlds too low in level for you take invaders up to soul level {}. Use a lower-level character for them
 = The worlds too low in level for you take invaders up to soul level {}. Use a lower-level character for them
 
-# src/coop/session.cpp:275, src/dsr/coop/session.cpp:280
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:275, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:280
 > Too high in soul level for the worlds open now: {}
 = Too high in soul level for the worlds open now: {}
 
-# src/coop/session.cpp:276, src/dsr/coop/session.cpp:281
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:276, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:281
 > They take invaders up to soul level {}. Invade with lower-level characters
 = They take invaders up to soul level {}. Invade with lower-level characters
 
-# src/coop/session.cpp:278, src/dsr/coop/session.cpp:283
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:278, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:283
 > Your soul level is too high to aid the worlds under invasion now: they take blades up to soul level {}
 = Your soul level is too high to aid the worlds under invasion now: they take blades up to soul level {}
 
-# src/coop/session.cpp:279, src/dsr/coop/session.cpp:284
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:279, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:284
 > Use a lower-level character to answer their call
 = Use a lower-level character to answer their call
 
-# src/coop/session.cpp:280, src/dsr/coop/session.cpp:285
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:280, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:285
 > The connection fell through. Trying again...
 = The connection fell through. Trying again...
 
-# src/coop/session.cpp:281, src/dsr/coop/session.cpp:286
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:281, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:286
 > Trying another world...
 = Trying another world...
 
-# src/coop/session.cpp:282, src/dsr/coop/session.cpp:287
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:282, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:287
 > Returning to your world...
 = Returning to your world...
 
-# src/coop/session.cpp:283, src/dsr/coop/session.cpp:288
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:283, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:288
 > The host closed their world. Returning to your world...
 = The host closed their world. Returning to your world...
 
-# src/coop/session.cpp:285, src/dsr/coop/session.cpp:290
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:285, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:290
 > This world's journey has ended. Returning to your world...
 = This world's journey has ended. Returning to your world...
 
-# src/coop/session.cpp:286, src/dsr/coop/session.cpp:291
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:286, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:291
 > Your world is closed. Guests return to their worlds
 = Your world is closed. Guests return to their worlds
 
-# src/coop/session.cpp:289, src/dsr/coop/session.cpp:294
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:289, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:294
 > Your world is open to co-operators and invaders: +50 item discovery for you and your party
 = Your world is open to co-operators and invaders: +50 item discovery for you and your party
 
-# src/coop/session.cpp:290, src/dsr/coop/session.cpp:295
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:290, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:295
 > Your world is open to co-operators and invaders
 = Your world is open to co-operators and invaders
 
-# src/coop/session.cpp:292, src/dsr/coop/session.cpp:297
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:292, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:297
 > Your world is open to co-operators only. Allow invaders for +50 item discovery for you and your party
 = Your world is open to co-operators only. Allow invaders for +50 item discovery for you and your party
 
-# src/coop/session.cpp:293, src/dsr/coop/session.cpp:298
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:293, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:298
 > Your world is open to co-operators only
 = Your world is open to co-operators only
 
-# src/coop/session.cpp:294, src/dsr/coop/session.cpp:299
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:294, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:299
 > This world is open to invaders: you have +50 item discovery here
 = This world is open to invaders: you have +50 item discovery here
 
-# src/coop/session.cpp:295, src/dsr/coop/session.cpp:300
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:295, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:300
 > This world is open to invaders
 = This world is open to invaders
 
-# src/coop/session.cpp:296, src/dsr/coop/session.cpp:301
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:296, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:301
 > This world is closed to invaders: no item discovery bonus here
 = This world is closed to invaders: no item discovery bonus here
 
-# src/coop/session.cpp:297, src/dsr/coop/session.cpp:302
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:297, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:302
 > This world is closed to invaders
 = This world is closed to invaders
 
-# src/coop/session.cpp:298, src/dsr/coop/session.cpp:303
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:298, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:303
 > Free play: this world is cursed, and everyone here has +300 item discovery
 = Free play: this world is cursed, and everyone here has +300 item discovery
 
-# src/coop/session.cpp:300, src/dsr/coop/session.cpp:305
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:300, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:305
 > This is the free play world: anyone may walk in, and nothing its players do here is saved
 = This is the free play world: anyone may walk in, and nothing its players do here is saved
 
-# src/coop/session.cpp:302, src/dsr/coop/session.cpp:307
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:302, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:307
 > In one minute the host's party may rest at a bonfire to send you home
 = In one minute the host's party may rest at a bonfire to send you home
 
-# src/coop/session.cpp:303, src/dsr/coop/session.cpp:308
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:303, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:308
 > The host's party may now rest at a bonfire to send you home
 = The host's party may now rest at a bonfire to send you home
 
-# src/coop/session.cpp:304, src/dsr/coop/session.cpp:309
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:304, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:309
 > You may now rest at a bonfire, while out of combat, to end the invasion
 = You may now rest at a bonfire, while out of combat, to end the invasion
 
-# src/coop/session.cpp:305, src/dsr/coop/session.cpp:310
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:305, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:310
 > The bonfire's rest sends the invaders home
 = The bonfire's rest sends the invaders home
 
-# src/coop/session.cpp:306, src/dsr/coop/session.cpp:311
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:306, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:311
 > The host's party rested at a bonfire. Returning to your world...
 = The host's party rested at a bonfire. Returning to your world...
 
-# src/coop/session.cpp:307, src/dsr/coop/session.cpp:312
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:307, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:312
 > Waiting for the other players...
 = Waiting for the other players...
 
-# src/coop/session.cpp:308, src/dsr/coop/session.cpp:313
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:308, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:313
 > {} is fighting a boss: no resting or travel until it is decided
 = {} is fighting a boss: no resting or travel until it is decided
 
-# src/coop/session.cpp:309, src/dsr/coop/session.cpp:314
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:309, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:314
 > {} is taking everyone to a bonfire
 = {} is taking everyone to a bonfire
 
-# src/coop/session.cpp:310, src/dsr/coop/session.cpp:315
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:310, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:315
 > {} wants to travel: close the menu to take everyone
 = {} wants to travel: close the menu to take everyone
 
-# src/coop/session.cpp:311, src/dsr/coop/session.cpp:316
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:311, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:316
 > The others are travelling: close the menu to follow
 = The others are travelling: close the menu to follow
 
-# src/coop/session.cpp:312, src/dsr/coop/session.cpp:317
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:312, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:317
 > The others are travelling: leave the bonfire to follow
 = The others are travelling: leave the bonfire to follow
 
-# src/coop/session.cpp:313, src/dsr/coop/session.cpp:318
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:313, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:318
 > Waiting for {} to close the menu...
 = Waiting for {} to close the menu...
 
-# src/coop/session.cpp:314, src/dsr/coop/session.cpp:319
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:314, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:319
 > The host's world has no Lordvessel yet: no travel
 = The host's world has no Lordvessel yet: no travel
 
-# src/coop/session.cpp:315, src/dsr/coop/session.cpp:320
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:315, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:320
 > The host has not rested at that bonfire yet
 = The host has not rested at that bonfire yet
 
-# src/coop/session.cpp:316, src/dsr/coop/session.cpp:321
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:316, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:321
 > The host cannot travel right now
 = The host cannot travel right now
 
-# src/coop/session.cpp:317, src/dsr/coop/session.cpp:322
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:317, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:322
 > No travel right now
 = No travel right now
 
-# src/coop/session.cpp:318, src/dsr/coop/session.cpp:323
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:318, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:323
 > The host did not close the menu: no travel
 = The host did not close the menu: no travel
 
-# src/coop/session.cpp:319, src/dsr/coop/session.cpp:324
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:319, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:324
 > The host's game cannot travel for guests (Prepare to Co-op 1.2.0 can)
 = The host's game cannot travel for guests (Prepare to Co-op 1.2.0 can)
 
-# src/coop/session.cpp:320, src/dsr/coop/session.cpp:325
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:320, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:325
 > You fell before reaching the other world: the join is called off
 = You fell before reaching the other world: the join is called off
 
-# src/coop/session.cpp:322, src/dsr/coop/session.cpp:327
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:322, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:327
 > Looking for a world your group of {} can invade...
 = Looking for a world your group of {} can invade...
 
-# src/coop/session.cpp:323, src/dsr/coop/session.cpp:328
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:323, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:328
 > Looking for a world to invade. Your world stays open
 = Looking for a world to invade. Your world stays open
 
-# src/coop/session.cpp:324, src/dsr/coop/session.cpp:329
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:324, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:329
 > {} is looking for a world to invade with everyone
 = {} is looking for a world to invade with everyone
 
-# src/coop/session.cpp:325, src/dsr/coop/session.cpp:330
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:325, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:330
 > {} found no world your group can invade
 = {} found no world your group can invade
 
-# src/coop/session.cpp:326, src/dsr/coop/session.cpp:331
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:326, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:331
 > No world can take your group right now
 = No world can take your group right now
 
-# src/coop/session.cpp:327, src/dsr/coop/session.cpp:332
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:327, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:332
 > No world can take your group right now: {}
 = No world can take your group right now: {}
 
-# src/coop/session.cpp:328, src/dsr/coop/session.cpp:333
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:328, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:333
 > No world can take an invader right now
 = No world can take an invader right now
 
-# src/coop/session.cpp:330, src/dsr/coop/session.cpp:335
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:330, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:335
 > The search for a world to invade is called off
 = The search for a world to invade is called off
 
-# src/coop/session.cpp:331, src/dsr/coop/session.cpp:336
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:331, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:336
 > The connection to Steam dropped: the search is called off. Use the orb again
 = The connection to Steam dropped: the search is called off. Use the orb again
 
-# src/coop/session.cpp:332, src/dsr/coop/session.cpp:337
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:332, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:337
 > You cannot invade from your world right now
 = You cannot invade from your world right now
 
-# src/coop/session.cpp:333, src/dsr/coop/session.cpp:338
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:333, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:338
 > Not while an invader is in your world
 = Not while an invader is in your world
 
-# src/coop/session.cpp:334, src/dsr/coop/session.cpp:339
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:334, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:339
 > Not during a boss fight
 = Not during a boss fight
 
-# src/coop/session.cpp:335, src/dsr/coop/session.cpp:340
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:335, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:340
 > Not while the party travels
 = Not while the party travels
 
-# src/coop/session.cpp:336, src/dsr/coop/session.cpp:341
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:336, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:341
 > Not while you are fallen
 = Not while you are fallen
 
-# src/coop/session.cpp:337, src/dsr/coop/session.cpp:342
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:337, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:342
 > {} needs Prepare to Co-op 1.6.0 to invade together
 = {} needs Prepare to Co-op 1.6.0 to invade together
 
-# src/coop/session.cpp:338, src/dsr/coop/session.cpp:343
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:338, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:343
 > Wait until {} stands in your world
 = Wait until {} stands in your world
 
-# src/coop/session.cpp:339, src/dsr/coop/session.cpp:344
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:339, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:344
 > A group invasion takes up to eight players (yours has {})
 = A group invasion takes up to eight players (yours has {})
 
-# src/coop/session.cpp:340, src/dsr/coop/session.cpp:345
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:340, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:345
 > Your group invades another world. Your world closes for now
 = Your group invades another world. Your world closes for now
 
-# src/coop/session.cpp:341, src/dsr/coop/session.cpp:346
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:341, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:346
 > Invading another world. Your world closes for now
 = Invading another world. Your world closes for now
 
-# src/coop/session.cpp:342, src/dsr/coop/session.cpp:347
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:342, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:347
 > Your group invades another world. Going home first...
 = Your group invades another world. Going home first...
 
-# src/coop/session.cpp:343, src/dsr/coop/session.cpp:348
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:343, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:348
 > Joining your group's invasion...
 = Joining your group's invasion...
 
-# src/coop/session.cpp:344, src/dsr/coop/session.cpp:349
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:344, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:349
 > Your group's invasion is called off
 = Your group's invasion is called off
 
-# src/coop/session.cpp:345, src/dsr/coop/session.cpp:350
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:345, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:350
 > Your world is open again: your group is coming back
 = Your world is open again: your group is coming back
 
-# src/coop/session.cpp:346, src/dsr/coop/session.cpp:351
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:346, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:351
 > Your world is open again
 = Your world is open again
 
-# src/coop/session.cpp:347, src/dsr/coop/session.cpp:352
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:347, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:352
 > Waiting for {} to open their world again...
 = Waiting for {} to open their world again...
 
-# src/coop/session.cpp:348, src/dsr/coop/session.cpp:353
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:348, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:353
 > Returning to {}'s world...
 = Returning to {}'s world...
 
-# src/coop/session.cpp:349, src/dsr/coop/session.cpp:354
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:349, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:354
 > {} did not open their world again
 = {} did not open their world again
 
-# src/coop/session.cpp:350, src/dsr/coop/session.cpp:355
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:350, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:355
 > Your group is still on its way back
 = Your group is still on its way back
 
-# src/coop/session.cpp:351, src/dsr/coop/session.cpp:356
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:351, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:356
 > Not while invaders are on their way to your world
 = Not while invaders are on their way to your world
 
-# src/coop/session.cpp:352, src/dsr/coop/session.cpp:357
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:352, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:357
 > An invader came into your world: the search is called off
 = An invader came into your world: the search is called off
 
-# src/coop/session.cpp:353, src/dsr/coop/session.cpp:358
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:353, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:358
 > Invaders are on their way to your world: the search is called off
 = Invaders are on their way to your world: the search is called off
 
-# src/coop/session.cpp:416, src/dsr/coop/session.cpp:421
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:416, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:421
 > A test machine: no test host is named (testhosts HOST), so no world is searched
 = A test machine: no test host is named (testhosts HOST), so no world is searched
 
-# src/coop/session.cpp:1420, src/coop/session.cpp:4227, src/dsr/coop/session.cpp:1410
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:1422, C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:4235, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:1412
 > Prepare to Co-op\s
 = Prepare to Co-op\s
 
-# src/coop/session.cpp:1421, src/dsr/coop/session.cpp:1411
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:1423, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:1413
 > Prepare to Co-op 1.0.0
 = Prepare to Co-op 1.0.0
 
-# src/coop/session.cpp:1422, src/dsr/coop/session.cpp:1412
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:1424, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:1414
 > a newer Prepare to Co-op
 = a newer Prepare to Co-op
 
-# src/coop/session.cpp:1422, src/coop/session.cpp:4228, src/dsr/coop/session.cpp:1412
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:1424, C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:4236, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:1414
 > an older Prepare to Co-op
 = an older Prepare to Co-op
 
-# src/coop/session.cpp:1446, src/coop/session.cpp:1463, src/coop/session.cpp:1472
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:1448, C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:1465, C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:1474
 > You have\s
 = You have\s
 
-# src/coop/session.cpp:1447, src/dsr/coop/session.cpp:1437
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:1449, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:1439
 > Can't join: the host has\s
 = Can't join: the host has\s
 
-# src/coop/session.cpp:1448, src/dsr/coop/session.cpp:1438
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:1450, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:1440
 > . Please update to join this host
 = . Please update to join this host
 
-# src/coop/session.cpp:1448, src/dsr/coop/session.cpp:1438
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:1450, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:1440
 > . The host needs to update
 = . The host needs to update
 
-# src/coop/session.cpp:1464, src/dsr/coop/session.cpp:1454
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:1466, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:1456
 > Can't invade: these worlds have\s
 = Can't invade: these worlds have\s
 
-# src/coop/session.cpp:1465, src/coop/session.cpp:1474, src/dsr/coop/session.cpp:1455
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:1467, C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:1476, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:1457
 > . Please update to invade them
 = . Please update to invade them
 
-# src/coop/session.cpp:1465, src/dsr/coop/session.cpp:1455
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:1467, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:1457
 > . Their hosts need to update
 = . Their hosts need to update
 
-# src/coop/session.cpp:1473, src/dsr/coop/session.cpp:1463
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:1475, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:1465
 > Can't invade: this world has\s
 = Can't invade: this world has\s
 
-# src/coop/session.cpp:1474, src/dsr/coop/session.cpp:1464
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:1476, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:1466
 > . Its host needs to update
 = . Its host needs to update
 
-# src/coop/session.cpp:1527, src/coop/session.cpp:4229, src/dsr/coop/session.cpp:1517
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:1529, C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:4237, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:1519
 > An evil spirit with\s
 = An evil spirit with\s
 
-# src/coop/session.cpp:1527, src/coop/session.cpp:4229, src/dsr/coop/session.cpp:1517
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:1529, C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:4237, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:1519
 > \scan't invade
 = \scan't invade
 
-# src/coop/session.cpp:1528, src/coop/session.cpp:4230, src/dsr/coop/session.cpp:1518
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:1530, C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:4238, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:1520
 > A player with\s
 = A player with\s
 
-# src/coop/session.cpp:1528, src/coop/session.cpp:4230, src/dsr/coop/session.cpp:1518
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:1530, C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:4238, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:1520
 > \scan't join
 = \scan't join
 
-# src/coop/session.cpp:1534, src/dsr/coop/session.cpp:1524
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:1536, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:1526
 > . Please update to play with them
 = . Please update to play with them
 
-# src/coop/session.cpp:1535, src/dsr/coop/session.cpp:1525
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:1537, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:1527
 > Please update to play with\s
 = Please update to play with\s
 
-# src/coop/session.cpp:1537, src/dsr/coop/session.cpp:1527
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:1539, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:1529
 > . They need to update
 = . They need to update
 
-# src/coop/session.cpp:1538, src/dsr/coop/session.cpp:1528
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:1540, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:1530
 > \sneeds to update, you have\s
 = \sneeds to update, you have\s
 
-# src/coop/session.cpp:2716, src/dsr/coop/session.cpp:2772
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:2718, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:2774
 > Looking for the free play world
 = Looking for the free play world
 
-# src/coop/session.cpp:2717, src/dsr/coop/session.cpp:2773
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:2719, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:2775
 > No free play world is open. Use the orb again to open one
 = No free play world is open. Use the orb again to open one
 
-# src/coop/session.cpp:2718, src/dsr/coop/session.cpp:2774
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:2720, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:2776
 > The free play world is full. Use the orb again to open another
 = The free play world is full. Use the orb again to open another
 
-# src/coop/session.cpp:2719, src/dsr/coop/session.cpp:2775
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:2721, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:2777
 > The free play world is open. Nothing done here is saved
 = The free play world is open. Nothing done here is saved
 
-# src/coop/session.cpp:2720, src/dsr/coop/session.cpp:2776
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:2722, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:2778
 > Free play: nothing done here is saved. The Abyssal Eye Orb leaves
 = Free play: nothing done here is saved. The Abyssal Eye Orb leaves
 
-# src/coop/session.cpp:2721, src/dsr/coop/session.cpp:2777
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:2723, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:2779
 > The free play world closed. Looking for the next one
 = The free play world closed. Looking for the next one
 
-# src/coop/session.cpp:2722, src/dsr/coop/session.cpp:2778
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:2724, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:2780
 > The free play world is yours now. The others are on their way
 = The free play world is yours now. The others are on their way
 
-# src/coop/session.cpp:2723, src/dsr/coop/session.cpp:2779
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:2725, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:2781
 > Leaving free play for the title screen. Nothing was saved
 = Leaving free play for the title screen. Nothing was saved
 
-# src/coop/session.cpp:2724, src/dsr/coop/session.cpp:2780
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:2726, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:2782
 > Choose Quit Game to finish leaving free play. Nothing is saved
 = Choose Quit Game to finish leaving free play. Nothing is saved
 
-# src/coop/session.cpp:2725, src/dsr/coop/session.cpp:2781
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:2727, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:2783
 > Free play: nothing is saved. The Abyssal Eye Orb leaves for the title screen
 = Free play: nothing is saved. The Abyssal Eye Orb leaves for the title screen
 
-# src/coop/session.cpp:2726, src/dsr/coop/session.cpp:2782
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:2728, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:2784
 > An older free play world has room. Everyone moves there
 = An older free play world has room. Everyone moves there
 
-# src/coop/session.cpp:2727, src/dsr/coop/session.cpp:2783
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:2729, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:2785
 > Not in free play
 = Not in free play
 
-# src/coop/session.cpp:2728, src/dsr/coop/session.cpp:2784
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:2730, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:2786
 > Free play is not available: the save file could not be protected
 = Free play is not available: the save file could not be protected
 
-# src/coop/session.cpp:2729, src/dsr/coop/session.cpp:2785
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:2731, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:2787
 > You are open to duels. Use the Ominous Tome again to stand down
 = You are open to duels. Use the Ominous Tome again to stand down
 
-# src/coop/session.cpp:2730, src/dsr/coop/session.cpp:2786
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:2732, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:2788
 > You stand down from duels
 = You stand down from duels
 
-# src/coop/session.cpp:2731, src/dsr/coop/session.cpp:2787
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:2733, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:2789
 > {} is open to duels
 = {} is open to duels
 
-# src/coop/session.cpp:2733, src/dsr/coop/session.cpp:2789
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:2735, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:2791
 > {} is open to duels. Use the Ominous Tome to accept
 = {} is open to duels. Use the Ominous Tome to accept
 
-# src/coop/session.cpp:2734, src/dsr/coop/session.cpp:2790
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:2736, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:2792
 > {} stands down from duels
 = {} stands down from duels
 
-# src/coop/session.cpp:2969, src/dsr/coop/session.cpp:3025
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:2971, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:3027
 > A test machine: free play needs a FreePlayRealm of its own in the INI
 = A test machine: free play needs a FreePlayRealm of its own in the INI
 
-# src/coop/session.cpp:3227, src/dsr/coop/session.cpp:3283
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:3229, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:3285
 > Open worlds (progress saved): {} open, {} playing. Use the Crystal Eye Orb to join
 = Open worlds (progress saved): {} open, {} playing. Use the Crystal Eye Orb to join
 
-# src/coop/session.cpp:3229, src/dsr/coop/session.cpp:3285
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:3231, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:3287
 > Open worlds (progress saved): {} open, {} playing. To join, set "Who can join" to Open world
 = Open worlds (progress saved): {} open, {} playing. To join, set "Who can join" to Open world
 
-# src/coop/session.cpp:3231, src/dsr/coop/session.cpp:3287
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:3233, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:3289
 > Open worlds (progress saved): none is open. Use the Blessed Eye Orb to open yours
 = Open worlds (progress saved): none is open. Use the Blessed Eye Orb to open yours
 
-# src/coop/session.cpp:3233, src/dsr/coop/session.cpp:3289
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:3235, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:3291
 > Open worlds (progress saved): none is open. To open yours, set "Who can join" to Open world
 = Open worlds (progress saved): none is open. To open yours, set "Who can join" to Open world
 
-# src/coop/session.cpp:3234, src/dsr/coop/session.cpp:3290
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:3236, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:3292
 > Free play: {} players are in the free play world. Use the Crystal Eye Orb to join
 = Free play: {} players are in the free play world. Use the Crystal Eye Orb to join
 
-# src/coop/session.cpp:3235, src/dsr/coop/session.cpp:3291
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:3237, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:3293
 > Free play: 1 player is in the free play world. Use the Crystal Eye Orb to join
 = Free play: 1 player is in the free play world. Use the Crystal Eye Orb to join
 
-# src/coop/session.cpp:3236, src/dsr/coop/session.cpp:3292
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:3238, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:3294
 > Free play: no free play world is open. Use the Crystal Eye Orb to open one
 = Free play: no free play world is open. Use the Crystal Eye Orb to open one
 
-# src/coop/session.cpp:3238, src/dsr/coop/session.cpp:3294
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:3240, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:3296
 > Free play: {} players are in the free play world. To join, set "Who can join" to Free play
 = Free play: {} players are in the free play world. To join, set "Who can join" to Free play
 
-# src/coop/session.cpp:3240, src/dsr/coop/session.cpp:3296
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:3242, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:3298
 > Free play: 1 player is in the free play world. To join, set "Who can join" to Free play
 = Free play: 1 player is in the free play world. To join, set "Who can join" to Free play
 
-# src/coop/session.cpp:3242, src/dsr/coop/session.cpp:3298
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:3244, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:3300
 > Free play: no free play world is open. To open one, set "Who can join" to Free play
 = Free play: no free play world is open. To open one, set "Who can join" to Free play
 
-# src/coop/session.cpp:3248, src/dsr/coop/session.cpp:3304
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:3250, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:3306
 > The host's party rested at a bonfire: the invasion is over
 = The host's party rested at a bonfire: the invasion is over
 
-# src/coop/session.cpp:3249, src/dsr/coop/session.cpp:3305
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:3251, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:3307
 > The Darksign was used in that world: the invasion is over
 = The Darksign was used in that world: the invasion is over
 
-# src/coop/session.cpp:4129, src/coop/session.cpp:4265, src/dsr/coop/session.cpp:4258
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:4137, C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:4273, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:4266
 > Remastered
 = Remastered
 
-# src/coop/session.cpp:4130, src/coop/session.cpp:4287, src/dsr/coop/session.cpp:4177
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:4138, C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:4295, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:4185
 > An evil spirit from {} can't invade
 = An evil spirit from {} can't invade
 
-# src/coop/session.cpp:4130, src/coop/session.cpp:4288, src/dsr/coop/session.cpp:4177
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:4138, C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:4296, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:4185
 > A {} player can't join
 = A {} player can't join
 
-# src/coop/session.cpp:4131, src/dsr/coop/session.cpp:4178
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:4139, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:4186
 > Your CrossPlay is off
 = Your CrossPlay is off
 
-# src/coop/session.cpp:4226
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:4234
 > They
 = They
 
-# src/coop/session.cpp:4231
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:4239
 > Invaders need Prepare to Co-op 2.9.0 while a Remastered player is here
 = Invaders need Prepare to Co-op 2.9.0 while a Remastered player is here
 
-# src/coop/session.cpp:4233
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:4241
 > \sneeds Prepare to Co-op 2.9.0 while a Remastered player is here
 = \sneeds Prepare to Co-op 2.9.0 while a Remastered player is here
 
-# src/coop/session.cpp:4234
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:4242
 > They need Prepare to Co-op 2.9.0 while a Remastered player is here
 = They need Prepare to Co-op 2.9.0 while a Remastered player is here
 
-# src/coop/session.cpp:4239, src/coop/session.cpp:4289, src/dsr/coop/session.cpp:4286
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:4247, C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:4297, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:4294
 > A player here
 = A player here
 
-# src/coop/session.cpp:4240
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:4248
 > An evil spirit from Remastered can't invade
 = An evil spirit from Remastered can't invade
 
-# src/coop/session.cpp:4240
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:4248
 > A Remastered player can't join
 = A Remastered player can't join
 
-# src/coop/session.cpp:4241
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:4249
 > \sneeds Prepare to Co-op 2.9.0 to play with Remastered players
 = \sneeds Prepare to Co-op 2.9.0 to play with Remastered players
 
-# src/coop/session.cpp:4242
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:4250
 > A player here needs Prepare to Co-op 2.9.0 to play with Remastered players
 = A player here needs Prepare to Co-op 2.9.0 to play with Remastered players
 
-# src/coop/session.cpp:4265, src/dsr/coop/session.cpp:4176, src/dsr/coop/session.cpp:4258
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:4273, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:4184, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:4266
 > Prepare to Die Edition
 = Prepare to Die Edition
 
-# src/coop/session.cpp:4275, src/dsr/coop/session.cpp:4273
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:4283, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:4281
 > , and a\s
 = , and a\s
 
-# src/coop/session.cpp:4275, src/dsr/coop/session.cpp:4273
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:4283, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:4281
 > \splayer is here
 = \splayer is here
 
-# src/coop/session.cpp:4276, src/dsr/coop/session.cpp:4274
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:4284, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:4282
 > An evil spirit with CrossPlay off can't invade
 = An evil spirit with CrossPlay off can't invade
 
-# src/coop/session.cpp:4277, src/dsr/coop/session.cpp:4275
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:4285, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:4283
 > A player with CrossPlay off can't join
 = A player with CrossPlay off can't join
 
-# src/coop/session.cpp:4278, src/dsr/coop/session.cpp:4276
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:4286, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:4284
 > Their CrossPlay is off
 = Their CrossPlay is off
 
-# src/coop/session.cpp:4280, src/dsr/coop/session.cpp:4278
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:4288, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:4286
 > \shas CrossPlay off
 = \shas CrossPlay off
 
-# src/coop/session.cpp:4285, src/dsr/coop/session.cpp:4283
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:4293, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:4291
 > \shas CrossPlay off, so no\s
 = \shas CrossPlay off, so no\s
 
-# src/coop/session.cpp:4286, src/dsr/coop/session.cpp:4283
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:4294, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:4291
 > \splayer can come in
 = \splayer can come in
 
-# src/coop/session.cpp:5094, src/dsr/coop/session.cpp:5075
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:5102, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:5083
 > Nothing interesting happens
 = Nothing interesting happens
 
-# src/coop/session.cpp:5554, src/coop/session.cpp:6277, src/coop/session.cpp:8935
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:5562, C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:6293, C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:8951
 > \s(soul level\s
 = \s(soul level\s
 
-# src/coop/session.cpp:5788, src/coop/session.cpp:8649, src/dsr/coop/session.cpp:5757
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:5804, C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:8665, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:5773
 > invaded recently
 = invaded recently
 
-# src/coop/session.cpp:5789, src/coop/session.cpp:8650, src/dsr/coop/session.cpp:5758
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:5805, C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:8666, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:5774
 > in a boss fight
 = in a boss fight
 
-# src/coop/session.cpp:5790, src/coop/session.cpp:8651, src/dsr/coop/session.cpp:5759
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:5806, C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:8667, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:5775
 > full
 = full
 
-# src/coop/session.cpp:5791, src/coop/session.cpp:8652, src/dsr/coop/session.cpp:5760
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:5807, C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:8668, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:5776
 > loading or fallen
 = loading or fallen
 
-# src/coop/session.cpp:5793, src/coop/session.cpp:8654, src/dsr/coop/session.cpp:5762
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:5809, C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:8670, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:5778
 > closed to invaders
 = closed to invaders
 
-# src/coop/session.cpp:5793, src/dsr/coop/session.cpp:5762
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:5809, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:5778
 > refused
 = refused
 
-# src/coop/session.cpp:5794, src/coop/session.cpp:8655, src/dsr/coop/session.cpp:5763
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:5810, C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:8671, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:5779
 > too low in level for you
 = too low in level for you
 
-# src/coop/session.cpp:5795, src/coop/session.cpp:8656, src/dsr/coop/session.cpp:5764
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:5811, C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:8672, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:5780
 > on an older version
 = on an older version
 
-# src/coop/session.cpp:5796, src/dsr/coop/session.cpp:5765
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:5812, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:5781
 > on a newer version
 = on a newer version
 
-# src/coop/session.cpp:8651, src/dsr/coop/session.cpp:8510
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:8667, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:8526
 > without room for you all
 = without room for you all
 
-# src/coop/session.cpp:8653, src/dsr/coop/session.cpp:8512
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:8669, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:8528
 > not answering
 = not answering
 
-# src/coop/session.cpp:10642, src/dsr/coop/session.cpp:11209
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:10658, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:11225
 > A player with an older Prepare to Co-op can't join
 = A player with an older Prepare to Co-op can't join
 
-# src/coop/session.cpp:10643, src/dsr/coop/session.cpp:11210
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:10659, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:11226
 > \sneeds to update
 = \sneeds to update
 
-# src/coop/session.cpp:10648, src/dsr/coop/session.cpp:11215
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:10664, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:11231
 > \sknocked without the password and was turned away
 = \sknocked without the password and was turned away
 
-# src/coop/session.cpp:15425, src/dsr/coop/session.cpp:15884
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:15449, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:15908
 > No travel while a boss fight is on
 = No travel while a boss fight is on
 
-# src/coop/session.cpp:15426, src/dsr/coop/session.cpp:15885
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:15450, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:15909
 > No travel while an invader is in the world
 = No travel while an invader is in the world
 
-# src/coop/session.cpp:15427, src/dsr/coop/session.cpp:15886
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:15451, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:15910
 > No travel while the world starts over after a lost boss fight
 = No travel while the world starts over after a lost boss fight
 
-# src/coop/session.cpp:15428, src/dsr/coop/session.cpp:15887
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:15452, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:15911
 > No travel while a teammate is down
 = No travel while a teammate is down
 
-# src/coop/session.cpp:15531, src/dsr/coop/session.cpp:16009
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:15555, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:16033
 > (%ls, %ls)
 = (%ls, %ls)
 
-# src/coop/session.cpp:15532, src/dsr/coop/session.cpp:16010
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:15556, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:16034
 > (%ls, SL: %d)
 = (%ls, SL: %d)
 
-# src/coop/session.cpp:15533, src/dsr/coop/session.cpp:16011
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:15557, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:16035
 > (%ls, deaths: %d)
 = (%ls, deaths: %d)
 
-# src/coop/session.cpp:15534, src/coop/session.cpp:15541, src/dsr/coop/session.cpp:16012
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:15558, C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:15565, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:16036
 > (%ls, SL: %d, %ls)
 = (%ls, SL: %d, %ls)
 
-# src/coop/session.cpp:15539, src/dsr/coop/session.cpp:16017
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:15563, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:16041
 > (%ls, SL: %d, %ls, lerp %dms)
 = (%ls, SL: %d, %ls, lerp %dms)
 
-# src/coop/session.cpp:15747, src/dsr/coop/session.cpp:16179
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:15771, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:16203
 > Prepare to Co-op: hosting
 = Prepare to Co-op: hosting
 
-# src/coop/session.cpp:15748, src/dsr/coop/session.cpp:16180
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:15772, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:16204
 > Prepare to Co-op: closing...
 = Prepare to Co-op: closing...
 
-# src/coop/session.cpp:15749, src/dsr/coop/session.cpp:16181
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:15773, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:16205
 > Prepare to Co-op: creating session...
 = Prepare to Co-op: creating session...
 
-# src/coop/session.cpp:15753, src/dsr/coop/session.cpp:16185
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:15777, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:16209
 > Invading\s
 = Invading\s
 
-# src/coop/session.cpp:15753, src/dsr/coop/session.cpp:16185
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:15777, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:16209
 > In\s
 = In\s
 
-# src/coop/session.cpp:15753, src/dsr/coop/session.cpp:16185
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:15777, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:16209
 > 's world
 = 's world
 
-# src/coop/session.cpp:15755, src/dsr/coop/session.cpp:16187
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:15779, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:16211
 > Returning home...
 = Returning home...
 
-# src/coop/session.cpp:15757, src/dsr/coop/session.cpp:16189
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:15781, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:16213
 > Prepare to Co-op: invading...
 = Prepare to Co-op: invading...
 
-# src/coop/session.cpp:15757, src/dsr/coop/session.cpp:16189
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:15781, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:16213
 > Prepare to Co-op: joining...
 = Prepare to Co-op: joining...
 
-# src/coop/session.cpp:15759, src/dsr/coop/session.cpp:16191
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:15783, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:16215
 > \s\s(limbo)
 = \s\s(limbo)
 
-# src/coop/session.cpp:15760, src/dsr/coop/session.cpp:16192
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:15784, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:16216
 > \s\s(spectating)
 = \s\s(spectating)
 
-# src/coop/session.cpp:15765, src/dsr/coop/session.cpp:16197
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:15789, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:16221
 > Allies hostile\s\s
 = Allies hostile\s\s
 
-# src/coop/session.cpp:15766, src/dsr/coop/session.cpp:16198
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:15790, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:16222
 > Allies in teams\s\s
 = Allies in teams\s\s
 
-# src/coop/session.cpp:15767, src/dsr/coop/session.cpp:16199
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:15791, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:16223
 > Free for all\s\s
 = Free for all\s\s
 
-# src/coop/session.cpp:15768, src/dsr/coop/session.cpp:16200
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:15792, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:16224
 > Cursed world\s\s
 = Cursed world\s\s
 
-# src/coop/session.cpp:15769, src/dsr/coop/session.cpp:16201
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:15793, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:16225
 > Invaders taunted
 = Invaders taunted
 
-# src/coop/session.cpp:15776, src/dsr/coop/session.cpp:16208
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:15800, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:16232
 > \s\s%ls ms
 = \s\s%ls ms
 
-# src/coop/session.cpp:15777, src/dsr/coop/session.cpp:16209
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:15801, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:16233
 > \s\sSL %d
 = \s\sSL %d
 
-# src/coop/session.cpp:15778, src/dsr/coop/session.cpp:16210
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:15802, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:16234
 > \s\sdeaths %d
 = \s\sdeaths %d
 
-# src/coop/session.cpp:15779, src/dsr/coop/session.cpp:16211
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:15803, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:16235
 > \s\sSL %d  %ls ms
 = \s\sSL %d  %ls ms
 
-# src/coop/session.cpp:15784, src/dsr/coop/session.cpp:16216
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:15808, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:16240
 > You
 = You
 
-# src/coop/session.cpp:15788, src/dsr/coop/session.cpp:16220
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:15812, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:16244
 > \s(invader)
 = \s(invader)
 
-# src/coop/session.cpp:15789, src/dsr/coop/session.cpp:16221
+# C:/Users/john/src/ptc-r/freeplay/src/coop/session.cpp:15813, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:16245
 > \s(dead)
 = \s(dead)
 
-# src/coop/spectate.cpp:1405, src/dsr/coop/spectate.cpp:1365
+# C:/Users/john/src/ptc-r/freeplay/src/coop/spectate.cpp:1405, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/spectate.cpp:1365
 > Spectating\s
 = Spectating\s
 
-# src/coop/spectate.cpp:1474, src/dsr/coop/spectate.cpp:1450
+# C:/Users/john/src/ptc-r/freeplay/src/coop/spectate.cpp:1474, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/spectate.cpp:1450
 > Waiting for the fight to be decided
 = Waiting for the fight to be decided
 
-# src/coop/updates.cpp:253, src/dsr/coop/updates.cpp:254
+# C:/Users/john/src/ptc-r/freeplay/src/coop/updates.cpp:253, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/updates.cpp:254
 > Prepare to Co-op Edition\s
 = Prepare to Co-op Edition\s
 
-# src/coop/updates.cpp:253, src/dsr/coop/updates.cpp:254
+# C:/Users/john/src/ptc-r/freeplay/src/coop/updates.cpp:253, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/updates.cpp:254
 > \sis available
 = \sis available
 
-# src/coop/updates.cpp:254, src/dsr/coop/updates.cpp:255
+# C:/Users/john/src/ptc-r/freeplay/src/coop/updates.cpp:254, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/updates.cpp:255
 > . Download the new version from NexusMods or GitHub:
 = . Download the new version from NexusMods or GitHub:
 
-# src/coop/vanillamp.cpp:95, src/dsr/coop/vanillamp.cpp:67
+# C:/Users/john/src/ptc-r/freeplay/src/coop/vanillamp.cpp:95, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/vanillamp.cpp:67
 > Vanilla summons are off: use the Blessed or Crystal Eye Orb
 = Vanilla summons are off: use the Blessed or Crystal Eye Orb
 
-# src/coop/vanillamp.cpp:100, src/dsr/coop/vanillamp.cpp:72
+# C:/Users/john/src/ptc-r/freeplay/src/coop/vanillamp.cpp:100, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/vanillamp.cpp:72
 > Vanilla invasions are off: use the Chaos Eye Orb
 = Vanilla invasions are off: use the Chaos Eye Orb
 
-# src/coop/world.cpp:638, src/coop/world.cpp:644, src/dsr/coop/world.cpp:620
+# C:/Users/john/src/ptc-r/freeplay/src/coop/world.cpp:638, C:/Users/john/src/ptc-r/freeplay/src/coop/world.cpp:644, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/world.cpp:620
 > Another player rested at a bonfire: the enemies are back
 = Another player rested at a bonfire: the enemies are back
 
-# src/coop/world.cpp:643, src/dsr/coop/world.cpp:625
+# C:/Users/john/src/ptc-r/freeplay/src/coop/world.cpp:643, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/world.cpp:625
 > Another player rested at a bonfire: the enemies are back, your Crimson Blossoms withered
 = Another player rested at a bonfire: the enemies are back, your Crimson Blossoms withered
 
-# src/coop/world.cpp:1531, src/dsr/coop/world.cpp:1491
+# C:/Users/john/src/ptc-r/freeplay/src/coop/world.cpp:1531, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/world.cpp:1491
 > Crimson Blossom received: maximum HP lowered until anyone rests
 = Crimson Blossom received: maximum HP lowered until anyone rests
 
-# src/coop/world.cpp:3586, src/dsr/coop/world.cpp:3519
+# C:/Users/john/src/ptc-r/freeplay/src/coop/world.cpp:3586, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/world.cpp:3519
 > The other players are waiting for you to leave the bonfire
 = The other players are waiting for you to leave the bonfire
 
-# src/coop/world.cpp:3587, src/dsr/coop/world.cpp:3520
+# C:/Users/john/src/ptc-r/freeplay/src/coop/world.cpp:3587, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/world.cpp:3520
 > The other players are waiting for you to close the menu
 = The other players are waiting for you to close the menu
 
-# src/coop/world.cpp:3600, src/dsr/coop/world.cpp:3533
+# C:/Users/john/src/ptc-r/freeplay/src/coop/world.cpp:3600, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/world.cpp:3533
 > The boss fight was lost: the world starts over
 = The boss fight was lost: the world starts over
 
-# src/coop/world.cpp:3924, src/dsr/coop/world.cpp:3844
+# C:/Users/john/src/ptc-r/freeplay/src/coop/world.cpp:3924, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/world.cpp:3844
 > The boss fogs are sealed while an invader is in this world
 = The boss fogs are sealed while an invader is in this world
 
-# src/dsr/coop/coop.cpp:911, src/dsr/coop/coop.cpp:911
+# C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:930, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:930
 > Messages stay as long as on PTDE
 = Messages stay as long as on PTDE
 
-# src/dsr/coop/coop.cpp:912, src/dsr/coop/coop.cpp:912
+# C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:931, C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/coop.cpp:931
 > Each showing of a message at the bottom of the screen lasts 2.2 seconds, as on Prepare to Die Edition. Off: Remastered's 1.7 seconds.
 = Each showing of a message at the bottom of the screen lasts 2.2 seconds, as on Prepare to Die Edition. Off: Remastered's 1.7 seconds.
 
-# src/dsr/coop/session.cpp:259
+# C:/Users/john/src/ptc-r/freeplay/src/dsr/coop/session.cpp:259
 > A Prepare to Die Edition player is in that world, and your CrossPlay is off
 = A Prepare to Die Edition player is in that world, and your CrossPlay is off
 

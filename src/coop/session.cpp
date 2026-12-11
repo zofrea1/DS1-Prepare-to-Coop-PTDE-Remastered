@@ -239,6 +239,12 @@ constexpr const wchar_t* kMsgJoinTimeout = TR(L"Failed to find session");
 constexpr const wchar_t* kMsgBreakInTimeout = TR(L"Failed to find session to invade");
 constexpr const wchar_t* kMsgConnectTimeout = TR(L"Failed to connect");
 constexpr const wchar_t* kMsgNoOne = TR(L"No sessions found");
+constexpr const wchar_t* kMsgFriendJoining = TR(L"Joining {}'s world");
+constexpr const wchar_t* kMsgFriendRefused = TR(L"{} did not let you in: their world asks friends for its password");
+constexpr const wchar_t* kMsgFriendGone = TR(L"{}'s world is no longer open");
+constexpr const wchar_t* kMsgFriendBusy = TR(L"Leave your session first to join a friend");
+constexpr const wchar_t* kMsgFriendNotYet = TR(L"Load your character first to join a friend");
+constexpr const wchar_t* kMsgFriendInvited = TR(L"Invited {}");
 // 2.9.0: kEditionMix, from a host whose world holds a PTDE game of 2.8.0 or older.
 constexpr const wchar_t* kMsgEditionMix =
     TR(L"A player in that world needs Prepare to Co-op 2.9.0 to play with your edition");
@@ -414,6 +420,11 @@ std::string g_key;
 // The password g_key was made from: what a co-op guest's hello proves it has, and what the host checks it by
 // (3.2.0, joinproof.h).
 std::string g_key_password;
+// 3.5.0, Steam friends (friends.h). g_friend_join: the friend whose world this join goes to, straight to its lobby
+// with no search (0: a join by search). g_invited: the players this host invited to its world (their Steam ids), let
+// in without the password while the world stays open.
+uint64_t g_friend_join = 0;
+std::set<uint64_t> g_invited;
 bool g_test_bad_proof = false;  // RemoteControl `badproof`: tests of the host's password check
 double g_step_since = 0;
 double g_last_create = -100;
@@ -3503,6 +3514,8 @@ void finish(const std::wstring& why) {
     g_host = 0;
     g_role = Role::None;
     g_invade = false;
+    g_friend_join = 0;
+    g_invited.clear();
     if (g_group.phase == GroupPhase::None) g_dragon = false;  // (a host's group invasion goes on after this finish)
     if (g_protect) g_protect_next = now() + 60.0;  // no new call for a minute after one ended, however it did
     g_protect = false;
@@ -5632,6 +5645,15 @@ std::wstring minutes_seconds(int s) {
 // loading or fallen), the player is told that, with the wait until the first world on cooldown opens; else `fallback`.
 void finish_search(const wchar_t* fallback) {
     const Refusals r = g_refusals;
+    if (g_friend_join) {
+        // One world, the friend's, was asked: what became of it in the friend's name.
+        const std::wstring who = text::widen(steam::persona(g_friend_join));
+        const int others = r.cooldown + r.boss + r.full + r.busy + r.level + r.older + r.newer;
+        if (others == 0) {
+            finish(fmt(r.refused ? kMsgFriendRefused : kMsgFriendGone, who));
+            return;
+        }
+    }
     const int worlds = r.cooldown + r.boss + r.full + r.busy + r.refused + r.level;
     const int wait = r.cooldown && r.open_at > 0 ? std::max(1, static_cast<int>(std::ceil(r.open_at - now()))) : 0;
     if (worlds > 0) {
@@ -10488,6 +10510,15 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
                         joinproof::make(g_key_password, steam::self(), from, want);
                         proof = joinproof::same(want, m4.proof) ? 1 : 2;
                     }
+                    // 3.5.0: a Steam friend of ours (FriendsJoin), or a player we invited, comes in without the
+                    // password. Steam vouches for who knocks (the session's sender) and for our friends list, so
+                    // nothing of the knock itself is trusted. A game from before the check (no proof) still updates.
+                    if (proof == 2 && (g_invited.count(from) || (g_cfg.friends_join && steam::is_friend(from)))) {
+                        LOG_INFO("[coop] %s knocked without our password and is let in as %s",
+                                 steam::persona(from).c_str(),
+                                 g_invited.count(from) ? "a player we invited" : "a Steam friend (FriendsJoin)");
+                        proof = 1;
+                    }
                     if (proof != 1) {
                         Welcome w{};
                         fill_header(&w, kWelcome);
@@ -13110,6 +13141,7 @@ void reconfigure(const Config& cfg) {
 void live_settings(const Config& cfg) {
     Config was = g_cfg;
     g_cfg.allow_invaders = cfg.allow_invaders;
+    g_cfg.friends_join = cfg.friends_join;  // (read at each knock)
     g_cfg.invasion_bonus = cfg.invasion_bonus;
     g_cfg.invasion_rewards = cfg.invasion_rewards;
     g_cfg.invasion_cooldown_s = std::max(0, std::min(10 * 60, cfg.invasion_cooldown_s));
@@ -14704,6 +14736,76 @@ bool in_session() {
 }
 
 bool hosting() { return g_role == Role::Host && g_step == Step::Hosting && g_lobby != 0; }
+
+// ---------------------------------------------------------------- Steam friends (3.5.0, friends.h)
+void tell(const std::wstring& english) { say(english); }
+
+bool friend_world(FriendWorld* out) {
+    *out = FriendWorld{};
+    out->protocol = g_protocol;
+    out->key = g_key;
+    const bool host = hosting();
+    const bool guest = g_role == Role::Guest && g_step == Step::InWorld && !g_invade && !g_protect && g_lobby != 0;
+    if (!host && !guest) return false;
+    out->lobby = g_lobby;
+    out->hosting = host;
+    out->host = host ? steam::self() : g_host;
+    out->free = g_free.world;
+    out->map = game::in_game() ? game::map_id() : 0;
+    if (host) {
+        int in_session = 1;
+        session_room(g_cfg.max_players, 0, &in_session);
+        out->players = in_session;
+        out->friends = g_cfg.friends_join;
+        out->open = g_cfg.password.empty() && !g_free.world;
+    } else {
+        out->players = static_cast<int>(g_peers.size()) + 1;
+    }
+    return true;
+}
+
+bool can_join_friend() {
+    return g_role == Role::None && !g_free.member && game::in_game() && game::own_world();
+}
+
+void join_friend(uint64_t lobby, uint64_t who) {
+    if (!lobby || refuse_while_forced()) return;
+    if (!game::in_game()) {
+        LOG_INFO("[coop] Friends: joining %s waits (no character is loaded)", steam::persona(who).c_str());
+        flash(kMsgFriendNotYet);
+        return;
+    }
+    if (g_role != Role::None || g_free.member || !game::own_world()) {
+        LOG_INFO("[coop] Friends: not joining %s (in a session already)", steam::persona(who).c_str());
+        say(kMsgFriendBusy);
+        return;
+    }
+    LOG_INFO("[coop] Friends: joining %s's world (lobby %016llx), straight to its lobby", steam::persona(who).c_str(),
+             static_cast<unsigned long long>(lobby));
+    g_role = Role::Guest;
+    g_invade = false;
+    g_protect = false;
+    g_refusals = Refusals{};
+    g_worlds.clear();
+    g_world_tries = 0;
+    g_mismatch = Mismatch{};
+    g_friend_join = who ? who : 1;
+    say(fmt(kMsgFriendJoining, text::widen(steam::persona(who))));
+    join_world(lobby);
+}
+
+bool invite_friend(uint64_t who) {
+    if (!hosting() || g_free.world || !who) return false;
+    if (!steam::invite_to_lobby(g_lobby, who)) {
+        LOG_INFO("[coop] Friends: Steam did not take the invitation of %s", steam::persona(who).c_str());
+        return false;
+    }
+    g_invited.insert(who);
+    LOG_INFO("[coop] Friends: invited %s to our world (let in without the password while it is open)",
+             steam::persona(who).c_str());
+    say(fmt(kMsgFriendInvited, text::widen(steam::persona(who))));
+    return true;
+}
 
 bool group_invade_open() { return hosting() && !rules::state().invader_present; }
 

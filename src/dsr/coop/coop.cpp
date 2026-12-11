@@ -40,6 +40,7 @@
 #include "text.h"
 #include "updates.h"
 #include "activity.h"
+#include "friends.h"
 #include "settingspage.h"
 #include "vanillamp.h"
 #include "visible.h"
@@ -517,6 +518,7 @@ void tick_body() {
     coop::bells::tick();
     coop::updates::tick();
     coop::activity::tick();
+    coop::friends::tick();
     if (g_items) {
         coop::items::tick();
         homeward_miracle_tick();
@@ -668,6 +670,10 @@ void menu_invaders(const char* v) {
     g_menu_cfg.allow_invaders = on(v);
     menu_apply();
 }
+void menu_friends_join(const char* v) {
+    g_menu_cfg.friends_join = on(v);
+    menu_apply();
+}
 void menu_invasion_bonus(const char* v) {
     g_menu_cfg.invasion_bonus = on(v);
     menu_apply();
@@ -754,10 +760,10 @@ const SettingsMenuChoice kMenuOverhead[] = {{"5", L"Name, level, ping, smoothing
                                             {"3", L"Name and deaths"}, {"0", L"Name only"}};
 const SettingsMenuChoice kMenuRate[] = {{"60", L"60 a second"}, {"30", L"30 a second"}, {"15", L"15 a second"},
                                         {"6", L"6 a second (the game's)"}};
-constexpr const wchar_t* kMenuNext = L"Applies at once, or when your current session ends";
+constexpr const wchar_t* kMenuNext = TR(L"Applies at once, or when your current session ends");
 constexpr const wchar_t* kMenuHost = TR(L"As host; applies at once, or when your current session ends");
 constexpr const wchar_t* kMenuFree = TR(L"Applies at once; in free play, when you are back at the title screen");
-constexpr SettingsMenuChoice kMenuWho[] = {{"password", L"Password"},
+const SettingsMenuChoice kMenuWho[] = {{"password", L"Password"},
                                            {"open", L"Open world (progress saved)"},
                                            {"freeplay", L"Free play (progress not saved)"}};
 
@@ -772,12 +778,32 @@ const SettingsMenuRow kMenuRows[] = {
     {nullptr, L"Activity page", L"The whole picture, in a browser over the game: the worlds, their areas and soul "
      L"levels, covenants and invasions. It is zors.dev/ptc.", nullptr, 0, nullptr, false, nullptr, nullptr,
      coop::activity::row_page, nullptr, coop::activity::open_page},
+    // 3.5.0, Steam friends (friends.h): the summary line, then a line for each friend who is playing (there only
+    // while there is one; the label is the friend's name).
+    {nullptr, L"Steam friends", L"", nullptr, 0, nullptr, false, nullptr, nullptr, coop::friends::row_summary,
+     coop::friends::help_summary},
+    {nullptr, L"", L"", nullptr, 0, nullptr, false, nullptr, nullptr, coop::friends::value<0>, coop::friends::help<0>,
+     coop::friends::action<0>, false, coop::friends::shown<0>, coop::friends::label<0>},
+    {nullptr, L"", L"", nullptr, 0, nullptr, false, nullptr, nullptr, coop::friends::value<1>, coop::friends::help<1>,
+     coop::friends::action<1>, false, coop::friends::shown<1>, coop::friends::label<1>},
+    {nullptr, L"", L"", nullptr, 0, nullptr, false, nullptr, nullptr, coop::friends::value<2>, coop::friends::help<2>,
+     coop::friends::action<2>, false, coop::friends::shown<2>, coop::friends::label<2>},
+    {nullptr, L"", L"", nullptr, 0, nullptr, false, nullptr, nullptr, coop::friends::value<3>, coop::friends::help<3>,
+     coop::friends::action<3>, false, coop::friends::shown<3>, coop::friends::label<3>},
+    {nullptr, L"", L"", nullptr, 0, nullptr, false, nullptr, nullptr, coop::friends::value<4>, coop::friends::help<4>,
+     coop::friends::action<4>, false, coop::friends::shown<4>, coop::friends::label<4>},
+    {nullptr, L"", L"", nullptr, 0, nullptr, false, nullptr, nullptr, coop::friends::value<5>, coop::friends::help<5>,
+     coop::friends::action<5>, false, coop::friends::shown<5>, coop::friends::label<5>},
     {"WhoCanJoin", L"Who can join", L"Password: players with your password (the row below). Open world: anyone "
      L"without a password, under the usual rules, and the game saves as usual. Free play: the one world for everyone, "
      L"with fixed rules and room for 64, where nothing you do is saved.", kMenuWho, _countof(kMenuWho), menu_who,
      false, kMenuFree, nullptr, nullptr, nullptr, nullptr, true},
     {"Password", L"Password", L"Players with the same password find each other. Press A or Enter, type it, then Enter. "
      L"Avoid #. Typing one sets \"Who can join\" to Password.", nullptr, 0, menu_password, true, kMenuNext},
+    {"FriendsJoin", L"Friends join without the password", L"As host: your Steam friends join your world from the "
+     L"Steam friends lines of their Co-op settings, without its password. Off: friends need the password too. Players "
+     L"you invite come in either way.", kMenuOnOff, _countof(kMenuOnOff), menu_friends_join, false,
+     TR(L"As host; applies at once")},
     {"MaxPlayers", L"Players in a session", L"How many players your world holds as host: you, your guests and invaders "
      L"together.", kMenuPlayers, _countof(kMenuPlayers), menu_max_players, false, kMenuHost},
     {"AllowInvaders", L"Invaders", L"Others may invade your session as evil spirits.", kMenuOnOff, _countof(kMenuOnOff),
@@ -975,6 +1001,7 @@ std::string coop_install(const CoopConfig& config) {
     coop::session::Config cfg;
     cfg.password = g_cfg.password;
     cfg.allow_invaders = g_cfg.allow_invaders;
+    cfg.friends_join = g_cfg.friends_join;
     cfg.invasion_rewards = g_cfg.invasion_rewards;
     cfg.darkmoon_protectors = g_cfg.darkmoon_protectors;
     cfg.covenant_summons = g_cfg.covenant_summons;
@@ -1020,6 +1047,7 @@ std::string coop_install(const CoopConfig& config) {
     settingspage_set_hint_words(TR(L"Y: Co-op activity and settings"));
     settingspage_set_title(TR(L"Prepare to Co-op Edition / FPS Unlock Settings"));
     coop::activity::start(g_cfg.show_activity);
+    coop::friends::start(g_cfg.show_friends);
     static const char* const kOverhead[] = {"name only", "name and ping", "name and soul level", "name and deaths",
                                             "name, soul level and ping",
                                             "name, soul level, ping and smoothing"};

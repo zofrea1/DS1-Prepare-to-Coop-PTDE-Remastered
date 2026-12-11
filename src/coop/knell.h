@@ -55,4 +55,7 @@ bool swallow_use(int32_t goods);
 // is busy going somewhere), -1 never (we do not invade).
 int follow_cutscene(int map);
 
+// The area a map id is in, as the Death Knell names it ("the Undead Burg"); nullptr: none known.
+const char* area(int map);
+
 }  // namespace coop::knell

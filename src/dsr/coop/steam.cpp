@@ -224,6 +224,8 @@ std::map<uint64_t, std::vector<uint64_t>> g_members_seen;
 
 std::function<void(uint64_t, uint64_t, bool)> g_member_fn;
 std::function<void(uint64_t, int)> g_fail_fn;
+std::function<void(uint64_t, uint64_t)> g_invite_fn;        // a friend invited us to a lobby
+std::function<void(uint64_t, uint64_t)> g_join_request_fn;  // the player asked Steam to join a friend's lobby
 std::set<uint64_t> g_accepted;
 std::function<bool(uint64_t)> g_accept_check;
 std::function<void(uint64_t)> g_wait_fn;
@@ -278,6 +280,9 @@ Callback<P2PSessionRequest_t>* g_cb_p2p_request = nullptr;
 Callback<P2PSessionConnectFail_t>* g_cb_p2p_fail = nullptr;
 Callback<SteamServersConnected_t>* g_cb_connected = nullptr;
 Callback<SteamServersDisconnected_t>* g_cb_disconnected = nullptr;
+Callback<LobbyInvite_t>* g_cb_invite = nullptr;
+Callback<GameLobbyJoinRequested_t>* g_cb_join_lobby = nullptr;
+Callback<GameRichPresenceJoinRequested_t>* g_cb_join_presence = nullptr;
 bool g_offline = false;  // Steam told us the connection to its servers is lost
 int g_reconnects = 0;
 
@@ -345,6 +350,32 @@ void register_callbacks() {
     g_api.register_callback(g_cb_chat, LobbyChatUpdate_t::k_iCallback);
     g_api.register_callback(g_cb_p2p_request, P2PSessionRequest_t::k_iCallback);
     g_api.register_callback(g_cb_p2p_fail, P2PSessionConnectFail_t::k_iCallback);
+    // 3.5.0, Steam friends: an invitation as it comes, and the player's own "join" in Steam (an accepted invitation,
+    // or "Join game" on a friend, whose "connect" word of ours names the lobby: "+ptc_lobby <id>").
+    g_cb_invite = new Callback<LobbyInvite_t>([](const LobbyInvite_t& i) {
+        LOG_INFO("[coop] Steam: %s invites us to lobby %016llx", persona(i.m_ulSteamIDUser).c_str(),
+                 static_cast<unsigned long long>(i.m_ulSteamIDLobby));
+        if (g_invite_fn) g_invite_fn(i.m_ulSteamIDUser, i.m_ulSteamIDLobby);
+    });
+    g_cb_join_lobby = new Callback<GameLobbyJoinRequested_t>([](const GameLobbyJoinRequested_t& j) {
+        LOG_INFO("[coop] Steam: the player asks to join lobby %016llx (of %s)",
+                 static_cast<unsigned long long>(j.m_steamIDLobby.ConvertToUint64()),
+                 persona(j.m_steamIDFriend.ConvertToUint64()).c_str());
+        if (g_join_request_fn) g_join_request_fn(j.m_steamIDFriend.ConvertToUint64(), j.m_steamIDLobby.ConvertToUint64());
+    });
+    g_cb_join_presence = new Callback<GameRichPresenceJoinRequested_t>([](const GameRichPresenceJoinRequested_t& j) {
+        char word[256];
+        std::memcpy(word, j.m_rgchConnect, sizeof(word));
+        word[sizeof(word) - 1] = 0;
+        const char* at = std::strstr(word, "+ptc_lobby ");
+        const uint64_t lobby = at ? std::strtoull(at + 11, nullptr, 10) : 0;
+        LOG_INFO("[coop] Steam: the player asks to join %s ('%s')", persona(j.m_steamIDFriend.ConvertToUint64()).c_str(),
+                 word);
+        if (lobby && g_join_request_fn) g_join_request_fn(j.m_steamIDFriend.ConvertToUint64(), lobby);
+    });
+    g_api.register_callback(g_cb_invite, LobbyInvite_t::k_iCallback);
+    g_api.register_callback(g_cb_join_lobby, GameLobbyJoinRequested_t::k_iCallback);
+    g_api.register_callback(g_cb_join_presence, GameRichPresenceJoinRequested_t::k_iCallback);
 }
 
 // ------------------------------------------------------------------ imports
@@ -1133,6 +1164,70 @@ bool open_web(const char* url) {
     fn(g_friends, url);
     return true;
 }
+
+bool friends_ready() { return g_friends && g_api.dll; }
+
+namespace {
+template <typename Fn>
+Fn friends_export(const char* name) { return reinterpret_cast<Fn>(GetProcAddress(g_api.dll, name)); }
+}  // namespace
+
+// Remastered's steam_api64.dll exports the flat calls (SteamFriends015).
+void set_presence(const char* key, const char* value) {
+    if (!friends_ready() || !key) return;
+    using Fn = bool (*)(void*, const char*, const char*);
+    static Fn fn = friends_export<Fn>("SteamAPI_ISteamFriends_SetRichPresence");
+    if (fn) fn(g_friends, key, value ? value : "");
+}
+
+void clear_presence() {
+    if (!friends_ready()) return;
+    using Fn = void (*)(void*);
+    static Fn fn = friends_export<Fn>("SteamAPI_ISteamFriends_ClearRichPresence");
+    if (fn) fn(g_friends);
+}
+
+std::string friend_presence(uint64_t id, const char* key) {
+    if (!friends_ready() || !key) return {};
+    using Fn = const char* (*)(void*, uint64_t, const char*);
+    static Fn fn = friends_export<Fn>("SteamAPI_ISteamFriends_GetFriendRichPresence");
+    const char* v = fn ? fn(g_friends, id, key) : nullptr;
+    return v ? v : "";
+}
+
+std::vector<uint64_t> friends() {
+    std::vector<uint64_t> out;
+    if (!friends_ready()) return out;
+    constexpr int kImmediate = 0x04;  // k_EFriendFlagImmediate: the friends list proper
+    const int n = g_friends->GetFriendCount(kImmediate);
+    out.reserve(n > 0 ? n : 0);
+    for (int i = 0; i < n; ++i) {
+        const uint64_t id = g_friends->GetFriendByIndex(i, kImmediate).ConvertToUint64();
+        if (id) out.push_back(id);
+    }
+    return out;
+}
+
+bool is_friend(uint64_t id) {
+    if (!g_friends || !id) return false;
+    return g_friends->GetFriendRelationship(CSteamID(id)) == 3;  // k_EFriendRelationshipFriend
+}
+
+uint32_t friend_app(uint64_t id) {
+    if (!g_friends || !id) return 0;
+    FriendGameInfo_t info{};
+    if (!g_friends->GetFriendGamePlayed(CSteamID(id), &info)) return 0;
+    return static_cast<uint32_t>(info.m_gameID & 0xFFFFFF);
+}
+
+bool invite_to_lobby(uint64_t lobby, uint64_t id) {
+    Bypass bypass;
+    if (!g_mm || !lobby || !id) return false;
+    return g_mm->InviteUserToLobby(CSteamID(lobby), CSteamID(id));
+}
+
+void on_lobby_invite(std::function<void(uint64_t, uint64_t)> fn) { g_invite_fn = std::move(fn); }
+void on_join_request(std::function<void(uint64_t, uint64_t)> fn) { g_join_request_fn = std::move(fn); }
 
 void create_lobby(int max_members, LobbyResult done) {
     Bypass bypass;

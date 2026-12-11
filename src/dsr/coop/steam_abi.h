@@ -84,6 +84,32 @@ struct LobbyMatchList_t { enum { k_iCallback = 510 }; uint32_t m_nLobbiesMatchin
 struct LobbyCreated_t { enum { k_iCallback = 513 }; int32_t m_eResult; uint64_t m_ulSteamIDLobby; };
 struct P2PSessionRequest_t { enum { k_iCallback = 1202 }; CSteamID m_steamIDRemote; };
 struct P2PSessionConnectFail_t { enum { k_iCallback = 1203 }; CSteamID m_steamIDRemote; uint8_t m_eP2PSessionError; };
+// 3.5.0, Steam friends (friends.cpp): an invitation to a lobby as it reaches the invited game, and Steam's word that
+// the player accepted one (or chose "Join game" on a friend) while the game runs.
+struct LobbyInvite_t {
+    enum { k_iCallback = 503 };
+    uint64_t m_ulSteamIDUser;
+    uint64_t m_ulSteamIDLobby;
+    uint64_t m_ulGameID;
+};
+struct GameLobbyJoinRequested_t {
+    enum { k_iCallback = 333 };
+    CSteamID m_steamIDLobby;
+    CSteamID m_steamIDFriend;
+};
+struct GameRichPresenceJoinRequested_t {
+    enum { k_iCallback = 337 };
+    CSteamID m_steamIDFriend;
+    char m_rgchConnect[256];
+};
+// What a friend plays (ISteamFriends::GetFriendGamePlayed): the low 24 bits of the game id are the app.
+struct FriendGameInfo_t {
+    uint64_t m_gameID;
+    uint32_t m_unGameIP;
+    uint16_t m_usGamePort;
+    uint16_t m_usQueryPort;
+    CSteamID m_steamIDLobby;
+};
 struct P2PSessionState_t {
     uint8_t m_bConnectionActive;
     uint8_t m_bConnecting;
@@ -100,6 +126,10 @@ static_assert(sizeof(LobbyEnter_t) == 24, "LobbyEnter_t layout");
 static_assert(sizeof(LobbyCreated_t) == 16, "LobbyCreated_t layout");
 static_assert(sizeof(LobbyChatUpdate_t) == 32, "LobbyChatUpdate_t layout");
 static_assert(sizeof(P2PSessionState_t) == 20, "P2PSessionState_t layout");
+static_assert(sizeof(LobbyInvite_t) == 24, "LobbyInvite_t layout");
+static_assert(sizeof(GameLobbyJoinRequested_t) == 16, "GameLobbyJoinRequested_t layout");
+static_assert(sizeof(GameRichPresenceJoinRequested_t) == 264, "GameRichPresenceJoinRequested_t layout");
+static_assert(sizeof(FriendGameInfo_t) == 24, "FriendGameInfo_t layout");
 
 class CCallbackBase {
 public:
@@ -205,8 +235,10 @@ public:
     virtual CSteamID GetSteamID() = 0;
 };
 
-// The first eight methods, unchanged from SteamFriends013 to 015 (the persona name of a friend or of
-// anyone in a shared lobby).
+// The first nine methods, unchanged from SteamFriends013 to 015 (the persona name of a friend or of
+// anyone in a shared lobby; 3.5.0: the friends list and what a friend plays). The methods behind them moved between
+// the versions (014 put GetPlayerNickname at 10, 015 more), so those are called by number or by flat export
+// (steam.cpp).
 class ISteamFriends014 {
 public:
     virtual const char* GetPersonaName() = 0;
@@ -217,6 +249,7 @@ public:
     virtual int GetFriendRelationship(CSteamID steamIDFriend) = 0;
     virtual int GetFriendPersonaState(CSteamID steamIDFriend) = 0;
     virtual const char* GetFriendPersonaName(CSteamID steamIDFriend) = 0;
+    virtual bool GetFriendGamePlayed(CSteamID steamIDFriend, FriendGameInfo_t* pFriendGameInfo) = 0;
 };
 
 // ISteamUtils as PTDE's steam_api returns it (SteamUtils006): GetCSERIPPort is still slot 7, so GetAppID is 9.

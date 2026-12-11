@@ -113,6 +113,11 @@ struct CoopConfig {
     char last_password[64] = {};
     // 3.3.0: the Co-op settings show who is playing (activity.h): the activity page's numbers, asked of zors.dev.
     bool show_activity = true;
+    // 3.5.0, Steam friends (coop/friends.h). ShowFriends: the Co-op settings list the Steam friends who are playing,
+    // a friend opening a world is announced, and our own friends may see where we play. FriendsJoin: as host, our
+    // Steam friends come in without the password.
+    bool show_friends = true;
+    bool friends_join = true;
     // Hidden test key FreePlayRealm (not in the shipped INI): games with the same realm have a free play of their
     // own, which the players' searches never find. For tests of free play that must not meet the players' world; a
     // test machine (remote control on) opens no free play world without one.

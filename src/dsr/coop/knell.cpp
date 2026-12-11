@@ -1765,4 +1765,6 @@ void left_session(const char* why) {
     LOG_INFO("[coop] Joined: the summon arrival is dropped (%s)", why);
 }
 
+const char* area(int map) { return area_name(map); }
+
 }  // namespace coop::knell

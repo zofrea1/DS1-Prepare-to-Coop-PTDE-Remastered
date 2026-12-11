@@ -17,6 +17,7 @@ constexpr int kMaxSessionPlayers = 64;
 struct Config {
     std::string password;
     bool allow_invaders = true;
+    bool friends_join = true;  // 3.5.0, FriendsJoin: the host's Steam friends come in without the password
     bool invasion_rewards = true;  // Humanity for the side that wins an invasion
     int darkmoon_protectors = 2;   // DarkmoonProtectors: blades of the Darkmoon our invaded world takes (0: none)
     bool covenant_summons = true;  // CovenantSummons: as a Forest Hunter or a Blade of the Darkmoon we are summoned
@@ -147,6 +148,27 @@ void test_curse(int seconds);
 void test_indicted();  // as if a co-op player we killed had indicted us
 void test_invader(int n);
 void test_nan_copy();  // diagnostics: an other player's character here put at (nan, nan, nan)
+
+// 3.5.0, Steam friends (friends.h). friend_world: what our friends may read of where we play (false: in no world a
+// friend could come to; protocol and key are filled in either way). join_friend: the Crystal Eye Orb's join, straight
+// to a friend's lobby with no search; the host lets a friend in without the password (FriendsJoin) or because it
+// invited us. invite_friend: a host's invitation, by Steam; the invited player is let in while the world is open.
+struct FriendWorld {
+    uint64_t lobby = 0, host = 0;
+    bool hosting = false;  // ours (else we are a co-op guest in it)
+    bool free = false;     // the free play world
+    bool open = false;     // no password (host only)
+    bool friends = false;  // the host lets its Steam friends in (host only)
+    int map = 0, players = 0;
+    uint32_t protocol = 0;
+    std::string key;       // our password's key, as lobbies carry it
+};
+bool friend_world(FriendWorld* out);
+bool can_join_friend();
+void join_friend(uint64_t lobby, uint64_t who);
+bool invite_friend(uint64_t who);
+void tell(const std::wstring& english);  // a line in the game's message box, in the player's language
+
 // Diagnostics: the map code ("0C00" = the Darkroot Garden) a Forest Hunter's summon goes to, and a summon tried now.
 // HOST: only a world whose host's name holds it ("": any, as in play). RING: a ring id put on for the test (0: none).
 void test_forest(const char* map, const char* host, int ring);

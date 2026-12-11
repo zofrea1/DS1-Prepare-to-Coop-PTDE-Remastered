@@ -32,6 +32,21 @@ bool ready();
 uint32_t app_id();
 uint64_t self();
 std::string persona(uint64_t id);
+
+// 3.5.0, Steam friends (friends.cpp). Steam's friends of the player, what they play, and the words games of one
+// app leave for their friends to read ("rich presence"). All on the game thread.
+bool friends_ready();                     // the calls below are there (PTDE: the game's own steam_api.dll)
+std::vector<uint64_t> friends();          // the player's Steam friends
+bool is_friend(uint64_t id);
+uint32_t friend_app(uint64_t id);         // the app a friend plays now (480 while Prepare to Co-op runs); 0: none
+void set_presence(const char* key, const char* value);  // ours, for our friends in this app ("" removes the key)
+void clear_presence();
+std::string friend_presence(uint64_t id, const char* key);
+bool invite_to_lobby(uint64_t lobby, uint64_t id);      // Steam's invitation to a lobby we are in
+// A friend invited us to a lobby (told at once, while the game runs).
+void on_lobby_invite(std::function<void(uint64_t from, uint64_t lobby)> fn);
+// The player accepted an invitation in Steam, or chose "Join game" on a friend there (lobby from our "connect" word).
+void on_join_request(std::function<void(uint64_t from, uint64_t lobby)> fn);
 // Opens a web page in the Steam overlay's browser, over the game (ISteamFriends::ActivateGameOverlayToWebPage). False
 // when Steam's friends interface is not there; whether the overlay then shows is Steam's (it can be switched off).
 bool open_web(const char* url);

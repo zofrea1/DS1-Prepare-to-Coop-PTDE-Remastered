@@ -37,6 +37,7 @@ src\dsr\coop\players.cpp
 src\dsr\coop\partylist.cpp
 src\dsr\coop\updates.cpp
 src\dsr\coop\activity.cpp
+src\dsr\coop\friends.cpp
 src\dsr\coop\itemshare.cpp
 src\dsr\coop\crterror.cpp
 src\dsr\coop\knell.cpp

@@ -2190,4 +2190,6 @@ void render() {
     t->Release();
 }
 
+const char* area(int map) { return area_name(map); }
+
 }  // namespace coop::knell

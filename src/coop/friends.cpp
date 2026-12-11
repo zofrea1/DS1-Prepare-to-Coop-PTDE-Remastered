@@ -100,6 +100,7 @@ std::vector<Slot> g_slots;
 int g_total = 0;        // friends playing (may be more than the slots)
 bool g_ready = false;   // Steam's friends calls are there
 LONG g_request_slot = -1;  // the row chosen on the page (render thread -> game thread)
+LONG64 g_test_join = 0;    // diagnostics: a lobby to join as if its friend's row had been chosen
 
 double now() { return GetTickCount64() / 1000.0; }
 
@@ -290,10 +291,21 @@ void rebuild() {
 // A friend whose world we could enter now is announced once (and again only after a while), to a player standing in
 // their own world. Friends already there when the game starts are told once the character is loaded.
 void notices() {
-    if (!session::can_join_friend()) return;
     session::FriendWorld mine;
-    session::friend_world(&mine);
     const double t = now();
+    if (session::friend_world(&mine) && mine.hosting && !mine.free) {
+        // A host is told once of a friend who started playing and could be invited.
+        for (const auto& kv : g_fakes.empty() ? g_playing : g_fakes) {
+            const Friend& f = kv.second;
+            if (f.lobby || state_of(f, mine, true) != State::CanInvite) continue;
+            auto told = g_noticed.find(f.id);
+            if (told != g_noticed.end() && t - told->second < kNoticeGap) continue;
+            g_noticed[f.id] = t;
+            session::tell(fmt(TR(L"Your friend {} is playing: invite them from the Co-op settings"), text::widen(f.name)));
+        }
+        return;
+    }
+    if (!session::can_join_friend()) return;
     for (const auto& kv : g_fakes.empty() ? g_playing : g_fakes) {
         const Friend& f = kv.second;
         if (!f.lobby || f.host != f.id) continue;  // the host's own line speaks for its world
@@ -310,6 +322,9 @@ void notices() {
 }
 
 void handle_request() {
+    if (const LONG64 lobby = InterlockedExchange64(&g_test_join, 0)) {
+        session::join_friend(static_cast<uint64_t>(lobby), steam::self());
+    }
     const LONG slot = InterlockedExchange(&g_request_slot, -1);
     if (slot < 0) return;
     Slot s;
@@ -480,7 +495,10 @@ void slot_value(int slot, wchar_t* out, int size) {
     switch (s.state) {
         case State::Invites: put(out, size, tr(L"invites you. A / Enter: join")); break;
         case State::Join: put(out, size, where + sep + tr(L"A / Enter: join")); break;
-        case State::NeedsPassword: put(out, size, where + sep + tr(L"needs their password")); break;
+        case State::NeedsPassword:
+            put(out, size, where.empty() ? std::wstring(tr(L"needs their password"))
+                                         : where + L" (" + tr(L"needs their password") + L")");
+            break;
         case State::FreePlay: put(out, size, tr(L"in free play")); break;
         case State::OtherVersion: put(out, size, tr(L"on another version of the mod")); break;
         case State::CanInvite: put(out, size, tr(L"A / Enter: invite to your world")); break;
@@ -551,7 +569,8 @@ void slot_action(int slot) {
 
 // ---------------------------------------------------------------- diagnostics
 // `friends`: what the game sees. `friends fake NAME KIND [MAP_HEX PLAYERS]`: a stand-in friend for a test on one PC
-// (KIND: idle, friends, password, samekey, free, old, invite); `friends clear`; `friends choose N`: A on line N.
+// (KIND: idle, friends, password, samekey, free, old, invite); `friends clear`; `friends choose N`: A on line N;
+// `friends own`: our own words read back from Steam; `friends join LOBBY`: a join straight to that lobby.
 bool remote(const char* line, char* reply, size_t size) {
     char cmd[32] = "", a[64] = "", b[32] = "", c[32] = "", d[32] = "";
     const int n = std::sscanf(line, "%31s %63s %31s %31s %31s", cmd, a, b, c, d);
@@ -590,6 +609,22 @@ bool remote(const char* line, char* reply, size_t size) {
         g_fakes[f.id] = f;
         if (kind == "invite") g_invites[f.id] = Invite{0x0186000000000000ull + f.id, now()};
         std::snprintf(reply, size, "stand-in friend %s (%s) added", b, c);
+        return true;
+    }
+    if (n >= 3 && std::strcmp(a, "join") == 0) {
+        InterlockedExchange64(&g_test_join, static_cast<LONG64>(std::strtoull(b, nullptr, 10)));
+        std::snprintf(reply, size, "joining lobby %s as a friend's", b);
+        return true;
+    }
+    if (n >= 2 && std::strcmp(a, "own") == 0) {
+        // Our own words as Steam gives them back (the read by method number, on ourselves).
+        std::string out = "ours as read back:";
+        for (const char* k : {kKeyMod, kKeyProtocol, kKeyLobby, kKeyHost, kKeyMap, kKeyPlayers, kKeyKind, kKeyFriends,
+                              kKeyPassKey, kKeyStatus}) {
+            out += std::string(" ") + k + "=[" + steam::friend_presence(steam::self(), k) + "]";
+        }
+        out += " app " + std::to_string(steam::friend_app(steam::self()));
+        std::snprintf(reply, size, "%s", out.c_str());
         return true;
     }
     std::string out;

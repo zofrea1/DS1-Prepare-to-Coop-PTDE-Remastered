@@ -165,6 +165,18 @@ struct FriendWorld {
 };
 bool friend_world(FriendWorld* out);
 bool can_join_friend();
+// A lobby a search found (or whose data Steam has): what a friends line says of it. False: no data of it here yet.
+struct FriendLobby {
+    uint64_t host = 0;
+    bool world = false;        // a world's lobby (else a game with its world closed)
+    bool free = false;         // the free play world
+    bool compatible = false;   // its game and ours play together (protocol, cross-play)
+    bool lets_friends = false; // its host lets Steam friends in without the password
+    int map = 0, players = 0;
+    std::string key;           // its password's key
+};
+bool friend_lobby(uint64_t lobby, FriendLobby* out);
+bool friends_may_search();  // no search or join of the player's own is under way
 void join_friend(uint64_t lobby, uint64_t who);
 bool invite_friend(uint64_t who);
 void tell(const std::wstring& english);  // a line in the game's message box, in the player's language

@@ -681,6 +681,9 @@ constexpr const char* kLobbyKeyLinks = "ptdesc_links";
 // "ptdesc_proto" and "ptdesc_mod", never "ptdesc" nor "ptdesc_key": the link searches and the usage census find it,
 // no search for a world to join or invade does.
 constexpr const char* kLobbyKeyExtras = "ptdesc_extras";
+// 3.5.0, Steam friends: "1" in a world's lobby whose host lets its Steam friends in without the password
+// (FriendsJoin). Read by the friends lines of the host's friends; the host decides at the knock.
+constexpr const char* kLobbyKeyFriends = "ptdesc_friends";
 // 3.1.0, free play (docs/FREE-PLAY.md): "1" on the free play world's lobby, a world lobby like any other ("ptdesc" 1,
 // so invaders and blades of the Darkmoon find it as they find every world) whose "ptdesc_key" is free play's own and
 // no password's (kFreePlayDomain: another hash domain than a password's "ptde-seamless-coop/"), so no join by

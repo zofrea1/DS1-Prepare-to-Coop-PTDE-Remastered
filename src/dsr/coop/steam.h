@@ -72,6 +72,7 @@ void set_presence(const char* key, const char* value);  // ours, for our friends
 void clear_presence();
 std::string friend_presence(uint64_t id, const char* key);
 bool invite_to_lobby(uint64_t lobby, uint64_t id);      // Steam's invitation to a lobby we are in
+void request_lobby_data(uint64_t lobby);                // of a lobby no search of ours found; it comes later
 // A friend invited us to a lobby (told at once, while the game runs).
 void on_lobby_invite(std::function<void(uint64_t from, uint64_t lobby)> fn);
 // The player accepted an invitation in Steam, or chose "Join game" on a friend there (lobby from our "connect" word).

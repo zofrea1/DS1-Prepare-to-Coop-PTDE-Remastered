@@ -4881,6 +4881,17 @@ void host_invasions_open() {
     publish_world_levels();
     publish_covenant_data();
     publish_world_census();
+    {
+        // 3.5.0: whether our Steam friends come in without the password (FriendsJoin), for their friends lines.
+        static uint64_t lobby = 0;
+        static int said = -1;
+        const int lets = g_cfg.friends_join && !g_free.world ? 1 : 0;
+        if (lobby != g_lobby || said != lets) {
+            lobby = g_lobby;
+            said = lets;
+            steam::set_lobby_data(g_lobby, kLobbyKeyFriends, lets ? "1" : "0");
+        }
+    }
     const bool fight = boss_fight_in_world();
     const bool open = invaders_allowed() && !fight;
     if (open == g_invade_open) return;
@@ -15249,6 +15260,28 @@ bool friend_world(FriendWorld* out) {
 
 bool can_join_friend() {
     return g_role == Role::None && !g_free.member && game::in_game() && game::own_world();
+}
+
+bool friends_may_search() {
+    if (g_role == Role::None) return true;
+    if (g_role == Role::Host) return g_step == Step::Hosting;
+    return g_step == Step::InWorld;
+}
+
+bool friend_lobby(uint64_t lobby, FriendLobby* out) {
+    *out = FriendLobby{};
+    const uint64_t host = lobby_host(lobby);
+    if (!host) return false;
+    out->host = host;
+    out->world = steam::lobby_data(lobby, "ptdesc") == "1";
+    out->free = free_lobby(lobby);
+    out->compatible = same_version(lobby_version(lobby));
+    out->lets_friends = steam::lobby_data(lobby, kLobbyKeyFriends) == "1";
+    out->key = steam::lobby_data(lobby, "ptdesc_key");
+    out->map = static_cast<int>(std::strtoul(steam::lobby_data(lobby, "ptdesc_map").c_str(), nullptr, 16) << 16);
+    int room = 0;
+    if (!lobby_fill(lobby, &out->players, &room)) out->players = 0;
+    return true;
 }
 
 void join_friend(uint64_t lobby, uint64_t who) {

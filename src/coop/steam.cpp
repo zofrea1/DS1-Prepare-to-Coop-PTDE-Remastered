@@ -955,6 +955,11 @@ bool invite_to_lobby(uint64_t lobby, uint64_t id) {
     return g_mm->InviteUserToLobby(CSteamID(lobby), CSteamID(id));
 }
 
+void request_lobby_data(uint64_t lobby) {
+    Bypass bypass;
+    if (g_mm && lobby) g_mm->RequestLobbyData(CSteamID(lobby));
+}
+
 void on_lobby_invite(std::function<void(uint64_t, uint64_t)> fn) { g_invite_fn = std::move(fn); }
 void on_join_request(std::function<void(uint64_t, uint64_t)> fn) { g_join_request_fn = std::move(fn); }
 

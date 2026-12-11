@@ -466,8 +466,9 @@ void handle_request() {
                 LOG_INFO("[coop] Friends: (a test's stand-in: nothing is joined)");
                 break;
             }
-            session::join_friend(s.lobby, s.id);
-            g_invites.erase(s.id);
+            // The invitation goes only with a join that began: a refused one (in a session, no character, the Eye of
+            // Death's wait) leaves it for the next press, as join_invited and join_best do.
+            if (session::join_friend(s.lobby, s.id)) g_invites.erase(s.id);
             break;
         case State::CanInvite:
             LOG_INFO("[coop] Friends: the player chose %s (invite)", name);

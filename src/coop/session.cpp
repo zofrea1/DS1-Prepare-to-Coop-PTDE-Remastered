@@ -6846,16 +6846,22 @@ void arrival_answer_tick() {
     if (g_arrival_reloaded || t - g_world_wait < kArrivalReloadAfter || knell::viewing() || world::boss_fight()) {
         return;
     }
+    // Not where a load is wrong (the Death Knell's refusals and a follow's waits): fallen, in limbo or a team's wait
+    // (warp_now would clear them), in a cutscene, or while the party travels. The reload waits for them to pass.
+    if (!game::in_game() || world::local_dead() || spectate::holding() || world::in_limbo() || trip_slot_busy() ||
+        rules::cutscene_playing() || rules::cutscene_loading()) {
+        return;
+    }
     bool host_here = false;
     for (const party::Remote& r : party::remotes()) {
         if (r.steam_id == g_host && r.chr) host_here = true;
     }
     if (host_here) return;
-    g_arrival_reloaded = true;
     game::Vec3 at{};
     float angle = 0.0f;
     const int map = game::map_id();
-    if (map < 0 || !game::position(&at, &angle)) return;
+    if (map < 0 || !game::position(&at, &angle)) return;  // tried again next frame
+    g_arrival_reloaded = true;
     const int block = static_cast<int>(static_cast<uint32_t>(map) & 0xFFFF0000u);
     rules::place_next_load_at(block, at.x, at.y, at.z, angle);
     deadlist::keep_for_load(false, "an unanswered arrival");
@@ -11850,7 +11856,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
         }
         case kShowBlock: {
             ShowBlockMsg m;
-            if (!as(&m) || m.block >= 64) return;
+            if (!as(&m) || m.block >= 32) return;  // netrate's kMaxBlocks
             if (g_role == Role::Host) {
                 if (!find_peer(from)) return;
                 broadcast(m, true, from);

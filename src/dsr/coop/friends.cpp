@@ -105,7 +105,9 @@ std::map<uint64_t, double> g_invited;   // friends we invited
 uint64_t g_pending_invite = 0;          // the friend to invite once the world we opened for it is open
 double g_pending_at = 0;
 size_t g_pending_world = 0;             // ... and that world (session::friend_stamp when it was asked for)
-std::map<uint64_t, double> g_noticed;   // friends we announced
+std::map<uint64_t, double> g_noticed;   // friends we announced: a world of theirs we can join
+std::map<uint64_t, double> g_noticed_idle;  // ... that they play and could be invited (its own count: a friend first
+                                            // told of as playing is still announced when they open a world)
 std::map<uint64_t, double> g_asked;     // lobbies whose data we asked Steam for
 std::map<std::string, std::string> g_published;
 std::set<uint64_t> g_logged;            // friends whose finding is in the log
@@ -375,9 +377,10 @@ void notices(const std::map<uint64_t, Friend>& all) {
         const State state = state_of(f, mine, hosting, &facts);
         const bool invite = state == State::CanInvite || state == State::OpenInvite;
         if (!invite && (state != State::Join || facts.host != f.id)) continue;
-        auto told = g_noticed.find(f.id);
-        if (told != g_noticed.end() && t - told->second < kNoticeGap) continue;
-        g_noticed[f.id] = t;
+        std::map<uint64_t, double>& noticed = invite ? g_noticed_idle : g_noticed;
+        auto told = noticed.find(f.id);
+        if (told != noticed.end() && t - told->second < kNoticeGap) continue;
+        noticed[f.id] = t;
         const std::wstring name = text::widen(f.name);
         if (invite) {
             session::tell(fmt(TR(L"Your friend {} is playing: invite them from the Co-op settings"), name));

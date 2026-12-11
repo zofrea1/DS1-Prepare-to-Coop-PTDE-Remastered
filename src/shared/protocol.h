@@ -171,6 +171,9 @@ constexpr const char* kRefusalsVersion = "1.3.0";
 constexpr const char* kHoldsCopyVersion = "1.4.0";
 // The first version that knows free for all (world rules 3): an older game takes it for no rules at all.
 constexpr const char* kFreeForAllVersion = "1.4.0";
+// The first version whose host answers a guest's repeated arrival (kRoleResend) by sending its world again: an older
+// host takes each for a new arrival and tells its other guests again.
+constexpr const char* kArrivedResendVersion = "3.5.0";
 
 // The item manager's entry for a floor item (the object's +0x10) as ItemDropMsg carries it: PTDE's layout
 // (itemshare::kEntryBytes; cross-play: the Remastered build converts its own entry to this one).

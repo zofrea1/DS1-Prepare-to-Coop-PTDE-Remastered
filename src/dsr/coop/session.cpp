@@ -6747,7 +6747,8 @@ void guest_arrived() {
 void arrival_answer_tick() {
     if (g_invade || g_step != Step::InWorld || g_world_wait <= 0 || !g_host || game::loading()) return;
     const double t = now();
-    if (g_arrived_resends < kArrivedResends && t - g_arrived_sent >= kArrivedEvery) {
+    if (g_arrived_resends < kArrivedResends && t - g_arrived_sent >= kArrivedEvery && g_lobby &&
+        compare_versions(lobby_version(g_lobby).mod, kArrivedResendVersion) >= 0) {
         ArrivedMsg e{};
         e.e = player_event(kArrived, steam::self(), false, utf8(own_name()));
         e.role = static_cast<uint8_t>((g_protect ? kRoleBlade : g_forest ? kRoleForest : 0) | kRoleResend);

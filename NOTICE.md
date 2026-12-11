@@ -28,7 +28,7 @@ works.
   same `dinput8.dll`): MIT License,
   Copyright (c) 2026 zofrea1. See `fps-unlock/LICENSE` (in a release, `FPS-Unlock-LICENSE.txt`). Its files
   remain available under the MIT License on their own.
-- **DXVK** 3.2.1 (`dxvk_d3d9.dll` in a release, unmodified): zlib/libpng License, Copyright (c) 2017 Philip
+- **DXVK** 3.1.1 (`dxvk_d3d9.dll` in a release, unmodified): zlib/libpng License, Copyright (c) 2017 Philip
   Rebohle, (c) 2019 Joshua Ashton, (c) 2019 Robin Kertels. See `fps-unlock/third_party/dxvk/LICENSE` (in a
   release, `DXVK-LICENSE.txt`).
 - **dearxan** 0.5.8 (the Remastered build's `dinput8.dll` links its release library, `dearxan.lib`, fetched and

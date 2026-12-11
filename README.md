@@ -12,6 +12,7 @@ It is inspired by Yui's **Seamless Co-op** for Dark Souls Remastered. Nothing of
 
 | Release | Includes |
 | --- | --- |
+| Prepare to Co-op Edition 3.4.0 | DS1 PTDE FPS Unlock 3.5.0; for Remastered, DS1 Remastered FPS Unlock 3.5.0 |
 | Prepare to Co-op Edition 3.3.0 | DS1 PTDE FPS Unlock 3.4.0; for Remastered, DS1 Remastered FPS Unlock 3.4.0 |
 | Prepare to Co-op Edition 3.2.0 | DS1 PTDE FPS Unlock 3.3.0; for Remastered, DS1 Remastered FPS Unlock 3.3.0 |
 | Prepare to Co-op Edition 3.1.0 | DS1 PTDE FPS Unlock 3.3.0; for Remastered, DS1 Remastered FPS Unlock 3.3.0 |
@@ -39,6 +40,16 @@ It is inspired by Yui's **Seamless Co-op** for Dark Souls Remastered. Nothing of
 | Prepare to Co-op Edition 1.2.0 | DS1 PTDE FPS Unlock 1.8.0 |
 | Prepare to Co-op Edition 1.1.0 | DS1 PTDE FPS Unlock 1.8.0 |
 | Prepare to Co-op Edition 1.0.0 | DS1 PTDE FPS Unlock 1.7.0 |
+
+## What's new in 3.4.0
+
+- **In your language**: the mod's notices, its items' names and descriptions, the Co-op settings page, the Death Knell's menu, the status panel and the labels over players follow the game's language: French, German, Italian, Spanish (Spain and Latin America), Brazilian Portuguese, Polish, Russian, Japanese, Korean, Traditional and Simplified Chinese. `Language` in the INI names another (see [Languages](#languages)).
+- **Entering the game tells you about the open worlds**: how many are open and how many players are in them, then the free play world, each with the orb or the "Who can join" choice that takes you there.
+- **Y opens the settings from the start menu**, with the hint shown there.
+- **Fixed**: an invader or a blade of the Darkmoon on a version before 3.3.0 could still be taken into the host's ending.
+- **Includes the DS1 FPS Unlock 3.5.0** for each game. Plays with 3.3.0.
+
+The details are in the [3.4.0 release notes](release-notes/v3.4.0.md).
 
 ## What's new in 3.3.0
 

@@ -12,6 +12,7 @@ It is inspired by Yui's **Seamless Co-op** for Dark Souls Remastered. Nothing of
 
 | Release | Includes |
 | --- | --- |
+| Prepare to Co-op Edition 3.5.0 | DS1 PTDE FPS Unlock 3.5.0; for Remastered, DS1 Remastered FPS Unlock 3.5.0 |
 | Prepare to Co-op Edition 3.4.0 | DS1 PTDE FPS Unlock 3.5.0; for Remastered, DS1 Remastered FPS Unlock 3.5.0 |
 | Prepare to Co-op Edition 3.3.0 | DS1 PTDE FPS Unlock 3.4.0; for Remastered, DS1 Remastered FPS Unlock 3.4.0 |
 | Prepare to Co-op Edition 3.2.0 | DS1 PTDE FPS Unlock 3.3.0; for Remastered, DS1 Remastered FPS Unlock 3.3.0 |
@@ -45,7 +46,9 @@ It is inspired by Yui's **Seamless Co-op** for Dark Souls Remastered. Nothing of
 
 - **Your Steam friends, in the game**: the Co-op settings list the friends who are playing Prepare to Co-op now, on either edition, with where they are. A or Enter on a friend joins their world, with no password (a host lets its Steam friends in, `FriendsJoin`), or invites them to yours. You are told when a friend starts playing or invites you.
 - **"Who can join": Friends / Password**, a saved world for your Steam friends and the players you invite; a password is optional, for players who are not your Steam friends.
-- **Includes the DS1 FPS Unlock 3.6.0** for each game. Plays with 3.4.0.
+- **Friends of friends**: a Steam friend of anyone in a world comes in too, whoever hosts.
+- **Entering the game, your friends come first**: with friends playing you are told of them; with none, of the open worlds and free play, once each.
+- **Includes the DS1 FPS Unlock 3.5.0** for each game, as 3.4.0 did. Plays with 3.4.0.
 
 The details are in the [3.5.0 release notes](release-notes/v3.5.0.md).
 

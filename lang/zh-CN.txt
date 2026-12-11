@@ -1600,14 +1600,20 @@
 > Friends join without the password
 = 好友无需暗号即可加入
 
-> As host: your Steam friends join your world from the Steam friends lines of their Co-op settings, without its password. Off: friends need the password too. Players you invite come in either way.
-= 身为世界主人时：您的 Steam 好友可从其合作设定的 Steam 好友各行加入您的世界，无需暗号。关闭：好友也需要暗号。您邀请的玩家在两种情况下都能进入。
+> As host: your Steam friends, and the Steam friends of the players in your world, join from the Steam friends lines of their Co-op settings, without the password. Off: friends need the password too. Players you invite come in either way.
+= 身为世界主人时：您的 Steam 好友，以及您世界中玩家的 Steam 好友，可从其合作设定的 Steam 好友各行加入，无需暗号。关闭：好友也需要暗号。您邀请的玩家在两种情况下都能进入。
 
 > To join: the Co-op settings (F1, or Y in the start menu), then their name
 = 加入方法：打开合作设定（F1，或在开始菜单中按 Y），再选择其名字
 
 > Your friend {} is playing: invite them from the Co-op settings
 = 您的好友 {} 正在游玩：可从合作设定邀请对方
+
+> Your friend {} is playing Prepare to Co-op
+= 您的好友 {} 正在游玩 Prepare to Co-op
+
+> {} of your friends are playing: see the Co-op settings (F1, or Y in the start menu)
+= 您有 {} 位好友正在游玩：请查看合作设定（F1，或在开始菜单中按 Y）
 
 > Your friend {} opened a world
 = 您的好友 {} 开放了世界

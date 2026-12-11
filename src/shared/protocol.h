@@ -131,6 +131,8 @@ enum MsgType : uint8_t {
                          // (LizardsMsg; rules::escaped_lizards), on a change and every kLizardsResend while any
     kLizardsBack = 62,   // 2.8.0, host -> the co-op players: these escaped lizards come back now (LizardsMsg), at a
                          // rest or a respawn with no standing player within their sight (rules::lizards_free_to_return)
+    kFriendAsk = 65,     // 3.5.0, host -> its co-op guests: is this knocker a Steam friend of yours? (FriendMsg)
+    kFriendVouch = 66,   // 3.5.0, a co-op guest -> its host: yes (FriendMsg)
 };
 // Older games ignore message types they do not know: a 1.1.0 host never answers a travel request (the guest is
 // told after kTravelWait), and a 1.1.0 guest neither gets the host's keys nor asks to travel.
@@ -698,6 +700,16 @@ constexpr const char* kFreePlayDomain = "prepare-to-coop/free-play/1";
 
 // Message types, after kLizardsBack (62). D49: cross assumed 63 for GameFrame.
 constexpr uint8_t kGameFrame = 63;  // GameFrameMsg: one frame of the game's own session, on our channel (D1)
+// 3.5.0, friends of friends (older games ignore both, so a world with only older guests asks no one):
+// kFriendAsk, host -> its co-op guests: this player knocked without our password and is no Steam friend of ours; is
+// it one of yours? kFriendVouch, a co-op guest -> its host: yes, a Steam friend of mine (never sent for a no).
+// (their numbers are in MsgType: 65 and 66, after kGameFrame 63 and kNetExtra 64)
+#pragma pack(push, 1)
+struct FriendMsg {
+    Header h;
+    uint64_t id;  // the knocker's Steam id
+};
+#pragma pack(pop)
 constexpr uint8_t kNetExtra = 64;   // NetExtraMsg: an item of the game's network databases (D4, online extras)
 
 #pragma pack(push, 1)

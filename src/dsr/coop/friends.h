@@ -26,6 +26,11 @@ void tick();  // the co-op tick (game thread)
 // The Crystal Eye Orb with "Who can join" on Friends only: joins the world of a friend who invited us, else of the
 // first friend whose world we may enter; says so when there is none. Game thread.
 void join_best();
+// The notice on entering the game (session's world_notice_say): with friends playing, they are what is said, and true
+// comes back (also when they were said a moment ago); false with none, and the open worlds are said. Game thread.
+bool entry_notice();
+// A host asked whether this player is a Steam friend of ours (friends of friends; kFriendAsk). Game thread.
+bool vouches(unsigned long long id);
 
 // The Co-op page's lines (SettingsMenuRow). The summary line is always there; a friend's line while there is one.
 void row_summary(wchar_t* out, int size);

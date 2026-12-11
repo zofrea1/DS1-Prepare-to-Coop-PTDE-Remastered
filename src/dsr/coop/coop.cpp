@@ -860,9 +860,9 @@ const SettingsMenuRow kMenuRows[] = {
      false, kMenuFree, nullptr, nullptr, nullptr, nullptr, true},
     {"Password", L"Password", L"Players with the same password find each other. Press A or Enter, type it, then Enter. "
      L"Avoid #. Typing one sets \"Who can join\" to Password.", nullptr, 0, menu_password, true, kMenuNext},
-    {"FriendsJoin", L"Friends join without the password", L"As host: your Steam friends join your world from the "
-     L"Steam friends lines of their Co-op settings, without its password. Off: friends need the password too. Players "
-     L"you invite come in either way.", kMenuOnOff, _countof(kMenuOnOff), menu_friends_join, false,
+    {"FriendsJoin", L"Friends join without the password", L"As host: your Steam friends, and the Steam "
+     L"friends of the players in your world, join from the Steam friends lines of their Co-op settings, without the "
+     L"password. Off: friends need the password too. Players you invite come in either way.", kMenuOnOff, _countof(kMenuOnOff), menu_friends_join, false,
      TR(L"As host; applies at once")},
     {"MaxPlayers", L"Players in a session", L"How many players your world holds as host: you, your guests and invaders "
      L"together.", kMenuPlayers, _countof(kMenuPlayers), menu_max_players, false, kMenuHost},

@@ -1600,14 +1600,20 @@
 > Friends join without the password
 = 친구는 암호 없이 참가
 
-> As host: your Steam friends join your world from the Steam friends lines of their Co-op settings, without its password. Off: friends need the password too. Players you invite come in either way.
-= 호스트일 때: Steam 친구가 자신의 협력 설정에 있는 Steam 친구 항목에서 암호 없이 당신의 세계에 참가합니다. 꺼짐: 친구도 암호가 필요합니다. 당신이 초대한 플레이어는 어느 쪽이든 들어옵니다.
+> As host: your Steam friends, and the Steam friends of the players in your world, join from the Steam friends lines of their Co-op settings, without the password. Off: friends need the password too. Players you invite come in either way.
+= 호스트일 때: 당신의 Steam 친구와 당신의 세계에 있는 플레이어의 Steam 친구가 자신의 협력 설정에 있는 Steam 친구 항목에서 암호 없이 참가합니다. 꺼짐: 친구도 암호가 필요합니다. 당신이 초대한 플레이어는 어느 쪽이든 들어옵니다.
 
 > To join: the Co-op settings (F1, or Y in the start menu), then their name
 = 참가: 협력 설정(F1 또는 스타트 메뉴에서 Y)에서 친구의 이름을 선택
 
 > Your friend {} is playing: invite them from the Co-op settings
 = 친구 {}이(가) 플레이 중입니다. 협력 설정에서 초대하십시오
+
+> Your friend {} is playing Prepare to Co-op
+= 친구 {}이(가) Prepare to Co-op을 플레이 중입니다
+
+> {} of your friends are playing: see the Co-op settings (F1, or Y in the start menu)
+= 친구 {}명이 플레이 중입니다. 협력 설정(F1 또는 스타트 메뉴에서 Y)을 확인하십시오
 
 > Your friend {} opened a world
 = 친구 {}이(가) 세계를 열었습니다

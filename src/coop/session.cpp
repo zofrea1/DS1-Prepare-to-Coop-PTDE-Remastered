@@ -5,6 +5,7 @@
 
 #include "achievements.h"
 #include "freeplay.h"
+#include "friends.h"
 #include "deadlist.h"
 #include "drops.h"
 #include "game.h"
@@ -425,6 +426,20 @@ std::string g_key_password;
 // in without the password while the world stays open.
 uint64_t g_friend_join = 0;
 std::set<uint64_t> g_invited;
+// 3.5.0, friends of friends (vouch_ask): the knocks that wait for a guest's word, and the words that came.
+struct VouchWait {
+    double since = 0;
+    std::vector<uint8_t> hello;  // the knock, handled again when the word comes or the wait ends (empty: it was)
+};
+struct Vouch {
+    uint64_t by = 0;
+    double at = 0;
+};
+std::map<uint64_t, VouchWait> g_vouch_wait;
+std::map<uint64_t, Vouch> g_vouched;
+constexpr double kVouchWait = 2.0;    // a knock waits this long for a guest's yes
+constexpr double kVouchAgain = 10.0;  // after a wait with no yes, the guests are not asked about that player again
+constexpr double kVouchFor = 30.0;    // a yes stands this long (the knock comes again within kHelloWait)
 bool g_test_bad_proof = false;  // RemoteControl `badproof`: tests of the host's password check
 double g_step_since = 0;
 double g_last_create = -100;
@@ -3288,20 +3303,22 @@ void world_notice_say() {
         n.held = true;
         return;
     }
-    // Twice each: long lines.
+    // 3.5.0 (the user, 2026-12-11): with Steam friends playing, the friends are what is said, in place of these two.
+    if (friends::entry_notice()) return;
+    // One line for the open worlds and one for free play, each shown once (they came twice each).
     if (n.open_worlds > 0) {
         const std::wstring line = fmt(open_mode ? kMsgOpenHere : kMsgOpenHereSet, std::to_wstring(n.open_worlds));
-        say(fmt(line.c_str(), std::to_wstring(n.open_players)), 2);
+        say(fmt(line.c_str(), std::to_wstring(n.open_players)), 1);
     } else {
-        say(open_mode ? kMsgOpenNone : kMsgOpenNoneSet, 2);
+        say(open_mode ? kMsgOpenNone : kMsgOpenNoneSet, 1);
     }
     if (!n.free_asked) return;
     if (n.free_players <= 0) {
-        say(free_mode ? kMsgFreeEmpty : kMsgFreeEmptySet, 2);
+        say(free_mode ? kMsgFreeEmpty : kMsgFreeEmptySet, 1);
     } else if (n.free_players == 1) {
-        say(free_mode ? kMsgFreeHereOne : kMsgFreeHereOneSet, 2);
+        say(free_mode ? kMsgFreeHereOne : kMsgFreeHereOneSet, 1);
     } else {
-        say(fmt(free_mode ? kMsgFreeHere : kMsgFreeHereSet, std::to_wstring(n.free_players)), 2);
+        say(fmt(free_mode ? kMsgFreeHere : kMsgFreeHereSet, std::to_wstring(n.free_players)), 1);
     }
 }
 
@@ -3516,6 +3533,8 @@ void finish(const std::wstring& why) {
     g_invade = false;
     g_friend_join = 0;
     g_invited.clear();
+    g_vouch_wait.clear();
+    g_vouched.clear();
     if (g_group.phase == GroupPhase::None) g_dragon = false;  // (a host's group invasion goes on after this finish)
     if (g_protect) g_protect_next = now() + 60.0;  // no new call for a minute after one ended, however it did
     g_protect = false;
@@ -5236,7 +5255,70 @@ bool homeward_menu_wait() {
     return true;
 }
 
+void on_message(uint64_t from, const uint8_t* data, uint32_t size);
+
+// 3.5.0, friends of friends. A knock without our password from a player who is no Steam friend of ours: the co-op
+// guests in our world are asked whether the knocker is a Steam friend of theirs (Steam tells each game only its own
+// friends). The knock waits for a yes at most kVouchWait and is then handled again: let in when a guest vouched, else
+// turned away as before. Only a co-op guest we let in is asked and heard (no invader, no blade), and what it vouches
+// for is its own Steam friends list, so the knock itself is still trusted for nothing.
+bool vouch_ask(uint64_t from, const uint8_t* data, uint32_t size) {
+    const double t = now();
+    auto it = g_vouch_wait.find(from);
+    if (it != g_vouch_wait.end()) {
+        if (t - it->second.since < kVouchWait) {
+            it->second.hello.assign(data, data + size);  // (their knock again: still waiting)
+            return true;
+        }
+        if (t - it->second.since < kVouchWait + kVouchAgain) return false;  // no one vouched: not asked again so soon
+        g_vouch_wait.erase(it);
+    }
+    FriendMsg m{};
+    fill_header(&m, kFriendAsk);
+    m.id = from;
+    int asked = 0;
+    for (const auto& p : g_peers) {
+        if (p.invader || p.protector || p.id == from || !admitted(p.id) || t - p.last_seen > 10.0) continue;
+        send_to(p.id, m);
+        ++asked;
+    }
+    if (!asked) return false;
+    VouchWait& w = g_vouch_wait[from];
+    w.since = t;
+    w.hello.assign(data, data + size);
+    LOG_INFO("[coop] %s knocked without our password and is no Steam friend of ours: %d co-op guest(s) asked whether "
+             "it is one of theirs (the knock waits %.1f s at most)", steam::persona(from).c_str(), asked, kVouchWait);
+    return true;
+}
+
+// A guest's vouch that is still good: the guest is still a co-op guest of ours.
+uint64_t vouched_by(uint64_t from) {
+    const auto v = g_vouched.find(from);
+    if (v == g_vouched.end() || now() - v->second.at > kVouchFor) return 0;
+    for (const auto& p : g_peers) {
+        if (p.id == v->second.by && !p.invader && !p.protector && admitted(p.id)) return p.id;
+    }
+    return 0;
+}
+
+// The waiting knocks whose time is up (or whose vouch came: on_message sets the time back) are handled again.
+void vouch_tick() {
+    if (g_vouch_wait.empty()) return;
+    const double t = now();
+    std::vector<std::pair<uint64_t, std::vector<uint8_t>>> due;
+    for (auto it = g_vouch_wait.begin(); it != g_vouch_wait.end();) {
+        VouchWait& w = it->second;
+        if (!w.hello.empty() && t - w.since >= kVouchWait) {
+            due.emplace_back(it->first, std::move(w.hello));
+            w.hello.clear();
+        }
+        it = t - w.since > kVouchWait + kVouchAgain ? g_vouch_wait.erase(it) : std::next(it);
+    }
+    for (const auto& d : due) on_message(d.first, d.second.data(), static_cast<uint32_t>(d.second.size()));
+}
+
 void host_tick() {
+    vouch_tick();
     if (g_step == Step::Closing) {
         host_close_tick();
         return;
@@ -10530,6 +10612,19 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
                                  g_invited.count(from) ? "a player we invited" : "a Steam friend (FriendsJoin)");
                         proof = 1;
                     }
+                    // ... and so does a Steam friend of a co-op guest in our world (friends of friends): the guests
+                    // are asked, and the knock comes here again with their answer (vouch_ask).
+                    if (proof == 2 && g_cfg.friends_join) {
+                        if (const uint64_t by = vouched_by(from)) {
+                            LOG_INFO("[coop] %s knocked without our password and is let in as a Steam friend of %s, a "
+                                     "co-op guest here (FriendsJoin)", steam::persona(from).c_str(),
+                                     steam::persona(by).c_str());
+                            g_vouch_wait.erase(from);
+                            proof = 1;
+                        } else if (vouch_ask(from, data, size)) {
+                            return;
+                        }
+                    }
                     if (proof != 1) {
                         Welcome w{};
                         fill_header(&w, kWelcome);
@@ -11638,6 +11733,36 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             g_home_line_at = now();
             guest_go_home(sent_line, by_rest ? "a co-op player's rest at a bonfire sent us home"
                                              : "the host's Darksign sent us home");
+            break;
+        }
+        case kFriendAsk: {
+            // Our host asks: is this knocker a Steam friend of ours? Said only for a yes, and only by a co-op guest.
+            FriendMsg m;
+            if (!as(&m) || from != g_host || g_role != Role::Guest || g_step != Step::InWorld || g_invade ||
+                g_protect) {
+                return;
+            }
+            if (!friends::vouches(m.id)) return;
+            FriendMsg v{};
+            fill_header(&v, kFriendVouch);
+            v.id = m.id;
+            send_to(g_host, v);
+            LOG_INFO("[coop] Our host asked about %s, who knocked on its world: a Steam friend of ours, said so",
+                     steam::persona(m.id).c_str());
+            break;
+        }
+        case kFriendVouch: {
+            FriendMsg m;
+            if (!as(&m) || g_role != Role::Host || !g_cfg.friends_join) return;
+            bool guest = false;
+            for (const auto& p : g_peers) guest |= p.id == from && !p.invader && !p.protector && admitted(p.id);
+            if (!guest || m.id == 0) return;
+            const auto w = g_vouch_wait.find(m.id);
+            if (w == g_vouch_wait.end()) return;  // (only for a knock we asked about)
+            g_vouched[m.id] = Vouch{from, now()};
+            if (!w->second.hello.empty()) w->second.since = now() - kVouchWait;  // handled again at the next tick
+            LOG_INFO("[coop] %s vouches for %s (a Steam friend of theirs)", steam::persona(from).c_str(),
+                     steam::persona(m.id).c_str());
             break;
         }
         case kDropped: {

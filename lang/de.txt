@@ -1600,14 +1600,20 @@
 > Friends join without the password
 = Freunde treten ohne Passwort bei
 
-> As host: your Steam friends join your world from the Steam friends lines of their Co-op settings, without its password. Off: friends need the password too. Players you invite come in either way.
-= Als Gastgeber: Deine Steam-Freunde treten deiner Welt über die Zeilen Steam-Freunde ihrer Koop-Einstellungen bei, ohne ihr Passwort. Aus: Auch Freunde brauchen das Passwort. Spieler, die du einlädst, kommen so oder so herein.
+> As host: your Steam friends, and the Steam friends of the players in your world, join from the Steam friends lines of their Co-op settings, without the password. Off: friends need the password too. Players you invite come in either way.
+= Als Gastgeber: Deine Steam-Freunde und die Steam-Freunde der Spieler in deiner Welt treten über die Zeilen Steam-Freunde ihrer Koop-Einstellungen bei, ohne das Passwort. Aus: Auch Freunde brauchen das Passwort. Spieler, die du einlädst, kommen so oder so herein.
 
 > To join: the Co-op settings (F1, or Y in the start menu), then their name
 = Zum Beitritt: die Koop-Einstellungen (F1 oder Y im Startmenü), dann der Name
 
 > Your friend {} is playing: invite them from the Co-op settings
 = Dein Freund {} spielt gerade: Lade ihn über die Koop-Einstellungen ein
+
+> Your friend {} is playing Prepare to Co-op
+= Dein Freund {} spielt Prepare to Co-op
+
+> {} of your friends are playing: see the Co-op settings (F1, or Y in the start menu)
+= {} deiner Freunde spielen gerade: siehe die Koop-Einstellungen (F1 oder Y im Startmenü)
 
 > Your friend {} opened a world
 = Dein Freund {} hat eine Welt geöffnet

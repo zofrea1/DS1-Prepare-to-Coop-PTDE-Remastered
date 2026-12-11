@@ -273,9 +273,10 @@ State state_of(const Friend& f, const session::FriendWorld& mine, bool hosting, 
     if (!facts_of(f, facts)) return State::InWorld;
     if (!facts->compatible) return State::OtherVersion;
     if (facts->free) return State::FreePlay;
-    // The world's host decides: its friends come in if it says so and we are its friend; so does its password's
-    // holder, and anyone it invited.
-    if (facts->lets_friends && (f.fake || facts->host == f.id || steam::is_friend(facts->host))) return State::Join;
+    // The world's host decides: where it lets friends in, its own Steam friends come in, and the Steam friends of
+    // the co-op players in it (this friend is one: the host asks them when we knock); so does its password's holder,
+    // and anyone it invited.
+    if (facts->lets_friends) return State::Join;
     if (!facts->key.empty() && facts->key == mine.key) return State::Join;
     if (g_invites.count(facts->host)) return State::Invites;
     return State::NeedsPassword;
@@ -365,19 +366,25 @@ void rebuild(const std::map<uint64_t, Friend>& all) {
 constexpr const wchar_t* kMsgHowToJoin = TR(L"To join: the Co-op settings (F1, or Y in the start menu), then their name");
 
 // Said once for a friend (and again only after a while). A host hears of a friend who plays alone and could be
-// invited; a player standing in their own world hears of a friend whose world they could enter now.
-void notices(const std::map<uint64_t, Friend>& all) {
+// invited; a player standing in their own world hears of a friend whose world they could enter now. `entry`: the
+// notice on entering the game, where a friend in any other state is named too (entry_notice). Returns the friends
+// it found something to say of, said now or a while ago.
+int notices(const std::map<uint64_t, Friend>& all, bool entry) {
     session::FriendWorld mine;
     const bool hosting = session::friend_world(&mine) && mine.hosting;
-    if (!hosting && !session::can_join_friend()) return;
+    if (!hosting && !session::can_join_friend()) return 0;
     const double t = now();
+    int found = 0;
     for (const auto& kv : all) {
         const Friend& f = kv.second;
         session::FriendLobby facts;
         const State state = state_of(f, mine, hosting, &facts);
         const bool invite = state == State::CanInvite || state == State::OpenInvite;
-        if (!invite && (state != State::Join || facts.host != f.id)) continue;
-        std::map<uint64_t, double>& noticed = invite ? g_noticed_idle : g_noticed;
+        const bool join = state == State::Join || state == State::Invites;
+        if (!invite && !join && !entry) continue;
+        ++found;
+        // (a friend told of as playing is still announced when they open a world: its own count)
+        std::map<uint64_t, double>& noticed = join ? g_noticed : g_noticed_idle;
         auto told = noticed.find(f.id);
         if (told != noticed.end() && t - told->second < kNoticeGap) continue;
         noticed[f.id] = t;
@@ -386,12 +393,41 @@ void notices(const std::map<uint64_t, Friend>& all) {
             session::tell(fmt(TR(L"Your friend {} is playing: invite them from the Co-op settings"), name));
             continue;
         }
+        if (!join) {
+            session::tell(fmt(TR(L"Your friend {} is playing Prepare to Co-op"), name));
+            continue;
+        }
         const std::wstring area = facts.map && knell::area(facts.map) ? text::widen(knell::area(facts.map)) : L"";
         session::tell(area.empty() ? fmt(TR(L"Your friend {} opened a world"), name)
                                    : fmt(fmt(TR(L"Your friend {} is playing in {}"), name).c_str(), area));
         session::tell(kMsgHowToJoin);
     }
+    return found;
 }
+
+}  // namespace
+
+bool entry_notice() {
+    if (!g_on || !g_started) return false;
+    const std::map<uint64_t, Friend> all = everyone();
+    if (all.empty()) return false;
+    // More than a few: one line for all of them (each would be told of in turn otherwise).
+    if (all.size() > 2) {
+        const double t = now();
+        for (const auto& kv : all) {
+            if (!g_noticed.count(kv.first)) g_noticed[kv.first] = t;
+            if (!g_noticed_idle.count(kv.first)) g_noticed_idle[kv.first] = t;
+        }
+        session::tell(fmt(TR(L"{} of your friends are playing: see the Co-op settings (F1, or Y in the start menu)"),
+                          std::to_wstring(all.size())));
+        return true;
+    }
+    return notices(all, true) > 0;
+}
+
+bool vouches(unsigned long long id) { return g_on && g_started && id != 0 && steam::is_friend(id); }
+
+namespace {
 
 void handle_request() {
     if (const LONG64 lobby = InterlockedExchange64(&g_test_join, 0)) {
@@ -570,7 +606,7 @@ void tick() {
         }
         const std::map<uint64_t, Friend> all = everyone();
         rebuild(all);
-        notices(all);
+        notices(all, false);
     }
 }
 

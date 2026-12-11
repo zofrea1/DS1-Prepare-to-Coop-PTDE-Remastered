@@ -1600,14 +1600,20 @@
 > Friends join without the password
 = Друзья входят без пароля
 
-> As host: your Steam friends join your world from the Steam friends lines of their Co-op settings, without its password. Off: friends need the password too. Players you invite come in either way.
-= Для хозяина мира: ваши друзья в Steam входят в ваш мир из строк «Друзья в Steam» в своих настройках кооператива, без пароля мира. Выкл.: друзьям тоже нужен пароль. Приглашенные вами игроки входят в любом случае.
+> As host: your Steam friends, and the Steam friends of the players in your world, join from the Steam friends lines of their Co-op settings, without the password. Off: friends need the password too. Players you invite come in either way.
+= Для хозяина мира: ваши друзья в Steam и друзья в Steam игроков вашего мира входят из строк «Друзья в Steam» в своих настройках кооператива, без пароля. Выкл.: друзьям тоже нужен пароль. Приглашенные вами игроки входят в любом случае.
 
 > To join: the Co-op settings (F1, or Y in the start menu), then their name
 = Чтобы войти: настройки кооператива (F1 или Y в меню Start), затем имя друга
 
 > Your friend {} is playing: invite them from the Co-op settings
 = Ваш друг {} играет: пригласите его из настроек кооператива
+
+> Your friend {} is playing Prepare to Co-op
+= Ваш друг {} играет в Prepare to Co-op
+
+> {} of your friends are playing: see the Co-op settings (F1, or Y in the start menu)
+= Друзей в игре: {}. Смотрите настройки кооператива (F1 или Y в меню Start)
 
 > Your friend {} opened a world
 = Ваш друг {} открыл мир

@@ -121,6 +121,9 @@ std::vector<uint8_t> bonfire_points();
 bool bonfires_changed();
 // A co-op guest: the host's table (its kindling is ours while we are in its world; ours comes back at home).
 void set_host_bonfires(const uint8_t* data, uint32_t size);
+// Around the game's save in the host's world (true before, false after): the save gets our own kindling, not the
+// host's that our table holds while we are there.
+void bonfires_for_save(bool begin);
 // This bonfire is lit in our game (any points or level).
 bool bonfire_lit(int object);
 // A bonfire lit during this visit (by us, or by another player for everyone): lit at home too, unkindled.

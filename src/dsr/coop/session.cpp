@@ -6469,7 +6469,10 @@ uint8_t hk_save_world(uintptr_t game_man, void* buffer, uint32_t size) {
                      g_home_bonfire, held);
         }
     }
+    const bool guest_away = gm && g_role == Role::Guest && !g_invade && !game::own_world();
+    if (guest_away) world::bonfires_for_save(true);
     const uint8_t saved = reinterpret_cast<SaveWorldFn>(g_save_world)(game_man, buffer, size);
+    if (guest_away) world::bonfires_for_save(false);
     if (ours && *ptr<int>(gm + game::kGmLastBonfire) == g_home_bonfire) *ptr<int>(gm + game::kGmLastBonfire) = held;
     return saved;
 }

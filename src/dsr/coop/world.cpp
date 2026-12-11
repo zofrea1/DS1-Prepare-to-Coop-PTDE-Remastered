@@ -2977,6 +2977,52 @@ void mirror_host_bonfires() {
     }
 }
 
+// What bonfire `object` (now `st`) is in our own world: our kindling from before the visit, lit at least once if we
+// lit it during the visit; the game's lit/state bytes as they stand.
+BonfireState home_bonfire_state(int object, const BonfireState& st) {
+    const auto it = g_home_bonfires.find(object);
+    BonfireState want = it != g_home_bonfires.end() ? it->second : BonfireState{};
+    want.lit = st.lit;
+    want.state = st.state;
+    if (g_lit_here.count(object) && static_cast<int16_t>(want.a) < kLitPoints) {
+        want.a = static_cast<uint16_t>(kLitPoints);
+        if (want.kindle < 1) want.kindle = 1;
+    }
+    return want;
+}
+
+// A save made in the host's world: the entries that hold the host's kindling (or a light of this visit) hold our own
+// for it, and the host's again after it. 2026-12-11: a guest's game crashed in the host's world, and its save kept
+// the host's points: the guest's own kindled Blighttown bonfire was back to a first light, and four others with it
+// (the same with a quit from the host's world: our own came back only at home, in the same run).
+std::vector<std::pair<uintptr_t, BonfireState>> g_save_swapped;
+
+void swap_bonfires_for_save(bool begin) {
+    if (!begin) {
+        for (const auto& [entry, st] : g_save_swapped) {
+            write_bonfire(entry, static_cast<int16_t>(st.a), static_cast<int16_t>(st.b), st.kindle);
+        }
+        g_save_swapped.clear();
+        return;
+    }
+    g_save_swapped.clear();
+    if (!g_away_from_home || (g_mirrored.empty() && g_lit_here.empty())) return;
+    int count = 0;
+    each_bonfire([&](uintptr_t entry, int object) {
+        if (!g_mirrored.count(object) && !g_lit_here.count(object)) return;
+        const BonfireState st = read_bonfire(entry);
+        const BonfireState want = home_bonfire_state(object, st);
+        if (want == st) return;
+        g_save_swapped.emplace_back(entry, st);
+        write_bonfire(entry, static_cast<int16_t>(want.a), static_cast<int16_t>(want.b), want.kindle);
+        ++count;
+    });
+    static int lines = 0;
+    if (count && ++lines <= 20) {
+        LOG_INFO("[coop] A save in the host's world: %d bonfire(s) keep our own kindling in it, not the host's", count);
+    }
+}
+
 void bonfire_tick() {
     static double last = 0;
     if (now() - last < 0.5) return;
@@ -2996,13 +3042,7 @@ void bonfire_tick() {
         // Back from the host's world: a bonfire whose entry took the host's points, or that was lit there.
         const bool lit_here = back && g_lit_here.count(object) != 0;
         if (back && (g_mirrored.count(object) || lit_here)) {
-            BonfireState want = it != g_home_bonfires.end() ? it->second : BonfireState{};
-            want.lit = st.lit;
-            want.state = st.state;
-            if (lit_here && static_cast<int16_t>(want.a) < kLitPoints) {
-                want.a = static_cast<uint16_t>(kLitPoints);
-                if (want.kindle < 1) want.kindle = 1;
-            }
+            const BonfireState want = home_bonfire_state(object, st);
             if (!(want == st)) {
                 write_bonfire(entry, static_cast<int16_t>(want.a), static_cast<int16_t>(want.b), want.kindle);
                 LOG_INFO("[coop] Bonfire %d: our own kindling again (points %d -> %d, level %d -> %d%s)", object,
@@ -3804,6 +3844,8 @@ bool bonfires_changed() {
     g_bonfires_dirty = false;
     return was;
 }
+
+void bonfires_for_save(bool begin) { swap_bonfires_for_save(begin); }
 
 void set_host_bonfires(const uint8_t* data, uint32_t size) {
     g_host_bonfires.clear();

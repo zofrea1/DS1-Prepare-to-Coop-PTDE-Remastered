@@ -3248,6 +3248,8 @@ struct WorldNotice {
     int open_worlds = 0, open_players = 0;
     bool free_asked = false;
     int free_players = 0;
+    unsigned entry = 0;  // title_entries() it was asked in
+    double asked = 0;    // when
 };
 WorldNotice g_world_notice;
 
@@ -3259,7 +3261,12 @@ void world_notice_say() {
              "player(s)); our \"Who can join\" is %s", n.open_worlds, n.open_players,
              n.free_asked ? "asked for" : "not asked for (the save file cannot be kept out of the game's reach)",
              n.free_players, free_mode ? "Free play" : open_mode ? "Open world" : "Password");
-    if (g_role != Role::None || g_step != Step::Idle || g_free.member) return;
+    // Said only where it was asked: the same visit from the title, in our own world, nothing begun since (an answer
+    // that came after a return to the title was said there: review of 2026-12-10).
+    if (g_role != Role::None || g_step != Step::Idle || g_free.member || n.entry != title_entries() ||
+        !game::in_game() || game::loading() || !game::player() || !game::own_world()) {
+        return;
+    }
     // Twice each: long lines.
     if (n.open_worlds > 0) {
         const std::wstring line = fmt(open_mode ? kMsgOpenHere : kMsgOpenHereSet, std::to_wstring(n.open_worlds));
@@ -3281,6 +3288,14 @@ void free_notice_tick() {
     static unsigned told_for = ~0u;
     static double standing_since = 0;
     const unsigned entry = title_entries();
+    // A search Steam never answered is dropped without a word (steam.cpp, after 6 s): what did come is said, the
+    // rest counts as none, and a late answer finds another generation.
+    if (g_world_notice.waiting > 0 && g_world_notice.asked > 0 && now() - g_world_notice.asked > 8.0) {
+        LOG_INFO("[coop] Worlds open to everyone: %d search(es) unanswered after 8 s; said without", g_world_notice.waiting);
+        g_world_notice.waiting = 0;
+        world_notice_say();
+        ++g_world_notice.gen;
+    }
     if (told_for == entry) return;
     if (g_role != Role::None || g_step != Step::Idle || g_free.member || g_free.own_kept || !game::in_game() ||
         game::loading() || !game::player() || !game::own_world()) {
@@ -3293,6 +3308,8 @@ void free_notice_tick() {
     const unsigned gen = g_world_notice.gen + 1;
     g_world_notice = WorldNotice{};
     g_world_notice.gen = gen;
+    g_world_notice.entry = entry;
+    g_world_notice.asked = now();
     g_world_notice.free_asked = freeplay::available();
     g_world_notice.waiting = g_world_notice.free_asked ? 2 : 1;
     // The open worlds: the lobbies under the key of no password (free play's have their own key).
@@ -3321,7 +3338,11 @@ void free_notice_tick() {
         if (gen != g_world_notice.gen) return;
         for (uint64_t l : found) {
             int there = 0, room = 0;
-            if (lobby_host(l) == 0 || !same_version(lobby_version(l)) || !lobby_fill(l, &there, &room)) continue;
+            // (not one of ours left up after a crash, as above)
+            if (lobby_host(l) == 0 || lobby_host(l) == steam::self() || !same_version(lobby_version(l)) ||
+                !lobby_fill(l, &there, &room)) {
+                continue;
+            }
             g_world_notice.free_players = std::max(g_world_notice.free_players, there);
         }
         if (--g_world_notice.waiting == 0) world_notice_say();
@@ -15408,6 +15429,7 @@ bool install_invader_bars() {
 }
 
 std::vector<std::wstring> panel_lines(int mode) {
+    const LangPage own_text;  // the overlay draws these with a Windows font: the INI's Language (lang.h)
     std::vector<std::wstring> out;
     if (g_role == Role::None) return out;
     std::wstring head;

@@ -1573,9 +1573,6 @@
 > The boss fogs are sealed while an invader is in this world
 = Las nieblas de los jefes están selladas mientras haya un invasor en este mundo
 
-> SteamClientDll64
-= SteamClientDll64
-
 > Messages stay as long as on PTDE
 = Mensajes duran como en PTDE
 

@@ -1573,9 +1573,6 @@
 > The boss fogs are sealed while an invader is in this world
 = 侵入者がこの世界にいる間、エリアの主の霧は封じられています
 
-> SteamClientDll64
-= SteamClientDll64
-
 > Messages stay as long as on PTDE
 = メッセージ表示時間を PTDE に合わせる
 

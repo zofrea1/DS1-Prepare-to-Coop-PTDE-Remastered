@@ -553,6 +553,7 @@ void steam_check() {
                         : "the official Steam client, as another app than the one asked for (only logged)");
     if (official || g_emu_told) return;
     g_emu_told = true;
+    const LangPage own_text;  // the overlay draws these with a Windows font: the INI's Language (lang.h)
     coop::overlay::set_notice({TR(L"Steam emulator detected"),
                                tr(L"This game's steam_api.dll is a Steam emulator, not the Steam client."),
                                tr(L"Prepare to Co-op plays online through Steam's Spacewar (app 480),"),

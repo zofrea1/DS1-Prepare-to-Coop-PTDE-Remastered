@@ -1573,9 +1573,6 @@
 > The boss fogs are sealed while an invader is in this world
 = Туман боссов запечатан, пока в этом мире захватчик
 
-> SteamClientDll64
-= SteamClientDll64
-
 > Messages stay as long as on PTDE
 = Длительность сообщений как в PTDE
 

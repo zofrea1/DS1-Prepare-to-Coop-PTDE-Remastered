@@ -1184,6 +1184,7 @@ std::wstring where_line(const Choice& c) {
 // The view's prompt (bottom centre): the choice, where it is, and the buttons.
 // While we invade, a co-op player is only watched (no A); their summon signs can be gone to.
 void show_box(const Choice& c, int at, int count) {
+    const LangPage own_text;  // the overlay draws these with a Windows font: the INI's Language (lang.h)
     const bool watch_only = !c.sign && session::invader();
     std::vector<std::wstring> lines;
     if (watch_only) {

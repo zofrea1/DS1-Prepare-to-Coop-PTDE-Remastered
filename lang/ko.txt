@@ -1573,9 +1573,6 @@
 > The boss fogs are sealed while an invader is in this world
 = 이 세계에 침입자가 있는 동안 보스의 안개는 봉인됩니다
 
-> SteamClientDll64
-= SteamClientDll64
-
 > Messages stay as long as on PTDE
 = PTDE와 같은 메시지 시간
 

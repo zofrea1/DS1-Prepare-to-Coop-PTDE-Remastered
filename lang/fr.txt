@@ -1573,9 +1573,6 @@
 > The boss fogs are sealed while an invader is in this world
 = Les brouillards de boss sont scellés tant qu'un envahisseur est dans ce monde
 
-> SteamClientDll64
-= SteamClientDll64
-
 > Messages stay as long as on PTDE
 = Messages aussi longs que sur PTDE
 

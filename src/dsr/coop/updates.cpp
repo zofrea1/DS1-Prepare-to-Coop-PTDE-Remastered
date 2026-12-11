@@ -250,6 +250,7 @@ void tick() {
             return;
         }
         const std::wstring latest = text::widen(g_latest), current = text::widen(g_ours);
+        const LangPage own_text;  // the overlay draws these with a Windows font: the INI's Language (lang.h)
         overlay::set_notice({tr(L"Prepare to Co-op Edition ") + latest + tr(L" is available"),
                              tr(L"You have ") + current + tr(L". Download the new version from NexusMods or GitHub:"),
                              kNexusPage, kReleasesPage});

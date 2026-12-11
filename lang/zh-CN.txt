@@ -1573,9 +1573,6 @@
 > The boss fogs are sealed while an invader is in this world
 = 有侵入者在这个世界时，头目的雾墙将被封闭
 
-> SteamClientDll64
-= SteamClientDll64
-
 > Messages stay as long as on PTDE
 = 消息显示时间与 PTDE 相同
 

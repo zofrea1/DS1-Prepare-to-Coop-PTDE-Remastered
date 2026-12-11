@@ -90,7 +90,7 @@ bool g_steam_hooked = false;
 // the evidence. Diagnostics: RemoteControl `fakeemu 1|0` makes the check see no official client (coop_fake_emu).
 #pragma comment(lib, "advapi32.lib")  // RegGetValueW
 constexpr const wchar_t* kClientDll = L"steamclient64.dll";
-constexpr const wchar_t* kClientValue = TR(L"SteamClientDll64");
+constexpr const wchar_t* kClientValue = L"SteamClientDll64";  // a registry value's name: not text
 std::atomic<int> g_fake_emu{-1};  // fakeemu: -1 not used, 1 no official client, 0 the check as it is
 int g_emu_checked = -2;           // the g_fake_emu the last check ran with (-2: none ran)
 bool g_emu_told = false;          // the notice was shown (once a run)
@@ -590,6 +590,7 @@ void steam_check() {
                         : "the official Steam client, as another app than the one asked for (only logged)");
     if (official || g_emu_told) return;
     g_emu_told = true;
+    const LangPage own_text;  // the overlay draws these with a Windows font: the INI's Language (lang.h)
     coop::overlay::set_notice({TR(L"Steam emulator detected"),
                                tr(L"This game's steam_api.dll is a Steam emulator, not the Steam client."),
                                tr(L"Prepare to Co-op plays online through Steam's Spacewar (app 480),"),

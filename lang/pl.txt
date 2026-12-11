@@ -1573,9 +1573,6 @@
 > The boss fogs are sealed while an invader is in this world
 = Mgły bossów są zapieczętowane, dopóki w tym świecie jest najeźdźca
 
-> SteamClientDll64
-= SteamClientDll64
-
 > Messages stay as long as on PTDE
 = Czas komunikatów jak w PTDE
 

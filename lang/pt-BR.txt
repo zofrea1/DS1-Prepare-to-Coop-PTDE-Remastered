@@ -214,9 +214,6 @@
 > Who can join
 = Quem pode entrar
 
-> Password: players with your password (the row below). Open world: anyone without a password, under the usual rules, and the game saves as usual. Free play: the one world for everyone, with fixed rules and room for 64, where nothing you do is saved.
-= Senha: jogadores com a sua senha (a linha abaixo). Mundo aberto: qualquer um sem senha, sob as regras de sempre, e o jogo salva normalmente. Jogo livre: o único mundo para todos, com regras fixas e lugar para 64, onde nada do que você fizer é salvo.
-
 > Password
 = Senha
 
@@ -1581,4 +1578,151 @@
 
 > A Prepare to Die Edition player is in that world, and your CrossPlay is off
 = Há um jogador de Prepare to Die Edition naquele mundo, e o seu CrossPlay está desligado
+
+> Applies at once, or when your current session ends
+= Aplica-se imediatamente ou quando sua sessão atual terminar
+
+> As host; applies at once
+= Como anfitrião; aplica-se imediatamente
+
+> Friends only (progress saved)
+= Só amigos (progresso salvo)
+
+> Open world (progress saved)
+= Mundo aberto (progresso salvo)
+
+> Steam friends
+= Amigos do Steam
+
+> Password: players with your password (the row below). Friends only: your Steam friends, from the Steam friends lines above, and players you invite; no password. Open world: anyone without a password. In these three the game saves as usual. Free play: the one world for everyone, with fixed rules and room for 64, where nothing you do is saved.
+= Senha: jogadores com a sua senha (a linha abaixo). Só amigos: seus amigos do Steam, pelas linhas Amigos do Steam acima, e os jogadores que você convidar; sem senha. Mundo aberto: qualquer um sem senha. Nesses três o jogo salva normalmente. Jogo livre: o único mundo para todos, com regras fixas e lugar para 64, onde nada do que você fizer é salvo.
+
+> Friends join without the password
+= Amigos entram sem a senha
+
+> As host: your Steam friends join your world from the Steam friends lines of their Co-op settings, without its password. Off: friends need the password too. Players you invite come in either way.
+= Como anfitrião: seus amigos do Steam entram no seu mundo pelas linhas Amigos do Steam das configurações do Co-op deles, sem a senha do mundo. Desligado: os amigos também precisam da senha. Os jogadores que você convidar entram de qualquer forma.
+
+> To join: the Co-op settings (F1, or Y in the start menu), then their name
+= Para entrar: as configurações do Co-op (F1, ou Y no menu Start), depois o nome do amigo
+
+> Your friend {} is playing: invite them from the Co-op settings
+= Seu amigo {} está jogando: convide-o pelas configurações do Co-op
+
+> Your friend {} opened a world
+= Seu amigo {} abriu um mundo
+
+> Your friend {} is playing in {}
+= Seu amigo {} está jogando em {}
+
+> {} invites you to their world
+= {} convida você para o mundo dele
+
+> not available with this steam_api.dll
+= indisponível com este steam_api.dll
+
+> off (ShowFriends)
+= desligado (ShowFriends)
+
+> none playing right now
+= ninguém jogando no momento
+
+> %d playing
+= %d jogando
+
+> Your Steam friends who are playing Prepare to Co-op, on either edition, are listed below this line. Choose a friend who is in a world to join it without the password; as host, choose one who is not to invite them. Only your Steam friends see where you play (ShowFriends).
+= Seus amigos do Steam que estão jogando Prepare to Co-op, em qualquer das edições, aparecem abaixo desta linha. Escolha um amigo que esteja em um mundo para entrar nele sem a senha; como anfitrião, escolha um que não esteja para convidá-lo. Só os seus amigos do Steam veem onde você joga (ShowFriends).
+
+> %d players
+= %d jogadores
+
+> invites you. A / Enter: join
+= convida você. A / Enter: entrar
+
+> A / Enter: join
+= A / Enter: entrar
+
+> needs their password
+= precisa da senha dele
+
+> in free play
+= no jogo livre
+
+> on another version of the mod
+= em outra versão do mod
+
+> in a world
+= em um mundo
+
+> A / Enter: invite to your world
+= A / Enter: convidar para o seu mundo
+
+> A / Enter: open your world and invite
+= A / Enter: abrir seu mundo e convidar
+
+> invited
+= convite enviado
+
+> playing, in no world
+= jogando, em nenhum mundo
+
+> This friend invited you to their world. A or Enter joins it now, as the Crystal Eye Orb does: you arrive at the host's last bonfire, in your own body. No password is needed.
+= Este amigo convidou você para o mundo dele. A ou Enter entra nele agora, como faz o Orbe de olho de cristal: você chega à última fogueira do anfitrião, em seu próprio corpo. Não é preciso senha.
+
+> This friend is in {}'s world.\s
+= Este amigo está no mundo de {}.\s
+
+> A or Enter joins this world now, as the Crystal Eye Orb does: you arrive at the host's last bonfire, in your own body. No password is needed.
+= A ou Enter entra neste mundo agora, como faz o Orbe de olho de cristal: você chega à última fogueira do anfitrião, em seu próprio corpo. Não é preciso senha.
+
+> Its host lets in players with its password only. Ask for the password, or ask the host to invite you or to turn on "Friends join without the password".
+= O anfitrião dele só deixa entrar jogadores com a senha do mundo. Peça a senha, ou peça ao anfitrião que convide você ou que ligue "Amigos entram sem a senha".
+
+> This friend is in the free play world, where nothing is saved. To go there too, set "Who can join" to Free play and use the Crystal Eye Orb.
+= Este amigo está no mundo de jogo livre, onde nada é salvo. Para ir até lá também, defina "Quem pode entrar" como Jogo livre e use o Orbe de olho de cristal.
+
+> This friend's Prepare to Co-op speaks another version of the co-op: update both games to play together.
+= O Prepare to Co-op deste amigo usa outra versão do co-op: atualizem os dois jogos para jogar juntos.
+
+> This friend is in a world. What it is and whether you can join shows here in a moment.
+= Este amigo está em um mundo. Que mundo é e se você pode entrar aparece aqui em instantes.
+
+> A or Enter invites this friend to your world. Their game tells them at once, and they join from their own Co-op settings without the password.
+= A ou Enter convida este amigo para o seu mundo. O jogo dele avisa na hora, e ele entra pelas próprias configurações do Co-op, sem a senha.
+
+> A or Enter opens your world, as the Blessed Eye Orb does, and invites this friend to it. Their game tells them at once, and they join from their own Co-op settings without the password.
+= A ou Enter abre o seu mundo, como faz o Orbe de olho abençoado, e convida este amigo para ele. O jogo dele avisa na hora, e ele entra pelas próprias configurações do Co-op, sem a senha.
+
+> You invited this friend. They join from their own Co-op settings; the invitation stands while your world is open.
+= Você convidou este amigo. Ele entra pelas próprias configurações do Co-op; o convite vale enquanto o seu mundo estiver aberto.
+
+> This friend is playing in their own world. To invite them, set "Who can join" to Friends only or Password and choose this line again, or wait for them to open their world.
+= Este amigo está jogando no próprio mundo. Para convidá-lo, defina "Quem pode entrar" como Só amigos ou Senha e escolha esta linha de novo, ou espere que ele abra o mundo dele.
+
+> The friends list is off (ShowFriends): no friend's world can be found
+= A lista de amigos está desligada (ShowFriends): não é possível encontrar o mundo de nenhum amigo
+
+> No friend's world is open to you right now
+= Nenhum mundo de amigo está aberto para você no momento
+
+> Your friends who play are listed in the Co-op settings (F1, or Y in the start menu)
+= Seus amigos que estão jogando aparecem nas configurações do Co-op (F1, ou Y no menu Start)
+
+> Joining {}'s world
+= Entrando no mundo de {}
+
+> {} did not let you in: their world asks friends for its password
+= {} não deixou você entrar: o mundo dele pede a senha aos amigos
+
+> {}'s world is no longer open
+= O mundo de {} não está mais aberto
+
+> Leave your session first to join a friend
+= Saia da sua sessão primeiro para entrar no mundo de um amigo
+
+> Load your character first to join a friend
+= Carregue seu personagem primeiro para entrar no mundo de um amigo
+
+> Invited {}
+= Convite enviado a {}
 

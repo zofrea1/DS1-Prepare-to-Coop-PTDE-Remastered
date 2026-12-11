@@ -214,9 +214,6 @@
 > Who can join
 = 谁可以加入
 
-> Password: players with your password (the row below). Open world: anyone without a password, under the usual rules, and the game saves as usual. Free play: the one world for everyone, with fixed rules and room for 64, where nothing you do is saved.
-= 暗号：拥有您的暗号（见下一行）的玩家。公开世界：任何未设暗号的玩家，采用一般规则，游戏照常保存。自由游玩：所有人共用的唯一世界，规则固定，可容纳 64 人，在其中所做的一切都不会保存。
-
 > Password
 = 暗号
 
@@ -1581,4 +1578,151 @@
 
 > A Prepare to Die Edition player is in that world, and your CrossPlay is off
 = 那个世界中有 Prepare to Die Edition 玩家，而您的 CrossPlay 已关闭
+
+> Applies at once, or when your current session ends
+= 立即生效，或在当前联机结束后生效
+
+> As host; applies at once
+= 身为世界主人时有效；立即生效
+
+> Friends only (progress saved)
+= 仅限好友（保存进度）
+
+> Open world (progress saved)
+= 公开世界（保存进度）
+
+> Steam friends
+= Steam 好友
+
+> Password: players with your password (the row below). Friends only: your Steam friends, from the Steam friends lines above, and players you invite; no password. Open world: anyone without a password. In these three the game saves as usual. Free play: the one world for everyone, with fixed rules and room for 64, where nothing you do is saved.
+= 暗号：拥有您的暗号（见下一行）的玩家。仅限好友：上方 Steam 好友各行中的 Steam 好友，以及您邀请的玩家；无需暗号。公开世界：任何未设暗号的玩家。以上三种，游戏照常保存。自由游玩：所有人共用的唯一世界，规则固定，可容纳 64 人，在其中所做的一切都不会保存。
+
+> Friends join without the password
+= 好友无需暗号即可加入
+
+> As host: your Steam friends join your world from the Steam friends lines of their Co-op settings, without its password. Off: friends need the password too. Players you invite come in either way.
+= 身为世界主人时：您的 Steam 好友可从其合作设定的 Steam 好友各行加入您的世界，无需暗号。关闭：好友也需要暗号。您邀请的玩家在两种情况下都能进入。
+
+> To join: the Co-op settings (F1, or Y in the start menu), then their name
+= 加入方法：打开合作设定（F1，或在开始菜单中按 Y），再选择其名字
+
+> Your friend {} is playing: invite them from the Co-op settings
+= 您的好友 {} 正在游玩：可从合作设定邀请对方
+
+> Your friend {} opened a world
+= 您的好友 {} 开放了世界
+
+> Your friend {} is playing in {}
+= 您的好友 {} 正在 {} 游玩
+
+> {} invites you to their world
+= {} 邀请您前往其世界
+
+> not available with this steam_api.dll
+= 此 steam_api.dll 无法使用
+
+> off (ShowFriends)
+= 已关闭 (ShowFriends)
+
+> none playing right now
+= 目前无人游玩
+
+> %d playing
+= %d 人游玩中
+
+> Your Steam friends who are playing Prepare to Co-op, on either edition, are listed below this line. Choose a friend who is in a world to join it without the password; as host, choose one who is not to invite them. Only your Steam friends see where you play (ShowFriends).
+= 正在游玩 Prepare to Co-op 的 Steam 好友（无论哪个版本）会列在此行下方。选择身处某个世界的好友，即可无需暗号加入该世界；身为世界主人时，选择不在任何世界的好友即可邀请对方。只有您的 Steam 好友能看到您在何处游玩 (ShowFriends)。
+
+> %d players
+= %d 名玩家
+
+> invites you. A / Enter: join
+= 邀请了您。A / Enter：加入
+
+> A / Enter: join
+= A / Enter：加入
+
+> needs their password
+= 需要暗号
+
+> in free play
+= 自由游玩中
+
+> on another version of the mod
+= 模组版本不同
+
+> in a world
+= 在某个世界中
+
+> A / Enter: invite to your world
+= A / Enter：邀请到您的世界
+
+> A / Enter: open your world and invite
+= A / Enter：开放世界并邀请
+
+> invited
+= 已邀请
+
+> playing, in no world
+= 游玩中，不在任何世界
+
+> This friend invited you to their world. A or Enter joins it now, as the Crystal Eye Orb does: you arrive at the host's last bonfire, in your own body. No password is needed.
+= 这位好友邀请您前往其世界。按 A 或 Enter 即可立即加入，如同使用结晶眼眸宝珠：您将以自己的肉身抵达世界主人最后休息的营火。无需暗号。
+
+> This friend is in {}'s world.\s
+= 这位好友身处 {} 的世界。
+
+> A or Enter joins this world now, as the Crystal Eye Orb does: you arrive at the host's last bonfire, in your own body. No password is needed.
+= 按 A 或 Enter 即可立即加入这个世界，如同使用结晶眼眸宝珠：您将以自己的肉身抵达世界主人最后休息的营火。无需暗号。
+
+> Its host lets in players with its password only. Ask for the password, or ask the host to invite you or to turn on "Friends join without the password".
+= 该世界的主人只接纳拥有其暗号的玩家。请询问暗号，或请世界主人邀请您，或请其开启“好友无需暗号即可加入”。
+
+> This friend is in the free play world, where nothing is saved. To go there too, set "Who can join" to Free play and use the Crystal Eye Orb.
+= 这位好友身处自由游玩世界，其中不会保存任何内容。若也想前往，请将“谁可以加入”设为“自由游玩”，再使用结晶眼眸宝珠。
+
+> This friend's Prepare to Co-op speaks another version of the co-op: update both games to play together.
+= 这位好友的 Prepare to Co-op 使用的合作版本不同：请双方都更新游戏后再一同游玩。
+
+> This friend is in a world. What it is and whether you can join shows here in a moment.
+= 这位好友身处某个世界。该世界的类型以及您能否加入，稍后将显示在此处。
+
+> A or Enter invites this friend to your world. Their game tells them at once, and they join from their own Co-op settings without the password.
+= 按 A 或 Enter 即可邀请这位好友前往您的世界。对方的游戏会立即通知对方，对方可从自己的合作设定加入，无需暗号。
+
+> A or Enter opens your world, as the Blessed Eye Orb does, and invites this friend to it. Their game tells them at once, and they join from their own Co-op settings without the password.
+= 按 A 或 Enter 即可开放您的世界（如同使用祝福眼眸宝珠），并邀请这位好友前来。对方的游戏会立即通知对方，对方可从自己的合作设定加入，无需暗号。
+
+> You invited this friend. They join from their own Co-op settings; the invitation stands while your world is open.
+= 您已邀请这位好友。对方可从自己的合作设定加入；在您的世界开放期间，邀请一直有效。
+
+> This friend is playing in their own world. To invite them, set "Who can join" to Friends only or Password and choose this line again, or wait for them to open their world.
+= 这位好友正在自己的世界中游玩。若要邀请对方，请将“谁可以加入”设为“仅限好友”或“暗号”，再重新选择此行；或等待对方开放其世界。
+
+> The friends list is off (ShowFriends): no friend's world can be found
+= 好友列表已关闭 (ShowFriends)：无法找到好友的世界
+
+> No friend's world is open to you right now
+= 目前没有可供您加入的好友世界
+
+> Your friends who play are listed in the Co-op settings (F1, or Y in the start menu)
+= 正在游玩的好友会列在合作设定中（F1，或在开始菜单中按 Y）
+
+> Joining {}'s world
+= 正在加入 {} 的世界
+
+> {} did not let you in: their world asks friends for its password
+= {} 没有让您进入：其世界要求好友也提供暗号
+
+> {}'s world is no longer open
+= {} 的世界已不再开放
+
+> Leave your session first to join a friend
+= 请先离开当前联机，再加入好友
+
+> Load your character first to join a friend
+= 请先加载角色，再加入好友
+
+> Invited {}
+= 已邀请 {}
 

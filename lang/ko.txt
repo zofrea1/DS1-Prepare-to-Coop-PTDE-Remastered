@@ -214,9 +214,6 @@
 > Who can join
 = 참가 대상
 
-> Password: players with your password (the row below). Open world: anyone without a password, under the usual rules, and the game saves as usual. Free play: the one world for everyone, with fixed rules and room for 64, where nothing you do is saved.
-= 암호: 같은 암호(아래 항목)를 가진 플레이어. 열린 세계: 암호가 없는 누구나 참가하며, 일반 규칙을 따르고 평소처럼 저장됩니다. 자유 플레이: 모두를 위한 단 하나의 세계로, 규칙이 고정되고 64명까지 들어가며 그곳에서 한 일은 저장되지 않습니다.
-
 > Password
 = 암호
 
@@ -1581,4 +1578,151 @@
 
 > A Prepare to Die Edition player is in that world, and your CrossPlay is off
 = 그 세계에 Prepare to Die Edition 플레이어가 있는데 당신의 CrossPlay가 꺼져 있습니다
+
+> Applies at once, or when your current session ends
+= 즉시 또는 현재 세션이 끝날 때 적용됩니다
+
+> As host; applies at once
+= 호스트일 때 유효. 즉시 적용됩니다
+
+> Friends only (progress saved)
+= 친구만(진행 저장됨)
+
+> Open world (progress saved)
+= 열린 세계(진행 저장됨)
+
+> Steam friends
+= Steam 친구
+
+> Password: players with your password (the row below). Friends only: your Steam friends, from the Steam friends lines above, and players you invite; no password. Open world: anyone without a password. In these three the game saves as usual. Free play: the one world for everyone, with fixed rules and room for 64, where nothing you do is saved.
+= 암호: 같은 암호(아래 항목)를 가진 플레이어. 친구만: 위의 Steam 친구 항목에 있는 Steam 친구와 당신이 초대한 플레이어. 암호는 필요 없습니다. 열린 세계: 암호가 없는 누구나 참가합니다. 이 세 가지에서는 평소처럼 저장됩니다. 자유 플레이: 모두를 위한 단 하나의 세계로, 규칙이 고정되고 64명까지 들어가며 그곳에서 한 일은 저장되지 않습니다.
+
+> Friends join without the password
+= 친구는 암호 없이 참가
+
+> As host: your Steam friends join your world from the Steam friends lines of their Co-op settings, without its password. Off: friends need the password too. Players you invite come in either way.
+= 호스트일 때: Steam 친구가 자신의 협력 설정에 있는 Steam 친구 항목에서 암호 없이 당신의 세계에 참가합니다. 꺼짐: 친구도 암호가 필요합니다. 당신이 초대한 플레이어는 어느 쪽이든 들어옵니다.
+
+> To join: the Co-op settings (F1, or Y in the start menu), then their name
+= 참가: 협력 설정(F1 또는 스타트 메뉴에서 Y)에서 친구의 이름을 선택
+
+> Your friend {} is playing: invite them from the Co-op settings
+= 친구 {}이(가) 플레이 중입니다. 협력 설정에서 초대하십시오
+
+> Your friend {} opened a world
+= 친구 {}이(가) 세계를 열었습니다
+
+> Your friend {} is playing in {}
+= 친구 {}이(가) {}에서 플레이 중입니다
+
+> {} invites you to their world
+= {}이(가) 자신의 세계로 당신을 초대합니다
+
+> not available with this steam_api.dll
+= 이 steam_api.dll에서는 이용할 수 없습니다
+
+> off (ShowFriends)
+= 꺼짐(ShowFriends)
+
+> none playing right now
+= 현재 플레이 중 없음
+
+> %d playing
+= 플레이 중 %d명
+
+> Your Steam friends who are playing Prepare to Co-op, on either edition, are listed below this line. Choose a friend who is in a world to join it without the password; as host, choose one who is not to invite them. Only your Steam friends see where you play (ShowFriends).
+= 어느 에디션이든 Prepare to Co-op을 플레이 중인 Steam 친구가 이 항목 아래에 표시됩니다. 세계에 있는 친구를 선택하면 암호 없이 그 세계에 참가합니다. 호스트일 때 세계에 없는 친구를 선택하면 초대합니다. 당신이 어디에서 플레이하는지는 Steam 친구에게만 보입니다(ShowFriends).
+
+> %d players
+= 플레이어 %d명
+
+> invites you. A / Enter: join
+= 초대받음. A / Enter: 참가
+
+> A / Enter: join
+= A / Enter: 참가
+
+> needs their password
+= 암호 필요
+
+> in free play
+= 자유 플레이 중
+
+> on another version of the mod
+= 모드 버전이 다름
+
+> in a world
+= 세계에 있음
+
+> A / Enter: invite to your world
+= A / Enter: 내 세계로 초대
+
+> A / Enter: open your world and invite
+= A / Enter: 세계를 열고 초대
+
+> invited
+= 초대함
+
+> playing, in no world
+= 플레이 중, 세계에 없음
+
+> This friend invited you to their world. A or Enter joins it now, as the Crystal Eye Orb does: you arrive at the host's last bonfire, in your own body. No password is needed.
+= 이 친구가 당신을 자신의 세계로 초대했습니다. A 또는 Enter를 누르면 결정의 안구처럼 지금 참가합니다. 자신의 육체 그대로 호스트의 마지막 화톳불에 도착합니다. 암호는 필요 없습니다.
+
+> This friend is in {}'s world.\s
+= 이 친구는 {}의 세계에 있습니다.\s
+
+> A or Enter joins this world now, as the Crystal Eye Orb does: you arrive at the host's last bonfire, in your own body. No password is needed.
+= A 또는 Enter를 누르면 결정의 안구처럼 지금 이 세계에 참가합니다. 자신의 육체 그대로 호스트의 마지막 화톳불에 도착합니다. 암호는 필요 없습니다.
+
+> Its host lets in players with its password only. Ask for the password, or ask the host to invite you or to turn on "Friends join without the password".
+= 이 세계의 호스트는 암호를 가진 플레이어만 받습니다. 암호를 물어보거나, 호스트에게 초대해 달라고 하거나 "친구는 암호 없이 참가"를 켜 달라고 하십시오.
+
+> This friend is in the free play world, where nothing is saved. To go there too, set "Who can join" to Free play and use the Crystal Eye Orb.
+= 이 친구는 아무것도 저장되지 않는 자유 플레이 세계에 있습니다. 그곳에 가려면 "참가 대상"을 자유 플레이로 설정하고 결정의 안구를 사용하십시오.
+
+> This friend's Prepare to Co-op speaks another version of the co-op: update both games to play together.
+= 이 친구의 Prepare to Co-op은 협력 플레이 버전이 다릅니다. 함께 플레이하려면 양쪽 게임을 모두 업데이트하십시오.
+
+> This friend is in a world. What it is and whether you can join shows here in a moment.
+= 이 친구는 세계에 있습니다. 어떤 세계인지, 참가할 수 있는지는 잠시 후 여기에 표시됩니다.
+
+> A or Enter invites this friend to your world. Their game tells them at once, and they join from their own Co-op settings without the password.
+= A 또는 Enter를 누르면 이 친구를 당신의 세계로 초대합니다. 친구의 게임이 즉시 알려 주며, 친구는 자신의 협력 설정에서 암호 없이 참가합니다.
+
+> A or Enter opens your world, as the Blessed Eye Orb does, and invites this friend to it. Their game tells them at once, and they join from their own Co-op settings without the password.
+= A 또는 Enter를 누르면 축복의 안구처럼 당신의 세계를 열고 이 친구를 초대합니다. 친구의 게임이 즉시 알려 주며, 친구는 자신의 협력 설정에서 암호 없이 참가합니다.
+
+> You invited this friend. They join from their own Co-op settings; the invitation stands while your world is open.
+= 이 친구를 초대했습니다. 친구는 자신의 협력 설정에서 참가합니다. 초대는 당신의 세계가 열려 있는 동안 유효합니다.
+
+> This friend is playing in their own world. To invite them, set "Who can join" to Friends only or Password and choose this line again, or wait for them to open their world.
+= 이 친구는 자신의 세계에서 플레이 중입니다. 초대하려면 "참가 대상"을 친구만 또는 암호로 설정하고 이 항목을 다시 선택하거나, 친구가 세계를 열 때까지 기다리십시오.
+
+> The friends list is off (ShowFriends): no friend's world can be found
+= 친구 목록이 꺼져 있습니다(ShowFriends). 친구의 세계를 찾을 수 없습니다
+
+> No friend's world is open to you right now
+= 지금 참가할 수 있는 친구의 세계가 없습니다
+
+> Your friends who play are listed in the Co-op settings (F1, or Y in the start menu)
+= 플레이 중인 친구는 협력 설정(F1 또는 스타트 메뉴에서 Y)에 표시됩니다
+
+> Joining {}'s world
+= {}의 세계에 참가합니다
+
+> {} did not let you in: their world asks friends for its password
+= {}의 세계에 들어가지 못했습니다. 그 세계는 친구에게도 암호가 필요합니다
+
+> {}'s world is no longer open
+= {}의 세계가 더 이상 열려 있지 않습니다
+
+> Leave your session first to join a friend
+= 친구에게 참가하려면 먼저 세션을 떠나십시오
+
+> Load your character first to join a friend
+= 친구에게 참가하려면 먼저 캐릭터를 불러오십시오
+
+> Invited {}
+= {}을(를) 초대했습니다
 

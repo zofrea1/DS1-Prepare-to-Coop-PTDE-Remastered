@@ -214,9 +214,6 @@
 > Who can join
 = Кто может войти
 
-> Password: players with your password (the row below). Open world: anyone without a password, under the usual rules, and the game saves as usual. Free play: the one world for everyone, with fixed rules and room for 64, where nothing you do is saved.
-= Пароль: игроки с вашим паролем (строка ниже). Открытый мир: любой игрок без пароля, обычные правила, игра сохраняется как обычно. Свободная игра: единый мир для всех с неизменными правилами, вмещает 64 игроков; ничто из сделанного там не сохраняется.
-
 > Password
 = Пароль
 
@@ -1581,4 +1578,151 @@
 
 > A Prepare to Die Edition player is in that world, and your CrossPlay is off
 = В том мире есть игрок из Prepare to Die Edition, а ваш CrossPlay выключен
+
+> Applies at once, or when your current session ends
+= Действует сразу или по окончании текущего сеанса
+
+> As host; applies at once
+= Для хозяина мира; действует сразу
+
+> Friends only (progress saved)
+= Только друзья (с сохранением)
+
+> Open world (progress saved)
+= Открытый мир (с сохранением)
+
+> Steam friends
+= Друзья в Steam
+
+> Password: players with your password (the row below). Friends only: your Steam friends, from the Steam friends lines above, and players you invite; no password. Open world: anyone without a password. In these three the game saves as usual. Free play: the one world for everyone, with fixed rules and room for 64, where nothing you do is saved.
+= Пароль: игроки с вашим паролем (строка ниже). Только друзья: ваши друзья в Steam из строк «Друзья в Steam» выше и приглашенные вами игроки; без пароля. Открытый мир: любой игрок без пароля. В этих трех случаях игра сохраняется как обычно. Свободная игра: единый мир для всех с неизменными правилами, вмещает 64 игроков; ничто из сделанного там не сохраняется.
+
+> Friends join without the password
+= Друзья входят без пароля
+
+> As host: your Steam friends join your world from the Steam friends lines of their Co-op settings, without its password. Off: friends need the password too. Players you invite come in either way.
+= Для хозяина мира: ваши друзья в Steam входят в ваш мир из строк «Друзья в Steam» в своих настройках кооператива, без пароля мира. Выкл.: друзьям тоже нужен пароль. Приглашенные вами игроки входят в любом случае.
+
+> To join: the Co-op settings (F1, or Y in the start menu), then their name
+= Чтобы войти: настройки кооператива (F1 или Y в меню Start), затем имя друга
+
+> Your friend {} is playing: invite them from the Co-op settings
+= Ваш друг {} играет: пригласите его из настроек кооператива
+
+> Your friend {} opened a world
+= Ваш друг {} открыл мир
+
+> Your friend {} is playing in {}
+= Ваш друг {} играет в локации: {}
+
+> {} invites you to their world
+= {} приглашает вас в свой мир
+
+> not available with this steam_api.dll
+= недоступно с этим steam_api.dll
+
+> off (ShowFriends)
+= выкл. (ShowFriends)
+
+> none playing right now
+= сейчас никто не играет
+
+> %d playing
+= играют: %d
+
+> Your Steam friends who are playing Prepare to Co-op, on either edition, are listed below this line. Choose a friend who is in a world to join it without the password; as host, choose one who is not to invite them. Only your Steam friends see where you play (ShowFriends).
+= Ниже этой строки перечислены ваши друзья в Steam, которые играют в Prepare to Co-op в любом из двух изданий. Выберите друга, который находится в мире, чтобы войти туда без пароля; хозяин мира может выбрать друга, который не в мире, чтобы пригласить его. Где вы играете, видят только ваши друзья в Steam (ShowFriends).
+
+> %d players
+= игроков: %d
+
+> invites you. A / Enter: join
+= приглашает вас. A / Enter: войти
+
+> A / Enter: join
+= A / Enter: войти
+
+> needs their password
+= нужен пароль мира
+
+> in free play
+= в свободной игре
+
+> on another version of the mod
+= другая версия мода
+
+> in a world
+= в мире
+
+> A / Enter: invite to your world
+= A / Enter: пригласить в свой мир
+
+> A / Enter: open your world and invite
+= A / Enter: открыть свой мир и пригласить
+
+> invited
+= приглашение отправлено
+
+> playing, in no world
+= играет, не в мире
+
+> This friend invited you to their world. A or Enter joins it now, as the Crystal Eye Orb does: you arrive at the host's last bonfire, in your own body. No password is needed.
+= Этот друг пригласил вас в свой мир. A или Enter: войти туда сейчас, как это делает Кристальное око: вы появитесь у последнего костра хозяина мира в собственном теле. Пароль не нужен.
+
+> This friend is in {}'s world.\s
+= Этот друг в мире игрока {}.\s
+
+> A or Enter joins this world now, as the Crystal Eye Orb does: you arrive at the host's last bonfire, in your own body. No password is needed.
+= A или Enter: войти в этот мир сейчас, как это делает Кристальное око: вы появитесь у последнего костра хозяина мира в собственном теле. Пароль не нужен.
+
+> Its host lets in players with its password only. Ask for the password, or ask the host to invite you or to turn on "Friends join without the password".
+= Хозяин этого мира впускает только игроков с его паролем. Спросите пароль или попросите хозяина мира пригласить вас либо включить «Друзья входят без пароля».
+
+> This friend is in the free play world, where nothing is saved. To go there too, set "Who can join" to Free play and use the Crystal Eye Orb.
+= Этот друг в мире свободной игры, где ничто не сохраняется. Чтобы попасть туда же, выберите «Свободная игра» в строке «Кто может войти» и используйте Кристальное око.
+
+> This friend's Prepare to Co-op speaks another version of the co-op: update both games to play together.
+= Prepare to Co-op этого друга использует другую версию кооператива: обновите обе игры, чтобы играть вместе.
+
+> This friend is in a world. What it is and whether you can join shows here in a moment.
+= Этот друг в мире. Что это за мир и можно ли в него войти, появится здесь через мгновение.
+
+> A or Enter invites this friend to your world. Their game tells them at once, and they join from their own Co-op settings without the password.
+= A или Enter: пригласить этого друга в ваш мир. Его игра сразу сообщит ему об этом, и он войдет из своих настроек кооператива без пароля.
+
+> A or Enter opens your world, as the Blessed Eye Orb does, and invites this friend to it. Their game tells them at once, and they join from their own Co-op settings without the password.
+= A или Enter: открыть ваш мир, как это делает Благословенное око, и пригласить в него этого друга. Его игра сразу сообщит ему об этом, и он войдет из своих настроек кооператива без пароля.
+
+> You invited this friend. They join from their own Co-op settings; the invitation stands while your world is open.
+= Вы пригласили этого друга. Он войдет из своих настроек кооператива; приглашение действует, пока ваш мир открыт.
+
+> This friend is playing in their own world. To invite them, set "Who can join" to Friends only or Password and choose this line again, or wait for them to open their world.
+= Этот друг играет в своем мире. Чтобы пригласить его, выберите «Только друзья» или «Пароль» в строке «Кто может войти» и снова выберите эту строку либо подождите, пока он откроет свой мир.
+
+> The friends list is off (ShowFriends): no friend's world can be found
+= Список друзей выключен (ShowFriends): найти мир друга невозможно
+
+> No friend's world is open to you right now
+= Сейчас ни один мир друзей не открыт для вас
+
+> Your friends who play are listed in the Co-op settings (F1, or Y in the start menu)
+= Играющие друзья перечислены в настройках кооператива (F1 или Y в меню Start)
+
+> Joining {}'s world
+= Вход в мир игрока {}
+
+> {} did not let you in: their world asks friends for its password
+= Игрок {} не впустил вас: его мир требует пароль и от друзей
+
+> {}'s world is no longer open
+= Мир игрока {} больше не открыт
+
+> Leave your session first to join a friend
+= Сначала покиньте свой сеанс, чтобы войти к другу
+
+> Load your character first to join a friend
+= Сначала загрузите персонажа, чтобы войти к другу
+
+> Invited {}
+= Приглашение отправлено: {}
 

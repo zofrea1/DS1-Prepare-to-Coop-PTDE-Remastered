@@ -115,6 +115,14 @@ int g_total = 0;        // friends playing (may be more than the slots)
 bool g_ready = false;   // Steam's friends calls are there
 LONG g_request_slot = -1;  // the row chosen on the page (render thread -> game thread)
 LONG64 g_test_join = 0;    // diagnostics: a lobby to join as if its friend's row had been chosen
+// Diagnostics (`friends self 1`): our own account counts as a friend, so that two games of one account on one PC
+// (one of each edition) find each other's lobbies.
+bool g_test_self = false;
+
+bool friendly(uint64_t host) {
+    if (host == steam::self()) return g_test_self;
+    return steam::is_friend(host);
+}
 
 double now() { return GetTickCount64() / 1000.0; }
 
@@ -179,7 +187,7 @@ void search() {
         g_worlds_at = now();
         for (uint64_t lobby : found) {
             session::FriendLobby l;
-            if (session::friend_lobby(lobby, &l) && l.host != steam::self() && steam::is_friend(l.host)) {
+            if (session::friend_lobby(lobby, &l) && friendly(l.host)) {
                 g_by_worlds[l.host] = lobby;
             }
         }
@@ -190,7 +198,7 @@ void search() {
         g_alone_at = now();
         for (uint64_t lobby : found) {
             session::FriendLobby l;
-            if (session::friend_lobby(lobby, &l) && l.host != steam::self() && steam::is_friend(l.host)) {
+            if (session::friend_lobby(lobby, &l) && friendly(l.host)) {
                 g_by_alone.insert(l.host);
             }
         }
@@ -622,7 +630,8 @@ void slot_action(int slot) {
 // ---------------------------------------------------------------- diagnostics
 // `friends`: what the game sees. `friends fake NAME KIND [MAP_HEX]`: a stand-in friend for a test on one PC
 // (KIND: idle, friends, password, samekey, free, old, invite); `friends clear`; `friends choose N`: A on line N;
-// `friends own`: our own words read back from Steam; `friends join LOBBY`: a join straight to that lobby.
+// `friends own`: our own words read back from Steam; `friends join LOBBY`: a join straight to that lobby;
+// `friends self 1`: our own account counts as a friend (two games of one account on one PC).
 bool remote(const char* line, char* reply, size_t size) {
     char cmd[32] = "", a[64] = "", b[32] = "", c[32] = "", d[32] = "";
     const int n = std::sscanf(line, "%31s %63s %31s %31s %31s", cmd, a, b, c, d);
@@ -637,6 +646,11 @@ bool remote(const char* line, char* reply, size_t size) {
     if (n >= 3 && std::strcmp(a, "choose") == 0) {
         InterlockedExchange(&g_request_slot, std::atoi(b));
         std::snprintf(reply, size, "line %d chosen", std::atoi(b));
+        return true;
+    }
+    if (n >= 3 && std::strcmp(a, "self") == 0) {
+        g_test_self = std::atoi(b) != 0;
+        std::snprintf(reply, size, "our own account %s as a friend", g_test_self ? "counts" : "does not count");
         return true;
     }
     if (n >= 3 && std::strcmp(a, "join") == 0) {

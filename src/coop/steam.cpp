@@ -10,6 +10,7 @@
 
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <tlhelp32.h>
 
 #include <cstdio>
 #include <cstring>
@@ -865,40 +866,85 @@ bool open_web(const char* url) {
 // 37 SetRichPresence, 38 ClearRichPresence, 39 GetFriendRichPresence), so only with the game's own steam_api.dll,
 // which asks Steam for that version by name. Another steam_api.dll (some copies of the game carry one) leaves the
 // friends features off rather than call a method by a number that may be another's there.
+// Whether a loaded module's image holds `name` (an interface version's name, as a steam_api.dll asks Steam for it).
+bool image_has(HMODULE dll, const char* name) {
+    const size_t len = std::strlen(name) + 1;
+    const auto* base = reinterpret_cast<const uint8_t*>(dll);
+    const auto* dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(base);
+    const auto* nt = reinterpret_cast<const IMAGE_NT_HEADERS*>(base + dos->e_lfanew);
+    const size_t size = nt->OptionalHeader.SizeOfImage;
+    MEMORY_BASIC_INFORMATION mbi{};
+    for (size_t at = 0; at + len < size;) {
+        if (!VirtualQuery(base + at, &mbi, sizeof(mbi))) break;
+        const auto* from = reinterpret_cast<const uint8_t*>(mbi.BaseAddress);
+        const size_t end = (std::min)(size, static_cast<size_t>(from - base) + static_cast<size_t>(mbi.RegionSize));
+        const bool readable = mbi.State == MEM_COMMIT && !(mbi.Protect & (PAGE_NOACCESS | PAGE_GUARD));
+        if (readable) {
+            for (size_t i = at; i + len <= end; ++i) {
+                if (base[i] == name[0] && std::memcmp(base + i, name, len) == 0) return true;
+            }
+        }
+        if (end <= at) break;
+        at = end;
+    }
+    return false;
+}
+
+// 3.5.0: some copies of the game carry a small steam_api.dll that only hands every call on to the game's own one
+// beside it under another name (_steam_api.dll, the same file as Steam's; it sets the app id on the way). The version
+// names are then in that second file. So every loaded module whose file name holds "steam_api" is looked at, and
+// where one names both SteamClient012 and SteamFriends014 the friends interface is asked of Steam by that name
+// (ISteamClient012 method 8, GetISteamFriends), which makes the method numbers used here certain whatever the first
+// DLL would have handed out.
 bool friends_ready() {
     static int known = -1;
     if (known < 0) {
         if (!g_friends) return false;  // (asked again once Steam is ready)
         known = 0;
-        const HMODULE dll = GetModuleHandleA("steam_api.dll");
-        if (dll) {
-            const auto* base = reinterpret_cast<const uint8_t*>(dll);
-            const auto* dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(base);
-            const auto* nt = reinterpret_cast<const IMAGE_NT_HEADERS*>(base + dos->e_lfanew);
-            const size_t size = nt->OptionalHeader.SizeOfImage;
-            static const char kName[] = "SteamFriends014";
-            MEMORY_BASIC_INFORMATION mbi{};
-            for (size_t at = 0; at + sizeof(kName) < size && !known;) {
-                if (!VirtualQuery(base + at, &mbi, sizeof(mbi))) break;
-                const auto* from = reinterpret_cast<const uint8_t*>(mbi.BaseAddress);
-                const size_t end =
-                    (std::min)(size, static_cast<size_t>(from - base) + static_cast<size_t>(mbi.RegionSize));
-                const bool readable = mbi.State == MEM_COMMIT && !(mbi.Protect & (PAGE_NOACCESS | PAGE_GUARD));
-                if (readable) {
-                    for (size_t i = at; i + sizeof(kName) <= end; ++i) {
-                        if (base[i] == 'S' && std::memcmp(base + i, kName, sizeof(kName)) == 0) {
-                            known = 1;
-                            break;
-                        }
-                    }
+        std::string where;
+        bool client012 = false;
+        const HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE, GetCurrentProcessId());
+        if (snap != INVALID_HANDLE_VALUE) {
+            MODULEENTRY32W me{};
+            me.dwSize = sizeof(me);
+            for (BOOL more = Module32FirstW(snap, &me); more && !known; more = Module32NextW(snap, &me)) {
+                std::wstring name = me.szModule;
+                for (wchar_t& c : name) c = static_cast<wchar_t>(towlower(c));
+                if (name.find(L"steam_api") == std::wstring::npos) continue;
+                if (!image_has(me.hModule, "SteamFriends014")) continue;
+                known = 1;
+                client012 = image_has(me.hModule, "SteamClient012");
+                char narrow[MAX_PATH] = "";
+                WideCharToMultiByte(CP_UTF8, 0, me.szModule, -1, narrow, sizeof(narrow), nullptr, nullptr);
+                where = narrow;
+            }
+            CloseHandle(snap);
+        }
+        bool asked = false;
+        if (known && client012) {
+            using ClientFn = void*(__cdecl*)();
+            using HandleFn = int32_t(__cdecl*)();
+            const auto client = reinterpret_cast<ClientFn>(GetProcAddress(g_api.dll, "SteamClient"));
+            const auto user = reinterpret_cast<HandleFn>(GetProcAddress(g_api.dll, "GetHSteamUser"));
+            const auto pipe = reinterpret_cast<HandleFn>(GetProcAddress(g_api.dll, "GetHSteamPipe"));
+            void* c = client ? client() : nullptr;
+            if (c && user && pipe) {
+                using GetFn = void*(__thiscall*)(void*, int32_t, int32_t, const char*);
+                void** vt = *reinterpret_cast<void***>(c);
+                void* f = reinterpret_cast<GetFn>(vt[8])(c, user(), pipe(), "SteamFriends014");
+                if (f) {
+                    g_friends = static_cast<ISteamFriends014*>(f);
+                    asked = true;
                 }
-                if (end <= at) break;
-                at = end;
             }
         }
-        LOG_INFO("[coop] Steam friends: %s", known ? "steam_api.dll speaks SteamFriends014: the friends list is on"
-                                                   : "this steam_api.dll is not the game's own (no SteamFriends014): "
-                                                     "the friends list stays off");
+        if (known) {
+            LOG_INFO("[coop] Steam friends: %s speaks SteamFriends014%s: the friends list is on", where.c_str(),
+                     asked ? " (asked of Steam by that name)" : "");
+        } else {
+            LOG_INFO("[coop] Steam friends: no steam_api.dll of this game speaks SteamFriends014: the friends list "
+                     "stays off");
+        }
     }
     return known == 1;
 }

@@ -528,6 +528,7 @@ void tick_body() {
     coop::farenemies::tick();
     if (g_items) coop::knell::tick();
     coop::netrate::tick(coop::session::net_rate());
+    coop::session::show_block_tick();
     coop::players::tick();
     coop::stress::tick();
     coop::netlog::tick();

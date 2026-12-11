@@ -11454,8 +11454,10 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             break;
         }
         case kBulletAim: {
+            // Shorter from older games (2.8.0 to 3.4.0: no target position; before 2.8.0's enemy reports: no caster).
             BulletAimMsg m{};
-            if (!as(&m)) return;
+            if (size < sizeof(Header) + offsetof(aimsync::Aim, caster)) return;
+            std::memcpy(&m, data, (std::min)(static_cast<size_t>(size), sizeof(m)));
             aimsync::on_aim(from, m.aim);
             break;
         }
@@ -12361,6 +12363,23 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             send_to(g_host, v);
             LOG_INFO("[coop] Our host asked about %s, who knocked on its world: a Steam friend of ours, said so",
                      steam::persona(m.id).c_str());
+            break;
+        }
+        case kShowBlock: {
+            ShowBlockMsg m;
+            if (!as(&m) || m.block >= 64) return;
+            if (g_role == Role::Host) {
+                if (!find_peer(from)) return;
+                broadcast(m, true, from);
+            } else if (g_role != Role::Guest || from != g_host) {
+                return;
+            }
+            static int lines = 0;
+            if (++lines <= 40) {
+                LOG_INFO("[coop] %s's Death Knell view shows map index %u: the states of the enemies we move there go "
+                         "again", g_role == Role::Host ? steam::persona(from).c_str() : "a player", m.block);
+            }
+            netrate::resend_block_states(m.block, g_role == Role::Host ? steam::persona(from).c_str() : "a viewer");
             break;
         }
         case kFriendVouch: {
@@ -15676,6 +15695,24 @@ bool trip_slot_busy() {
 // A guest or an invader takes the host's rate once it stands in the host's world: during the join its game sends the
 // game's own six a second, as every older build did (the joins that fell through in the 2026-10-25 test were all at
 // thirty; see retry_join).
+// Our Death Knell view made enemy copies of a map index (netrate::new_block): every game that moves enemies there
+// sends their states again (kShowBlock), so the view shows them as they are, idle ones too.
+void show_block_tick() {
+    for (int b = netrate::new_block(); b >= 0; b = netrate::new_block()) {
+        if (g_role == Role::None || !knell::viewing() || !g_lobby) continue;
+        ShowBlockMsg m{};
+        fill_header(&m, kShowBlock);
+        m.block = static_cast<uint8_t>(b);
+        if (g_role == Role::Host) {
+            broadcast(m, true);
+        } else if (g_host) {
+            send_to(g_host, m);
+        }
+        LOG_INFO("[coop] Our Death Knell view made the enemy copies of map index %d: their owners are asked for their "
+                 "states", b);
+    }
+}
+
 int net_rate() {
     if (g_role == Role::Host) return g_cfg.net_rate;
     if (g_role == Role::Guest && g_step == Step::InWorld && g_host_net_rate > 0) return g_host_net_rate;

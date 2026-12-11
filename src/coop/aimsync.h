@@ -35,6 +35,11 @@ struct Aim {
     // Appended in 2.8.0's enemy reports (a shorter message reads as a player's: caster 0).
     uint8_t caster = 0;      // 0 the sender's own character, 1 an enemy the sender's game moves
     uint16_t caster_net = 0; // that enemy's net handle (chr+0x78)
+    // Appended in 3.5.0: where the target character stood at the report (kind 1 or 2), for a game where it is not
+    // (2026-12-11: six of a Remastered host's Soul Arrows at an enemy our game had not loaded flew straight here while
+    // they curved there). A shorter message reads as has_where 0.
+    uint8_t has_where = 0;
+    float where[3] = {};
 };
 #pragma pack(pop)
 

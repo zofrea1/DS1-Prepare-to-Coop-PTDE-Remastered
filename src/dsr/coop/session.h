@@ -305,6 +305,8 @@ bool host_number(int number);
 // invader, as the host's state says, once in the host's world; a host of 1.2.0 or older says nothing, which leaves the
 // game's own rate).
 int net_rate();
+// Every frame: kShowBlock for map indexes our Death Knell view just made enemy copies of.
+void show_block_tick();
 // The boss fogs stay shut for the host and the guests while an invader is in the world: the host's
 // SealBossFogsDuringInvasions (a guest takes it from the host's state; a host of 1.2.0 or older says nothing: open).
 bool seal_boss_fogs();

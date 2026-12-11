@@ -70,6 +70,8 @@ void resend_enemy_states();
 // states of the enemies we move in it go out once more, at most 32 a frame, after any whole resend (and not while one
 // is running: that covers every map index). Records of zeros and records already marked for the next packet are left.
 void resend_block_states(int block, const char* who);
+// A map index whose enemy copies our game has just made (oldest first), or -1: for kShowBlock (session.cpp).
+int new_block();
 // Every frame on the game thread: send `rate` updates a second (kVanilla .. kMax), and receive as that rate wants.
 void tick(int rate);
 

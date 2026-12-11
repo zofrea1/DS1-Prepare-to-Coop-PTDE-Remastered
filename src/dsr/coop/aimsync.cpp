@@ -243,6 +243,13 @@ bool report(const Birth& b, double t, Aim* a, uint32_t* handle) {
                 a->net = static_cast<uint16_t>(net);
             }
         }
+        game::Vec3 at{};
+        if (a->kind && chr && game::chr_position(chr, &at)) {
+            a->has_where = 1;
+            a->where[0] = at.x;
+            a->where[1] = at.y;
+            a->where[2] = at.z;
+        }
     }
     return true;
 }
@@ -268,11 +275,24 @@ void apply(const Birth& c, const Aim& a, double t) {
     std::memcpy(&obj, block + kTargetObj, sizeof(obj));
     const uint32_t th = target_here(a);
     bool target = false;
-    if (obj == 0 && (th != 0xFFFFFFFF || !no_point(a.point))) {
+    // A target our game does not have (an enemy not loaded or not alive here): the point where it stood in the
+    // caster's game, at the height of its lock-on point (the offset, when it is a plausible one), so our copy turns
+    // toward it as the caster's homes in.
+    float point[4] = {a.point[0], a.point[1], a.point[2], a.point[3]};
+    const bool stood = th == 0xFFFFFFFF && a.kind && a.has_where && std::isfinite(a.where[0]) &&
+                       std::isfinite(a.where[1]) && std::isfinite(a.where[2]);
+    if (stood) {
+        const float lift = std::isfinite(a.offset[1]) && a.offset[1] > 0.0f && a.offset[1] < 6.0f ? a.offset[1] : 1.0f;
+        point[0] = a.where[0];
+        point[1] = a.where[1] + lift;
+        point[2] = a.where[2];
+        point[3] = 1.0f;
+    }
+    if (obj == 0 && (th != 0xFFFFFFFF || !no_point(point))) {
         // The caster's target: its character here (with the caster's offset on it) or the caster's point.
         std::memcpy(block, &th, 4);
         std::memcpy(block + 0x10, a.offset, 16);
-        std::memcpy(block + 0x20, a.point, 16);
+        std::memcpy(block + 0x20, point, 16);
         target = wr(c.bullet + kTarget, block, 0x30);
     }
     // The caster's launch, when the copy is the same kind of shot (its speed within half of the caster's).
@@ -294,7 +314,9 @@ void apply(const Birth& c, const Aim& a, double t) {
         LOG_INFO("[coop] Bullet %d of %s here: %s%s; our copy left %.1f degrees off the caster's launch "
                  "(speed %.2f, theirs %.2f), the report came %.3f s after its birth (sent %.3f s after theirs)%s",
                  a.param, who,
-                 target ? (th != 0xFFFFFFFF ? "homes in on the caster's target" : "turns toward the caster's point")
+                 target ? (th != 0xFFFFFFFF ? "homes in on the caster's target"
+                           : stood ? "turns toward where the caster's target stood (it is not in our world)"
+                                   : "turns toward the caster's point")
                         : (a.kind ? "the caster's target is not in our world" : "kept its target"),
                  launch ? ", launched as the caster's" : ", its launch kept", off, sc, sa, t - c.born, a.age,
                  had != 0xFFFFFFFF ? " (it had a target of its own)" : "");

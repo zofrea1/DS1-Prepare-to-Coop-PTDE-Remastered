@@ -133,6 +133,8 @@ enum MsgType : uint8_t {
                          // rest or a respawn with no standing player within their sight (rules::lizards_free_to_return)
     kFriendAsk = 65,     // 3.5.0, host -> its co-op guests: is this knocker a Steam friend of yours? (FriendMsg)
     kFriendVouch = 66,   // 3.5.0, a co-op guest -> its host: yes (FriendMsg)
+    kShowBlock = 67,     // 3.5.0, a player whose Death Knell view made enemy copies of a far map index -> host -> all:
+                         // send that map index's enemy states again (ShowBlockMsg; netrate::resend_block_states)
 };
 // Older games ignore message types they do not know: a 1.1.0 host never answers a travel request (the guest is
 // told after kTravelWait), and a 1.1.0 guest neither gets the host's keys nor asks to travel.
@@ -655,7 +657,7 @@ constexpr size_t kHelloV1Size = offsetof(Hello, version);
 
 // kBulletAim carries the sender's aimsync::Aim (aimsync.h, packed to 1; both builds declare it alike): BulletAimMsg is
 // therefore declared in session.cpp, which checks the size against this one.
-constexpr size_t kAimBytes = 82;
+constexpr size_t kAimBytes = 95;  // 82 before 3.5.0 (no target position)
 // kBonfires carries world::BonfirePoints (world.h, both builds) one after another: i32 object, i16 a, i16 b, u8 level,
 // u8 pad[3].
 constexpr size_t kBonfirePointsBytes = 12;
@@ -711,6 +713,15 @@ constexpr uint8_t kGameFrame = 63;  // GameFrameMsg: one frame of the game's own
 struct FriendMsg {
     Header h;
     uint64_t id;  // the knocker's Steam id
+};
+// kShowBlock: a far map index our Death Knell view made enemy copies of. An owner sends an enemy's states only when
+// they change or when another player's character arrives in its map index (D81); a viewer's character stays where it
+// is, so idle enemies stood still in the view until they did something (2026-12-11, a Remastered host's Blighttown).
+// Map indexes are the same in both editions.
+struct ShowBlockMsg {
+    Header h;
+    uint8_t block;
+    uint8_t pad[3];
 };
 #pragma pack(pop)
 constexpr uint8_t kNetExtra = 64;   // NetExtraMsg: an item of the game's network databases (D4, online extras)

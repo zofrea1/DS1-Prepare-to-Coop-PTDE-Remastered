@@ -1066,6 +1066,10 @@ constexpr uint32_t kHitBlock = 0xF;    // its map index
 constexpr double kWatchFor = 10.0;
 uint32_t g_page_ptr[kMaxBlocks];
 double g_page_made[kMaxBlocks];
+// Map indexes whose enemy copies were just made here, for session's kShowBlock (new_block), oldest first.
+constexpr int kNewBlocks = 8;
+int g_new_blocks[kNewBlocks] = {};
+int g_new_block_count = 0;
 int g_my_block = -1;
 int g_watch_block = -1;  // an arrival watched until its copies with no record have one
 double g_watch_at = 0, g_watch_first = 0;
@@ -1306,6 +1310,7 @@ void rearm_tick() {
                     LOG_INFO("[coop] Enemy copies made here for map index %u (%u characters)", pi,
                              *ptr<uint32_t>(page + kPageCount));
                 }
+                if (page && g_new_block_count < kNewBlocks) g_new_blocks[g_new_block_count++] = static_cast<int>(pi);
             }
             if (!page) continue;
             const uint32_t n = *ptr<uint32_t>(page + kPageCount), chrs = *ptr<uint32_t>(page + kPageChrs);
@@ -1413,6 +1418,14 @@ void resend_enemy_states() {
     g_resent = 0;
     g_block_count = 0;  // the whole walk covers every map index
     g_block_walk = false;
+}
+
+int new_block() {
+    if (g_new_block_count <= 0) return -1;
+    const int b = g_new_blocks[0];
+    for (int i = 1; i < g_new_block_count; ++i) g_new_blocks[i - 1] = g_new_blocks[i];
+    --g_new_block_count;
+    return b;
 }
 
 void resend_block_states(int block, const char* who) {

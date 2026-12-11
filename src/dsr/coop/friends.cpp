@@ -783,8 +783,9 @@ bool join_invited() {
     if (!latest) return false;
     const uint64_t who = latest->first, lobby = latest->second.lobby;
     LOG_INFO("[coop] Friends: the orb takes %s's invitation", steam::persona(who).c_str());
-    session::join_friend(lobby, who);
-    g_invites.erase(who);
+    // A refused join (our world must stay open) keeps the invitation for the next press; the orb has had its answer
+    // either way, and looks no further on this one.
+    if (session::join_friend(lobby, who)) g_invites.erase(who);
     return true;
 }
 
@@ -811,8 +812,7 @@ void join_best() {
         session::tell(TR(L"Your friends who play are listed in the Co-op settings (F1, or Y in the start menu)"));
         return;
     }
-    session::join_friend(lobby, best->id);
-    g_invites.erase(best->id);
+    if (session::join_friend(lobby, best->id)) g_invites.erase(best->id);
 }
 
 // ---------------------------------------------------------------- diagnostics

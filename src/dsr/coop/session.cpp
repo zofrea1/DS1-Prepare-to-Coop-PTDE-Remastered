@@ -15446,17 +15446,17 @@ bool friend_lobby(uint64_t lobby, FriendLobby* out) {
     return true;
 }
 
-void join_friend(uint64_t lobby, uint64_t who) {
-    if (!lobby || refuse_while_forced()) return;
+bool join_friend(uint64_t lobby, uint64_t who) {
+    if (!lobby || refuse_while_forced()) return false;
     if (!game::in_game()) {
         LOG_INFO("[coop] Friends: joining %s waits (no character is loaded)", steam::persona(who).c_str());
         flash(kMsgFriendNotYet);
-        return;
+        return false;
     }
     if (g_role != Role::None || g_free.member || !game::own_world()) {
         LOG_INFO("[coop] Friends: not joining %s (in a session already)", steam::persona(who).c_str());
         say(kMsgFriendBusy);
-        return;
+        return false;
     }
     LOG_INFO("[coop] Friends: joining %s's world (lobby %016llx), straight to its lobby", steam::persona(who).c_str(),
              static_cast<unsigned long long>(lobby));
@@ -15470,6 +15470,7 @@ void join_friend(uint64_t lobby, uint64_t who) {
     g_friend_join = who ? who : 1;
     say(fmt(kMsgFriendJoining, text::widen(steam::persona(who))));
     join_world(lobby);
+    return true;
 }
 
 bool invite_friend(uint64_t who) {

@@ -46,7 +46,7 @@ It is inspired by Yui's **Seamless Co-op** for Dark Souls Remastered. Nothing of
 
 - **Your Steam friends, in the game**: the Co-op settings list the friends who are playing Prepare to Co-op now, on either edition, with where they are. A or Enter on a friend joins their world, with no password (a host lets its Steam friends in, `FriendsJoin`), or invites them to yours. You are told when a friend starts playing or invites you.
 - **"Who can join": Friends / Password**, a saved world for your Steam friends and the players you invite; a password is optional, for players who are not your Steam friends.
-- **Friends of friends**: a Steam friend of anyone in a world comes in too, whoever hosts.
+- **Friends of friends**: a Steam friend of any co-op player in a world comes in too, whoever hosts.
 - **Entering the game, your friends come first**: with friends playing you are told of them; with none, of the open worlds and free play, once each.
 - **Includes the DS1 FPS Unlock 3.5.0** for each game, as 3.4.0 did. Plays with 3.4.0.
 

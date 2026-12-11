@@ -414,9 +414,14 @@ bool entry_notice() {
     // More than a few: one line for all of them (each would be told of in turn otherwise).
     if (all.size() > 2) {
         const double t = now();
+        // Each counts as told in the state they are in now: one who opens a world later is still announced.
+        session::FriendWorld mine;
+        const bool hosting = session::friend_world(&mine) && mine.hosting;
         for (const auto& kv : all) {
-            if (!g_noticed.count(kv.first)) g_noticed[kv.first] = t;
-            if (!g_noticed_idle.count(kv.first)) g_noticed_idle[kv.first] = t;
+            session::FriendLobby facts;
+            const State state = state_of(kv.second, mine, hosting, &facts);
+            const bool join = state == State::Join || state == State::Invites;
+            (join ? g_noticed : g_noticed_idle)[kv.first] = t;
         }
         session::tell(fmt(TR(L"{} of your friends are playing: see the Co-op settings (F1, or Y in the start menu)"),
                           std::to_wstring(all.size())));
@@ -424,6 +429,9 @@ bool entry_notice() {
     }
     return notices(all, true) > 0;
 }
+
+// The friends have all been looked at once since the game started (true also when the list is off or cannot be read).
+bool scanned() { return !g_on || (g_started && g_first_scan_done); }
 
 bool vouches(unsigned long long id) { return g_on && g_started && id != 0 && steam::is_friend(id); }
 
@@ -561,6 +569,7 @@ void tick() {
     if (t - g_list_at >= kListEvery) {
         g_list_at = t;
         g_list = steam::friends();
+        if (g_list.empty()) g_first_scan_done = true;  // (no friends: nothing to look at)
         if (g_cursor >= g_list.size()) g_cursor = 0;
     }
     // The lobby searches, not while a search or a join of the player's own is under way (one queue serves all).

@@ -997,7 +997,6 @@ void coop_install(const CoopConfig& config) {
     if (friends_only) cfg.password = friends_secret();
     cfg.allow_invaders = g_cfg.allow_invaders;
     cfg.friends_join = g_cfg.friends_join || friends_only;
-    if (friends_only) cfg.free_play = false;  // (an INI with both: friends only)
     cfg.invasion_rewards = g_cfg.invasion_rewards;
     cfg.darkmoon_protectors = g_cfg.darkmoon_protectors;
     cfg.covenant_summons = g_cfg.covenant_summons;
@@ -1014,7 +1013,9 @@ void coop_install(const CoopConfig& config) {
     cfg.net_rate = g_cfg.net_rate;
     cfg.share_items = g_cfg.share_items;
     cfg.cross_play = g_cfg.cross_play;
-    cfg.free_play = g_cfg.free_play;
+    // (an INI with FriendsOnly and FreePlay both: friends only, and the key is put right)
+    cfg.free_play = g_cfg.free_play && !friends_only;
+    if (friends_only && g_cfg.free_play) settingspage_set("FreePlay", "false");
     cfg.free_realm = g_cfg.free_realm;
     // MaxPlayers is the session's limit (2 .. 8); the game's structures hold at least four, and more only when the
     // patches went in (players::max_players()), so a session never admits more than they hold.

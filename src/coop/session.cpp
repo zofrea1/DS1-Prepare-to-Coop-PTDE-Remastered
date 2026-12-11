@@ -3304,6 +3304,11 @@ void world_notice_say() {
         return;
     }
     // 3.5.0 (the user, 2026-12-11): with Steam friends playing, the friends are what is said, in place of these two.
+    // Held until the friends list has been read through once (a second or so after the game starts).
+    if (!friends::scanned()) {
+        n.held = true;
+        return;
+    }
     if (friends::entry_notice()) return;
     // One line for the open worlds and one for free play, each shown once (they came twice each).
     if (n.open_worlds > 0) {

@@ -29,6 +29,8 @@ void join_best();
 // The notice on entering the game (session's world_notice_say): with friends playing, they are what is said, and true
 // comes back (also when they were said a moment ago); false with none, and the open worlds are said. Game thread.
 bool entry_notice();
+// Whether entry_notice can know yet: the friends list has been read through once (or is off).
+bool scanned();
 // A host asked whether this player is a Steam friend of ours (friends of friends; kFriendAsk). Game thread.
 bool vouches(unsigned long long id);
 

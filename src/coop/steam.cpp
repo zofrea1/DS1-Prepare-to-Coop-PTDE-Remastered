@@ -36,6 +36,7 @@ struct Api {
     Accessor matchmaking = nullptr, networking = nullptr, user = nullptr, friends = nullptr, utils = nullptr;
     RegisterCallbackFn register_callback = nullptr;
     CallResultFn register_result = nullptr;
+    CallResultFn unregister_result = nullptr;  // (may be missing: then a dropped search's result is left)
     VoidFn run_callbacks = nullptr;
     RestartFn restart = nullptr;
 } g_api;
@@ -203,6 +204,11 @@ public:
     void Run(void* p) override { finish(static_cast<const T*>(p), false); }
     void Run(void* p, bool io_failure, SteamAPICall_t) override { finish(static_cast<const T*>(p), io_failure); }
     int GetCallbackSizeBytes() override { return sizeof(T); }
+    // An answer that is not coming, or not wanted (unregistered with Steam first): nobody is called.
+    void drop() {
+        fn_ = nullptr;
+        delete this;
+    }
 
 private:
     void finish(const T* p, bool failed) {
@@ -475,6 +481,10 @@ struct LobbySearch {
     std::vector<std::function<void()>> lost;  // told when it is left unanswered (find_lobbies_or_lost)
     uint32_t send = 0;  // our send whose answer is awaited (0: not out)
     ULONGLONG sent_at = 0;
+    // The answer awaited from Steam (send != 0): taken back from Steam when the search is given up (forget_result),
+    // since a search Steam cancelled or lost is never answered and its result would stay registered for good.
+    CallResult<LobbyMatchList_t>* result = nullptr;
+    SteamAPICall_t call = k_uAPICallInvalid;
     bool background = false;  // nobody waits for it (the friends list's): it gives way to any other (drop_background)
 };
 std::deque<LobbySearch> g_searches;  // ours: the first is out or goes next
@@ -631,9 +641,9 @@ void send_search(LobbySearch& s) {
         g_mm->AddRequestLobbyListResultCountFilter(s.max_results);
         call = g_mm->RequestLobbyList();
     }
-    // `s` may be gone from here: a call Steam did not take is answered at once.
-    await<LobbyMatchList_t>(call, [send](const LobbyMatchList_t* r, bool) {
+    auto answer = [send](const LobbyMatchList_t* r, bool) {
         if (g_searches.empty() || g_searches.front().send != send) return;  // cancelled, or left as lost
+        g_searches.front().result = nullptr;  // (it deleted itself before calling us)
         std::vector<uint64_t> out;
         if (r) {
             for (uint32_t i = 0; i < r->m_nLobbiesMatching; ++i) {
@@ -644,7 +654,23 @@ void send_search(LobbySearch& s) {
         g_searches.pop_front();
         for (auto& fn : done) fn(out);
         pump_searches();
-    });
+    };
+    if (call == k_uAPICallInvalid || !g_api.register_result) {
+        answer(nullptr, true);  // (`s` is gone after this: a call Steam did not take is answered at once)
+        return;
+    }
+    s.result = new CallResult<LobbyMatchList_t>(std::move(answer));
+    s.call = call;
+    g_api.register_result(s.result, call);
+}
+
+// A search that is out and given up (left as lost, or dropped for the player's own): its result is taken back from
+// Steam and freed. Without SteamAPI_UnregisterCallResult it is left as it was (a few bytes, and no call either way).
+void forget_result(LobbySearch& s) {
+    if (!s.result || !g_api.unregister_result) return;
+    g_api.unregister_result(s.result, s.call);
+    s.result->drop();
+    s.result = nullptr;
 }
 
 // Every frame, and as searches are asked for and answered: the next of ours goes when none is out and the game has
@@ -660,6 +686,7 @@ void pump_searches() {
                          static_cast<double>(t - s.sent_at) / 1000.0);
             }
             // (`s` is gone before they run: one of them may ask for a search)
+            forget_result(s);
             auto lost = std::move(s.lost);
             g_searches.pop_front();
             for (auto& fn : lost) fn();
@@ -780,6 +807,7 @@ bool install_early(uint32_t app_id, void (*tick)(), const std::string& game_tag,
     g_api.utils = reinterpret_cast<Accessor>(get("SteamUtils"));
     g_api.register_callback = reinterpret_cast<RegisterCallbackFn>(get("SteamAPI_RegisterCallback"));
     g_api.register_result = reinterpret_cast<CallResultFn>(get("SteamAPI_RegisterCallResult"));
+    g_api.unregister_result = reinterpret_cast<CallResultFn>(get("SteamAPI_UnregisterCallResult"));
     bool ok = patch_import("SteamAPI_RunCallbacks", reinterpret_cast<void*>(&hk_run_callbacks),
                            reinterpret_cast<void**>(&g_api.run_callbacks));
     {
@@ -1063,7 +1091,12 @@ void find_lobbies_or_lost(const std::vector<std::pair<std::string, std::string>>
 // background search's asker asks again in its own time.
 void drop_background() {
     for (auto it = g_searches.begin(); it != g_searches.end();) {
-        it = it->background ? g_searches.erase(it) : std::next(it);
+        if (!it->background) {
+            ++it;
+            continue;
+        }
+        forget_result(*it);
+        it = g_searches.erase(it);
     }
 }
 

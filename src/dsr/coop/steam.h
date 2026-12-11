@@ -77,6 +77,10 @@ void create_lobby(int max_members, LobbyResult done);
 void find_lobbies_except(const std::vector<std::pair<std::string, std::string>>& equal,
                          const std::vector<std::pair<std::string, std::string>>& not_equal, int max_results,
                          std::function<void(std::vector<uint64_t>)> done);
+// find_lobbies, and `lost` is called instead of `done` when Steam leaves the search unanswered (it is dropped after
+// 6 s out, and `done` then never comes).
+void find_lobbies_or_lost(const std::vector<std::pair<std::string, std::string>>& equal, int max_results,
+                          std::function<void(std::vector<uint64_t>)> done, std::function<void()> lost);
 void find_lobbies(const std::vector<std::pair<std::string, std::string>>& equal, int max_results,
                   std::function<void(std::vector<uint64_t>)> done);
 void join_lobby(uint64_t lobby, LobbyResult done);

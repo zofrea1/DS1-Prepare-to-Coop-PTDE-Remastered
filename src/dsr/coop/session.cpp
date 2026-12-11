@@ -3305,12 +3305,18 @@ struct WorldNotice {
     bool free_asked = false;
     int free_players = 0;
     unsigned entry = 0;  // title_entries() it was asked in
-    double asked = 0;    // when
+    bool held = false;   // the answers are in, and wait for the player to stand in their own world again
 };
 WorldNotice g_world_notice;
 
+// Where the notice is asked for and said: a character of ours standing in their own world, nothing begun.
+bool world_notice_place() {
+    return g_role == Role::None && g_step == Step::Idle && !g_free.member && game::in_game() && !game::loading() &&
+           game::player() && game::own_world();
+}
+
 void world_notice_say() {
-    const WorldNotice& n = g_world_notice;
+    WorldNotice& n = g_world_notice;
     const bool free_mode = free_on();
     const bool open_mode = !free_mode && g_cfg.password.empty();
     LOG_INFO("[coop] Worlds open to everyone now: %d open world(s) with %d player(s); the free play world %s (%d "
@@ -3318,9 +3324,13 @@ void world_notice_say() {
              n.free_asked ? "asked for" : "not asked for (the save file cannot be kept out of the game's reach)",
              n.free_players, free_mode ? "Free play" : open_mode ? "Open world" : "Password");
     // Said only where it was asked: the same visit from the title, in our own world, nothing begun since (an answer
-    // that came after a return to the title was said there: review of 2026-12-10).
-    if (g_role != Role::None || g_step != Step::Idle || g_free.member || n.entry != title_entries() ||
-        !game::in_game() || game::loading() || !game::player() || !game::own_world()) {
+    // that came after a return to the title was said there: review of 2026-12-10). Answers that come during a
+    // loading screen or a warp of the same visit are held, and said once the player stands there again
+    // (free_notice_tick); a session begun meanwhile, or the title, ends it.
+    n.held = false;
+    if (n.entry != title_entries() || g_role != Role::None || g_step != Step::Idle || g_free.member) return;
+    if (!world_notice_place()) {
+        n.held = true;
         return;
     }
     // Twice each: long lines.
@@ -3344,17 +3354,15 @@ void free_notice_tick() {
     static unsigned told_for = ~0u;
     static double standing_since = 0;
     const unsigned entry = title_entries();
-    // A search Steam never answered is dropped without a word (steam.cpp, after 6 s): what did come is said, the
-    // rest counts as none, and a late answer finds another generation.
-    if (g_world_notice.waiting > 0 && g_world_notice.asked > 0 && now() - g_world_notice.asked > 8.0) {
-        LOG_INFO("[coop] Worlds open to everyone: %d search(es) unanswered after 8 s; said without", g_world_notice.waiting);
-        g_world_notice.waiting = 0;
-        world_notice_say();
-        ++g_world_notice.gen;
+    if (g_world_notice.held) {
+        // (world_notice_say holds it again, or drops it for good)
+        if (g_world_notice.entry != entry || g_role != Role::None || g_step != Step::Idle || g_free.member ||
+            world_notice_place()) {
+            world_notice_say();
+        }
     }
     if (told_for == entry) return;
-    if (g_role != Role::None || g_step != Step::Idle || g_free.member || g_free.own_kept || !game::in_game() ||
-        game::loading() || !game::player() || !game::own_world()) {
+    if (g_free.own_kept || !world_notice_place()) {
         standing_since = 0;
         return;
     }
@@ -3365,13 +3373,18 @@ void free_notice_tick() {
     g_world_notice = WorldNotice{};
     g_world_notice.gen = gen;
     g_world_notice.entry = entry;
-    g_world_notice.asked = now();
     g_world_notice.free_asked = freeplay::available();
     g_world_notice.waiting = g_world_notice.free_asked ? 2 : 1;
     // The open worlds: the lobbies under the key of no password (free play's have their own key).
     std::vector<std::pair<std::string, std::string>> filters;
     filters.push_back({"ptdesc_key", password_key("")});
-    steam::find_lobbies(filters, 50, [gen](std::vector<uint64_t> found) {
+    // A search Steam leaves unanswered (steam.cpp drops it after 6 s out) counts as none found: the notice is said
+    // with what did come. (Not a clock of the notice's own: the second search waits its turn behind the first.)
+    const auto lost = [gen] {
+        if (gen != g_world_notice.gen) return;
+        if (--g_world_notice.waiting == 0) world_notice_say();
+    };
+    steam::find_lobbies_or_lost(filters, 50, [gen](std::vector<uint64_t> found) {
         if (gen != g_world_notice.gen) return;
         const uint64_t me = steam::self();
         for (uint64_t l : found) {
@@ -3385,12 +3398,12 @@ void free_notice_tick() {
             g_world_notice.open_players += there;
         }
         if (--g_world_notice.waiting == 0) world_notice_say();
-    });
+    }, lost);
     if (!g_world_notice.free_asked) return;
     filters.clear();
     filters.push_back({kLobbyKeyFree, "1"});
     filters.push_back({"ptdesc_key", free_key()});
-    steam::find_lobbies(filters, 50, [gen](std::vector<uint64_t> found) {
+    steam::find_lobbies_or_lost(filters, 50, [gen](std::vector<uint64_t> found) {
         if (gen != g_world_notice.gen) return;
         for (uint64_t l : found) {
             int there = 0, room = 0;
@@ -3402,7 +3415,7 @@ void free_notice_tick() {
             g_world_notice.free_players = std::max(g_world_notice.free_players, there);
         }
         if (--g_world_notice.waiting == 0) world_notice_say();
-    });
+    }, lost);
 }
 
 // Host of the free play world: now and then, a look for an older free play world. One with room for everyone here
@@ -10851,6 +10864,8 @@ void note_fellow_game(uint64_t from, uint8_t game) {
     }
 }
 
+void relay_flags(const FlagsMsg& m, int n, uint64_t from);  // below
+
 void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
     if (size < sizeof(Header)) return;
     Header h;
@@ -11543,7 +11558,6 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             // passed on (rules lift_place_flag); the rest of its message is dropped. An invader's game sends only
             // those, after a trip of its own in a map no co-op player was in (e46b416's test: the lift an invader
             // rode before the blade came), and they are taken the same way.
-            bool trimmed = false;
             if (from_guest && peer_is_visitor(from)) {
                 int kept = 0;
                 for (int i = 0; i < n; ++i) {
@@ -11553,7 +11567,6 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
                 if (!kept) return;
                 n = kept;
                 m.count = static_cast<uint16_t>(kept);
-                trimmed = true;
             }
             // An older guest's first seconds in our world: what its game set then it judged on its own copy, not yet
             // ours. A guest of 1.4.0 holds that back itself and lets go 2 s after our map flags reached it: its first
@@ -11600,11 +11613,9 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
                     achievements::witnessed(m.f[i].id, steam::persona(from).c_str());
                 }
             }
-            if (from_guest && trimmed) {
-                broadcast_raw(&m, static_cast<uint32_t>(sizeof(Header) + 2 + n * 5), true, from);
-            } else if (from_guest) {
-                broadcast_raw(data, size, true, from);  // pass a guest's progress on
-            }
+            // Pass a guest's progress on (and a visitor's lift places): whole, but for an ending to a visitor whose
+            // game would take it (send_flags_to).
+            if (from_guest) relay_flags(m, n, from);
             break;
         }
         case kDead: {
@@ -12634,6 +12645,38 @@ void copy_hold_tick() {
     }
 }
 
+// Host: a flag message to one member. An invader or a blade of the Darkmoon whose mod is older than
+// kEndingHomeVersion would take the co-op players' ending for its own (it applies flags 20 and 21, sits through the
+// credits and is saved at the start of a new journey), so those two going on are left out for it; from that version
+// on the visitor's own game refuses them and goes home. Nothing else of the message changes (review of 2026-12-10).
+bool ending_kept_from(uint64_t member) {
+    if (!peer_is_visitor(member)) return false;
+    const PeerInfo* p = find_peer(member);
+    return !p || compare_versions(p->mod, kEndingHomeVersion) < 0;
+}
+
+void send_flags_to(uint64_t member, const FlagsMsg& m, int n) {
+    FlagsMsg out = m;
+    int kept = 0;
+    const bool no_ending = ending_kept_from(member);
+    for (int i = 0; i < n; ++i) {
+        if (no_ending && (m.f[i].id == 20 || m.f[i].id == 21) && m.f[i].on) continue;
+        out.f[kept++] = m.f[i];
+    }
+    if (!kept) return;
+    out.count = static_cast<uint16_t>(kept);
+    steam::send(member, &out, static_cast<uint32_t>(sizeof(Header) + 2 + kept * 5), true);
+}
+
+// Host: a guest's flags passed on to everyone else.
+void relay_flags(const FlagsMsg& m, int n, uint64_t from) {
+    if (!g_lobby) return;
+    const uint64_t me = steam::self();
+    for (uint64_t member : steam::lobby_members(g_lobby)) {
+        if (member != me && member != from && !is_lost(member)) send_flags_to(member, m, n);
+    }
+}
+
 void flush_flags() {
     while (!g_flag_queue.empty()) {
         FlagsMsg m{};
@@ -12651,7 +12694,7 @@ void flush_flags() {
             for (uint64_t member : steam::lobby_members(g_lobby)) {
                 if (member == me || is_lost(member)) continue;
                 if (!peer_is_invader(member)) {
-                    steam::send(member, &m, bytes, true);
+                    send_flags_to(member, m, static_cast<int>(n));  // (a blade: whole, but for an ending it would take)
                     continue;
                 }
                 // An invader hears where our own trips leave the lifts (it hears the guests' flags as they are

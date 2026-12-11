@@ -546,6 +546,7 @@ struct LobbySearch {
     std::vector<std::pair<std::string, std::string>> equal, not_equal;
     int max_results = 0;
     std::vector<std::function<void(std::vector<uint64_t>)>> done;  // every caller that asked for this search
+    std::vector<std::function<void()>> lost;  // told when it is left unanswered (find_lobbies_or_lost)
     uint32_t send = 0;  // our send whose answer is awaited (0: not out)
     ULONGLONG sent_at = 0;
 };
@@ -774,7 +775,10 @@ void pump_searches() {
                 LOG_INFO("[coop] Lobby search: no answer from Steam in %.0f s; left unanswered, the next goes",
                          static_cast<double>(t - s.sent_at) / 1000.0);
             }
+            // (`s` is gone before they run: one of them may ask for a search)
+            auto lost = std::move(s.lost);
             g_searches.pop_front();
+            for (auto& fn : lost) fn();
             continue;
         }
         if (t - g_game_search_at < (g_game_search_out ? kGameSearchWait : kGameSearchSettle)) return;
@@ -1155,6 +1159,26 @@ void set_flooding_games(const std::vector<std::string>& low_halves) { g_flooding
 void find_lobbies(const std::vector<std::pair<std::string, std::string>>& equal, int max_results,
                   std::function<void(std::vector<uint64_t>)> done) {
     find_lobbies_except(equal, {}, max_results, std::move(done));
+}
+
+void find_lobbies_or_lost(const std::vector<std::pair<std::string, std::string>>& equal, int max_results,
+                           std::function<void(std::vector<uint64_t>)> done, std::function<void()> lost) {
+    if (!g_mm) return done({});
+    bool queued = false;
+    for (LobbySearch& s : g_searches) {
+        if (s.equal != equal || !s.not_equal.empty() || s.max_results != max_results) continue;
+        s.lost.push_back(std::move(lost));
+        queued = true;
+        break;
+    }
+    if (!queued) {
+        LobbySearch s;
+        s.equal = equal;
+        s.max_results = max_results;
+        s.lost.push_back(std::move(lost));
+        g_searches.push_back(std::move(s));
+    }
+    find_lobbies(equal, max_results, std::move(done));  // joins the search above
 }
 
 void find_lobbies_except(const std::vector<std::pair<std::string, std::string>>& equal,

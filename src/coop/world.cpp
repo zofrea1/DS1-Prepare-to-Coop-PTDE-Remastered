@@ -2572,10 +2572,45 @@ bool __stdcall hk_send_damage(const uint8_t* msg) {
 }
 
 // What a guest's game sets for the host's report `reported` of `chr` (see above).
+// A boss before its fight (team 7 or a gauge boss, no gauge up yet): every change of its health is logged with the
+// host's last HP report for it. 2026-12-11: the Gaping Dragon stood at 276 of 4660 when its fight began, in the
+// Remastered host's game too, and nothing in either log said where the rest went.
+std::map<uint16_t, int> g_last_report;  // net handle -> the host's last HP report (guest; under g_owed_lock)
+std::map<uint32_t, int> g_boss_seen_hp;
+int g_boss_watch_lines = 0;
+
+void boss_watch(uint32_t chr, bool before_fight) {
+    if (!before_fight) {
+        g_boss_seen_hp.erase(chr);
+        return;
+    }
+    const int now_hp = hp(chr);
+    const auto [it, fresh] = g_boss_seen_hp.try_emplace(chr, now_hp);
+    if (fresh || it->second == now_hp) return;
+    const int was = it->second;
+    it->second = now_hp;
+    if (++g_boss_watch_lines > 80) return;
+    uint32_t entity = 0;
+    read32(chr + 0x208, &entity);
+    uint16_t handle = 0;
+    int report = -1;
+    bool owed = false;
+    if (net_handle(chr, &handle)) {
+        std::lock_guard<std::mutex> lock(g_owed_lock);
+        const auto r = g_last_report.find(handle);
+        if (r != g_last_report.end()) report = r->second;
+        owed = g_owed.count(handle) != 0;
+    }
+    LOG_INFO("[coop] Boss %d before its fight: health %d -> %d of %d (net handle %04X; the host's last report %d%s)",
+             static_cast<int>(entity), was, now_hp, max_hp(chr), handle, report,
+             owed ? "; our hits on their way to the host" : "");
+}
+
 int __stdcall report_hp(uint32_t chr, int reported) {
     uint16_t handle = 0;
     if (!chr || !net_handle(chr, &handle)) return reported;
     std::lock_guard<std::mutex> lock(g_owed_lock);
+    g_last_report[handle] = reported;
     const auto it = g_owed.find(handle);
     if (it == g_owed.end()) return reported;
     Owed& o = it->second;
@@ -2723,8 +2758,9 @@ void scale_tick() {
         seen.insert(chr);
         uint32_t team = 0;
         read32(chr + 0x74, &team);
-        const bool boss = static_cast<int>(team) == kBossTeam ||
-                          std::find(gauge_bosses.begin(), gauge_bosses.end(), chr) != gauge_bosses.end();
+        const bool gauge = std::find(gauge_bosses.begin(), gauge_bosses.end(), chr) != gauge_bosses.end();
+        const bool boss = static_cast<int>(team) == kBossTeam || gauge;
+        boss_watch(chr, boss && !gauge && !game::loading());
         // A corpse keeps what it has: no scaling change comes to it, so its health stays as its death left it (a copy at
         // 0 that another game moves comes back only by that game's or the host's word).
         const bool down = hp(chr) <= 0 || dying(chr);

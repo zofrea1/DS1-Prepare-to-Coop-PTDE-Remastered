@@ -2356,6 +2356,13 @@ char hk_award_all(uintptr_t lua, int lot) {
         return 1;
     }
     if (!drop_award_allowed(lot)) return 1;
+    // The game puts these straight into the inventory of every player whose game runs the event (a boss's rewards,
+    // the moss Blighttown's snipers carry): logged, as a player sees them appear with no pick-up (2026-12-11 report).
+    static int award_lines = 0;
+    if (++award_lines <= 60) {
+        LOG_INFO("[coop] The game awards item lot %d to every player (Award Items Including Clients): ours goes "
+                 "straight into the inventory", lot);
+    }
     return game_fn<AwardFn>(kAwardAll)(lua, lot);
 }
 
@@ -2366,6 +2373,10 @@ constexpr uintptr_t kAwardLot = 0x4AB360;      // PTDE 0x00D665B0
 
 char hk_award_lot(uintptr_t lua, int lot) {
     if (!drop_award_allowed(lot)) return 1;
+    static int award_lines = 0;
+    if (++award_lines <= 60) {
+        LOG_INFO("[coop] The game awards item lot %d (Award Item Lot): it goes straight into the inventory", lot);
+    }
     return game_fn<AwardFn>(kAwardLot)(lua, lot);
 }
 }  // namespace

@@ -1341,6 +1341,50 @@ std::set<std::pair<uint64_t, uint32_t>> g_join_told;  // (peer, type | 0x100 tow
 
 bool join_type(uint32_t type) { return type == 5 || type == 14 || type == 23 || type == 51 || type == 68; }
 
+// Throws (type 16: grabs, backstabs, ripostes) and their ends (54) across the two games, with both numberings of the
+// two characters: 2026-12-11 a PTDE guest saw a Remastered host's character grabbed while the enemy that grabbed it
+// played nothing, and no log said whether the throw came or which enemy it named. A line each, up to 60.
+int g_throw_lines = 0;
+
+uint16_t frame_u16(const Frame& f, size_t at) {
+    uint16_t v = 0xFFFF;
+    if (f.data.size() >= at + 2) std::memcpy(&v, f.data.data() + at, 2);
+    return v;
+}
+
+void tell_throw(uint64_t peer, bool to_ptde, const Frame& in, const Out* out, const char* why) {
+    if ((in.type != 16 && in.type != 54) || g_throw_lines >= 60) return;
+    ++g_throw_lines;
+    const Frame* t = nullptr;
+    if (out) {
+        for (const Frame& f : out->frames) {
+            if (f.type == in.type) t = &f;
+        }
+    }
+    const char* dir = to_ptde ? "to PTDE" : "from PTDE";
+    if (in.type == 16) {
+        uint32_t id = 0;
+        if (in.data.size() >= 0x28) std::memcpy(&id, in.data.data() + 0x24, 4);
+        char there[96];
+        if (t) {
+            std::snprintf(there, sizeof(there), "%04X, %04X there", frame_u16(*t, 0x22), frame_u16(*t, 0x20));
+        } else {
+            std::snprintf(there, sizeof(there), "not passed on (%s)", why ? why : "dropped");
+        }
+        LOG_INFO("[coop] Cross-play: a throw %s %016llx (ThrowParam %u): thrower net %04X, thrown %04X here; %s", dir,
+                 static_cast<unsigned long long>(peer), id, frame_u16(in, 0x22), frame_u16(in, 0x20), there);
+    } else {
+        char there[96];
+        if (t) {
+            std::snprintf(there, sizeof(there), "%04X, %04X there", frame_u16(*t, 2), frame_u16(*t, 0));
+        } else {
+            std::snprintf(there, sizeof(there), "not passed on (%s)", why ? why : "dropped");
+        }
+        LOG_INFO("[coop] Cross-play: a throw's end %s %016llx: character net %04X, the other %04X here; %s", dir,
+                 static_cast<unsigned long long>(peer), frame_u16(in, 2), frame_u16(in, 0), there);
+    }
+}
+
 void tell_join(uint64_t peer, uint32_t type, bool to_ptde, size_t size, const char* what) {
     if (!join_type(type) || !g_join_told.insert({peer, type | (to_ptde ? 0x100u : 0u)}).second) return;
     LOG_INFO("[coop] Cross-play: type %u (%zu bytes) %s PTDE %016llx: %s", type, size, to_ptde ? "to" : "from",
@@ -1540,8 +1584,10 @@ void drain_to_game(const std::function<void(uint64_t from, const uint8_t* frame,
             if (g_xlate.to_dsr(in, it->second, local, out, &why) == Verdict::Drop) {
                 note_drop(false, in.type, why);
                 tell_join(p.from, in.type, false, in.data.size(), why ? why : "dropped");
+                tell_throw(p.from, false, in, nullptr, why);
                 continue;
             }
+            tell_throw(p.from, false, in, &out, nullptr);
             tell_join(p.from, in.type, false, in.data.size(), "to our game");
             for (const Frame& f : out.replies) ready.emplace_back(p.from, pack(f));
             for (const Frame& f : out.frames) ready.emplace_back(p.from, pack(f));
@@ -1582,8 +1628,10 @@ bool from_game(uint64_t to, const uint8_t* frame, uint32_t size,
         if (g_xlate.to_ptde(in, it->second, local, out, &why) == Verdict::Drop) {
             note_drop(true, in.type, why);
             tell_join(to, in.type, true, in.data.size(), why ? why : "dropped");
+            tell_throw(to, true, in, nullptr, why);
             return true;
         }
+        tell_throw(to, true, in, &out, nullptr);
         tell_join(to, in.type, true, in.data.size(), "sent");
         for (const Frame& f : out.frames) sends.push_back(pack(f));
         for (const Frame& f : out.replies) replies.push_back(pack(f));

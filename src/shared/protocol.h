@@ -492,6 +492,9 @@ struct ArrivedMsg {
     uint8_t role;  // kRoleBlade, kRoleForest, 0
 };
 constexpr uint8_t kRoleBlade = 1, kRoleForest = 2;
+// A co-op guest's kArrived sent again because the host's answer has not come (3.5.0); a host before 3.5.0 reads its
+// role from its own records, so the bit never reaches anyone as a role.
+constexpr uint8_t kRoleResend = 0x80;
 struct GaitMsg {
     Header h;
     int8_t gait;

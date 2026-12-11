@@ -15,6 +15,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <atomic>
 #include <cstring>
 
 namespace coop::netrate {
@@ -1214,6 +1215,43 @@ void resend_block_states(int block, const char* who) {
     std::snprintf(b.who, sizeof(b.who), "%s", who ? who : "?");
 }
 
+namespace {
+
+// The game's character state conditions (the EzState environment query 0x38B540, PTDE 0xE272C0) for environments
+// 303 and 304 take the character's manipulator (EnemyCtrl +0x298, else +0x88) as an AI manipulator and read its
+// target at +0x230, then the target's +0x2F4. An enemy copy another game moves has the NetAIManipulator (vtable
+// 0x132E9F0), whose +0x230 holds its network handle: the read faults (PTDE crashed this way 2026-12-11 on a
+// Blighttown copy a Remastered host moved). For such a copy the test answers "no" (its owner decides its states),
+// as the game's own "no target" path does (0x38D421, edi untouched).
+constexpr uintptr_t kEnv303Read = 0x38C679;  // mov rax,[rax+230h]; mov edx,[rax+2F4h]
+constexpr uintptr_t kEnv304Read = 0x38C6E6;
+constexpr uintptr_t kEnvNo = 0x38D421;
+constexpr uintptr_t kNetAiVtable = 0x132E9F0;
+const uint8_t kEnvReadCode[] = {0x48, 0x8B, 0x80, 0x30, 0x02, 0x00, 0x00, 0x8B, 0x90, 0xF4, 0x02, 0x00, 0x00};
+std::atomic<long> g_env_skips{0};
+bool g_env_guard = false;
+
+void hk_env_target(Regs& r) {
+    uintptr_t vt = 0, target = 0;
+    const bool ok = r.rax && read(r.rax, &vt) && vt != image() + kNetAiVtable && read(r.rax + 0x230, &target) &&
+                    target >= 0x10000;
+    if (ok) return;  // the game's own reads go on
+    g_env_skips.fetch_add(1, std::memory_order_relaxed);
+    jump_rva(r, kEnvNo);
+}
+
+void report_env_skips() {
+    static long logged = 0;
+    const long n = g_env_skips.load(std::memory_order_relaxed);
+    if (n == logged) return;
+    LOG_INFO("[coop] Character states: %ld target test(s) of enemy copies another game moves answered \"no\" (the "
+             "game's environment 303/304 would have read the copy's network handle as its target)",
+             n - logged);
+    logged = n;
+}
+
+}  // namespace
+
 bool install() {
     g_turn = mid_hook(kTurnLoad, kTurnLoadCode, sizeof(kTurnLoadCode), &hk_turn);
     uintptr_t pop = 0;
@@ -1253,6 +1291,17 @@ bool install() {
         g_pos_pop = reinterpret_cast<PosPopFn>(pos_pop_was);
     } else {
         LOG_ERROR("[coop] Network rate: the enemy position receive did not match this build (%s)", last_error());
+    }
+    // Optional: a game fix; without it the game's own (faulting) read stays.
+    g_env_guard = bytes_match(kEnv304Read, kEnvReadCode, sizeof(kEnvReadCode)) &&
+                  mid_hook(kEnv303Read, kEnvReadCode, sizeof(kEnvReadCode), &hk_env_target) &&
+                  mid_hook(kEnv304Read, kEnvReadCode, sizeof(kEnvReadCode), &hk_env_target);
+    if (g_env_guard) {
+        LOG_INFO("[coop] Character states: enemy copies another game moves no longer read their network handle as an "
+                 "AI target (the game's environments 303/304)");
+    } else {
+        LOG_ERROR("[coop] Character states: the target tests of environments 303/304 did not match this build (%s)",
+                  last_error());
     }
     return g_turn && g_newest && g_cover && send && g_floor && g_snap;
 }
@@ -1341,6 +1390,14 @@ void send_report(int rate) {
 }
 
 void tick(int rate) {
+    {
+        static double last_env_report = 0;
+        const double now = clock_now();
+        if (g_env_skips.load(std::memory_order_relaxed) && now - last_env_report >= 60.0) {
+            last_env_report = now;
+            report_env_skips();
+        }
+    }
     // A load makes the characters again: the senders noted before it are gone.
     if (game::loading()) {
         if (!g_senders_cleared) std::memset(g_sender, 0, sizeof(g_sender));

@@ -1336,6 +1336,70 @@ void rearm_tick() {
     }
 }
 
+// The game's character state conditions (EzState environment query 0xE272C0) for environments 303 and 304 take
+// the character's manipulator (EnemyCtrl +0x244, else +0x54) as an AI manipulator and read its target at +0x230,
+// then the target's +0x25C. An enemy copy another game moves has the NetAIManipulator (vtable 0x0118DCCC), whose
+// +0x230 is its network handle (page << 11 | slot): the read faults (2026-12-11: handle 0x480B, read at 0x4A67,
+// a Blighttown copy moved by a Remastered host). Vanilla rarely kept far copies running these states; our far
+// enemies, spectating and cross-play do. For such a copy the test answers "no" (its owner decides its states).
+constexpr uint32_t kEnv303Read = 0x00E28524;  // mov edx,[eax+230h]; mov edx,[edx+25Ch]
+constexpr uint32_t kEnv304Read = 0x00E2859F;
+constexpr uint32_t kEnv303No = 0x00E2857C;  // the condition's "no" (mov cl,[esp+13h], which holds 0)
+constexpr uint32_t kEnv304No = 0x00E285F7;
+constexpr uint32_t kNetAiVtable = 0x0118DCCC;
+const uint8_t kEnvReadCode[] = {0x8B, 0x90, 0x30, 0x02, 0x00, 0x00, 0x8B, 0x92, 0x5C, 0x02, 0x00, 0x00};
+LONG g_env_skips = 0;  // counted by the stubs below (lock inc)
+bool g_env_guard = false;
+
+__declspec(naked) void env303_target() {
+    __asm {
+        test eax, eax
+        jz no
+        cmp dword ptr [eax], 0x0118DCCC  // kNetAiVtable
+        je no
+        mov edx, [eax + 0x230]
+        cmp edx, 0x10000
+        jb no
+        mov edx, [edx + 0x25C]
+        ret
+    no:
+        lock inc g_env_skips
+        add esp, 4
+        push kEnv303No
+        ret
+    }
+}
+
+__declspec(naked) void env304_target() {
+    __asm {
+        test eax, eax
+        jz no
+        cmp dword ptr [eax], 0x0118DCCC  // kNetAiVtable
+        je no
+        mov edx, [eax + 0x230]
+        cmp edx, 0x10000
+        jb no
+        mov edx, [edx + 0x25C]
+        ret
+    no:
+        lock inc g_env_skips
+        add esp, 4
+        push kEnv304No
+        ret
+    }
+}
+
+void report_env_skips() {
+    static LONG logged = 0;
+    const LONG n = g_env_skips;
+    if (n == logged) return;
+    // The first, then at most once a minute (the clock check is the caller's).
+    LOG_INFO("[coop] Character states: %ld target test(s) of enemy copies another game moves answered \"no\" (the "
+             "game's environment 303/304 would have read the copy's network handle as its target)",
+             static_cast<long>(n - logged));
+    logged = n;
+}
+
 }  // namespace
 
 void resend_enemy_states() {
@@ -1415,6 +1479,17 @@ bool install() {
     // Optional: without it an enemy copy's smoothing follows its own jitter only, as before.
     g_senders = redirect_call(kPosPopSite, kPopPacket, reinterpret_cast<void*>(&hk_pos_pop));
     if (!g_senders) LOG_ERROR("[coop] Network rate: the enemy position receive did not match this build");
+    // Optional: a game fix; without it the game's own (faulting) read stays.
+    g_env_guard = bytes_match(kEnv304Read, kEnvReadCode, sizeof(kEnvReadCode)) &&
+                  patch_call(kEnv303Read, kEnvReadCode, sizeof(kEnvReadCode), reinterpret_cast<void*>(&env303_target)) &&
+                  patch_call(kEnv304Read, kEnvReadCode, sizeof(kEnvReadCode), reinterpret_cast<void*>(&env304_target));
+    if (g_env_guard) {
+        LOG_INFO("[coop] Character states: enemy copies another game moves no longer read their network handle as "
+                 "an AI target (the game's environments 303/304, 0x%08X / 0x%08X)",
+                 kEnv303Read, kEnv304Read);
+    } else {
+        LOG_ERROR("[coop] Character states: the target tests of environments 303/304 did not match this build");
+    }
     return g_turn && g_newest && g_cover && send && g_floor && g_snap;
 }
 
@@ -1513,6 +1588,14 @@ void tick(int rate) {
     }
     resend_tick();
     rearm_tick();
+    {
+        static double last_env_report = 0;
+        const double now = clock_now();
+        if (g_env_skips && now - last_env_report >= 60.0) {
+            last_env_report = now;
+            report_env_skips();
+        }
+    }
     // Our frames, for the jitter estimate (note_update): the length of the last one and a mean of the usual ones.
     const double c = clock_now();
     const double dt = g_frame_clock > 0 ? c - g_frame_clock : 0.0;

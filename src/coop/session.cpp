@@ -1025,6 +1025,19 @@ double g_settle_until = 0;
 // Guest: waiting for the host's map flags since this time (0 not waiting), and the flags we changed meanwhile,
 // which the snapshot (taken before the host heard of them) would otherwise undo here.
 double g_world_wait = 0;
+// Guest: our kArrived again while the host's answer to it (its map flags) has not come, every kArrivedEvery s up to
+// kArrivedResends times (role bit kRoleResend: a host of 3.5.0 sends its answer again without a second "has joined!";
+// an older host takes it as an arrival and answers too). 2026-12-11: a Remastered 3.4.0 host answered our one kArrived
+// only 27 s late, after our Death Knell's reload; meanwhile its character was never made here, its bonfires showed
+// unlit and the knell's view had no camera. If no answer has come kArrivalReloadAfter s after the arrival and the
+// host's character is still not made here, our game loads the map again where we stand, once (the same load as the
+// knell's, which brought both).
+double g_arrived_sent = 0;
+int g_arrived_resends = 0;
+bool g_arrival_reloaded = false;
+constexpr double kArrivedEvery = 3.0;
+constexpr int kArrivedResends = 6;
+constexpr double kArrivalReloadAfter = 12.0;
 // Guest: from the welcome until our copy of the host's world is the host's, our game sends the others nothing of
 // what it does there: no flag (queue_flag) and no run of a map event (rules::hold_event_runs). That copy is the
 // host's from the host's map flags on arrival, 2 s on (kSettle) for what the load still had in flight; without
@@ -4473,6 +4486,9 @@ void host_answer(const Pending& p) {
     if (w.status == kOk) {
         send_world_globals(p.from);
         send_world_flags(p.from);
+        // Our bonfires too (3.5.0), so the guest's game shows them lit from its first frame here: until then they came
+        // only as the answer to its arrival, and a late answer left the join bonfire unlit (2026-12-11).
+        if (!p.invade) send_bonfires(p.from);
     }
     const PeerInfo* who = nullptr;
     for (const auto& q : g_peers) who = q.id == p.from ? &q : who;
@@ -6805,7 +6821,47 @@ void guest_arrived() {
         g_world_wait = now();
         g_world_ours.clear();
     }
+    g_arrived_sent = now();
+    g_arrived_resends = 0;
+    g_arrival_reloaded = false;
     g_copy_settles_at = now() + kCopyFallback;
+}
+
+// Guest in the host's world, every frame: our kArrived again while the host has not answered it (g_arrived_sent), and
+// once our own load of the map should the host's character still be missing here.
+void arrival_answer_tick() {
+    if (g_invade || g_step != Step::InWorld || g_world_wait <= 0 || !g_host || game::loading()) return;
+    const double t = now();
+    if (g_arrived_resends < kArrivedResends && t - g_arrived_sent >= kArrivedEvery) {
+        ArrivedMsg e{};
+        e.e = player_event(kArrived, steam::self(), false, utf8(own_name()));
+        e.role = static_cast<uint8_t>((g_protect ? kRoleBlade : g_forest ? kRoleForest : 0) | kRoleResend);
+        send_to(g_host, e);
+        g_arrived_sent = t;
+        ++g_arrived_resends;
+        LOG_INFO("[coop] The host has not answered our arrival for %.0f s (its map flags, bonfires and NPC phantoms): "
+                 "told it again (%d of %d)", t - g_world_wait, g_arrived_resends, kArrivedResends);
+    }
+    if (g_arrival_reloaded || t - g_world_wait < kArrivalReloadAfter || knell::viewing() || world::boss_fight()) {
+        return;
+    }
+    bool host_here = false;
+    for (const party::Remote& r : party::remotes()) {
+        if (r.steam_id == g_host && r.chr) host_here = true;
+    }
+    if (host_here) return;
+    g_arrival_reloaded = true;
+    game::Vec3 at{};
+    float angle = 0.0f;
+    const int map = game::map_id();
+    if (map < 0 || !game::position(&at, &angle)) return;
+    const int block = static_cast<int>(static_cast<uint32_t>(map) & 0xFFFF0000u);
+    rules::place_next_load_at(block, at.x, at.y, at.z, angle);
+    deadlist::keep_for_load(false, "an unanswered arrival");
+    world::warp_now(block, -1);
+    LOG_INFO("[coop] The host has not answered our arrival for %.0f s and its character is not made here: our game "
+             "loads map %08X again where we stand (%.2f, %.2f, %.2f), as the Death Knell's load does",
+             t - g_world_wait, static_cast<uint32_t>(block), at.x, at.y, at.z);
 }
 
 // Host: the world's map flags for a co-op guest who has just arrived (see rules::world_flag_snapshot).
@@ -7123,6 +7179,7 @@ void guest_tick() {
                 guest_go_home(kMsgHostLost, "we are no longer in the host's lobby (our connection to Steam dropped)");
                 break;
             }
+            arrival_answer_tick();
             if (g_world_wait > 0 && now() - g_world_wait > 30.0) {
                 LOG_INFO("[coop] The host's map flags did not come; our copy of their world stays as it is");
                 g_world_wait = 0;
@@ -11031,6 +11088,21 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             PlayerEvent m;
             if (!as(&m)) return;
             uint8_t role = size >= sizeof(ArrivedMsg) ? data[sizeof(PlayerEvent)] : 0;
+            const bool resend = (role & kRoleResend) != 0 && !m.invader;
+            role &= static_cast<uint8_t>(~kRoleResend);
+            if (g_role == Role::Host && resend) {
+                // A guest whose arrival we have not answered (as it sees it): our answer again, nothing relayed.
+                if (m.who != from || g_invader_ids.count(from) || !find_peer(from)) return;
+                LOG_INFO("[coop] %s says it has no answer to its arrival yet: our world's state, map flags, drops and "
+                         "bonfires sent again", steam::persona(from).c_str());
+                send_world_globals(from);
+                send_world_flags(from);
+                send_live_drops(from);
+                send_bonfires(from);
+                g_npc_sent.clear();
+                return;
+            }
+            if (g_role == Role::Guest && resend) return;
             if (g_role == Role::Host) {
                 if (m.who != from) return;
                 m.invader = g_invader_ids.count(from) ? 1 : 0;  // as we let them in, not as they say

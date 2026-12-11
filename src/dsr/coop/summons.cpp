@@ -116,10 +116,11 @@ std::map<int32_t, uintptr_t> g_made;        // entity -> the character we turned
 // The host's NPC phantoms whose copy here we summoned in and that then stopped being one (its party entry or its phantom
 // type gone) while the host still lists them, since when. The NPC died or left in the host's world, and its flags
 // reached us a moment before the host's next list: summoning the same copy in again showed the game's "Dark Spirit
-// Kirk invaded" a second time, 19 s after the first (2026-11-30, an invader in big lu's Demon Ruins). Held for
-// kUnmadeHold s, long enough for the host's list to drop it.
+// Kirk invaded" a second time, 19 s after the first (2026-11-30, an invader in big lu's Demon Ruins). It also goes
+// into g_dismissed (until a list of the host's leaves it out); both hold for kUnmadeHold s at most, should the host
+// keep listing it (then it is summoned in again).
 std::map<int32_t, double> g_unmade;
-constexpr double kUnmadeHold = 5.0;
+constexpr double kUnmadeHold = 30.0;
 std::map<uint32_t, double> g_gone_since;   // our NPC party entries (handle) the host no longer lists, since when
 std::set<uintptr_t> g_told_waiting;         // characters we said could not become a phantom yet
 std::map<uintptr_t, double> g_listed_since; // characters of the host's phantoms in our party, since when (show_late)
@@ -1009,16 +1010,33 @@ void tick(bool visitor) {
         if (phantom && entry >= 0) {
             show_late(p, entry, ph.entity, chr);
             g_unmade.erase(ph.entity);
+            // Ours to watch from here, also when the game summoned it in itself (the host's packet 48, recv_f3):
+            // should it leave our party, the game sent it home or it died, and it is not summoned in again.
+            g_made[ph.entity] = chr;
             continue;
         }
         {
             const auto made = g_made.find(ph.entity);
             if (made != g_made.end() && made->second == chr) {
                 const auto [u, fresh] = g_unmade.try_emplace(ph.entity, now());
-                if (fresh && ++g_lines <= 40) {
-                    LOG_INFO("[coop] The host's NPC phantom %d (character %08X) is no longer %s here while the host still "
-                             "lists it (it died or left there): not summoned in again for %.0f s", ph.entity, h,
-                             phantom ? "in our party" : "a phantom", kUnmadeHold);
+                if (fresh) {
+                    // The game's own departure (a boss's defeat sends every NPC summon home, here as in the host's
+                    // game) or a death: it stays home until a list of the host's leaves it out, as a phantom the
+                    // host sent home does (2026-12-11: Solaire summoned in again after the Gaping Dragon while the
+                    // host's list named him 1.5 s longer).
+                    bool known = false;
+                    for (auto& d : g_dismissed) {
+                        if (same_npc(d.first, ph)) {
+                            d.second = now();
+                            known = true;
+                        }
+                    }
+                    if (!known) g_dismissed.emplace_back(ph, now());
+                    if (++g_lines <= 40) {
+                        LOG_INFO("[coop] The host's NPC phantom %d (character %08X) is no longer %s here while the "
+                                 "host still lists it (sent home, or it died): not summoned in again until the "
+                                 "host's list leaves it out", ph.entity, h, phantom ? "in our party" : "a phantom");
+                    }
                 }
                 if (now() - u->second < kUnmadeHold) continue;
             }

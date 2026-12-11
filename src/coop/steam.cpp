@@ -1012,13 +1012,14 @@ std::vector<uint64_t> friends() {
     return out;
 }
 
+// (friends_ready: never through a steam_api.dll whose friends interface is not the one we know)
 bool is_friend(uint64_t id) {
-    if (!g_friends || !id) return false;
+    if (!friends_ready() || !id) return false;
     return g_friends->GetFriendRelationship(CSteamID(id)) == 3;  // k_EFriendRelationshipFriend
 }
 
 uint32_t friend_app(uint64_t id) {
-    if (!g_friends || !id) return 0;
+    if (!friends_ready() || !id) return 0;
     FriendGameInfo_t info{};
     if (!g_friends->GetFriendGamePlayed(CSteamID(id), &info)) return 0;
     return static_cast<uint32_t>(info.m_gameID & 0xFFFFFF);

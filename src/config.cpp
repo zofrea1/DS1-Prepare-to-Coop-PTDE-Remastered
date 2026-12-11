@@ -88,6 +88,8 @@ CoopConfig coop_config_load(const wchar_t* dll_path) {
             c.show_friends = settings_parse_bool(val);
         } else if (key == "friendsjoin") {
             c.friends_join = settings_parse_bool(val);
+        } else if (key == "friendsonly") {
+            c.friends_only = settings_parse_bool(val);
         } else if (key == "freeplayrealm") {
             std::strncpy(c.free_realm, val.c_str(), sizeof(c.free_realm) - 1);
         } else if (key == "dynamicsmoothing") {

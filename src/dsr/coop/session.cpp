@@ -15262,6 +15262,10 @@ bool can_join_friend() {
     return g_role == Role::None && !g_free.member && game::in_game() && game::own_world();
 }
 
+// A world of our own that a friend could be invited to: one a password keeps (a friends-only world is one, coop.cpp),
+// not the open world, which asks before it opens, nor free play.
+bool can_open_for_friend() { return can_join_friend() && !g_cfg.password.empty() && !forced_open(); }
+
 bool friends_may_search() {
     if (g_role == Role::None) return true;
     if (g_role == Role::Host) return g_step == Step::Hosting;

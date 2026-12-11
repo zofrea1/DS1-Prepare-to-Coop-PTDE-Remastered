@@ -9,7 +9,8 @@
 //   - the Steam friends who are playing Prepare to Co-op now are listed there, with where they are;
 //   - choosing a friend who is in a world joins it, straight to its lobby and without the password: the host lets its
 //     Steam friends in (FriendsJoin, on by default) and anyone it invited;
-//   - a host chooses a friend who is in no world to invite them; the invited game says so at once and lists the
+//   - a host chooses a friend who is in no world to invite them (a player with a world of their own to open, by
+//     password or "Friends only", opens it with the same press); the invited game says so at once and lists the
 //     invitation first;
 //   - a friend opening a world is announced once to a player who could join it.
 // How games see each other: each game leaves a few words for its Steam friends in the same app ("rich presence":
@@ -22,6 +23,9 @@ constexpr int kSlots = 6;  // friends listed at once
 
 void start(bool on);
 void tick();  // the co-op tick (game thread)
+// The Crystal Eye Orb with "Who can join" on Friends only: joins the world of a friend who invited us, else of the
+// first friend whose world we may enter; says so when there is none. Game thread.
+void join_best();
 
 // The Co-op page's lines (SettingsMenuRow). The summary line is always there; a friend's line while there is one.
 void row_summary(wchar_t* out, int size);

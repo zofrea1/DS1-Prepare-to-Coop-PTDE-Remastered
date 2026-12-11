@@ -72,6 +72,7 @@ enum class State {
     OtherVersion,  // their game and ours do not play together
     InWorld,       // in a world whose facts have not come yet
     CanInvite,     // in no world, and we host one: A invites
+    OpenInvite,    // in no world, and we could open ours (a password's or a friends-only world): A opens it and invites
     Invited,       // ... and we invited them
     Playing,       // in no world, and we host none
 };
@@ -100,6 +101,8 @@ std::map<uint64_t, Friend> g_fakes;         // a test's
 struct Invite { uint64_t lobby = 0; double at = 0; };
 std::map<uint64_t, Invite> g_invites;   // friends who invited us
 std::map<uint64_t, double> g_invited;   // friends we invited
+uint64_t g_pending_invite = 0;          // the friend to invite once the world we opened for it is open
+double g_pending_at = 0;
 std::map<uint64_t, double> g_noticed;   // friends we announced
 std::map<uint64_t, double> g_asked;     // lobbies whose data we asked Steam for
 std::map<std::string, std::string> g_published;
@@ -250,8 +253,9 @@ State state_of(const Friend& f, const session::FriendWorld& mine, bool hosting, 
         return State::Invites;
     }
     if (!f.lobby) {
-        if (!hosting || mine.free) return State::Playing;
-        return g_invited.count(f.id) ? State::Invited : State::CanInvite;
+        if (g_invited.count(f.id) || g_pending_invite == f.id) return State::Invited;
+        if (hosting && !mine.free) return State::CanInvite;
+        return session::can_open_for_friend() ? State::OpenInvite : State::Playing;
     }
     if (!facts_of(f, facts)) return State::InWorld;
     if (!facts->compatible) return State::OtherVersion;
@@ -269,6 +273,7 @@ int rank(State s) {
         case State::Invites: return 0;
         case State::Join: return 1;
         case State::CanInvite: return 2;
+        case State::OpenInvite: return 2;
         case State::Invited: return 3;
         case State::NeedsPassword: return 4;
         case State::InWorld: return 5;
@@ -357,12 +362,13 @@ void notices(const std::map<uint64_t, Friend>& all) {
         const Friend& f = kv.second;
         session::FriendLobby facts;
         const State state = state_of(f, mine, hosting, &facts);
-        if (hosting ? state != State::CanInvite : state != State::Join || facts.host != f.id) continue;
+        const bool invite = state == State::CanInvite || state == State::OpenInvite;
+        if (!invite && (state != State::Join || facts.host != f.id)) continue;
         auto told = g_noticed.find(f.id);
         if (told != g_noticed.end() && t - told->second < kNoticeGap) continue;
         g_noticed[f.id] = t;
         const std::wstring name = text::widen(f.name);
-        if (hosting) {
+        if (invite) {
             session::tell(fmt(TR(L"Your friend {} is playing: invite them from the Co-op settings"), name));
             continue;
         }
@@ -402,10 +408,32 @@ void handle_request() {
             LOG_INFO("[coop] Friends: the player chose %s (invite)", name);
             if (g_fakes.count(s.id) || session::invite_friend(s.id)) g_invited[s.id] = now();
             break;
+        case State::OpenInvite:
+            LOG_INFO("[coop] Friends: the player chose %s (open our world and invite)", name);
+            if (!session::can_open_for_friend()) break;
+            g_pending_invite = s.id;
+            g_pending_at = now();
+            session::host();
+            break;
         default:
             break;
     }
     rebuild(everyone());
+}
+
+// The world opened for a friend is open: the invitation goes out. (Given up after a while, as when the world did not
+// open.)
+void pending_invite() {
+    if (!g_pending_invite) return;
+    session::FriendWorld mine;
+    if (session::friend_world(&mine) && mine.hosting) {
+        if (g_fakes.count(g_pending_invite) || session::invite_friend(g_pending_invite)) g_invited[g_pending_invite] = now();
+        g_pending_invite = 0;
+    } else if (now() - g_pending_at > 30.0) {
+        LOG_INFO("[coop] Friends: our world did not open in time; %s is not invited",
+                 steam::persona(g_pending_invite).c_str());
+        g_pending_invite = 0;
+    }
 }
 
 void on_invite(uint64_t from, uint64_t lobby) {
@@ -486,6 +514,7 @@ void tick() {
         look_at(g_list[g_cursor++]);
     }
     handle_request();
+    pending_invite();
     if (t - g_known_at >= kKnownEvery) {
         g_known_at = t;
         std::vector<uint64_t> ids;
@@ -559,6 +588,7 @@ void slot_value(int slot, wchar_t* out, int size) {
         case State::OtherVersion: put(out, size, tr(L"on another version of the mod")); break;
         case State::InWorld: put(out, size, tr(L"in a world")); break;
         case State::CanInvite: put(out, size, tr(L"A / Enter: invite to your world")); break;
+        case State::OpenInvite: put(out, size, tr(L"A / Enter: open your world and invite")); break;
         case State::Invited: put(out, size, tr(L"invited")); break;
         default: put(out, size, tr(L"playing, in no world")); break;
     }
@@ -602,13 +632,17 @@ void slot_help(int slot, wchar_t* out, int size) {
             text = tr(L"A or Enter invites this friend to your world. Their game tells them at once, and they join "
                       L"from their own Co-op settings without the password.");
             break;
+        case State::OpenInvite:
+            text = tr(L"A or Enter opens your world, as the Blessed Eye Orb does, and invites this friend to it. Their "
+                      L"game tells them at once, and they join from their own Co-op settings without the password.");
+            break;
         case State::Invited:
             text = tr(L"You invited this friend. They join from their own Co-op settings; the invitation stands while "
                       L"your world is open.");
             break;
         default:
-            text = tr(L"This friend is playing in their own world. Open your world with the Blessed Eye Orb to invite "
-                      L"them, or wait for them to open theirs.");
+            text = tr(L"This friend is playing in their own world. To invite them, set \"Who can join\" to Friends "
+                      L"only or Password and choose this line again, or wait for them to open their world.");
             break;
     }
     put(out, size, text);
@@ -621,10 +655,42 @@ void slot_action(int slot) {
         if (slot < 0 || slot >= static_cast<int>(g_slots.size())) return;
         state = g_slots[slot].state;
     }
-    if (state != State::Invites && state != State::Join && state != State::CanInvite) return;
+    if (state != State::Invites && state != State::Join && state != State::CanInvite && state != State::OpenInvite) {
+        return;
+    }
     InterlockedExchange(&g_request_slot, slot);
     // A join is watched in the game, not on the page.
-    if (state != State::CanInvite) settingspage_set_open(false);
+    if (state == State::Invites || state == State::Join) settingspage_set_open(false);
+}
+
+void join_best() {
+    if (!g_on) {
+        session::tell(TR(L"The friends list is off (ShowFriends): no friend's world can be found"));
+        return;
+    }
+    session::FriendWorld mine;
+    session::friend_world(&mine);
+    const std::map<uint64_t, Friend> all = everyone();
+    const Friend* best = nullptr;
+    State best_state = State::Playing;
+    uint64_t lobby = 0;
+    for (const auto& kv : all) {
+        session::FriendLobby facts;
+        const State state = state_of(kv.second, mine, false, &facts);
+        if (state != State::Invites && state != State::Join) continue;
+        if (best && rank(state) >= rank(best_state)) continue;
+        best = &kv.second;
+        best_state = state;
+        lobby = state == State::Invites && g_invites.count(kv.first) ? g_invites[kv.first].lobby : kv.second.lobby;
+    }
+    if (!best || best->fake) {
+        LOG_INFO("[coop] Friends: the orb found no friend's world we may enter (%zu friend(s) seen playing)", all.size());
+        session::tell(TR(L"No friend's world is open to you right now"));
+        session::tell(TR(L"Your friends who play are listed in the Co-op settings (F1, or Y in the start menu)"));
+        return;
+    }
+    session::join_friend(lobby, best->id);
+    g_invites.erase(best->id);
 }
 
 // ---------------------------------------------------------------- diagnostics

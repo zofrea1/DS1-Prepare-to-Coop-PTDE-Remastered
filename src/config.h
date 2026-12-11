@@ -118,6 +118,9 @@ struct CoopConfig {
     // Steam friends come in without the password.
     bool show_friends = true;
     bool friends_join = true;
+    // FriendsOnly: with no Password, the player's worlds are for their Steam friends and the players they invite
+    // only ("Who can join": Friends only; coop.cpp), and the Crystal Eye Orb joins a friend's world.
+    bool friends_only = false;
     // Hidden test key FreePlayRealm (not in the shipped INI): games with the same realm have a free play of their
     // own, which the players' searches never find. For tests of free play that must not meet the players' world; a
     // test machine (remote control on) opens no free play world without one.

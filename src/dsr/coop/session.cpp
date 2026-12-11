@@ -1025,6 +1025,10 @@ bool g_arrival_reloaded = false;
 constexpr double kArrivedEvery = 3.0;
 constexpr int kArrivedResends = 6;
 constexpr double kArrivalReloadAfter = 12.0;
+// Tests (RemoteControl `arrivedrop N`, `arrivenohost 1`): a host drops the next N arrivals it is told of; a guest takes
+// the host's character for not made here (its 12 s reload then comes).
+std::atomic<int> g_test_arrive_drop{0};
+std::atomic<bool> g_test_arrive_nohost{false};
 // Guest: from the welcome until our copy of the host's world is the host's, our game sends the others nothing of
 // what it does there: no flag (queue_flag) and no run of a map event (rules::hold_event_runs). That copy is the
 // host's from the host's map flags on arrival, 2 s on (kSettle) for what the load still had in flight; without
@@ -6774,6 +6778,7 @@ void arrival_answer_tick() {
     for (const party::Remote& r : party::remotes()) {
         if (r.steam_id == g_host && r.chr) host_here = true;
     }
+    if (g_test_arrive_nohost.load()) host_here = false;
     if (host_here) return;
     game::Vec3 at{};
     float angle = 0.0f;
@@ -11627,9 +11632,22 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             uint8_t role = size >= sizeof(ArrivedMsg) ? data[sizeof(PlayerEvent)] : 0;
             const bool resend = (role & kRoleResend) != 0 && !m.invader;
             role &= static_cast<uint8_t>(~kRoleResend);
-            if (g_role == Role::Host && resend) {
-                // A guest whose arrival we have not answered (as it sees it): our answer again, nothing relayed.
-                if (m.who != from || g_invader_ids.count(from) || !find_peer(from)) return;
+            if (g_role == Role::Host && g_test_arrive_drop.load() > 0) {
+                --g_test_arrive_drop;
+                LOG_INFO("[coop] Test: an arrival from %s dropped (%s; arrivedrop, %d more)",
+                         steam::persona(from).c_str(), resend ? "a repeat" : "its first word", g_test_arrive_drop.load());
+                return;
+            }
+            const PeerInfo* came = g_role == Role::Host ? find_peer(from) : nullptr;
+            if (g_role == Role::Host && resend && came && came->arrived_at == 0 && m.who == from) {
+                // Its first word never reached this case (dropped by a state of ours, or a host that had not admitted
+                // it yet): taken as its arrival, with everything an arrival does (the relay, the free-for-all check,
+                // our world sent again to everyone).
+                LOG_INFO("[coop] %s says it has no answer to its arrival yet, and its first word never reached us: taken "
+                         "as its arrival now", steam::persona(from).c_str());
+            } else if (g_role == Role::Host && resend) {
+                // A guest whose arrival we have answered (it has not seen it yet): our answer again, nothing relayed.
+                if (m.who != from || g_invader_ids.count(from) || !came) return;
                 LOG_INFO("[coop] %s says it has no answer to its arrival yet: our world's state, map flags, drops and "
                          "bonfires sent again", steam::persona(from).c_str());
                 send_world_globals(from);
@@ -14000,6 +14018,13 @@ namespace {
 std::mutex g_test_say_lock;
 std::vector<std::wstring> g_test_say;
 }  // namespace
+
+void test_arrive(int drop, int nohost) {
+    if (drop >= 0) g_test_arrive_drop = drop;
+    if (nohost >= 0) g_test_arrive_nohost = nohost != 0;
+    LOG_INFO("[coop] Test: arrivals dropped next %d, host taken for absent %d", g_test_arrive_drop.load(),
+             g_test_arrive_nohost.load() ? 1 : 0);
+}
 
 void test_info_hold(int ms) { g_test_info_hold_ms = ms > 0 ? ms : 0; }
 

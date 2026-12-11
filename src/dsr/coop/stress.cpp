@@ -1062,6 +1062,16 @@ bool remote(const char* line, char* reply, size_t size) {
         achievements::test(line, reply, size);
         return true;
     }
+    if (std::strcmp(cmd, "arrivedrop") == 0 || std::strcmp(cmd, "arrivenohost") == 0) {
+        // arrivedrop N: as a host, the next N arrivals (first words or repeats) are dropped. arrivenohost 0/1: as a
+        // guest, the host's character counts as not made here, so the unanswered-arrival reload comes after 12 s.
+        int n = 0;
+        sscanf_s(line, "%*s %d", &n);
+        const bool drop = std::strcmp(cmd, "arrivedrop") == 0;
+        session::test_arrive(drop ? n : -1, drop ? -1 : n);
+        std::snprintf(reply, size, "%s %d", cmd, n);
+        return true;
+    }
     if (std::strcmp(cmd, "infohold") == 0) {
         // infohold MS: as a guest, a fellow guest's Info is dropped until MS ms after the host says it arrived (the
         // host's word comes first, xplay21b); 0 ends it. Set it before the other player joins.

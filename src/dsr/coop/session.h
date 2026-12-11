@@ -208,6 +208,8 @@ void test_say(const std::string& utf8);
 // Test (stress "infohold MS"): as a guest, a fellow guest's Info is dropped until MS ms after the host says it arrived
 // (the host's word first, xplay21b); 0 ends it.
 void test_info_hold(int ms);
+// Tests: arrivedrop N (a host drops the next N arrivals) and arrivenohost 0/1 (a guest's reload test); -1 keeps one.
+void test_arrive(int drop, int nohost);
 
 // Requests (items, hotkeys). Each does nothing (and says why in the log) when it does not apply.
 void host();         // Blessed Eye Orb

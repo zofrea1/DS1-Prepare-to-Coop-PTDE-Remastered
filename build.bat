@@ -42,7 +42,7 @@ if errorlevel 1 exit /b 1
 set PSModulePath=
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\make_ini.ps1 -Out build\PTDE-Coop-FPS-Unlock.ini
 if errorlevel 1 exit /b 1
-rem DXVK 3.1.1's 32-bit d3d9.dll, pinned and SHA-256 checked by the FPS Unlock's script.
+rem DXVK 3.2.1's 32-bit d3d9.dll, pinned and SHA-256 checked by the FPS Unlock's script.
 powershell -NoProfile -ExecutionPolicy Bypass -File fps-unlock\tools\fetch_dxvk.ps1 -OutDir build
 if errorlevel 1 exit /b 1
 

@@ -50,7 +50,10 @@ void on_lobby_invite(std::function<void(uint64_t from, uint64_t lobby)> fn);
 void on_join_request(std::function<void(uint64_t from, uint64_t lobby)> fn);
 // Opens a web page in the Steam overlay's browser, over the game (ISteamFriends::ActivateGameOverlayToWebPage). False
 // when Steam's friends interface is not there; whether the overlay then shows is Steam's (it can be switched off).
-bool open_web(const char* url);
+// modal: the page alone in the overlay, closed with it (one page, not a new tab each time). Only for an overlay that
+// is ours: asked of Steam's own window (the game started by Steam as itself, no helper), a modal page once closed
+// did not open again (the user, 2026-12-12), so that request is made without it.
+bool open_web(const char* url, bool modal = true);
 // The SteamGameId the game was started with (0: none, the game started alone), before we set Spacewar's.
 uint64_t given_game_id();
 // Steam's clock (Unix seconds), the same in every game; 0 when Steam cannot say.

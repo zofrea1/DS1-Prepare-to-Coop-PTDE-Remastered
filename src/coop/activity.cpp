@@ -354,7 +354,9 @@ bool open_url(const char* url) {
     // The real game's overlay is asked through the helper. Without it our own request opens Steam's window over the
     // game (row_page says so).
     const bool helper = g_by_helper && achievements::open_web(url);
-    const bool asked = helper || steam::open_web(url);
+    // Modal only in our own overlay: Steam's own window (g_by_helper without the helper) did not open a closed modal
+    // page again (2026-12-12), so there the page opens as before, a new tab each time.
+    const bool asked = helper || steam::open_web(url, !g_by_helper);
     LOG_INFO("[coop] Activity: the page %s",
              helper ? "asked of the game's Steam overlay through the achievements helper"
              : !asked ? "not opened (no Steam friends interface)"

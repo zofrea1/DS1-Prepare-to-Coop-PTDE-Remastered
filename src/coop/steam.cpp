@@ -909,9 +909,9 @@ static void* friends017() {
     return f;
 }
 
-bool open_web(const char* url) {
+bool open_web(const char* url, bool modal) {
     if (!g_friends || !url) return false;
-    if (void* f = friends017()) {
+    if (void* f = modal ? friends017() : nullptr) {
         using ModalFn = void(__thiscall*)(void*, const char*, int32_t);
         reinterpret_cast<ModalFn>((*reinterpret_cast<void***>(f))[30])(f, url, 1);
         return true;

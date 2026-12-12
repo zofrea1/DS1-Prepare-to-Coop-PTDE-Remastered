@@ -1191,18 +1191,18 @@ std::string persona(uint64_t id) {
 // by name (ISteamClient method 8, GetISteamFriends), and its ActivateGameOverlayToWebPage(url, mode) is method 30
 // (a SteamFriends017 steam_api64.dll's flat SteamAPI_ISteamFriends_ActivateGameOverlayToWebPage jumps through
 // vtable +0xF0). Without it the old call (no mode: a new tab each time) is made.
-bool open_web(const char* url) {
+bool open_web(const char* url, bool modal) {
     if (!g_friends || !url || !g_api.dll) return false;
     static void* f017 = nullptr;
     static bool asked = false;
-    if (!asked && g_api.client && g_api.user_handle && g_api.pipe && g_api.friends) {
+    if (modal && !asked && g_api.client && g_api.user_handle && g_api.pipe && g_api.friends) {
         asked = true;
         void* client = g_api.client();
         f017 = client ? g_api.friends(client, g_api.user_handle(), g_api.pipe(), "SteamFriends017") : nullptr;
         LOG_INFO("[coop] Steam overlay pages: %s", f017 ? "one at a time (SteamFriends017, modal)"
                                                    : "a new tab each (Steam gave no SteamFriends017)");
     }
-    if (f017) {
+    if (modal && f017) {
         using ModalFn = void (*)(void*, const char*, int32_t);
         reinterpret_cast<ModalFn>((*reinterpret_cast<void***>(f017))[30])(f017, url, 1);
         return true;

@@ -3844,6 +3844,8 @@ void tick() {
         g_scaled.clear();
         g_fill_hp.clear();
         g_base_max.clear();
+        g_base_hp.clear();
+        g_max_seen.clear();
         g_scaled_at.clear();
         g_regrow.clear();
         g_low_hp.clear();

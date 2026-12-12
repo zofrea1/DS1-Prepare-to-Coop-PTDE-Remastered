@@ -722,6 +722,7 @@ std::set<int> g_awake_bosses;
 // Death at the guest's first event frame after the join, and the one-time drop rolled his axe for the guest: his
 // disable (Change Character Enable State) had not taken effect at his drop.
 std::map<uint32_t, const char*> g_died_before;
+std::map<uint32_t, uint32_t> g_zeroed_by;  // diagnostics: character -> the caller that last put it at 0, since the load
 std::map<uint32_t, int> g_boss_of_chr;  // character -> its gauge boss entity, until the next load
 bool g_reset_reload = false;  // this load is a living guest's reload after a lost boss fight (arm_reset_reload)
 bool g_trip_reload = false;   // this load follows the host's Homeward Bone or Darksign (arm_trip_reload)
@@ -735,6 +736,7 @@ void __cdecl before_map_load() {
     g_awake_bosses.clear();
     g_boss_of_chr.clear();
     g_died_before.clear();
+    g_zeroed_by.clear();
     // A walk, a follow, or the trip home did not come from the death warp. Drop a stale request so the
     // next placement is not pulled onto the bonfire. The death load itself still has the flag, because
     // the warp set it and this constructor is the first step of that load.
@@ -2758,7 +2760,9 @@ void reset_trace(uint32_t chr, int result, uint32_t ret, const char* what) {
 
 // Force Character Death writes its souls flag (chr+0x200 bit 2; Remastered 0x2A8) before its kill.
 void note_died_before(uint32_t chr, int result, uint32_t ret) {
-    if (result > 0 || !chr || g_died_before.size() >= 4096) return;
+    if (result > 0 || !chr) return;
+    if (g_zeroed_by.size() < 4096) g_zeroed_by[chr] = ret;
+    if (g_died_before.size() >= 4096) return;
     if (ret == kRetHostDeadList) {
         g_died_before.emplace(chr, "the list of the world's dead");
         return;
@@ -6766,6 +6770,10 @@ int end_disasters(bool cursed_here) {
 
 void set_flag_listener(void (*fn)(int id, bool on)) { g_flag_listener = fn; }
 void set_join_copy_listener(void (*fn)()) { g_join_copy_listener = fn; }
+uint32_t zeroed_by(uint32_t chr) {
+    const auto it = chr ? g_zeroed_by.find(chr) : g_zeroed_by.end();
+    return it == g_zeroed_by.end() ? 0 : it->second;
+}
 const char* died_before(uint32_t chr) {
     const auto it = chr ? g_died_before.find(chr) : g_died_before.end();
     return it == g_died_before.end() ? nullptr : it->second;

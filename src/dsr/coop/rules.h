@@ -70,6 +70,8 @@ void set_join_copy_listener(void (*fn)());
 // This character died here since the last load began as one that had died before: by a list of the world's dead
 // (the game's at a load, or deadlist.cpp's later) or by its map's script without souls. Says by what, or nullptr.
 const char* died_before(uintptr_t chr);
+// Diagnostics: the caller (return address, an offset in the exe) that last put this character at 0 since the load began, or 0.
+uintptr_t zeroed_by(uintptr_t chr);
 // Our game's runs of map events are not sent to the other players while on (a co-op guest whose copy of the host's
 // world is not the host's yet; session.cpp).
 void hold_event_runs(bool on);

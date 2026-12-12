@@ -152,6 +152,38 @@ int chr_hp(uint32_t chr) {
     return chr && read32(chr + 0x2D4, &hp) ? static_cast<int>(hp) : 0;
 }
 
+// One-time enemies seen standing in this game while their flag (on once the enemy is gone for good) was already on,
+// since the last load began: copies of enemies that died before, up for a moment (a world's dead are put down by the
+// list of the dead, their map's script or a teammate's report after a load). Their deaths give no drop. A real kill's
+// flag comes on only after the death (its event waits for it), so such an enemy never stands with it on. In the
+// two-PC test of 2026-12-12 the Taurus Demon, beaten in the host's world, stood 0.7 s after the guest's join with his
+// flag on in our copy of the host's world, then died and rolled his axe for the guest.
+std::vector<uint32_t> g_stood_gone;
+double g_stood_scan_at = 0;
+
+bool stood_gone(uint32_t chr) { return chr && std::find(g_stood_gone.begin(), g_stood_gone.end(), chr) != g_stood_gone.end(); }
+
+void scan_stood_gone(double t, bool act, bool loading, bool load_started) {
+    if (load_started || !act) {
+        g_stood_gone.clear();
+        g_stood_scan_at = 0;
+    }
+    if (!act || loading || t < g_stood_scan_at) return;
+    g_stood_scan_at = t + 0.25;
+    for (int i = 0; i < kRowCount && g_stood_gone.size() < 256; ++i) {
+        const Row& r = kRows[i];
+        if (!r.entity || r.floor <= 0 || !game::flag(r.flag)) continue;
+        const uint32_t chr = chr_by_entity(r.entity);
+        if (!chr || chr_hp(chr) <= 0 || stood_gone(chr)) continue;
+        g_stood_gone.push_back(chr);
+        static int lines = 0;
+        if (++lines <= 30) {
+            LOG_INFO("[coop] One-time drop: enemy %d stands here with its flag %d on (gone for good in this world): its "
+                     "death gives no drop", r.entity, r.flag);
+        }
+    }
+}
+
 // The enemy cannot drop anything in our game any more: not loaded here, or dead.
 bool enemy_gone(int entity) { return entity == 0 || chr_hp(chr_by_entity(entity)) <= 0; }
 
@@ -486,7 +518,9 @@ int __stdcall floor_drop_here(uint32_t chr) {
     // guest's reload paid the Taurus Demon's axe roll and two other one-time drops of enemies long dead this way.
     // So does one its map's script killed without souls (rules.cpp died_before): the disable above can come after
     // the drop (the Taurus Demon at a join, 2026-12-12).
-    const char* before = deadlist::listed_dead(chr) ? "the list of the world's dead" : rules::died_before(chr);
+    const char* before = deadlist::listed_dead(chr)  ? "the list of the world's dead"
+                         : stood_gone(chr)            ? "a copy that stood with its flag on (gone for good)"
+                                                      : rules::died_before(chr);
     if (before) {
         static int listed_lines = 0;
         if (++listed_lines <= 30) {
@@ -506,8 +540,8 @@ int __stdcall floor_drop_here(uint32_t chr) {
     s.got |= kFloorBit;
     s.ours |= kFloorBit;
     s.give |= kFloorBit;
-    LOG_INFO("[coop] One-time drop: enemy %d died here; its lot %d goes into the inventory", kRows[row].entity,
-             kRows[row].floor);
+    LOG_INFO("[coop] One-time drop: enemy %d died here; its lot %d goes into the inventory (put at 0 by %08X)",
+             kRows[row].entity, kRows[row].floor, rules::zeroed_by(chr));
     return 0;
 }
 
@@ -736,6 +770,7 @@ void tick() {
     g_was_loading = loading;
     const bool act = active();
     const double t = now();
+    scan_stood_gone(t, act, loading, load_started);
     if (g_was_active && !act) settle_session_end(t, loading);
     if (!act && load_started) settle_load(t);  // also the warp the session's end asked for a frame earlier
     g_was_active = act;

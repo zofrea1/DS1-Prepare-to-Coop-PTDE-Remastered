@@ -173,9 +173,15 @@ void place(uintptr_t chr, const float* xyz) {
 // Remastered: the Lua native 0x4B1280 (rcx the script's context, unused; edx the bonfire), world.cpp's kRequestRegene.
 constexpr uintptr_t kRequestRegene = 0x4B1280;  // PTDE 0x00D5D820
 
+// Called through its binding's slot (world.cpp kRegeneSlot), which world.cpp's rest hook holds: the game's own function
+// called directly skipped the hook, so the test's rest reset nothing in the other players' worlds (PTDE's hook is a
+// detour on the function itself; 2026-12-12).
+constexpr uintptr_t kRegeneSlot = 0x1A2FEE8;  // world.cpp kRegeneSlot
 bool call_regene(int obj) {
     __try {
-        reinterpret_cast<uintptr_t (*)(uintptr_t, uintptr_t)>(va(kRequestRegene))(0, static_cast<uintptr_t>(obj));
+        uintptr_t fn = 0;
+        if (!read_ptr(va(kRegeneSlot), &fn) || !fn) fn = va(kRequestRegene);
+        reinterpret_cast<uintptr_t (*)(uintptr_t, uintptr_t)>(fn)(0, static_cast<uintptr_t>(obj));
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         return false;
     }

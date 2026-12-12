@@ -979,6 +979,9 @@
 > Your world is closed. Guests return to their worlds
 = 您的世界已關閉，訪客將返回原本的世界
 
+> Your world is closed
+= 您的世界已關閉
+
 > Your world is open to co-operators and invaders: +50 item discovery for you and your party
 = 您的世界已對合作玩家與侵入者開放：您與隊伍的尋寶能力 +50
 

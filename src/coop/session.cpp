@@ -284,6 +284,8 @@ constexpr const wchar_t* kMsgHostClosed = TR(L"The host closed their world. Retu
 // To an invader or a blade of the Darkmoon as the co-op players' ending starts (the user, 2026-12-09).
 constexpr const wchar_t* kMsgEndingHome = TR(L"This world's journey has ended. Returning to your world...");
 constexpr const wchar_t* kMsgWorldClosed = TR(L"Your world is closed. Guests return to their worlds");
+// Our own close with nobody else in our world (the Abyssal Eye Orb: the user, 2026-12-12, no word was said).
+constexpr const wchar_t* kMsgWorldClosedAlone = TR(L"Your world is closed");
 // What our world is open to, and the item discovery bonus for taking invaders (InvasionDiscoveryBonus, 3.1.0).
 constexpr const wchar_t* kMsgOpenBonus =
     TR(L"Your world is open to co-operators and invaders: +50 item discovery for you and your party");
@@ -841,6 +843,10 @@ int g_cov_go = 0;
 double g_cov_go_at = 0;
 bool g_reopen_world = false;  // our world was open before a covenant's summon: it opens again once we are home
 bool g_reopen_said = false;   // ... and the summon took us to another world: the opening is said
+// Dried Fingers in effect as our world closed to go out for a fight (a group invasion, a covenant's summon): they are in
+// effect again when our world next opens (host_open_lobby). The user, 2026-12-12: one who goes invading looks for
+// PvP, and the fingers had ended with the close. A close of our own ends them as before.
+bool g_fingers_kept = false;
 int g_cov_probe_gen = 0;
 bool g_cov_probing = false;
 double g_cov_next = 0;
@@ -3737,7 +3743,22 @@ void host_open_lobby() {
         } else if (!g_open_quiet) {
             host_tell_open(true);
         }
+        const bool quiet = g_open_quiet;
         g_open_quiet = false;
+        if (g_fingers_kept) {
+            g_fingers_kept = false;
+            if (!g_free.world) {
+                // As taunt() does: no InvasionCooldown while the fingers are in effect.
+                st.taunt = true;
+                steam::set_lobby_data(lobby, "ptdesc_fingers", "1");
+                g_invade_open_at = 0;
+                publish_cooldown();
+                g_last_state = 0;
+                LOG_INFO("[coop] Invaders are taunted into this world again (the Dried Fingers were in effect when "
+                         "it closed to go out for a fight)");
+                if (!quiet) say(kMsgTaunt);
+            }
+        }
     });
 }
 
@@ -9066,6 +9087,7 @@ void group_go() {
     // Only now does our world stop taking invaders: the close below hides its lobby and answers no knock (a knock
     // waiting for its answer is dropped). No invader is in it (group_refusal just said so).
     set_group_phase(GroupPhase::Leaving, "a world holds our places");
+    g_fingers_kept = rules::state().taunt;
     g_leave_to_invade = true;  // a world that must stay open goes invading too (2.8.0)
     leave();  // our close: the Bye, then our game session ends once the guests are gone (host_close_tick)
     g_leave_to_invade = false;
@@ -13654,6 +13676,7 @@ void tick() {
         if (!name.empty() && name != g_curse_owner) {
             penalties_save();
             g_own_curse = false;
+            g_fingers_kept = false;  // (the last character's)
             g_curse_end_owed = false;
             g_curse_owner = name;
             penalties_take(name);
@@ -14157,6 +14180,7 @@ void close_for_covenant(int what) {
     g_cov_go_at = now();
     g_reopen_world = true;
     g_reopen_said = false;
+    g_fingers_kept = rules::state().taunt;
     g_leave_to_invade = what == 1;  // a Forest Hunter's summon invades: it goes from a world that must stay open too
     leave();
     g_leave_to_invade = false;
@@ -14399,6 +14423,12 @@ void leave() {
     fill_header(&bye, kBye);
     broadcast(bye);
     if (g_role == Role::Host) {
+        // Our own close (the Abyssal Eye Orb, its key, the Black Separation Crystal) is said here. A close to go out
+        // for a fight (an invasion, a covenant's summon) or free play's own is not: each says its own.
+        if (!g_leave_to_invade && !g_reopen_world && !g_free.world && !g_free.member) {
+            g_fingers_kept = false;
+            say(g_peers.empty() ? kMsgWorldClosedAlone : kMsgWorldClosed);
+        }
         if (g_step != Step::Hosting) {
             // The lobby was still being made: nothing to end in the game.
             finish(L"");
@@ -14429,8 +14459,7 @@ void leave() {
 void close_world() {
     if (g_role != Role::Host || g_free.world || refuse_while_forced()) return;
     LOG_INFO("[coop] The host closes the world (%zu other player(s))", g_peers.size());
-    say(kMsgWorldClosed);
-    leave();
+    leave();  // (says that our world is closed)
 }
 
 namespace {

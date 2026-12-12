@@ -979,6 +979,9 @@
 > Your world is closed. Guests return to their worlds
 = Seu mundo está fechado. Os convidados voltam aos seus mundos
 
+> Your world is closed
+= Seu mundo está fechado
+
 > Your world is open to co-operators and invaders: +50 item discovery for you and your party
 = Seu mundo está aberto a cooperadores e invasores: +50 de descoberta de itens para você e seu grupo
 

@@ -982,6 +982,9 @@
 > Your world is closed. Guests return to their worlds
 = Deine Welt ist geschlossen. Gäste kehren in ihre Welten zurück
 
+> Your world is closed
+= Deine Welt ist geschlossen
+
 > Your world is open to co-operators and invaders: +50 item discovery for you and your party
 = Deine Welt ist offen für Mitstreiter und Eindringlinge: +50 Beutehäufigkeit für dich und deine Gruppe
 

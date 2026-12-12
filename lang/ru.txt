@@ -979,6 +979,9 @@
 > Your world is closed. Guests return to their worlds
 = Ваш мир закрыт. Гости возвращаются в свои миры
 
+> Your world is closed
+= Ваш мир закрыт
+
 > Your world is open to co-operators and invaders: +50 item discovery for you and your party
 = Ваш мир открыт для союзников и захватчиков: +50 к поиску предметов вам и вашей группе
 

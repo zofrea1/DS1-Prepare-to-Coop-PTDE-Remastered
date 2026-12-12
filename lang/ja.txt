@@ -979,6 +979,9 @@
 > Your world is closed. Guests return to their worlds
 = あなたの世界を閉じました。ゲストは元の世界に戻ります
 
+> Your world is closed
+= あなたの世界を閉じました
+
 > Your world is open to co-operators and invaders: +50 item discovery for you and your party
 = あなたの世界は協力者と侵入者に開かれています。あなたと一行のアイテム発見力 +50
 

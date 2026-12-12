@@ -90,6 +90,10 @@ std::vector<uint8_t> world_flag_snapshot();
 // Guest: the host's snapshot replaces those groups in the visited world's store. Returns the blocks written,
 // or -1 for a snapshot that does not fit this store (nothing is written then).
 int apply_world_flag_snapshot(const uint8_t* data, size_t size);
+// Diagnostics: what the last snapshot changed in our copy (flags turned on, off; "group/area/sub-block:bit+" each),
+// and how many flags of those groups the visited world's store holds now (-1 unreadable), with its first block.
+void last_snapshot_change(int* on, int* off, std::string* examples);
+int visited_flag_count(uint32_t* first_block);
 // Host: the world's state below the map flags (flags 0-1999: bosses, bells, NPCs) for a co-op guest; empty if
 // unreadable.
 std::vector<uint8_t> world_global_snapshot();

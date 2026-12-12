@@ -4060,7 +4060,17 @@ void clear_death_debuff() {
 
 void remote_rest() {
     uint32_t wcm = 0, state = 0;
-    if (read32(kWorldChrManVar, &wcm) && wcm && read32(wcm + kWorldReset, &state) && state == 0) {
+    // Not under our corpse: while we lie dead in a session our own respawn's reload is coming and starts the world over
+    // (with the rest's rules: deadlist::note_rest), so the reset is left to it. A reset now restarts the map's events
+    // around our dead character, and a boss room's events take it for a player who walked in: on 2026-12-12 the host
+    // rested 0.4 s before a fallen guest's reload, Seath's fight began again in the guest's game with the guest's
+    // corpse in his room, the guest's game took him over and the host's game showed his gauge, and the guest could not
+    // rest ("Mago Rdito is fighting a boss") until the host's next rest, with everyone at the bonfire.
+    const bool under_corpse = local_dead() && g_active && !g_invader;
+    if (under_corpse) {
+        LOG_INFO("[coop] Another player rested while we lie dead: our respawn's reload starts the world over (not reset "
+                 "under our corpse)");
+    } else if (read32(kWorldChrManVar, &wcm) && wcm && read32(wcm + kWorldReset, &state) && state == 0) {
         rules::note_world_reset();
         *ptr<uint32_t>(wcm + kWorldReset) = 1;
         LOG_INFO("[coop] Another player rested: the world resets");

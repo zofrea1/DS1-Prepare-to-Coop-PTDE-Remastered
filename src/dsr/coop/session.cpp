@@ -1038,6 +1038,9 @@ double g_copy_settles_at = 0;  // when our copy is the host's (0: not yet known)
 bool g_copy_hold = false;      // our game's runs and flags are held back now
 int g_held_flags = 0;
 constexpr double kCopySettle = 2.0;
+double g_copy_watch_until = 0;  // diagnostics: copy_watch_tick
+int g_copy_watch_count = -1, g_copy_watch_lines = 0;
+uintptr_t g_copy_watch_block = 0;
 constexpr double kCopyFallback = 10.0;
 std::vector<std::pair<int, bool>> g_world_ours;
 
@@ -6855,11 +6858,39 @@ void on_world_flags(const uint8_t* data, uint32_t size) {
         LOG_ERROR("[coop] The host's map flags did not fit our copy of their world (%u bytes); kept ours", size);
     } else {
         for (const auto& [id, on] : g_world_ours) rules::apply_remote_flag(id, on);
-        LOG_INFO("[coop] Took the host's map flags (%d blocks; %zu flags of ours set again)", written,
-                 g_world_ours.size());
+        int on = 0, off = 0;
+        std::string which;
+        rules::last_snapshot_change(&on, &off, &which);
+        LOG_INFO("[coop] Took the host's map flags (%d blocks; %zu flags of ours set again; %d turned on, %d off in "
+                 "our copy%s%s)", written, g_world_ours.size(), on, off, which.empty() ? "" : ":", which.c_str());
+        uintptr_t first = 0;
+        g_copy_watch_count = rules::visited_flag_count(&first);
+        g_copy_watch_block = first;
+        g_copy_watch_until = now() + 20.0;
+        g_copy_watch_lines = 0;
     }
     g_world_wait = 0;
     g_world_ours.clear();
+}
+
+// Diagnostics (2026-12-12): our copy of the host's map flags from the welcome's on, through our load: a change of its
+// count or of where its blocks are is logged, with the step and whether the game is loading.
+void copy_watch_tick() {
+    if (g_copy_watch_until <= 0) return;
+    if (now() > g_copy_watch_until || g_role != Role::Guest) {
+        g_copy_watch_until = 0;
+        return;
+    }
+    uintptr_t first = 0;
+    const int count = rules::visited_flag_count(&first);
+    if (count == g_copy_watch_count && first == g_copy_watch_block) return;
+    if (++g_copy_watch_lines <= 30) {
+        LOG_INFO("[coop] Our copy of the host's map flags: %d flags -> %d, first block %llX -> %llX (step %d, %s)",
+                 g_copy_watch_count, count, static_cast<unsigned long long>(g_copy_watch_block), static_cast<unsigned long long>(first), static_cast<int>(g_step),
+                 game::loading() ? "loading" : "not loading");
+    }
+    g_copy_watch_count = count;
+    g_copy_watch_block = first;
 }
 
 // A guest in the host's world: the key items that belong in the key array there and are missing from it are
@@ -14491,6 +14522,7 @@ void tick() {
         }
     }
     copy_hold_tick();
+    copy_watch_tick();
     if (!g_flag_queue.empty()) flush_flags();
     if (g_role != Role::None && g_lobby) {
         const bool changed = now() - g_last_info > 0.1 && info_changed();

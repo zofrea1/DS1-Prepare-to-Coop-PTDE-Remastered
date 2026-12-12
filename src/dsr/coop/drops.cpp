@@ -412,6 +412,14 @@ void settle_load(double t) {
     }
 }
 
+// The game's disable ([chr+0x18]+0x20 bit 0, PTDE [[chr+0xC]+0x14]; rules.cpp chr_disabled): the map script's removal
+// of a one-time enemy.
+bool corpse_of_script(uintptr_t chr) {
+    uintptr_t sub = 0;
+    uint8_t flags = 0;
+    return read_ptr(chr + 0x18, &sub) && sub && read8(sub + 0x20, &flags) && (flags & 1);
+}
+
 int row_of_entity(uintptr_t chr) {
     if (!chr) return -1;
     for (int i = 0; i < kRowCount; ++i) {
@@ -462,6 +470,21 @@ int floor_drop_here(uintptr_t chr) {
     if (s.got & kFloorBit) {
         LOG_INFO("[coop] One-time drop: enemy %d died here after its drop was given; no second drop",
                  kRows[row].entity);
+        return 0;
+    }
+    // A corpse the map's script made at a load: its event disables the enemy and kills it (Change Character Enable
+    // State off, Force Character Death without souls) on every load once its flag is on, so it was gone for good in
+    // this world before we came. A kill drops from a character that is not disabled. The game's drop of such a corpse
+    // reaches here because a co-op guest's lot flags (5xxxxxxx) are its own world's (rules.cpp hk_flag_store), and it
+    // went into the inventory: a reload after the host's Homeward Bone in the Duke's Archives gave a guest two
+    // miracles and two Fang Boar Helms of enemies the host had killed long before (2026-12-12), and a join gave
+    // another guest the Taurus Demon's roll (2026-12-11).
+    if (corpse_of_script(chr)) {
+        static int lines = 0;
+        if (++lines <= 30) {
+            LOG_INFO("[coop] One-time drop: enemy %d lies dead here by its map's script (gone before we came): no drop",
+                     kRows[row].entity);
+        }
         return 0;
     }
     s.got |= kFloorBit;

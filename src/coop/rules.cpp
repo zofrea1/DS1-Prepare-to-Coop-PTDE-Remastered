@@ -6819,6 +6819,9 @@ void apply_remote_flag(int id, bool on) {
     g_applying_remote = false;
 }
 
+int g_snap_on = 0, g_snap_off = 0;  // the last snapshot's changes to our copy (diagnostics)
+std::string g_snap_examples;
+
 std::vector<uint8_t> world_flag_snapshot() {
     const uint32_t efm = game::event_flag_man();
     if (!efm) return {};
@@ -6864,6 +6867,36 @@ int apply_world_flag_snapshot(const uint8_t* data, size_t size) {
         const uint8_t* e = data + 2 + static_cast<size_t>(i) * kSnapEntry;
         if (!blocks.count(static_cast<uint32_t>(e[0] << 16 | e[1] << 8 | e[2]))) return -1;
     }
+    // What changes here (diagnostics, 2026-12-12: a join's boss rewards came when the arrival's copy turned the host's
+    // defeat flags on, so the welcome's copy was not in the store the load's events read).
+    std::map<uint32_t, std::vector<uint8_t>> want;
+    for (const auto& [key, block] : blocks) want[key].assign(kBlockBytes, 0);
+    for (uint16_t i = 0; i < n; ++i) {
+        const uint8_t* e = data + 2 + static_cast<size_t>(i) * kSnapEntry;
+        std::memcpy(want[static_cast<uint32_t>(e[0] << 16 | e[1] << 8 | e[2])].data(), e + 3, kBlockBytes);
+    }
+    g_snap_on = g_snap_off = 0;
+    g_snap_examples.clear();
+    for (const auto& [key, block] : blocks) {
+        uint8_t was[kBlockBytes];
+        if (!copy_from_game(was, block, kBlockBytes)) continue;
+        const std::vector<uint8_t>& w = want[key];
+        for (size_t b = 0; b < kBlockBytes; ++b) {
+            const uint8_t d = static_cast<uint8_t>(was[b] ^ w[b]);
+            if (!d) continue;
+            for (int bit = 0; bit < 8; ++bit) {
+                if (!(d & (1u << bit))) continue;
+                const bool on = (w[b] >> bit) & 1;
+                ++(on ? g_snap_on : g_snap_off);
+                if (g_snap_examples.size() < 300) {
+                    char buf[40];
+                    std::snprintf(buf, sizeof(buf), " %u/%u/%u:%zu%s", key >> 16, (key >> 8) & 0xFF, key & 0xFF,
+                                  b * 8 + (7 - bit), on ? "+" : "-");
+                    g_snap_examples += buf;
+                }
+            }
+        }
+    }
     // The host's empty blocks are empty here too.
     for (const auto& [key, block] : blocks) {
         if (!copy_to_game(block, nullptr, kBlockBytes)) return -1;
@@ -6873,6 +6906,30 @@ int apply_world_flag_snapshot(const uint8_t* data, size_t size) {
         if (!copy_to_game(blocks[static_cast<uint32_t>(e[0] << 16 | e[1] << 8 | e[2])], e + 3, kBlockBytes)) return -1;
     }
     return n;
+}
+
+void last_snapshot_change(int* on, int* off, std::string* examples) {
+    if (on) *on = g_snap_on;
+    if (off) *off = g_snap_off;
+    if (examples) *examples = g_snap_examples;
+}
+
+int visited_flag_count(uint32_t* first_block) {
+    const uint32_t efm = game::event_flag_man();
+    if (first_block) *first_block = 0;
+    if (!efm) return -1;
+    int count = 0;
+    bool first = true;
+    const bool ok = each_flag_block(efm + kStoreVisited, [&](int, int, int, uint32_t block) {
+        if (first && first_block) *first_block = block;
+        first = false;
+        uint8_t bits[kBlockBytes];
+        if (!copy_from_game(bits, block, kBlockBytes)) return;
+        for (uint8_t b : bits) {
+            for (; b; b &= static_cast<uint8_t>(b - 1)) ++count;
+        }
+    });
+    return ok ? count : -1;
 }
 
 // ---------------------------------------------------------------- the host's world state (flags 0-1999)

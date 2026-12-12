@@ -61,6 +61,13 @@ List g_ours;                       // our own list when our respawn warp went
 bool g_armed = false;              // a reload is still to take the list we gave the game
 bool g_armed_own = false;          // ... the own world's copy (we host), else the host's copy (a guest)
 bool g_loading_seen = false;       // a load began since
+List g_given;                      // the list we last handed the game (give, keep_for_load)
+// The sets of g_given still to apply after our reload took it (late_tick), and whether the first frame in the world
+// after it has been seen.
+List g_late;
+bool g_taken = false;              // g_given was taken by our last load (listed_dead)
+bool g_late_started = false;
+int g_late_sets = 0, g_late_kills = 0;
 
 double now() { return GetTickCount64() / 1000.0; }
 
@@ -417,8 +424,122 @@ bool give(const char* why) {
         LOG_ERROR("[coop] %s: the list of the world's dead could not be handed to the game", why);
         return false;
     }
+    g_given = list;
     LOG_INFO("[coop] %s: our reload keeps %d dead character(s) of this world dead (%s)", why, dead_count(list), from);
     return true;
+}
+
+// WorldChrMan's character sets as the list's builder walks them (0x372C20: [+0x180] - 2 of them, 0x18 apart from
+// +0x188, the set at +0x198 when +0x188 is not 0; PTDE 0xE3E540: +0xE0, 0xC apart from +0xE4, set at +0xEC). A set's
+// key is [[set+8]+8] (0x1400D7630; PTDE [[set+4]+4]), its count +0x48 and its characters [+0x50], 0x38 apart (PTDE
+// +0x3C, [+0x40], 0x20 apart). The game's own apply of one set's record is 0x36AEF0(set, header, record) (PTDE
+// 0xE44150): it checks key, size and count and kills each marked character through the call that rules.cpp
+// hk_dead_list_kill watches, so a late apply follows the same kill rules as the load's.
+constexpr uintptr_t kApplySet = 0x36AEF0;
+constexpr uintptr_t kSetsCount = 0x180, kSetsFirst = 0x188, kSetsStride = 0x18, kSetPtr = 0x10;
+constexpr uintptr_t kSetCount = 0x48, kSetChrs = 0x50, kChrStride = 0x38, kChrHpField = 0x3E8;
+
+uint32_t set_key(uintptr_t set) {
+    uintptr_t holder = 0;
+    uint32_t key = 0;
+    return read_ptr(set + 8, &holder) && holder && read32(holder + 8, &key) ? key : 0;
+}
+
+bool call_apply(uintptr_t set, uint8_t* record) {
+    using ApplyFn = void (*)(uintptr_t, uint8_t*, uint8_t*);
+    __try {
+        reinterpret_cast<ApplyFn>(va(kApplySet))(set, record, record);
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        return false;
+    }
+    return true;
+}
+
+// A death's reload (or a load that keeps the world) hands the game the list of the world's dead, and the load applies
+// it once, to the character sets that are there at that moment, then frees it. The map blocks around the one we load
+// into get their characters a moment later (0.6 to 1.4 s in the logs: a death in the Undead Burg with Firelink's
+// bonfire, the Burg's set came after the list was gone), and their dead stood up again in our game: a host's
+// stayed standing where they spawned and did nothing (no other game's report kills them in the host's game), a
+// guest's died again on the host's next report of them (Remastered player's report, 2026-12-12: "all previously
+// killed enemies appear standing and static at their spawn point"). A set that comes after our load took the list is
+// given its record here, once: only the marked characters that still live, through the game's own apply.
+void late_end(const char* why) {
+    if (!g_late_started && g_late.empty()) return;
+    if (g_late_started && (g_late_sets || why)) {
+        LOG_INFO("[coop] Our reload's list of the world's dead, for the sets that came after it: %d set(s), %d "
+                 "character(s) put down%s%s", g_late_sets, g_late_kills, why ? "; " : "", why ? why : "");
+    }
+    g_late.clear();
+    g_late_started = false;
+    g_late_sets = g_late_kills = 0;
+}
+
+void late_tick() {
+    if (g_late.empty()) return;
+    if (game::loading() || !game::player()) {
+        if (g_late_started) late_end("our next load starts over");
+        return;
+    }
+    uintptr_t wcm = 0;
+    uint32_t sets = 0;
+    if (!read_ptr(va(kWorldChrManVar), &wcm) || !wcm || !read32(wcm + kSetsCount, &sets) || sets < 2 || sets > 64) return;
+    const bool first = !g_late_started;
+    g_late_started = true;
+    for (uint32_t i = 0; i + 2 < sets; ++i) {
+        const uintptr_t at = wcm + kSetsFirst + i * kSetsStride;
+        uintptr_t used = 0, set = 0;
+        uint32_t n = 0;
+        if (!read_ptr(at, &used) || !used || !read_ptr(at + kSetPtr, &set) || !set || !read32(set + kSetCount, &n) || !n) {
+            continue;
+        }
+        const uint32_t key = set_key(set);
+        auto it = std::find_if(g_late.begin(), g_late.end(), [&](const Set& s) { return s.key == key; });
+        if (it == g_late.end()) continue;
+        const Set want = *it;
+        g_late.erase(it);
+        // There at our first frame in the world: the load applied it (the game's own rule; nothing more here).
+        if (first || want.n != n || want.dead.size() != (n + 7) / 8) continue;
+        uintptr_t chrs = 0;
+        if (!read_ptr(set + kSetChrs, &chrs) || !chrs) continue;
+        std::vector<uint8_t> record(12 + want.dead.size(), 0);
+        const uint32_t head[3] = {key, static_cast<uint32_t>(record.size()), n};
+        std::memcpy(record.data(), head, 12);
+        int alive = 0;
+        for (uint32_t c = 0; c < n; ++c) {
+            if (!(want.dead[c / 8] & (1u << (c % 8)))) continue;
+            uintptr_t chr = 0;
+            uint32_t hp = 0;
+            if (!read_ptr(chrs + c * kChrStride, &chr) || !chr || !read32(chr + kChrHpField, &hp) ||
+                static_cast<int>(hp) <= 0) {
+                continue;
+            }
+            record[12 + c / 8] |= static_cast<uint8_t>(1u << (c % 8));
+            ++alive;
+        }
+        ++g_late_sets;
+        if (!alive) continue;
+        if (!call_apply(set, record.data())) {
+            LOG_ERROR("[coop] The list of the world's dead could not be applied to set %08X", key);
+            continue;
+        }
+        int still = 0;
+        for (uint32_t c = 0; c < n; ++c) {
+            if (!(record[12 + c / 8] & (1u << (c % 8)))) continue;
+            uintptr_t chr = 0;
+            uint32_t hp = 0;
+            if (read_ptr(chrs + c * kChrStride, &chr) && chr && read32(chr + kChrHpField, &hp) && static_cast<int>(hp) > 0) {
+                ++still;
+            }
+        }
+        g_late_kills += alive - still;
+        static int lines = 0;
+        if (++lines <= 40) {
+            LOG_INFO("[coop] Set %08X came after our reload took the list of the world's dead: %d of its %d dead stood "
+                     "again here, %d put down as the load does%s", key, alive, dead_count({want}), alive - still,
+                     still ? " (the rest kept alive by the kill rules)" : "");
+        }
+    }
+    if (g_late.empty()) late_end(nullptr);
 }
 
 }  // namespace
@@ -510,6 +631,8 @@ void note_rest() {
     g_host_hurt.clear();
     g_mates_hurt.clear();
     hurt_end("a rest starts the world over");
+    late_end("a rest starts the world over");
+    g_taken = false;
     if (g_dead) g_rested = true;
     if (!g_armed) return;
     g_armed = false;
@@ -527,6 +650,7 @@ bool arm(bool own_world) {
         LOG_INFO("[coop] Our world's dead characters could not be read: our reload starts the world over");
         return false;
     }
+    late_end("a new load keeps the world");
     g_armed_own = own_world;
     g_loading_seen = false;
     g_armed = give("Our death's respawn warp goes");
@@ -553,6 +677,8 @@ bool keep_for_load(bool own_world, const char* why) {
         return false;
     }
     g_ours = std::move(list);
+    g_given = g_ours;
+    late_end("a new load keeps the world");
     g_armed = true;
     g_armed_own = own_world;
     g_loading_seen = false;
@@ -573,6 +699,32 @@ bool keep_for_load(bool own_world, const char* why) {
 
 bool keeps_world() { return g_armed; }
 
+bool listed_dead(uintptr_t chr) {
+    if (!g_taken || !chr || g_given.empty()) return false;
+    uintptr_t wcm = 0;
+    uint32_t sets = 0;
+    if (!read_ptr(va(kWorldChrManVar), &wcm) || !wcm || !read32(wcm + kSetsCount, &sets) || sets < 2 || sets > 64) return false;
+    for (uint32_t i = 0; i + 2 < sets; ++i) {
+        const uintptr_t at = wcm + kSetsFirst + i * kSetsStride;
+        uintptr_t used = 0, set = 0, chrs = 0;
+        uint32_t n = 0;
+        if (!read_ptr(at, &used) || !used || !read_ptr(at + kSetPtr, &set) || !set || !read32(set + kSetCount, &n) || !n ||
+            n > 0x10000 || !read_ptr(set + kSetChrs, &chrs) || !chrs) {
+            continue;
+        }
+        for (uint32_t c = 0; c < n; ++c) {
+            uintptr_t here = 0;
+            if (!read_ptr(chrs + c * kChrStride, &here) || here != chr) continue;
+            const uint32_t key = set_key(set);
+            for (const Set& s : g_given) {
+                if (s.key == key && s.n == n && c / 8 < s.dead.size()) return (s.dead[c / 8] >> (c % 8)) & 1;
+            }
+            return false;
+        }
+    }
+    return false;
+}
+
 void tick() {
     const uintptr_t me = game::player();
     uint32_t hp = 0;
@@ -591,10 +743,20 @@ void tick() {
         g_dead = true;
     }
     hurt_tick();
+    late_tick();
+    // A later load that no death or Death Knell kept the world for starts the world over: nothing is listed dead.
+    static bool was_loading = false;
+    const bool loading = game::loading();
+    if (loading && !was_loading && !g_armed) g_taken = false;
+    was_loading = loading;
     if (!g_armed) return;
     if (game::loading()) g_loading_seen = true;
     if (!game_list_size(g_armed_own)) {
         g_armed = false;
+        g_late = g_given;
+        g_taken = true;
+        g_late_started = false;
+        g_late_sets = g_late_kills = 0;
         LOG_INFO("[coop] Our reload took the list of the world's dead");
     } else if (g_loading_seen && me && !game::loading()) {
         g_armed = false;

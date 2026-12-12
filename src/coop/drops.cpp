@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 zofrea1. Prepare to Co-op Edition; see LICENSE and NOTICE.md.
 #include "drops.h"
+#include "deadlist.h"
 #include "lang.h"
 
 #include "game.h"
@@ -479,6 +480,17 @@ int __stdcall floor_drop_here(uint32_t chr) {
     // went into the inventory: a reload after the host's Homeward Bone in the Duke's Archives gave a guest two
     // miracles and two Fang Boar Helms of enemies the host had killed long before (2026-12-12), and a join gave
     // another guest the Taurus Demon's roll (2026-12-11).
+    // One the list of the world's dead marks dead for our load (deadlist.cpp): it died before it, and stood again here
+    // until the list or a teammate's report put it down (a set loaded after the list was applied). On 2026-12-03 a
+    // guest's reload paid the Taurus Demon's axe roll and two other one-time drops of enemies long dead this way.
+    if (deadlist::listed_dead(chr)) {
+        static int listed_lines = 0;
+        if (++listed_lines <= 30) {
+            LOG_INFO("[coop] One-time drop: enemy %d died again here after our load (on the list of the world's dead): "
+                     "no drop", kRows[row].entity);
+        }
+        return 0;
+    }
     if (corpse_of_script(chr)) {
         static int lines = 0;
         if (++lines <= 30) {

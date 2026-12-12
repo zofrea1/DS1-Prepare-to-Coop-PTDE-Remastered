@@ -38,6 +38,9 @@ void tick();
 // A load of ours is to keep the world (a death's reload in a session, the Death Knell's load): a list was handed to
 // the game for it and not taken yet.
 bool keeps_world();
+// The list of the world's dead that our last load took marks this character dead (until a rest or the next load that
+// starts the world over): it died before that load, and its death now is no kill (drops.cpp).
+bool listed_dead(uint32_t chr);
 
 // The hurt enemies go with it. A reload makes every character it brings back whole: an enemy a teammate had worn
 // down stood at full health in the fallen player's game only, while the other games went on from where it was

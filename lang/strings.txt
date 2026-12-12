@@ -1761,491 +1761,491 @@
 > A test machine: no test host is named (testhosts HOST), so no world is searched
 = A test machine: no test host is named (testhosts HOST), so no world is searched
 
-# src/coop/session.cpp:1458, src/coop/session.cpp:4286, src/dsr/coop/session.cpp:1448
+# src/coop/session.cpp:1462, src/coop/session.cpp:4290, src/dsr/coop/session.cpp:1452
 > Prepare to Co-op\s
 = Prepare to Co-op\s
 
-# src/coop/session.cpp:1459, src/dsr/coop/session.cpp:1449
+# src/coop/session.cpp:1463, src/dsr/coop/session.cpp:1453
 > Prepare to Co-op 1.0.0
 = Prepare to Co-op 1.0.0
 
-# src/coop/session.cpp:1460, src/dsr/coop/session.cpp:1450
+# src/coop/session.cpp:1464, src/dsr/coop/session.cpp:1454
 > a newer Prepare to Co-op
 = a newer Prepare to Co-op
 
-# src/coop/session.cpp:1460, src/coop/session.cpp:4287, src/dsr/coop/session.cpp:1450
+# src/coop/session.cpp:1464, src/coop/session.cpp:4291, src/dsr/coop/session.cpp:1454
 > an older Prepare to Co-op
 = an older Prepare to Co-op
 
-# src/coop/session.cpp:1484, src/coop/session.cpp:1501, src/coop/session.cpp:1510
+# src/coop/session.cpp:1488, src/coop/session.cpp:1505, src/coop/session.cpp:1514
 > You have\s
 = You have\s
 
-# src/coop/session.cpp:1485, src/dsr/coop/session.cpp:1475
+# src/coop/session.cpp:1489, src/dsr/coop/session.cpp:1479
 > Can't join: the host has\s
 = Can't join: the host has\s
 
-# src/coop/session.cpp:1486, src/dsr/coop/session.cpp:1476
+# src/coop/session.cpp:1490, src/dsr/coop/session.cpp:1480
 > . Please update to join this host
 = . Please update to join this host
 
-# src/coop/session.cpp:1486, src/dsr/coop/session.cpp:1476
+# src/coop/session.cpp:1490, src/dsr/coop/session.cpp:1480
 > . The host needs to update
 = . The host needs to update
 
-# src/coop/session.cpp:1502, src/dsr/coop/session.cpp:1492
+# src/coop/session.cpp:1506, src/dsr/coop/session.cpp:1496
 > Can't invade: these worlds have\s
 = Can't invade: these worlds have\s
 
-# src/coop/session.cpp:1503, src/coop/session.cpp:1512, src/dsr/coop/session.cpp:1493
+# src/coop/session.cpp:1507, src/coop/session.cpp:1516, src/dsr/coop/session.cpp:1497
 > . Please update to invade them
 = . Please update to invade them
 
-# src/coop/session.cpp:1503, src/dsr/coop/session.cpp:1493
+# src/coop/session.cpp:1507, src/dsr/coop/session.cpp:1497
 > . Their hosts need to update
 = . Their hosts need to update
 
-# src/coop/session.cpp:1511, src/dsr/coop/session.cpp:1501
+# src/coop/session.cpp:1515, src/dsr/coop/session.cpp:1505
 > Can't invade: this world has\s
 = Can't invade: this world has\s
 
-# src/coop/session.cpp:1512, src/dsr/coop/session.cpp:1502
+# src/coop/session.cpp:1516, src/dsr/coop/session.cpp:1506
 > . Its host needs to update
 = . Its host needs to update
 
-# src/coop/session.cpp:1565, src/coop/session.cpp:4288, src/dsr/coop/session.cpp:1555
+# src/coop/session.cpp:1569, src/coop/session.cpp:4292, src/dsr/coop/session.cpp:1559
 > An evil spirit with\s
 = An evil spirit with\s
 
-# src/coop/session.cpp:1565, src/coop/session.cpp:4288, src/dsr/coop/session.cpp:1555
+# src/coop/session.cpp:1569, src/coop/session.cpp:4292, src/dsr/coop/session.cpp:1559
 > \scan't invade
 = \scan't invade
 
-# src/coop/session.cpp:1566, src/coop/session.cpp:4289, src/dsr/coop/session.cpp:1556
+# src/coop/session.cpp:1570, src/coop/session.cpp:4293, src/dsr/coop/session.cpp:1560
 > A player with\s
 = A player with\s
 
-# src/coop/session.cpp:1566, src/coop/session.cpp:4289, src/dsr/coop/session.cpp:1556
+# src/coop/session.cpp:1570, src/coop/session.cpp:4293, src/dsr/coop/session.cpp:1560
 > \scan't join
 = \scan't join
 
-# src/coop/session.cpp:1572, src/dsr/coop/session.cpp:1562
+# src/coop/session.cpp:1576, src/dsr/coop/session.cpp:1566
 > . Please update to play with them
 = . Please update to play with them
 
-# src/coop/session.cpp:1573, src/dsr/coop/session.cpp:1563
+# src/coop/session.cpp:1577, src/dsr/coop/session.cpp:1567
 > Please update to play with\s
 = Please update to play with\s
 
-# src/coop/session.cpp:1575, src/dsr/coop/session.cpp:1565
+# src/coop/session.cpp:1579, src/dsr/coop/session.cpp:1569
 > . They need to update
 = . They need to update
 
-# src/coop/session.cpp:1576, src/dsr/coop/session.cpp:1566
+# src/coop/session.cpp:1580, src/dsr/coop/session.cpp:1570
 > \sneeds to update, you have\s
 = \sneeds to update, you have\s
 
-# src/coop/session.cpp:2754, src/dsr/coop/session.cpp:2810
+# src/coop/session.cpp:2758, src/dsr/coop/session.cpp:2814
 > Looking for the free play world
 = Looking for the free play world
 
-# src/coop/session.cpp:2755, src/dsr/coop/session.cpp:2811
+# src/coop/session.cpp:2759, src/dsr/coop/session.cpp:2815
 > No free play world is open. Use the orb again to open one
 = No free play world is open. Use the orb again to open one
 
-# src/coop/session.cpp:2756, src/dsr/coop/session.cpp:2812
+# src/coop/session.cpp:2760, src/dsr/coop/session.cpp:2816
 > The free play world is full. Use the orb again to open another
 = The free play world is full. Use the orb again to open another
 
-# src/coop/session.cpp:2757, src/dsr/coop/session.cpp:2813
+# src/coop/session.cpp:2761, src/dsr/coop/session.cpp:2817
 > The free play world is open. Nothing done here is saved
 = The free play world is open. Nothing done here is saved
 
-# src/coop/session.cpp:2758, src/dsr/coop/session.cpp:2814
+# src/coop/session.cpp:2762, src/dsr/coop/session.cpp:2818
 > Free play: nothing done here is saved. The Abyssal Eye Orb leaves
 = Free play: nothing done here is saved. The Abyssal Eye Orb leaves
 
-# src/coop/session.cpp:2759, src/dsr/coop/session.cpp:2815
+# src/coop/session.cpp:2763, src/dsr/coop/session.cpp:2819
 > The free play world closed. Looking for the next one
 = The free play world closed. Looking for the next one
 
-# src/coop/session.cpp:2760, src/dsr/coop/session.cpp:2816
+# src/coop/session.cpp:2764, src/dsr/coop/session.cpp:2820
 > The free play world is yours now. The others are on their way
 = The free play world is yours now. The others are on their way
 
-# src/coop/session.cpp:2761, src/dsr/coop/session.cpp:2817
+# src/coop/session.cpp:2765, src/dsr/coop/session.cpp:2821
 > Leaving free play for the title screen. Nothing was saved
 = Leaving free play for the title screen. Nothing was saved
 
-# src/coop/session.cpp:2762, src/dsr/coop/session.cpp:2818
+# src/coop/session.cpp:2766, src/dsr/coop/session.cpp:2822
 > Choose Quit Game to finish leaving free play. Nothing is saved
 = Choose Quit Game to finish leaving free play. Nothing is saved
 
-# src/coop/session.cpp:2763, src/dsr/coop/session.cpp:2819
+# src/coop/session.cpp:2767, src/dsr/coop/session.cpp:2823
 > Free play: nothing is saved. The Abyssal Eye Orb leaves for the title screen
 = Free play: nothing is saved. The Abyssal Eye Orb leaves for the title screen
 
-# src/coop/session.cpp:2764, src/dsr/coop/session.cpp:2820
+# src/coop/session.cpp:2768, src/dsr/coop/session.cpp:2824
 > An older free play world has room. Everyone moves there
 = An older free play world has room. Everyone moves there
 
-# src/coop/session.cpp:2765, src/dsr/coop/session.cpp:2821
+# src/coop/session.cpp:2769, src/dsr/coop/session.cpp:2825
 > Not in free play
 = Not in free play
 
-# src/coop/session.cpp:2766, src/dsr/coop/session.cpp:2822
+# src/coop/session.cpp:2770, src/dsr/coop/session.cpp:2826
 > Free play is not available: the save file could not be protected
 = Free play is not available: the save file could not be protected
 
-# src/coop/session.cpp:2767, src/dsr/coop/session.cpp:2823
+# src/coop/session.cpp:2771, src/dsr/coop/session.cpp:2827
 > You are open to duels. Use the Ominous Tome again to stand down
 = You are open to duels. Use the Ominous Tome again to stand down
 
-# src/coop/session.cpp:2768, src/dsr/coop/session.cpp:2824
+# src/coop/session.cpp:2772, src/dsr/coop/session.cpp:2828
 > You stand down from duels
 = You stand down from duels
 
-# src/coop/session.cpp:2769, src/dsr/coop/session.cpp:2825
+# src/coop/session.cpp:2773, src/dsr/coop/session.cpp:2829
 > {} is open to duels
 = {} is open to duels
 
-# src/coop/session.cpp:2771, src/dsr/coop/session.cpp:2827
+# src/coop/session.cpp:2775, src/dsr/coop/session.cpp:2831
 > {} is open to duels. Use the Ominous Tome to accept
 = {} is open to duels. Use the Ominous Tome to accept
 
-# src/coop/session.cpp:2772, src/dsr/coop/session.cpp:2828
+# src/coop/session.cpp:2776, src/dsr/coop/session.cpp:2832
 > {} stands down from duels
 = {} stands down from duels
 
-# src/coop/session.cpp:3007, src/dsr/coop/session.cpp:3063
+# src/coop/session.cpp:3011, src/dsr/coop/session.cpp:3067
 > A test machine: free play needs a FreePlayRealm of its own in the INI
 = A test machine: free play needs a FreePlayRealm of its own in the INI
 
-# src/coop/session.cpp:3265, src/dsr/coop/session.cpp:3321
+# src/coop/session.cpp:3269, src/dsr/coop/session.cpp:3325
 > Open worlds (progress saved): {} open, {} playing. Use the Crystal Eye Orb to join
 = Open worlds (progress saved): {} open, {} playing. Use the Crystal Eye Orb to join
 
-# src/coop/session.cpp:3267, src/dsr/coop/session.cpp:3323
+# src/coop/session.cpp:3271, src/dsr/coop/session.cpp:3327
 > Open worlds (progress saved): {} open, {} playing. To join, set "Who can join" to Open world
 = Open worlds (progress saved): {} open, {} playing. To join, set "Who can join" to Open world
 
-# src/coop/session.cpp:3269, src/dsr/coop/session.cpp:3325
+# src/coop/session.cpp:3273, src/dsr/coop/session.cpp:3329
 > Open worlds (progress saved): none is open. Use the Blessed Eye Orb to open yours
 = Open worlds (progress saved): none is open. Use the Blessed Eye Orb to open yours
 
-# src/coop/session.cpp:3271, src/dsr/coop/session.cpp:3327
+# src/coop/session.cpp:3275, src/dsr/coop/session.cpp:3331
 > Open worlds (progress saved): none is open. To open yours, set "Who can join" to Open world
 = Open worlds (progress saved): none is open. To open yours, set "Who can join" to Open world
 
-# src/coop/session.cpp:3272, src/dsr/coop/session.cpp:3328
+# src/coop/session.cpp:3276, src/dsr/coop/session.cpp:3332
 > Free play: {} players are in the free play world. Use the Crystal Eye Orb to join
 = Free play: {} players are in the free play world. Use the Crystal Eye Orb to join
 
-# src/coop/session.cpp:3273, src/dsr/coop/session.cpp:3329
+# src/coop/session.cpp:3277, src/dsr/coop/session.cpp:3333
 > Free play: 1 player is in the free play world. Use the Crystal Eye Orb to join
 = Free play: 1 player is in the free play world. Use the Crystal Eye Orb to join
 
-# src/coop/session.cpp:3274, src/dsr/coop/session.cpp:3330
+# src/coop/session.cpp:3278, src/dsr/coop/session.cpp:3334
 > Free play: no free play world is open. Use the Crystal Eye Orb to open one
 = Free play: no free play world is open. Use the Crystal Eye Orb to open one
 
-# src/coop/session.cpp:3276, src/dsr/coop/session.cpp:3332
+# src/coop/session.cpp:3280, src/dsr/coop/session.cpp:3336
 > Free play: {} players are in the free play world. To join, set "Who can join" to Free play
 = Free play: {} players are in the free play world. To join, set "Who can join" to Free play
 
-# src/coop/session.cpp:3278, src/dsr/coop/session.cpp:3334
+# src/coop/session.cpp:3282, src/dsr/coop/session.cpp:3338
 > Free play: 1 player is in the free play world. To join, set "Who can join" to Free play
 = Free play: 1 player is in the free play world. To join, set "Who can join" to Free play
 
-# src/coop/session.cpp:3280, src/dsr/coop/session.cpp:3336
+# src/coop/session.cpp:3284, src/dsr/coop/session.cpp:3340
 > Free play: no free play world is open. To open one, set "Who can join" to Free play
 = Free play: no free play world is open. To open one, set "Who can join" to Free play
 
-# src/coop/session.cpp:3286, src/dsr/coop/session.cpp:3342
+# src/coop/session.cpp:3290, src/dsr/coop/session.cpp:3346
 > The host's party rested at a bonfire: the invasion is over
 = The host's party rested at a bonfire: the invasion is over
 
-# src/coop/session.cpp:3287, src/dsr/coop/session.cpp:3343
+# src/coop/session.cpp:3291, src/dsr/coop/session.cpp:3347
 > The Darksign was used in that world: the invasion is over
 = The Darksign was used in that world: the invasion is over
 
-# src/coop/session.cpp:4188, src/coop/session.cpp:4324, src/dsr/coop/session.cpp:4317
+# src/coop/session.cpp:4192, src/coop/session.cpp:4328, src/dsr/coop/session.cpp:4321
 > Remastered
 = Remastered
 
-# src/coop/session.cpp:4189, src/coop/session.cpp:4346, src/dsr/coop/session.cpp:4236
+# src/coop/session.cpp:4193, src/coop/session.cpp:4350, src/dsr/coop/session.cpp:4240
 > An evil spirit from {} can't invade
 = An evil spirit from {} can't invade
 
-# src/coop/session.cpp:4189, src/coop/session.cpp:4347, src/dsr/coop/session.cpp:4236
+# src/coop/session.cpp:4193, src/coop/session.cpp:4351, src/dsr/coop/session.cpp:4240
 > A {} player can't join
 = A {} player can't join
 
-# src/coop/session.cpp:4190, src/dsr/coop/session.cpp:4237
+# src/coop/session.cpp:4194, src/dsr/coop/session.cpp:4241
 > Your CrossPlay is off
 = Your CrossPlay is off
 
-# src/coop/session.cpp:4285
+# src/coop/session.cpp:4289
 > They
 = They
 
-# src/coop/session.cpp:4290
+# src/coop/session.cpp:4294
 > Invaders need Prepare to Co-op 2.9.0 while a Remastered player is here
 = Invaders need Prepare to Co-op 2.9.0 while a Remastered player is here
 
-# src/coop/session.cpp:4292
+# src/coop/session.cpp:4296
 > \sneeds Prepare to Co-op 2.9.0 while a Remastered player is here
 = \sneeds Prepare to Co-op 2.9.0 while a Remastered player is here
 
-# src/coop/session.cpp:4293
+# src/coop/session.cpp:4297
 > They need Prepare to Co-op 2.9.0 while a Remastered player is here
 = They need Prepare to Co-op 2.9.0 while a Remastered player is here
 
-# src/coop/session.cpp:4298, src/coop/session.cpp:4348, src/dsr/coop/session.cpp:4345
+# src/coop/session.cpp:4302, src/coop/session.cpp:4352, src/dsr/coop/session.cpp:4349
 > A player here
 = A player here
 
-# src/coop/session.cpp:4299
+# src/coop/session.cpp:4303
 > An evil spirit from Remastered can't invade
 = An evil spirit from Remastered can't invade
 
-# src/coop/session.cpp:4299
+# src/coop/session.cpp:4303
 > A Remastered player can't join
 = A Remastered player can't join
 
-# src/coop/session.cpp:4300
+# src/coop/session.cpp:4304
 > \sneeds Prepare to Co-op 2.9.0 to play with Remastered players
 = \sneeds Prepare to Co-op 2.9.0 to play with Remastered players
 
-# src/coop/session.cpp:4301
+# src/coop/session.cpp:4305
 > A player here needs Prepare to Co-op 2.9.0 to play with Remastered players
 = A player here needs Prepare to Co-op 2.9.0 to play with Remastered players
 
-# src/coop/session.cpp:4324, src/dsr/coop/session.cpp:4235, src/dsr/coop/session.cpp:4317
+# src/coop/session.cpp:4328, src/dsr/coop/session.cpp:4239, src/dsr/coop/session.cpp:4321
 > Prepare to Die Edition
 = Prepare to Die Edition
 
-# src/coop/session.cpp:4334, src/dsr/coop/session.cpp:4332
+# src/coop/session.cpp:4338, src/dsr/coop/session.cpp:4336
 > , and a\s
 = , and a\s
 
-# src/coop/session.cpp:4334, src/dsr/coop/session.cpp:4332
+# src/coop/session.cpp:4338, src/dsr/coop/session.cpp:4336
 > \splayer is here
 = \splayer is here
 
-# src/coop/session.cpp:4335, src/dsr/coop/session.cpp:4333
+# src/coop/session.cpp:4339, src/dsr/coop/session.cpp:4337
 > An evil spirit with CrossPlay off can't invade
 = An evil spirit with CrossPlay off can't invade
 
-# src/coop/session.cpp:4336, src/dsr/coop/session.cpp:4334
+# src/coop/session.cpp:4340, src/dsr/coop/session.cpp:4338
 > A player with CrossPlay off can't join
 = A player with CrossPlay off can't join
 
-# src/coop/session.cpp:4337, src/dsr/coop/session.cpp:4335
+# src/coop/session.cpp:4341, src/dsr/coop/session.cpp:4339
 > Their CrossPlay is off
 = Their CrossPlay is off
 
-# src/coop/session.cpp:4339, src/dsr/coop/session.cpp:4337
+# src/coop/session.cpp:4343, src/dsr/coop/session.cpp:4341
 > \shas CrossPlay off
 = \shas CrossPlay off
 
-# src/coop/session.cpp:4344, src/dsr/coop/session.cpp:4342
+# src/coop/session.cpp:4348, src/dsr/coop/session.cpp:4346
 > \shas CrossPlay off, so no\s
 = \shas CrossPlay off, so no\s
 
-# src/coop/session.cpp:4345, src/dsr/coop/session.cpp:4342
+# src/coop/session.cpp:4349, src/dsr/coop/session.cpp:4346
 > \splayer can come in
 = \splayer can come in
 
-# src/coop/session.cpp:5156, src/dsr/coop/session.cpp:5137
+# src/coop/session.cpp:5160, src/dsr/coop/session.cpp:5141
 > Nothing interesting happens
 = Nothing interesting happens
 
-# src/coop/session.cpp:5616, src/coop/session.cpp:6343, src/coop/session.cpp:9104
+# src/coop/session.cpp:5620, src/coop/session.cpp:6347, src/coop/session.cpp:9108
 > \s(soul level\s
 = \s(soul level\s
 
-# src/coop/session.cpp:5853, src/coop/session.cpp:8817, src/dsr/coop/session.cpp:5822
+# src/coop/session.cpp:5857, src/coop/session.cpp:8821, src/dsr/coop/session.cpp:5826
 > invaded recently
 = invaded recently
 
-# src/coop/session.cpp:5854, src/coop/session.cpp:8818, src/dsr/coop/session.cpp:5823
+# src/coop/session.cpp:5858, src/coop/session.cpp:8822, src/dsr/coop/session.cpp:5827
 > in a boss fight
 = in a boss fight
 
-# src/coop/session.cpp:5855, src/coop/session.cpp:8819, src/dsr/coop/session.cpp:5824
+# src/coop/session.cpp:5859, src/coop/session.cpp:8823, src/dsr/coop/session.cpp:5828
 > full
 = full
 
-# src/coop/session.cpp:5856, src/coop/session.cpp:8820, src/dsr/coop/session.cpp:5825
+# src/coop/session.cpp:5860, src/coop/session.cpp:8824, src/dsr/coop/session.cpp:5829
 > loading or fallen
 = loading or fallen
 
-# src/coop/session.cpp:5858, src/coop/session.cpp:8822, src/dsr/coop/session.cpp:5827
+# src/coop/session.cpp:5862, src/coop/session.cpp:8826, src/dsr/coop/session.cpp:5831
 > closed to invaders
 = closed to invaders
 
-# src/coop/session.cpp:5858, src/dsr/coop/session.cpp:5827
+# src/coop/session.cpp:5862, src/dsr/coop/session.cpp:5831
 > refused
 = refused
 
-# src/coop/session.cpp:5859, src/coop/session.cpp:8823, src/dsr/coop/session.cpp:5828
+# src/coop/session.cpp:5863, src/coop/session.cpp:8827, src/dsr/coop/session.cpp:5832
 > too low in level for you
 = too low in level for you
 
-# src/coop/session.cpp:5860, src/coop/session.cpp:8824, src/dsr/coop/session.cpp:5829
+# src/coop/session.cpp:5864, src/coop/session.cpp:8828, src/dsr/coop/session.cpp:5833
 > on an older version
 = on an older version
 
-# src/coop/session.cpp:5861, src/dsr/coop/session.cpp:5830
+# src/coop/session.cpp:5865, src/dsr/coop/session.cpp:5834
 > on a newer version
 = on a newer version
 
-# src/coop/session.cpp:8819, src/dsr/coop/session.cpp:8678
+# src/coop/session.cpp:8823, src/dsr/coop/session.cpp:8682
 > without room for you all
 = without room for you all
 
-# src/coop/session.cpp:8821, src/dsr/coop/session.cpp:8680
+# src/coop/session.cpp:8825, src/dsr/coop/session.cpp:8684
 > not answering
 = not answering
 
-# src/coop/session.cpp:10811, src/dsr/coop/session.cpp:11378
+# src/coop/session.cpp:10815, src/dsr/coop/session.cpp:11382
 > A player with an older Prepare to Co-op can't join
 = A player with an older Prepare to Co-op can't join
 
-# src/coop/session.cpp:10812, src/dsr/coop/session.cpp:11379
+# src/coop/session.cpp:10816, src/dsr/coop/session.cpp:11383
 > \sneeds to update
 = \sneeds to update
 
-# src/coop/session.cpp:10817, src/dsr/coop/session.cpp:11384
+# src/coop/session.cpp:10821, src/dsr/coop/session.cpp:11388
 > \sknocked without the password and was turned away
 = \sknocked without the password and was turned away
 
-# src/coop/session.cpp:15688, src/dsr/coop/session.cpp:16147
+# src/coop/session.cpp:15702, src/dsr/coop/session.cpp:16161
 > No travel while a boss fight is on
 = No travel while a boss fight is on
 
-# src/coop/session.cpp:15689, src/dsr/coop/session.cpp:16148
+# src/coop/session.cpp:15703, src/dsr/coop/session.cpp:16162
 > No travel while an invader is in the world
 = No travel while an invader is in the world
 
-# src/coop/session.cpp:15690, src/dsr/coop/session.cpp:16149
+# src/coop/session.cpp:15704, src/dsr/coop/session.cpp:16163
 > No travel while the world starts over after a lost boss fight
 = No travel while the world starts over after a lost boss fight
 
-# src/coop/session.cpp:15691, src/dsr/coop/session.cpp:16150
+# src/coop/session.cpp:15705, src/dsr/coop/session.cpp:16164
 > No travel while a teammate is down
 = No travel while a teammate is down
 
-# src/coop/session.cpp:15794, src/dsr/coop/session.cpp:16272
+# src/coop/session.cpp:15808, src/dsr/coop/session.cpp:16286
 > (%ls, %ls)
 = (%ls, %ls)
 
-# src/coop/session.cpp:15795, src/dsr/coop/session.cpp:16273
+# src/coop/session.cpp:15809, src/dsr/coop/session.cpp:16287
 > (%ls, SL: %d)
 = (%ls, SL: %d)
 
-# src/coop/session.cpp:15796, src/dsr/coop/session.cpp:16274
+# src/coop/session.cpp:15810, src/dsr/coop/session.cpp:16288
 > (%ls, deaths: %d)
 = (%ls, deaths: %d)
 
-# src/coop/session.cpp:15797, src/coop/session.cpp:15804, src/dsr/coop/session.cpp:16275
+# src/coop/session.cpp:15811, src/coop/session.cpp:15818, src/dsr/coop/session.cpp:16289
 > (%ls, SL: %d, %ls)
 = (%ls, SL: %d, %ls)
 
-# src/coop/session.cpp:15802, src/dsr/coop/session.cpp:16280
+# src/coop/session.cpp:15816, src/dsr/coop/session.cpp:16294
 > (%ls, SL: %d, %ls, lerp %dms)
 = (%ls, SL: %d, %ls, lerp %dms)
 
-# src/coop/session.cpp:16010, src/dsr/coop/session.cpp:16442
+# src/coop/session.cpp:16024, src/dsr/coop/session.cpp:16456
 > Prepare to Co-op: hosting
 = Prepare to Co-op: hosting
 
-# src/coop/session.cpp:16011, src/dsr/coop/session.cpp:16443
+# src/coop/session.cpp:16025, src/dsr/coop/session.cpp:16457
 > Prepare to Co-op: closing...
 = Prepare to Co-op: closing...
 
-# src/coop/session.cpp:16012, src/dsr/coop/session.cpp:16444
+# src/coop/session.cpp:16026, src/dsr/coop/session.cpp:16458
 > Prepare to Co-op: creating session...
 = Prepare to Co-op: creating session...
 
-# src/coop/session.cpp:16016, src/dsr/coop/session.cpp:16448
+# src/coop/session.cpp:16030, src/dsr/coop/session.cpp:16462
 > Invading\s
 = Invading\s
 
-# src/coop/session.cpp:16016, src/dsr/coop/session.cpp:16448
+# src/coop/session.cpp:16030, src/dsr/coop/session.cpp:16462
 > In\s
 = In\s
 
-# src/coop/session.cpp:16016, src/dsr/coop/session.cpp:16448
+# src/coop/session.cpp:16030, src/dsr/coop/session.cpp:16462
 > 's world
 = 's world
 
-# src/coop/session.cpp:16018, src/dsr/coop/session.cpp:16450
+# src/coop/session.cpp:16032, src/dsr/coop/session.cpp:16464
 > Returning home...
 = Returning home...
 
-# src/coop/session.cpp:16020, src/dsr/coop/session.cpp:16452
+# src/coop/session.cpp:16034, src/dsr/coop/session.cpp:16466
 > Prepare to Co-op: invading...
 = Prepare to Co-op: invading...
 
-# src/coop/session.cpp:16020, src/dsr/coop/session.cpp:16452
+# src/coop/session.cpp:16034, src/dsr/coop/session.cpp:16466
 > Prepare to Co-op: joining...
 = Prepare to Co-op: joining...
 
-# src/coop/session.cpp:16022, src/dsr/coop/session.cpp:16454
+# src/coop/session.cpp:16036, src/dsr/coop/session.cpp:16468
 > \s\s(limbo)
 = \s\s(limbo)
 
-# src/coop/session.cpp:16023, src/dsr/coop/session.cpp:16455
+# src/coop/session.cpp:16037, src/dsr/coop/session.cpp:16469
 > \s\s(spectating)
 = \s\s(spectating)
 
-# src/coop/session.cpp:16028, src/dsr/coop/session.cpp:16460
+# src/coop/session.cpp:16042, src/dsr/coop/session.cpp:16474
 > Allies hostile\s\s
 = Allies hostile\s\s
 
-# src/coop/session.cpp:16029, src/dsr/coop/session.cpp:16461
+# src/coop/session.cpp:16043, src/dsr/coop/session.cpp:16475
 > Allies in teams\s\s
 = Allies in teams\s\s
 
-# src/coop/session.cpp:16030, src/dsr/coop/session.cpp:16462
+# src/coop/session.cpp:16044, src/dsr/coop/session.cpp:16476
 > Free for all\s\s
 = Free for all\s\s
 
-# src/coop/session.cpp:16031, src/dsr/coop/session.cpp:16463
+# src/coop/session.cpp:16045, src/dsr/coop/session.cpp:16477
 > Cursed world\s\s
 = Cursed world\s\s
 
-# src/coop/session.cpp:16032, src/dsr/coop/session.cpp:16464
+# src/coop/session.cpp:16046, src/dsr/coop/session.cpp:16478
 > Invaders taunted
 = Invaders taunted
 
-# src/coop/session.cpp:16039, src/dsr/coop/session.cpp:16471
+# src/coop/session.cpp:16053, src/dsr/coop/session.cpp:16485
 > \s\s%ls ms
 = \s\s%ls ms
 
-# src/coop/session.cpp:16040, src/dsr/coop/session.cpp:16472
+# src/coop/session.cpp:16054, src/dsr/coop/session.cpp:16486
 > \s\sSL %d
 = \s\sSL %d
 
-# src/coop/session.cpp:16041, src/dsr/coop/session.cpp:16473
+# src/coop/session.cpp:16055, src/dsr/coop/session.cpp:16487
 > \s\sdeaths %d
 = \s\sdeaths %d
 
-# src/coop/session.cpp:16042, src/dsr/coop/session.cpp:16474
+# src/coop/session.cpp:16056, src/dsr/coop/session.cpp:16488
 > \s\sSL %d  %ls ms
 = \s\sSL %d  %ls ms
 
-# src/coop/session.cpp:16047, src/dsr/coop/session.cpp:16479
+# src/coop/session.cpp:16061, src/dsr/coop/session.cpp:16493
 > You
 = You
 
-# src/coop/session.cpp:16051, src/dsr/coop/session.cpp:16483
+# src/coop/session.cpp:16065, src/dsr/coop/session.cpp:16497
 > \s(invader)
 = \s(invader)
 
-# src/coop/session.cpp:16052, src/dsr/coop/session.cpp:16484
+# src/coop/session.cpp:16066, src/dsr/coop/session.cpp:16498
 > \s(dead)
 = \s(dead)
 
@@ -2289,19 +2289,19 @@
 > Crimson Blossom received: maximum HP lowered until anyone rests
 = Crimson Blossom received: maximum HP lowered until anyone rests
 
-# src/coop/world.cpp:3695, src/dsr/coop/world.cpp:3628
+# src/coop/world.cpp:3692, src/dsr/coop/world.cpp:3625
 > The other players are waiting for you to leave the bonfire
 = The other players are waiting for you to leave the bonfire
 
-# src/coop/world.cpp:3696, src/dsr/coop/world.cpp:3629
+# src/coop/world.cpp:3693, src/dsr/coop/world.cpp:3626
 > The other players are waiting for you to close the menu
 = The other players are waiting for you to close the menu
 
-# src/coop/world.cpp:3709, src/dsr/coop/world.cpp:3642
+# src/coop/world.cpp:3706, src/dsr/coop/world.cpp:3639
 > The boss fight was lost: the world starts over
 = The boss fight was lost: the world starts over
 
-# src/coop/world.cpp:4037, src/dsr/coop/world.cpp:3957
+# src/coop/world.cpp:4034, src/dsr/coop/world.cpp:3954
 > The boss fogs are sealed while an invader is in this world
 = The boss fogs are sealed while an invader is in this world
 

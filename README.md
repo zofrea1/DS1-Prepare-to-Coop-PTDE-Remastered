@@ -12,6 +12,7 @@ It is inspired by Yui's **Seamless Co-op** for Dark Souls Remastered. Nothing of
 
 | Release | Includes |
 | --- | --- |
+| Prepare to Co-op Edition 3.6.0 | DS1 PTDE FPS Unlock 3.6.0; for Remastered, DS1 Remastered FPS Unlock 3.6.0 |
 | Prepare to Co-op Edition 3.5.0 | DS1 PTDE FPS Unlock 3.6.0; for Remastered, DS1 Remastered FPS Unlock 3.6.0 |
 | Prepare to Co-op Edition 3.4.0 | DS1 PTDE FPS Unlock 3.5.0; for Remastered, DS1 Remastered FPS Unlock 3.5.0 |
 | Prepare to Co-op Edition 3.3.0 | DS1 PTDE FPS Unlock 3.4.0; for Remastered, DS1 Remastered FPS Unlock 3.4.0 |
@@ -42,6 +43,17 @@ It is inspired by Yui's **Seamless Co-op** for Dark Souls Remastered. Nothing of
 | Prepare to Co-op Edition 1.1.0 | DS1 PTDE FPS Unlock 1.8.0 |
 | Prepare to Co-op Edition 1.0.0 | DS1 PTDE FPS Unlock 1.7.0 |
 
+## What's new in 3.6.0
+
+- **Joining no longer pays out the host's world again**: the game's own copy of the host's world emptied every map's record but the host's current one for a moment, so a guest got beaten bosses' rewards and NPCs' gifts again and saw beaten bosses stand and fall. The host's world is put back right after it.
+- **One-time drops come once**: an enemy that died before (put down at a load, or standing for a moment after one) drops nothing when it dies again.
+- **Through a reload**: the world's dead stay dead in the map blocks that load around you a second later, and enemies keep their health when a Bloody Mary changed their maximum (the Bell Gargoyles began their fight at 41 % and 24 % after the host fell).
+- **A teammate's rest while you lie dead** no longer starts the world over under you; your respawn does (Seath's fight began again around a fallen guest).
+- **The activity page opens as one page in the Steam overlay**, not a new tab each time. The Abyssal Eye Orb tells a host alone "Your world is closed", and Dried Fingers stay in effect after you go out to invade. An invader picks up only dropped items.
+- **Includes the DS1 FPS Unlock 3.6.0** for each game, as 3.5.0. Plays with 3.5.0.
+
+The details are in the [3.6.0 release notes](release-notes/v3.6.0.md).
+
 ## What's new in 3.5.0
 
 - **Your Steam friends, in the game**: the Co-op settings list the friends who are playing Prepare to Co-op now, on either edition, with where they are. A or Enter on a friend joins their world, with no password (a host lets its Steam friends in, `FriendsJoin`), or invites them to yours. You are told when a friend starts playing or invites you.
@@ -65,7 +77,7 @@ The details are in the [3.4.0 release notes](release-notes/v3.4.0.md).
 
 ## What's new in 3.3.0
 
-- **See who is playing, in the game**: the Co-op tab is the first tab of the settings and opens with live lines: players now, open worlds (progress saved) and free play (progress not saved). "Activity page" opens the whole [activity page](https://zors.dev/ptc/) over the game in the Steam overlay (`ShowActivity`).
+- **See who is playing, in the game**: the Co-op tab is the first tab of the settings and opens with live lines: players now, open worlds (progress saved) and free play (progress not saved). "Activity page" opens the whole [activity page](https://zors.dev/ptc/) over the game in the Steam overlay (`ShowActivity`; since 3.6.0 as one page, not a new tab each time).
 - **"Who can join"**, one choice on the Co-op tab: Password, Open world (everyone without a password, usual rules, progress saved) or Free play (one world for everyone, progress not saved). It applies at once and keeps your password when you leave Password.
 - **The Blessed Eye Orb asks before it opens the open world**, as it does for the free play world.
 - **The settings hint is on the title screen too**: Y, or F1.
@@ -431,9 +443,9 @@ Rest at any bonfire: each rest gives you every co-op item you do not carry.
 | Blessed Eye Orb | Host a session. Players with your password can join at any time, wherever you are. |
 | Crystal Eye Orb | Join the session of a player with your password. You arrive at the host's last bonfire, in your own body. |
 | Chaos Eye Orb | Invade a session that allows invaders, as an evil spirit. Worlds with a player near your soul level are much likelier to be picked (1.7.0, see Invasions below), and a world whose players are all far below you does not take you (`InvaderLevelGap`). Defeat every co-op player for a Humanity each; fall, and each of them earns one. Used by a host with their world open (1.6.0), it takes the whole party into another world together, and brings it back to the host's world after (see Group invasions below); used again, it calls the search off. |
-| Abyssal Eye Orb | A guest or an invader returns home, at any time (2.8.0: also with an invader in the world); the host disbands the session, but not before an invader in the world has been there for three minutes. |
+| Abyssal Eye Orb | A guest or an invader returns home, at any time (2.8.0: also with an invader in the world); the host disbands the session, but not before an invader in the world has been there for three minutes; a host alone is told "Your world is closed" (3.6.0). |
 | Ominous Tome | Host: change the world rules (allies cannot harm each other, allies can harm each other, the host against the guests, free for all). |
-| Dried Fingers | Host: taunt invaders into your world: an invader looking for a world is 150% more likely to pick yours (65% before 1.7.0), and there is no invasion cooldown (`InvasionCooldown`) until the session ends. Used again, they stop the taunt (2.8.0). |
+| Dried Fingers | Host: taunt invaders into your world: an invader looking for a world is 150% more likely to pick yours (65% before 1.7.0), and there is no invasion cooldown (`InvasionCooldown`) until the session ends. Used again, they stop the taunt (2.8.0). They stay in effect when your world opens again after you went out to invade or answered a covenant's summon (3.6.0). |
 | Cursed Pendant | Curse your own world (pure black World Tendency), alone or as host: black phantoms appear in every area that has them and stay until you use the pendant again, and the NPC invaders (Kirk, Leeroy, Mildred, Jeremiah) come even while you are hollow, whatever your covenant. The curse lasts through sessions; it is not saved, so after restarting the game use the pendant again. |
 | Crimson Blossom | Not used: one blooms with each death in a session (up to five; none when the team defeats a boss while you are down), each lowering maximum HP by 10% (`DeathDebuffs`; the Death Knell's price may give one either way); a line on screen says so. They wither when anyone in the session rests at a bonfire, and the health they took comes back with the bar; a team wipe or the end of the session withers them too (a guest's as they arrive home, a host's when the host closes the world). |
 | Bloody Mary | Not used: everyone in the session gets one with each co-op player's death (up to five, `BloodyMary`; not a blade of the Darkmoon's, 2.8.0) and with a Death Knell's price that picks it (whatever `BloodyMary` says); each raises the health of the world's enemies by a third of `EnemyHealthScaling` and the bosses' by an eighth of `BossHealthScaling`, an enemy that is alive gaining it on top of the health it has. They wither when anyone in the session rests at a bonfire or the whole team falls. |
@@ -646,7 +658,7 @@ To correct a translation or add a language without a new build, put a text file 
 
 ## Known issues
 
-Still open in 3.2.0:
+Still open in 3.6.0:
 
 - Seen twice on a Steam Deck and not reproduced on a PC: the game closed as the Death Knell's view went to a teammate in another, far map. The log of such a session helps.
 - **Windows Defender may remove the mod's DLL** (`Trojan:Win32/Bearfoos.A!ml`): a false positive of Defender's machine learning on a new, unsigned DLL. See [Install](#install) to restore it and keep it.

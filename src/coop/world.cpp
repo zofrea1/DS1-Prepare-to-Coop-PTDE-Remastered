@@ -2596,7 +2596,7 @@ bool __stdcall hk_send_damage(const uint8_t* msg) {
 // host's last HP report for it. 2026-12-11: the Gaping Dragon stood at 276 of 4660 when its fight began, in the
 // Remastered host's game too, and nothing in either log said where the rest went.
 std::map<uint16_t, int> g_last_report;  // net handle -> the host's last HP report (guest; under g_owed_lock)
-std::map<uint16_t, double> g_report_at;  // net handle -> when that report came (share_known)
+std::set<uint16_t> g_reported;  // net handles the host reported since our last load (share_known)
 std::map<uint32_t, int> g_boss_seen_hp;
 int g_boss_watch_lines = 0;
 
@@ -2632,8 +2632,7 @@ int __stdcall report_hp(uint32_t chr, int reported) {
     if (!chr || !net_handle(chr, &handle)) return reported;
     std::lock_guard<std::mutex> lock(g_owed_lock);
     g_last_report[handle] = reported;
-    if (g_report_at.size() > 4096) g_report_at.clear();
-    g_report_at[handle] = now();
+    g_reported.insert(handle);
     const auto it = g_owed.find(handle);
     if (it == g_owed.end()) return reported;
     Owed& o = it->second;
@@ -3919,6 +3918,10 @@ void tick() {
         g_base_max.clear();
         g_base_hp.clear();
         g_max_seen.clear();
+        {
+            std::lock_guard<std::mutex> lock(g_owed_lock);
+            g_reported.clear();
+        }
         g_scaled_at.clear();
         g_regrow.clear();
         g_low_hp.clear();
@@ -4138,28 +4141,29 @@ bool scale_ready(uint32_t chr) {
     return std::abs(max_hp(chr) - scaled_max(b->second, it->second)) <= 1;
 }
 
-// A guest's copy takes the host's health numbers as they come (report_hp), each for the max HP the host's game had then.
-// A max that changes here afterwards (a Bloody Mary as the host falls, the players near it counted again as the host's
-// game stops running it) leaves that number on the new max until the host reports again, which it does not do while
-// it is loading. Such a share is not the enemy's. Nor is one within kShareSettle of a change of its max here:
-// the host's numbers from before its own change came after ours, and Burg hollows whole in both games stood at 53 of 70
-// in the guest's list 0.5 s after the Bloody Mary of the host's fall, the number taken with our new max (2026-12-12);
-// the host's next numbers came within the second.
+// The host's own numbers are the world's: once its scaling is applied, its share is the enemy's.
+// A guest's copy takes the host's health numbers as they come (report_hp), each for the max HP the host's game has,
+// which need not be ours: a Bloody Mary or the players near an enemy counted in one game first, or otherwise while the
+// host lies fallen. The guest's copies of the Bell Gargoyles stood at 1218 and 699 of our 2967 (the host's 1217), and
+// Burg hollows whole in both games at 53 of our 70 (2026-12-12); no later report puts such a number right. For an
+// enemy the host reports, the host's own list (its live one, or the one its reload keeps: deadlist g_own_hurt) has
+// the share the world goes by, so a guest's list leaves it out and carries only those the host has not reported since
+// our last load (the host's game does not have them, and our hits on them reached no one else). Nor does a guest take
+// a share within kShareSettle of a change of its max here, while our own scaling may still be putting it back.
+// Review 3.5.1-2: up to then a guest's share was taken only with the host's last report 2 s or more after that
+// change, which left out the host's correcting reports (they came within the second), and the host held its own
+// for the 3 s too, so a Death Knell in that time put back none.
 constexpr double kShareSettle = 3.0;
-// On a guest, the host's last number must have come this long after our max last changed: one that came sooner may
-// be from before the host's own change (sent before it, taken after ours).
-constexpr double kReportAfter = 2.0;
 bool share_known(uint32_t chr) {
     if (!scale_ready(chr)) return false;
+    uint16_t handle = 0;
+    if (!session::guest() || !net_handle(chr, &handle)) return true;
     const auto ms = g_max_seen.find(chr);
     if (ms == g_max_seen.end() || ms->second.first != max_hp(chr) || now() - ms->second.second < kShareSettle) {
         return false;
     }
-    uint16_t handle = 0;
-    if (!session::guest() || !net_handle(chr, &handle)) return true;
     std::lock_guard<std::mutex> lock(g_owed_lock);
-    const auto it = g_report_at.find(handle);
-    return it == g_report_at.end() || it->second >= ms->second.second + kReportAfter;
+    return g_reported.count(handle) == 0;
 }
 
 // A gauge counts unless its boss is here and dead (a gauge left up after its fight: rules::own_gauge_tick).

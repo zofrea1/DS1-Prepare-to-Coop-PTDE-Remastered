@@ -616,8 +616,8 @@ std::vector<uint8_t> build_hurt() {
                 !read32(chr + 0x2D8, &max_hp) || static_cast<int>(hp) <= 0 || hp >= max_hp) {
                 continue;
             }
-            // A share that is not the enemy's (its scaling changing here, or a guest's copy holding the host's number
-            // for another max) is left out: the reload takes the lowest share any list gives, so one such list kept
+            // A share that is not the enemy's (its scaling changing here, or a guest's copy of one the host reports,
+            // which holds the host's number for the host's max: world::share_known) is left out: the reload takes the lowest share any list gives, so one such list kept
             // it. As the host fell, the guest's copies of the Bell Gargoyles stood at 1218 of 2967 and 699 of 2967
             // (the host's numbers, the max grown here), and the host's reload put the first, whole before its
             // fight, back to 41 % and the second to 24 % (2026-12-12).

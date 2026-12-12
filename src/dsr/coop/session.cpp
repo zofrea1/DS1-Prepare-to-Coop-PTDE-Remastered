@@ -829,8 +829,12 @@ bool g_reopen_world = false;  // our world was open before a covenant's summon: 
 bool g_reopen_said = false;   // ... and the summon took us to another world: the opening is said
 // Dried Fingers in effect as our world closed to go out for a fight (a group invasion, a covenant's summon): they are in
 // effect again when our world next opens (host_open_lobby). The user, 2026-12-12: one who goes invading looks for
-// PvP, and the fingers had ended with the close. A close of our own ends them as before.
+// PvP, and the fingers had ended with the close. A close of our own ends them as before, and so does an opening of
+// our own (host()): a way home that never reopened our world (the game's return did not come and ours went
+// another way, a create that failed) left them for the next Blessed Eye Orb, which taunted invaders with no Dried
+// Fingers used (review 3.5.1-3).
 bool g_fingers_kept = false;
+bool g_fingers_reopen = false;  // host() is the covenant summon's reopen (covenant_summons_tick), which keeps them
 int g_cov_probe_gen = 0;
 bool g_cov_probing = false;
 double g_cov_next = 0;
@@ -14610,6 +14614,10 @@ void host() {
         LOG_INFO("[coop] Host request ignored (not in our own world)");
         return;
     }
+    if (g_fingers_kept && !g_fingers_reopen) {
+        g_fingers_kept = false;
+        LOG_INFO("[coop] The Dried Fingers kept for our world's reopen end: this opening is our own");
+    }
     g_role = Role::Host;
     host_open_lobby();
 }
@@ -14777,7 +14785,9 @@ void covenant_summons_tick() {
         g_reopen_world = false;
         LOG_INFO("[coop] Home after a covenant's summon: our world opens again");
         g_open_quiet = !g_reopen_said;
+        g_fingers_reopen = true;
         host();
+        g_fingers_reopen = false;
         return;
     }
     if (!g_cfg.covenant_summons || g_cov_probing || now() < g_cov_next) return;

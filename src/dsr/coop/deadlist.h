@@ -11,6 +11,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <set>
 #include <vector>
 
 namespace coop::deadlist {
@@ -49,7 +50,8 @@ bool listed_dead(uintptr_t chr);
 // enemies (net handle, HP, max HP), as with the dead, and the reload that keeps the world puts that health back:
 // each enemy's once our game has it with its co-op scaling in place, however far it is (its wounds last in the other
 // games until a rest), and only up to a rest or our next load that starts the world over.
-std::vector<uint8_t> build_hurt();
+// loaded (the host's reload, arm): every enemy our game has, by net handle, hurt or not.
+std::vector<uint8_t> build_hurt(std::set<uint32_t>* loaded = nullptr);
 void note_hurt(uint64_t from, bool from_host, const uint8_t* data, size_t size);
 
 }  // namespace coop::deadlist

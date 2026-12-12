@@ -2530,7 +2530,6 @@ uintptr_t hk_send_damage(uintptr_t a, const uint8_t* msg) {
 // host's last HP report for it. 2026-12-11: the Gaping Dragon stood at 276 of 4660 when its fight began, in the
 // Remastered host's game too, and nothing in either log said where the rest went.
 std::map<uint16_t, int> g_last_report;  // net handle -> the host's last HP report (guest; under g_owed_lock)
-std::set<uint16_t> g_reported;  // net handles the host reported since our last load (share_known)
 std::map<uintptr_t, int> g_boss_seen_hp;
 int g_boss_watch_lines = 0;
 
@@ -2566,7 +2565,6 @@ int report_hp(uintptr_t chr, int reported) {
     if (!chr || !net_handle(chr, &handle)) return reported;
     std::lock_guard<std::mutex> lock(g_owed_lock);
     g_last_report[handle] = reported;
-    g_reported.insert(handle);
     const auto it = g_owed.find(handle);
     if (it == g_owed.end()) return reported;
     Owed& o = it->second;
@@ -3845,10 +3843,6 @@ void tick() {
         g_base_max.clear();
         g_base_hp.clear();
         g_max_seen.clear();
-        {
-            std::lock_guard<std::mutex> lock(g_owed_lock);
-            g_reported.clear();
-        }
         g_scaled_at.clear();
         g_regrow.clear();
         g_low_hp.clear();
@@ -4066,25 +4060,21 @@ bool scale_ready(uintptr_t chr) {
 // A guest's copy takes the host's health numbers as they come (report_hp), each for the max HP the host's game has,
 // which need not be ours: a Bloody Mary or the players near an enemy counted in one game first, or otherwise while the
 // host lies fallen. The guest's copies of the Bell Gargoyles stood at 1218 and 699 of our 2967 (the host's 1217), and
-// Burg hollows whole in both games at 53 of our 70 (2026-12-12); no later report puts such a number right. For an
-// enemy the host reports, the host's own list (its live one, or the one its reload keeps: deadlist g_own_hurt) has
-// the share the world goes by, so a guest's list leaves it out and carries only those the host has not reported since
-// our last load (the host's game does not have them, and our hits on them reached no one else). Nor does a guest take
-// a share within kShareSettle of a change of its max here, while our own scaling may still be putting it back.
+// Burg hollows whole in both games at 53 of our 70 (2026-12-12); no later report puts such a number right. So the
+// host's reload takes its own numbers for every enemy its game had (deadlist collect_hurt) and a guest's share only
+// of the others, which only a guest's game had: a guest's list carries all it has. Nor does a guest take a share
+// within kShareSettle of a change of its max here, while our own scaling may still be putting it back.
 // Review 3.5.1-2: up to then a guest's share was taken only with the host's last report 2 s or more after that
 // change, which left out the host's correcting reports (they came within the second), and the host held its own
-// for the 3 s too, so a Death Knell in that time put back none.
+// for the 3 s too, so a Death Knell in that time put back none. Review 3.5.1-3: 097ac4e left out of a guest's list
+// every enemy the host had reported since our last load, and with it one the host's game lost later while we
+// fought it on.
 constexpr double kShareSettle = 3.0;
 bool share_known(uintptr_t chr) {
     if (!scale_ready(chr)) return false;
-    uint16_t handle = 0;
-    if (!session::guest() || !net_handle(chr, &handle)) return true;
+    if (!session::guest()) return true;
     const auto ms = g_max_seen.find(chr);
-    if (ms == g_max_seen.end() || ms->second.first != max_hp(chr) || now() - ms->second.second < kShareSettle) {
-        return false;
-    }
-    std::lock_guard<std::mutex> lock(g_owed_lock);
-    return g_reported.count(handle) == 0;
+    return ms != g_max_seen.end() && ms->second.first == max_hp(chr) && now() - ms->second.second >= kShareSettle;
 }
 
 // A gauge counts unless its boss is here and dead (a gauge left up after its fight: rules::own_gauge_tick).

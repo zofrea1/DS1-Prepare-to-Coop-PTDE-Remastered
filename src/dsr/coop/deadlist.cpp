@@ -89,6 +89,7 @@ HurtList g_hurt_apply;                        // what our reload is to put back
 // others (the guests' copies take its numbers), so its list is the world's up to then; the guests' lists add what was
 // lost while ours was gone (a share left out of theirs while it settles is not lost with it).
 HurtList g_own_hurt;
+std::set<uint32_t> g_own_loaded;              // the host: every enemy our game had as our respawn warp went
 HurtList g_hurt_left;                         // an earlier reload's, still waiting when the next kept load began
 double g_hurt_until = 0;                      // 0: nothing to put back; else when the ones left are logged
 bool g_hurt_armed = false;                    // our respawn warp went with the world kept; lists still come in
@@ -148,11 +149,22 @@ void merge_hurt(HurtList* base, const HurtList& add) {
     }
 }
 
+// The host's reload: our own list for every enemy our game had as the respawn warp went (g_own_loaded: its numbers
+// are the world's, hurt or whole, and a guest's copy of such an enemy holds our number for our max, which need not
+// be theirs), and the guests' for the others, which only their games had: one our game lost as we walked away while
+// a guest fought it on (review 3.5.1-3: 097ac4e had the guests leave out every enemy we had reported since their
+// last load, and with it these).
 void collect_hurt(bool own) {
     g_hurt_apply.clear();
     if (own) {
         g_hurt_apply = g_own_hurt;
-        for (const auto& [id, mate] : g_mates_hurt) merge_hurt(&g_hurt_apply, mate);
+        for (const auto& [id, mate] : g_mates_hurt) {
+            HurtList theirs;
+            for (const auto& [h, v] : mate) {
+                if (!g_own_loaded.count(h)) theirs[h] = v;
+            }
+            merge_hurt(&g_hurt_apply, theirs);
+        }
     } else {
         g_hurt_apply = g_host_hurt;
     }
@@ -588,7 +600,7 @@ void note_list(uint64_t from, bool from_host, const uint8_t* data, size_t size) 
     if (g_armed && from_host != g_armed_own && game_list_size(g_armed_own)) give("A newer list came during our load");
 }
 
-std::vector<uint8_t> build_hurt() {
+std::vector<uint8_t> build_hurt(std::set<uint32_t>* loaded) {
     std::vector<uint8_t> out;
     uintptr_t wcm = 0, info = 0;
     uint32_t blocks = 0;
@@ -611,15 +623,20 @@ std::vector<uint8_t> build_hurt() {
             uintptr_t chr = 0, vt = 0;
             uint32_t net = 0, hp = 0, max_hp = 0;
             if (!read_ptr(entries + i * 0x38, &chr) || !chr || !read_ptr(chr, &vt) || vt != va(kEnemyVtable) ||
-                !read32(chr + 0xDC, &net) || static_cast<int>(net) < 0 || !read32(chr + 0x3E8, &hp) ||
-                !read32(chr + 0x3EC, &max_hp) || static_cast<int>(hp) <= 0 || hp >= max_hp) {
+                !read32(chr + 0xDC, &net) || static_cast<int>(net) < 0) {
                 continue;
             }
-            // A share that is not the enemy's (its scaling changing here, or a guest's copy of one the host reports,
-            // which holds the host's number for the host's max: world::share_known) is left out: the reload takes the lowest share any list gives, so one such list kept
-            // it. As the host fell, the guest's copies of the Bell Gargoyles stood at 1218 of 2967 and 699 of 2967
-            // (the host's numbers, the max grown here), and the host's reload put the first, whole before its
-            // fight, back to 41 % and the second to 24 % (2026-12-12).
+            if (loaded) loaded->insert(net);
+            if (!read32(chr + 0x3E8, &hp) || !read32(chr + 0x3EC, &max_hp) || static_cast<int>(hp) <= 0 ||
+                hp >= max_hp) {
+                continue;
+            }
+            // A share that is not the enemy's (its scaling changing here: world::share_known) is left out: the
+            // reload takes the lowest share any list gives, so one such list kept it. A guest's copy of an enemy the
+            // host reports holds the host's number for the host's max, and as the host fell the guest's copies of
+            // the Bell Gargoyles stood at 1218 of 2967 and 699 of 2967 (the max grown here): the host's reload put the
+            // first, whole before its fight, back to 41 % and the second to 24 % (2026-12-12). The host's reload
+            // takes no guest's share of an enemy its own game had (collect_hurt).
             if (!world::share_known(chr)) {
                 ++left_out;
                 continue;
@@ -660,6 +677,7 @@ void note_rest() {
     g_host_hurt.clear();
     g_mates_hurt.clear();
     g_own_hurt.clear();
+    g_own_loaded.clear();
     hurt_end("a rest starts the world over");
     late_end("a rest starts the world over");
     g_taken = false;
@@ -687,14 +705,20 @@ bool arm(bool own_world) {
     if (g_armed) {
         hurt_begin(own_world);
         g_own_hurt.clear();
+        g_own_loaded.clear();
         if (own_world) {
-            const std::vector<uint8_t> h = build_hurt();
+            const std::vector<uint8_t> h = build_hurt(&g_own_loaded);
             parse_hurt(h.data(), h.size(), &g_own_hurt);
         }
         collect_hurt(own_world);
-        LOG_INFO("[coop] Our reload is to put back the health of %u hurt enemies (%s)",
-                 static_cast<unsigned>(g_hurt_apply.size()),
-                 own_world ? "our own list and the guests'" : "the host's list");
+        if (own_world) {
+            LOG_INFO("[coop] Our reload is to put back the health of %u hurt enemies (our own list for the %u enemies "
+                     "our game had, the guests' for the others)",
+                     static_cast<unsigned>(g_hurt_apply.size()), static_cast<unsigned>(g_own_loaded.size()));
+        } else {
+            LOG_INFO("[coop] Our reload is to put back the health of %u hurt enemies (the host's list)",
+                     static_cast<unsigned>(g_hurt_apply.size()));
+        }
     }
     return g_armed;
 }

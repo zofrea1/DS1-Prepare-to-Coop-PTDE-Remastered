@@ -5,6 +5,7 @@
 #include "game.h"
 #include "hook.h"
 #include "log.h"
+#include "rules.h"
 
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
@@ -369,6 +370,18 @@ void take_ours(Shared& s, uint32_t man) {
 }
 
 void __stdcall hk_pickup(uint32_t man, uint32_t handle) {
+    // An invader takes nothing of the host's world: only a player's drop (kind 1), which the host's game shares with
+    // its invaders as the game's own co-op does. A Steam Deck invader in a new game plus host's first cell picked the
+    // Dungeon Cell Key off the corpse beside the host (the user, 2026-12-12: "Normally an invader can't collect any
+    // items from corpses like that"); the item channel this game keeps as a client (rules.cpp g_strict) had let it.
+    if (!g_granting && (handle & 0xF) != kPlayerDrop && rules::state().active && rules::state().invader) {
+        static int lines = 0;
+        if (++lines <= 20) {
+            LOG_INFO("[coop] An item of the host's world is not ours to take: an invader picks up only players' drops "
+                     "(kind %u)", handle & 0xF);
+        }
+        return;
+    }
     if (g_granting || !g_enabled || !g_coop) {
         g_pickup_orig(man, handle);
         return;

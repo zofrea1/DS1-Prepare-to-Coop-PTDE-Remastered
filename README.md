@@ -12,7 +12,7 @@ It is inspired by Yui's **Seamless Co-op** for Dark Souls Remastered. Nothing of
 
 | Release | Includes |
 | --- | --- |
-| Prepare to Co-op Edition 3.5.0 | DS1 PTDE FPS Unlock 3.5.0; for Remastered, DS1 Remastered FPS Unlock 3.5.0 |
+| Prepare to Co-op Edition 3.5.0 | DS1 PTDE FPS Unlock 3.6.0; for Remastered, DS1 Remastered FPS Unlock 3.6.0 |
 | Prepare to Co-op Edition 3.4.0 | DS1 PTDE FPS Unlock 3.5.0; for Remastered, DS1 Remastered FPS Unlock 3.5.0 |
 | Prepare to Co-op Edition 3.3.0 | DS1 PTDE FPS Unlock 3.4.0; for Remastered, DS1 Remastered FPS Unlock 3.4.0 |
 | Prepare to Co-op Edition 3.2.0 | DS1 PTDE FPS Unlock 3.3.0; for Remastered, DS1 Remastered FPS Unlock 3.3.0 |
@@ -48,7 +48,8 @@ It is inspired by Yui's **Seamless Co-op** for Dark Souls Remastered. Nothing of
 - **"Who can join": Friends / Password**, a saved world for your Steam friends and the players you invite; a password is optional, for players who are not your Steam friends.
 - **Friends of friends**: a Steam friend of any co-op player in a world comes in too, whoever hosts.
 - **Entering the game, your friends come first**: with friends playing you are told of them; with none, of the open worlds and free play, once each.
-- **Includes the DS1 FPS Unlock 3.5.0** for each game, as 3.4.0 did. Plays with 3.4.0.
+- **Fixes from a cross-play report**: a guest's own bonfire kindling is kept when the game closes in a host's world; a crash on enemies another game moves; Solaire summoned again after his boss; joins whose first word was lost; frozen enemies in a far Death Knell view.
+- **Includes the DS1 FPS Unlock 3.6.0** for each game. Plays with 3.4.0.
 
 The details are in the [3.5.0 release notes](release-notes/v3.5.0.md).
 

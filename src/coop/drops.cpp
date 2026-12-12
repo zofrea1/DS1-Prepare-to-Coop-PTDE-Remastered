@@ -518,14 +518,14 @@ int __stdcall floor_drop_here(uint32_t chr) {
     // guest's reload paid the Taurus Demon's axe roll and two other one-time drops of enemies long dead this way.
     // So does one its map's script killed without souls (rules.cpp died_before): the disable above can come after
     // the drop (the Taurus Demon at a join, 2026-12-12).
-    const char* before = deadlist::listed_dead(chr)  ? "the list of the world's dead"
-                         : stood_gone(chr)            ? "a copy that stood with its flag on (gone for good)"
-                                                      : rules::died_before(chr);
+    const char* before = deadlist::listed_dead(chr) ? "on the list of the world's dead"
+                         : stood_gone(chr)           ? "it stood here with its flag on (gone for good)"
+                                                     : rules::died_before(chr);
     if (before) {
         static int listed_lines = 0;
         if (++listed_lines <= 30) {
-            LOG_INFO("[coop] One-time drop: enemy %d died here by %s (it died before): no drop", kRows[row].entity,
-                     before);
+            LOG_INFO("[coop] One-time drop: enemy %d died here (put at 0 by %08X); it had died before, no drop: %s",
+                     kRows[row].entity, rules::zeroed_by(chr), before);
         }
         return 0;
     }

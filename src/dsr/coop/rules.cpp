@@ -2941,13 +2941,13 @@ void note_died_before(uintptr_t chr, int result, uintptr_t ret) {
     if (g_zeroed_by.size() < 4096) g_zeroed_by[chr] = ret;
     if (g_died_before.size() >= 4096) return;
     if (ret == kRetHostDeadList) {
-        g_died_before.emplace(chr, "the list of the world's dead");
+        g_died_before.emplace(chr, "the list of the world's dead put it down");
         return;
     }
     if (ret != kRetForceDeath) return;
     __try {
     const uint8_t souls_byte = *reinterpret_cast<const uint8_t*>(chr + 0x2A8);
-        if (!(souls_byte & 4)) g_died_before.emplace(chr, "its map's script (Force Character Death without souls)");
+        if (!(souls_byte & 4)) g_died_before.emplace(chr, "its map's script killed it without souls");
     } __except (EXCEPTION_EXECUTE_HANDLER) {
     }
 }

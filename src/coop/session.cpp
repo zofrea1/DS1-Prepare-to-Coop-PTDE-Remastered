@@ -6918,6 +6918,28 @@ void send_world_globals(uint64_t to) {
 }
 
 // Guest: the host's world state replaces what our copy of their world had (see rules::apply_world_globals).
+// The host's latest copies of its world (kWorldGlobals, kWorldFlags), kept for the game's own join copy, which comes
+// after the welcome's and empties our copy of the host's other maps (rules.cpp hk_join_copy).
+std::vector<uint8_t> g_kept_flags, g_kept_globals;
+uint64_t g_kept_from = 0;
+
+void on_world_globals(const uint8_t* data, uint32_t size);
+void on_world_flags(const uint8_t* data, uint32_t size);
+
+void after_game_join_copy() {
+    if (g_role != Role::Guest || !g_host || g_kept_from != g_host) {
+        g_kept_flags.clear();
+        g_kept_globals.clear();
+        return;
+    }
+    LOG_INFO("[coop] The game's own join copy of the host's flags emptied our copy of the host's other maps: the host's "
+             "copies we took are put back");
+    // Copies: the handlers may log, and nothing else changes the kept data while they run.
+    const std::vector<uint8_t> globals = g_kept_globals, flags = g_kept_flags;
+    if (!globals.empty()) on_world_globals(globals.data(), static_cast<uint32_t>(globals.size()));
+    if (!flags.empty()) on_world_flags(flags.data(), static_cast<uint32_t>(flags.size()));
+}
+
 void on_world_globals(const uint8_t* data, uint32_t size) {
     std::string changes;
     const int changed = rules::apply_world_globals(data, size, &changes);
@@ -11246,11 +11268,15 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             // With the welcome (before the load) and on arrival; an invader's too (2.8.0: see host_answer).
             if (from != g_host || g_role != Role::Guest) return;
             if (g_step != Step::InWorld && g_step != Step::Joining && g_step != Step::Loading) return;
+            g_kept_flags.assign(data + sizeof(Header), data + size);
+            g_kept_from = from;
             on_world_flags(data + sizeof(Header), size - static_cast<uint32_t>(sizeof(Header)));
             break;
         }
         case kWorldGlobals: {
             if (from != g_host || g_role != Role::Guest) return;
+            g_kept_globals.assign(data + sizeof(Header), data + size);
+            g_kept_from = from;
             on_world_globals(data + sizeof(Header), size - static_cast<uint32_t>(sizeof(Header)));
             break;
         }
@@ -13316,6 +13342,7 @@ void set_callbacks() {
     world::set_rest_handler(&send_rest);
     world::set_death_handler(&send_death);
     rules::set_flag_listener(&queue_flag);
+    rules::set_join_copy_listener(&after_game_join_copy);
     rules::set_lever_listener(&send_lift_lever);
     world::set_boss_souls_listener(&send_boss_souls);
     rules::set_bonfire_warp_listener(&send_bonfire_warp);

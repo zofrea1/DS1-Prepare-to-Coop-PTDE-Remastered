@@ -2283,6 +2283,25 @@ char __stdcall hk_award_lot(int lot) {
     return reinterpret_cast<char(__stdcall*)(int)>(kAwardLot)(lot);
 }
 
+// The game's own join copy of the host's flags (the "INFE" block; PTDE 0xD2FEF0 -> 0xD37F30, Remastered 0x507F00 ->
+// 0x4F2AB0) first empties the whole visited-world store (PTDE memset of [EventFlagMan+4], [+0xC] bytes; Remastered
+// 0x4F2080) and then writes back only the general block and the host's current map. Our welcome's copy of every map
+// came 0.3 s before it in the two-PC test of 2026-12-12 (watchpoint on m10_02's block: 0xACDDD0 from 0xD2FF52), so
+// each join loaded the host's world with the other maps' flags empty until the arrival's copy. The bosses' rewards
+// (common event 970) and the NPC gifts (911) then saw their flags come on and paid them again, and a boss beaten in
+// the host's world stood at the load and died when the copy came, rolling its drop (a player's report of
+// 2026-12-12: humanity, Homeward Bones, Oscar's key and the Estus Flask on joining; the Taurus Demon in the test).
+// Session.cpp is told when the game's copy is done and puts the host's copies back.
+constexpr uint32_t kJoinCopySite = 0x00D2FF5B;
+constexpr uint32_t kJoinCopy = 0x00D37F30;  // stdcall(EventFlagMan, the block) -> bytes read; ret 8
+void (*g_join_copy_listener)() = nullptr;
+
+int __stdcall hk_join_copy(uint32_t efm, uint32_t block) {
+    const int r = reinterpret_cast<int(__stdcall*)(uint32_t, uint32_t)>(kJoinCopy)(efm, block);
+    if (g_join_copy_listener) g_join_copy_listener();
+    return r;
+}
+
 // ---------------------------------------------------------------- a guest's events do not see a missing character as dead
 // EcTestChrHpRate (IF HP Ratio, 4[02]; vtable 0x11DD450 slot 1 = 0xBB8380, thiscall(cond, 2 args)): entity at
 // +0x18, comparison +0x1C, ratio +0x20, result in bit 0 of +8. The character comes from 0xD6C360 (eax = entity);
@@ -6720,6 +6739,7 @@ int end_disasters(bool cursed_here) {
 }
 
 void set_flag_listener(void (*fn)(int id, bool on)) { g_flag_listener = fn; }
+void set_join_copy_listener(void (*fn)()) { g_join_copy_listener = fn; }
 
 void hold_event_runs(bool on) { g_hold_runs = on ? 1 : 0; }
 
@@ -9664,6 +9684,8 @@ int install() {
                               redirect_call(kAwardAllSite, kAwardAll, reinterpret_cast<void*>(&hk_award_all)));
         failed += install_one("event item lot awards",
                               redirect_call(kAwardLotSite, kAwardLot, reinterpret_cast<void*>(&hk_award_lot)));
+        failed += install_one("the game's join copy of the host's flags",
+                              redirect_call(kJoinCopySite, kJoinCopy, reinterpret_cast<void*>(&hk_join_copy)));
     }
     {
         static const uint8_t k[7] = {0x57, 0x8B, 0x3D, 0x2C, 0xD8, 0x37, 0x01};  // push edi ; mov edi,[SessMan]

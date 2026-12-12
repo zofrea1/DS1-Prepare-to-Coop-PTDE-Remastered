@@ -64,6 +64,8 @@ void remote_anim_done(int entity, int anim);
 void tick();
 // Flags that change in a session's world while seamless rules apply (game thread, value really changed).
 void set_flag_listener(void (*fn)(int id, bool on));
+// Called after the game's own join copy of the host's flags, which empties our copy of the host's other maps.
+void set_join_copy_listener(void (*fn)());
 // Our game's runs of map events are not sent to the other players while on (a co-op guest whose copy of the host's
 // world is not the host's yet; session.cpp).
 void hold_event_runs(bool on);

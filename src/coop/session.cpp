@@ -14108,7 +14108,11 @@ void host() {
         LOG_INFO("[coop] Host request ignored (not in our own world)");
         return;
     }
-    if (g_fingers_kept && !g_fingers_reopen) {
+    // Kept while a covenant's reopen is still owed (g_reopen_world): a world that must stay open is opened by the
+    // penalty first on the way home (penalties_tick runs before covenant_summons_tick), and that opening is the
+    // reopen; covenant_summons_tick then finds it open and drops g_reopen_world (Grok review 3.5.1-4: a Forest
+    // Hunter's return lost the taunt there).
+    if (g_fingers_kept && !g_fingers_reopen && !g_reopen_world) {
         g_fingers_kept = false;
         LOG_INFO("[coop] The Dried Fingers kept for our world's reopen end: this opening is our own");
     }

@@ -2,6 +2,7 @@
 // Copyright (C) 2026 zofrea1. Prepare to Co-op Edition; see LICENSE and NOTICE.md.
 #include "drops.h"
 #include "deadlist.h"
+#include "rules.h"
 #include "lang.h"
 
 #include "game.h"
@@ -483,11 +484,14 @@ int __stdcall floor_drop_here(uint32_t chr) {
     // One the list of the world's dead marks dead for our load (deadlist.cpp): it died before it, and stood again here
     // until the list or a teammate's report put it down (a set loaded after the list was applied). On 2026-12-03 a
     // guest's reload paid the Taurus Demon's axe roll and two other one-time drops of enemies long dead this way.
-    if (deadlist::listed_dead(chr)) {
+    // So does one its map's script killed without souls (rules.cpp died_before): the disable above can come after
+    // the drop (the Taurus Demon at a join, 2026-12-12).
+    const char* before = deadlist::listed_dead(chr) ? "the list of the world's dead" : rules::died_before(chr);
+    if (before) {
         static int listed_lines = 0;
         if (++listed_lines <= 30) {
-            LOG_INFO("[coop] One-time drop: enemy %d died again here after our load (on the list of the world's dead): "
-                     "no drop", kRows[row].entity);
+            LOG_INFO("[coop] One-time drop: enemy %d died here by %s (it died before): no drop", kRows[row].entity,
+                     before);
         }
         return 0;
     }

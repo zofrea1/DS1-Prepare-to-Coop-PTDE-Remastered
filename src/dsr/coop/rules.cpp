@@ -784,6 +784,14 @@ int clear_visited_temporary_flags();  // the death reload's reset of the maps' x
 constexpr int kDeathLatch = 4000;     // OnEvent_4000 starts a death only while it is off; a load at home clears it
 // The bosses whose fight began in this game since its last load (mark_awake); every load puts them back to sleep.
 std::set<int> g_awake_bosses;
+// The characters that died here since the last load began as ones that had died before, whose deaths give no drop
+// (drops.cpp): those a list of the world's dead killed (the game's apply of a list at a load, or deadlist.cpp's for a
+// map block that came later), and those their map's script killed without souls (Force Character Death, souls off:
+// a beaten boss or a one-time enemy put down at each load once its flag is on, or a map's enemies cleared with it).
+// In the two-PC test of 2026-12-12 the Taurus Demon, beaten in the host's world, died by his event's Force Character
+// Death at the guest's first event frame after the join, and the one-time drop rolled his axe for the guest: his
+// disable (Change Character Enable State) had not taken effect at his drop.
+std::map<uintptr_t, const char*> g_died_before;
 std::map<uintptr_t, int> g_boss_of_chr;  // character -> its gauge boss entity, until the next load
 bool g_reset_reload = false;  // this load is a living guest's reload after a lost boss fight (arm_reset_reload)
 bool g_trip_reload = false;   // this load follows the host's Homeward Bone or Darksign (arm_trip_reload)
@@ -797,6 +805,7 @@ void before_map_load() {
     g_bonfire_spawn = false;
     g_awake_bosses.clear();
     g_boss_of_chr.clear();
+    g_died_before.clear();
     // A walk, a follow, or the trip home did not come from the death warp. Drop a stale request so the
     // next placement is not pulled onto the bonfire. The death load itself still has the flag, because
     // the warp set it and this constructor is the first step of that load.
@@ -2924,15 +2933,32 @@ void reset_trace(uintptr_t chr, int result, uintptr_t ret, const char* what) {
              static_cast<int>(rate));
 }
 
+// Force Character Death writes its souls flag (chr+0x2A8 bit 2; PTDE 0x200) before its kill.
+void note_died_before(uintptr_t chr, int result, uintptr_t ret) {
+    if (result > 0 || !chr || g_died_before.size() >= 4096) return;
+    if (ret == kRetHostDeadList) {
+        g_died_before.emplace(chr, "the list of the world's dead");
+        return;
+    }
+    if (ret != kRetForceDeath) return;
+    __try {
+    const uint8_t souls_byte = *reinterpret_cast<const uint8_t*>(chr + 0x2A8);
+        if (!(souls_byte & 4)) g_died_before.emplace(chr, "its map's script (Force Character Death without souls)");
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+    }
+}
+
 bool kill_allowed(uintptr_t chr, uintptr_t ret) {
     const int result = set_hp_value(chr, 0, ret);
     reset_trace(chr, result, ret, "kill");
+    note_died_before(chr, result, ret);
     return result == 0;
 }
 
 int set_hp_traced(uintptr_t chr, int hp, uintptr_t ret) {
     const int result = set_hp_value(chr, hp, ret);
     reset_trace(chr, result, ret, "SetHP");
+    if (hp <= 0) note_died_before(chr, result, ret);
     return result;
 }
 
@@ -7068,6 +7094,10 @@ int end_disasters(bool cursed_here) {
 
 void set_flag_listener(void (*fn)(int id, bool on)) { g_flag_listener = fn; }
 void set_join_copy_listener(void (*fn)()) { g_join_copy_listener = fn; }
+const char* died_before(uintptr_t chr) {
+    const auto it = chr ? g_died_before.find(chr) : g_died_before.end();
+    return it == g_died_before.end() ? nullptr : it->second;
+}
 
 void hold_event_runs(bool on) { g_hold_runs = on ? 1 : 0; }
 

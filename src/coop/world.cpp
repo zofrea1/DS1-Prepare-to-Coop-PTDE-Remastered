@@ -2003,10 +2003,74 @@ void air_watch(uint32_t chr, const game::Vec3& at, int mover, double t) {
              mover == 1 ? "this game" : mover == 2 ? "another game" : "?", held, ground, static_cast<int>(anim));
 }
 
+// Enemy copies that glide (the user's two reports of 2026-12-12, a 2.8.0 host in the morning and a 3.5.0 host in the
+// evening: enemies moved about with their feet off the floor, not playing their walk). The evening's log had no
+// air_watch line, so those copies were not in the fall pose, and it could not say what they played instead. Each copy
+// another game moves within kHandOffNear that covers kGlideSpeed or more on the level over kGlideFor gets one line
+// (once a copy every kGlideAgain, kGlideLines a game run) with what it played meanwhile: its animations on both layers
+// (game::anim_state, as the network samples carry them), the two states it last took from its owner (NetAIManipulator
+// +0x1EC layer 1, +0x1F0 layer 0; FFFFFFFF none), its action, and its air and ground flags. A copy that walks shows its
+// move; one that glides shows what holds it instead (its map's starting animation, or none).
+constexpr double kGlideFor = 1.0;
+constexpr float kGlideSpeed = 1.0f;
+constexpr double kGlideAgain = 30.0;
+constexpr int kGlideLines = 40;
+struct GlideWatch {
+    double since = 0;
+    game::Vec3 from{};
+    double told = -1e9;
+};
+std::map<uint32_t, GlideWatch> g_glide;
+int g_glide_lines = 0;
+
+void glide_watch(uint32_t chr, const game::Vec3& at, int mover, double t) {
+    if (mover != 2) {
+        g_glide.erase(chr);
+        return;
+    }
+    auto it = g_glide.find(chr);
+    if (it == g_glide.end()) {
+        GlideWatch w;
+        w.since = t;
+        w.from = at;
+        g_glide[chr] = w;
+        return;
+    }
+    GlideWatch& w = it->second;
+    const double span = t - w.since;
+    if (span < kGlideFor) return;
+    const float dx = at.x - w.from.x, dz = at.z - w.from.z;
+    const float speed = std::sqrt(dx * dx + dz * dz) / static_cast<float>(span);
+    const float rise = at.y - w.from.y;
+    w.since = t;
+    w.from = at;
+    if (speed < kGlideSpeed || t - w.told < kGlideAgain || g_glide_lines >= kGlideLines) return;
+    w.told = t;
+    ++g_glide_lines;
+    uint32_t net = 0, adopted1 = 0xFFFFFFFF, adopted0 = 0xFFFFFFFF, ctrl = 0, body = 0, entity = 0;
+    uint8_t air = 0xFF, held = 0xFF, ground = 0xFF;
+    if (read32(chr + 0x414, &net) && net) {
+        read32(net + 0x1EC, &adopted1);
+        read32(net + 0x1F0, &adopted0);
+    }
+    if (read32(chr + 0x28, &ctrl) && ctrl && read32(ctrl + 0x1C, &body) && body) {
+        read8(body + 0x1CC, &air);
+        read8(body + 0x1CF, &held);
+        read8(body + 0x32, &ground);
+    }
+    read32(chr + 0x208, &entity);
+    LOG_INFO("[coop] Enemy %08X (entity %d), moved by another game, went %.1f m/s over %.1f s (rose %+.2f m) at (%.1f, "
+             "%.1f, %.1f): playing %08X %08X (layers 0, 1), states taken from its owner %08X %08X (layers 1, 0), "
+             "action %d, air %u held %u ground found %u",
+             chr, static_cast<int>(entity), speed, span, rise, at.x, at.y, at.z, game::anim_state(chr, 0),
+             game::anim_state(chr, 1), adopted1, adopted0, game::chr_action(chr), air, held, ground);
+}
+
 void handoff_tick() {
     if (!g_active || game::loading()) return;
     if (g_air.size() > 1024) g_air.clear();
-    if (g_handoff_lines >= 40 && g_air_lines >= 30) return;
+    if (g_glide.size() > 1024) g_glide.clear();
+    if (g_handoff_lines >= 40 && g_air_lines >= 30 && g_glide_lines >= kGlideLines) return;
     game::Vec3 me{};
     if (!game::position(&me, nullptr)) return;
     const double t = now();
@@ -2026,6 +2090,7 @@ void handoff_tick() {
         if (read32(chr + 0x28, &ctrl) && ctrl) anim = static_cast<uint32_t>(game::chr_action(chr));
         const int mover = current && current == own_ai ? 1 : current && current == net_ai ? 2 : 0;
         air_watch(chr, at, mover, t);
+        glide_watch(chr, at, mover, t);
         auto it = g_near_mover.find(chr);
         if (it != g_near_mover.end() && it->second != mover && mover != 0 && it->second != 0) {
             HandOff h;

@@ -50,6 +50,7 @@ It is inspired by Yui's **Seamless Co-op** for Dark Souls Remastered. Nothing of
 - **Through a reload**: the world's dead stay dead in the map blocks that load around you a second later, and enemies keep their health when a Bloody Mary changed their maximum (the Bell Gargoyles began their fight at 41 % and 24 % after the host fell).
 - **A teammate's rest while you lie dead** no longer starts the world over under you; your respawn does (Seath's fight began again around a fallen guest).
 - **The activity page opens as one page in the Steam overlay**, not a new tab each time. The Abyssal Eye Orb says when it closes a host's world, and Dried Fingers stay in effect after you go out to invade. An invader picks up only dropped items.
+- **Invasions**: the free play world lets invaders in whatever their own "Who can join" says (it answered "That world is full" to one set to Open world), and a host in a cutscene asks a joiner to knock again a moment later instead of standing them on itself (an invader was stood on a host in the crow's claws above the Undead Burg and fell).
 - **Includes the DS1 FPS Unlock 3.6.0** for each game, as 3.5.0. Plays with 3.5.0.
 
 The details are in the [3.6.0 release notes](release-notes/v3.6.0.md).
@@ -504,7 +505,7 @@ Each game leaves a few words with Steam for its own Steam friends (that it runs 
 **Good to know:**
 
 - Every game in the free play world needs room for 64 players. From 3.3.0 the game always makes that room when it starts, whatever `FreePlay` and `MaxPlayers` say (up to 3.2.0 only with `FreePlay` on). `MaxPlayers` still limits your own worlds.
-- Invaders, groups of invaders and blades of the Darkmoon who come in from their own worlds are visitors, not in free play: their games save as in any invasion.
+- Invaders, groups of invaders and blades of the Darkmoon who come in from their own worlds are visitors, not in free play: their games save as in any invasion. They come in whatever their own "Who can join" or `FreePlay` says, as they invade worlds with a password (3.6.0; until then a free play host turned them away as a full world unless their game was set to Free play).
 - A rest at a bonfire brings the enemies back for everyone, as in any session, and a join waits while the host is in a boss fight.
 - `FreePlay = false` turns it off: with no password your orbs then open and join the worlds of the other players without one (as before 3.1.0), an open world anyone can join under the usual rules, saved as usual. From 3.3.0 the Co-op settings page has this as one choice, "Who can join": Password, Open world (progress saved) or Free play (progress not saved). It applies at once; in free play it waits for the title screen. Leaving Password there keeps your password (`LastPassword` in the INI) and puts it back when you choose Password again.
 

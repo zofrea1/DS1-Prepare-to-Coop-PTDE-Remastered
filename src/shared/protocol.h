@@ -174,6 +174,9 @@ constexpr const char* kFreeForAllVersion = "1.4.0";
 // The first version whose host answers a guest's repeated arrival (kRoleResend) by sending its world again: an older
 // host takes each for a new arrival and tells its other guests again.
 constexpr const char* kArrivedResendVersion = "3.5.0";
+// From this version on every game starts with room for 64 players whatever its MaxPlayers or FreePlay say (both
+// editions), so it has room for everyone in the free play world (a group invasion's ask, group_max_players).
+constexpr const char* kRoomForAllVersion = "3.3.0";
 
 // The item manager's entry for a floor item (the object's +0x10) as ItemDropMsg carries it: PTDE's layout
 // (itemshare::kEntryBytes; cross-play: the Remastered build converts its own entry to this one).

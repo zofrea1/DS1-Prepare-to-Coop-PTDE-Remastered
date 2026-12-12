@@ -4218,7 +4218,12 @@ void host_answer(const Pending& p) {
     // with FreePlay off, knows none of its rules), and of those only ones with room for everyone it holds: one with
     // less would lower the room for all (session_room) for as long as it stayed. Room alone does not tell them apart:
     // a 2.7.0 to 3.0.0 game with MaxPlayers 64 has it too.
-    if (g_free.world && w.status == kOk && (!p.knows_free || p.max_players < g_cfg.max_players)) {
+    // 3.6.0 (the user, 2026-12-12): an invader or a blade of the Darkmoon comes in whatever its own FreePlay says,
+    // as invaders come into a world with a password: the world's rules are its host's. They still need room for
+    // everyone here. Up to 3.5.0 an invader whose "Who can join" was not Free play was turned away as full.
+    const bool free_visitor = p.invade || p.protector;
+    if (g_free.world && w.status == kOk &&
+        ((!free_visitor && !p.knows_free) || p.max_players < g_cfg.max_players)) {
         w.status = kFull;
         LOG_INFO("[coop] Free play: %s knocked %s, with room for %d players (the free play world holds %d): turned "
                  "away as full", steam::persona(p.from).c_str(), p.knows_free ? "with FreePlay on" : "without FreePlay",
@@ -4382,12 +4387,18 @@ void host_answer(const Pending& p) {
     // Between maps or at the title screen there is no world to arrive in yet, and none while our death waits
     // (spectating): the joiner asks again. What made us busy goes into the log line below, in words.
     std::string busy;
-    if (w.status == kOk && (!game::in_game() || game::loading() || !game::own_world() || world::local_dead())) {
+    // 3.6.0: nor while a cutscene plays here. A joiner may be stood where our character is, and a cutscene carries it
+    // anywhere: a 3.5.0 host on the crow's flight from Firelink stood an invader on itself some 200 m above the Undead
+    // Burg (the user's log, 2026-12-12), who fell to their death. The joiner knocks again kBusyRetry later.
+    const bool cutscene = rules::cutscene_playing() || rules::cutscene_loading();
+    if (w.status == kOk &&
+        (!game::in_game() || game::loading() || !game::own_world() || world::local_dead() || cutscene)) {
         w.status = kBusy;
         busy = !game::player_game_data() ? "the title screen (no character loaded)"
                : game::loading()         ? "a load (no player in the world)"
                : !game::own_world()      ? "we are not in our own world"
-                                         : "our player is down";
+               : world::local_dead()     ? "our player is down"
+                                         : "a cutscene (it can carry our character anywhere)";
     }
     std::vector<uint8_t> inv;
     if (w.status == kOk) {
@@ -5527,7 +5538,10 @@ void guest_send_hello() {
     // PTDE joiner with CrossPlay on; a 2.9.0 host reads HelloMore2's kGamePtde and cross_off 0 as that).
     more3.vow = static_cast<uint8_t>(covenant::vow());
     more3.level_rule = 1;
-    more3.free_play = g_free_on ? 1 : 0;
+    // 3.6.0: an invader's or a blade's knock on the free play world says FreePlay on whatever ours says, as the
+    // world takes them so (host_answer); a 3.1.0 to 3.5.0 host lets in only a knock that says it. Our game has
+    // room for everyone there (own_room: every game starts with room for 64 since 3.3.0).
+    more3.free_play = g_free_on || ((g_invade || g_protect) && free_lobby(g_lobby)) ? 1 : 0;
     // 3.2.0: the proof that we have the host's password (a co-op join's; the host reads no one else's).
     joinproof::make(g_key_password, g_host, steam::self(), more4.proof);
     if (g_test_bad_proof) more4.proof[0] ^= 0x5A;  // RemoteControl `badproof 1`: a knock without the password
@@ -8799,7 +8813,10 @@ int group_max_players(bool to_free) {
         if (id == steam::self()) continue;
         const PeerInfo* p = find_peer(id);
         const int theirs = p && p->max_players > 0 ? p->max_players : 4;
-        least = std::min(least, to_free && p && p->knows_free ? std::max(theirs, kMaxSessionPlayers) : theirs);
+        // A member of 3.3.0 or later has room for 64 whatever its MaxPlayers or FreePlay (its game always starts
+        // so); an older one only with FreePlay on.
+        const bool room_for_all = p && (p->knows_free || compare_versions(p->mod, kRoomForAllVersion) >= 0);
+        least = std::min(least, to_free && room_for_all ? std::max(theirs, kMaxSessionPlayers) : theirs);
     }
     return least;
 }
@@ -8971,7 +8988,8 @@ void group_ask_next() {
         // speaks with it (guest_send_hello). Up to 2.9.0's test builds the ask said 9 there and was refused as another
         // version (answer 4), and a Remastered group's ask here the same.
         GroupAskMore3 more3{};
-        more3.free_play = g_free_on ? 1 : 0;
+        // 3.6.0: an ask to the free play world says FreePlay on whatever ours says, as a lone invader's knock does.
+        more3.free_play = g_free_on || free_lobby(lobby) ? 1 : 0;
         GroupAskMore2& more2 = more3.more2;
         GroupAskMore& more = more2.more;
         GroupAskMsg& m = more.ask;
@@ -8981,7 +8999,7 @@ void group_ask_next() {
             m.protocol = kProtocolCrossPlay;
         }
         strncpy_s(m.version, g_version.c_str(), _TRUNCATE);
-        m.max_players = static_cast<uint8_t>(group_max_players(g_free_on && free_lobby(lobby)));
+        m.max_players = static_cast<uint8_t>(group_max_players(free_lobby(lobby)));
         m.count = static_cast<uint8_t>(std::min<size_t>(g_group.members.size(), kGroupMax));
         more.game = kGamePtde;
         for (int i = 0; i < m.count; ++i) {
@@ -9201,9 +9219,9 @@ void group_on_ask(uint64_t from, const GroupAskMore3& more3) {
         a.status = editions;
     } else if (!invaders_allowed()) {
         a.status = kRefused;
-    } else if (g_free.world && (more3.free_play != 1 || m.max_players < g_cfg.max_players)) {
-        // The free play world: no places for a group whose asker's FreePlay is off or older than it, or with a game
-        // that has no room for everyone here, as host_answer tells each of their hellos.
+    } else if (g_free.world && m.max_players < g_cfg.max_players) {
+        // The free play world: no places for a group with a game that has no room for everyone here, as host_answer
+        // tells each of their hellos (3.6.0: whatever the asker's FreePlay says, as a lone invader's).
         a.status = kFull;
         LOG_INFO("[coop] Free play: %s's group asked %s, with room for %d players (the free play world holds %d): no "
                  "places", steam::persona(from).c_str(), more3.free_play == 1 ? "with FreePlay on" : "without FreePlay",
@@ -9219,8 +9237,9 @@ void group_on_ask(uint64_t from, const GroupAskMore3& more3) {
         a.wait_s = static_cast<uint32_t>(std::ceil(g_invade_open_at - now()));
     } else if (boss_fight_in_world()) {
         a.status = kBossFight;
-    } else if (!game::in_game() || game::loading() || !game::own_world() || world::local_dead()) {
-        a.status = kBusy;
+    } else if (!game::in_game() || game::loading() || !game::own_world() || world::local_dead() ||
+               rules::cutscene_playing() || rules::cutscene_loading()) {
+        a.status = kBusy;  // (3.6.0: also in a cutscene, as host_answer)
     }
     // A group that asks again (its first answer lost, or a new search) gives up the places it held.
     g_group_holds.erase(std::remove_if(g_group_holds.begin(), g_group_holds.end(),

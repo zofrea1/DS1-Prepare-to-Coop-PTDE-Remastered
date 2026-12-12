@@ -811,6 +811,12 @@
 > The Gravelord Servant who cursed you is found
 = Слуга Повелителя Могил, проклявший вас, найден
 
+> {} is indicted: their world is cursed and must stay open to invaders for {} minutes
+= {} обвинен(а): его мир проклят и должен быть открыт для захватчиков (минут: {})
+
+> The invader you indicted is found
+= Захватчик, которого вы обвинили, найден
+
 > The Gravelord Servant is defeated
 = Слуга Повелителя Могил побежден
 

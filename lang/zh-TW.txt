@@ -811,6 +811,12 @@
 > The Gravelord Servant who cursed you is found
 = 已發現詛咒您的墓王手下
 
+> {} is indicted: their world is cursed and must stay open to invaders for {} minutes
+= 已控訴 {}：其世界受到詛咒，且須對侵入者開放 {} 分鐘
+
+> The invader you indicted is found
+= 已發現您控訴的侵入者
+
 > The Gravelord Servant is defeated
 = 已打倒墓王手下
 

@@ -213,6 +213,12 @@ constexpr const wchar_t* kMsgEyeNone = TR(L"The Eye of Death found no world to c
 constexpr const wchar_t* kMsgEyeCursed = TR(L"The Eye of Death has cursed {} world(s)");
 constexpr const wchar_t* kMsgEyeBusy = TR(L"The Eye of Death is still seeking");
 constexpr const wchar_t* kMsgGravelordFound = TR(L"The Gravelord Servant who cursed you is found");
+// 3.6.0 (the user, 2026-12-12: an indictment showed the indicting player nothing of what it did): the co-op player
+// who indicts an invader is told, and their invasion searches find that invader's world first while it must stay
+// open (g_we_indicted, pick_invade_world), as a Gravelord Servant's are found by the world it cursed.
+constexpr const wchar_t* kMsgYouIndicted =
+    TR(L"{} is indicted: their world is cursed and must stay open to invaders for {} minutes");
+constexpr const wchar_t* kMsgIndictedFound = TR(L"The invader you indicted is found");
 constexpr const wchar_t* kMsgGravelordSlain = TR(L"The Gravelord Servant is defeated");
 constexpr const wchar_t* kMsgBladeSearch = TR(L"Seeking a world under invasion...");
 constexpr const wchar_t* kMsgForestCalled = TR(L"A trespasser is in the forest: summoned as a Forest Hunter");
@@ -811,6 +817,9 @@ double g_indict_until = 0;
 // When the curse laid on our world ends, whichever of the two lasts longer (0: none).
 double curse_end() { return std::max(g_curse_until, g_indict_until); }
 double g_forced_until = 0;
+// 3.6.0: the invaders we indicted, and until when their worlds must stay open (kForcedOpen from our "yes"; their
+// games keep that time only while they stand at home, so it may outlast this).
+std::map<uint64_t, double> g_we_indicted;
 bool g_gravelording = false;  // the forced opening is our own Eye of Death's (2.8.0): drawn dark at home
 bool g_dragon = false;        // our invasion is a Dragon Spirit's (the Dragon Eye, 2.8.0): drawn dark
 bool g_dragon_asked = false;
@@ -1128,6 +1137,7 @@ const Importance kImportance[] = {
     {kMsgCurseFar, 3},
     {kMsgCurseFarHost, 3},
     {kMsgCurseIndicted, 3},
+    {kMsgYouIndicted, 3},
     {kMsgEyeMarked, 3},
     {kMsgHostLost, 3},
     // Twice: the session's news, about the others or about to move the player.
@@ -1182,6 +1192,7 @@ const Importance kImportance[] = {
     {kMsgCurseLifted, 2},
     {kMsgCurseLasts, 2},
     {kMsgGravelordFound, 2},
+    {kMsgIndictedFound, 2},
     {kMsgGravelordSlain, 2},
     {kMsgPenaltyServed, 2},
     {kMsgFellJoining, 2},
@@ -1934,6 +1945,10 @@ void revenge_tick() {
     for (const auto& i : to) {
         const bool sent = send_to(i.id, m);
         LOG_INFO("[coop] Told %s: %s%s", i.name.c_str(), what, sent ? "" : " (not sent)");
+        if (news == indict::News::Indicted && sent) {
+            g_we_indicted[i.id] = now() + kForcedOpen;
+            say(fmt(fmt(kMsgYouIndicted, text::widen(i.name)).c_str(), std::to_wstring(kCurseMinutes)));
+        }
     }
 }
 
@@ -5640,6 +5655,13 @@ double since_invaded(uint64_t lobby) {
     return -1;
 }
 
+// The invader we indicted who hosts lobby `l`, while their world must stay open (g_we_indicted).
+bool indicted_host(uint64_t l) {
+    const uint64_t host = lobby_host(l);
+    const auto it = host ? g_we_indicted.find(host) : g_we_indicted.end();
+    return it != g_we_indicted.end() && it->second > now();
+}
+
 // An invader's pick among the worlds found: at random, weighed by level matching (level_weight) and Dried Fingers
 // (kFingersWeight), after the worlds invaded in the last kRecentInvasion seconds are set aside while others are
 // there. A 1.0.0 host with Dried Fingers says so in "ptdesc_taunt", a newer one in "ptdesc_fingers".
@@ -5706,6 +5728,11 @@ uint64_t pick_invade_world(const std::vector<uint64_t>& all) {
             weight.back() *= kCovenantPull * 4.0;
             ++pulled;
         }
+        // The invader we indicted (3.6.0): found first too, while their world must stay open.
+        if (indicted_host(l)) {
+            weight.back() *= kCovenantPull * 4.0;
+            ++pulled;
+        }
         total += weight.back();
     }
     double r = std::uniform_real_distribution<double>(0.0, total)(rng);
@@ -5716,6 +5743,7 @@ uint64_t pick_invade_world(const std::vector<uint64_t>& all) {
     const std::string levels = steam::lobby_data(found[i], "ptdesc_levels");
     const double picked_gap = level_gap(sl, lobby_levels(found[i]));
     if (g_curse_by && g_curse_until > now() && lobby_host(found[i]) == g_curse_by) say(kMsgGravelordFound);
+    if (indicted_host(found[i])) say(kMsgIndictedFound);
     if (g_cfg.covenant_items) {
         const int vow = covenant::vow();
         if (vow == covenant::kForest && steam::lobby_data(found[i], "ptdesc_map") == "0C00") {
@@ -5724,7 +5752,8 @@ uint64_t pick_invade_world(const std::vector<uint64_t>& all) {
             say(kMsgPullSin);
         }
         if (pulled) LOG_INFO("[coop] %d of the worlds draw us (%ls's quarry 4 times as likely, the Gravelord Servant "
-                             "who cursed our world 16 times)", pulled, covenant::vow_name(vow));
+                             "who cursed our world and an invader we indicted 16 times)", pulled,
+                             covenant::vow_name(vow));
     }
     LOG_INFO("[coop] %zu world(s) to invade at SL %d: %d with a player in our level range, %d without levels, %d with "
              "Dried Fingers; picked one %s Dried Fingers, levels %s (%s), chance %.0f%%",

@@ -811,6 +811,12 @@
 > The Gravelord Servant who cursed you is found
 = 당신을 저주한 묘왕의 권속을 찾았습니다
 
+> {} is indicted: their world is cursed and must stay open to invaders for {} minutes
+= {}을(를) 고발했습니다. 그 세계는 저주받아 {}분간 침입자에게 열려 있어야 합니다
+
+> The invader you indicted is found
+= 당신이 고발한 침입자를 찾았습니다
+
 > The Gravelord Servant is defeated
 = 묘왕의 권속을 격파했습니다
 

@@ -811,6 +811,12 @@
 > The Gravelord Servant who cursed you is found
 = Znaleziono Sługę Gravelorda, który rzucił na ciebie klątwę
 
+> {} is indicted: their world is cursed and must stay open to invaders for {} minutes
+= Oskarżono: {}. Na tym świecie ciąży klątwa i musi on być otwarty dla najeźdźców przez {} min
+
+> The invader you indicted is found
+= Znaleziono najeźdźcę, którego oskarżono
+
 > The Gravelord Servant is defeated
 = Sługa Gravelorda został pokonany
 

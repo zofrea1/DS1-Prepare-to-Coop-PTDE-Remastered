@@ -814,6 +814,12 @@
 > The Gravelord Servant who cursed you is found
 = Se encontró al Siervo de Nito que te maldijo
 
+> {} is indicted: their world is cursed and must stay open to invaders for {} minutes
+= {} fue acusado: su mundo está maldito y debe seguir abierto a invasores {} minutos
+
+> The invader you indicted is found
+= Se encontró al invasor que acusaste
+
 > The Gravelord Servant is defeated
 = Siervo de Nito derrotado
 

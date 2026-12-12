@@ -814,6 +814,12 @@
 > The Gravelord Servant who cursed you is found
 = Der Grabesfürstendiener, der dich verfluchte, ist gefunden
 
+> {} is indicted: their world is cursed and must stay open to invaders for {} minutes
+= {} ist angeklagt: Seine Welt ist verflucht und muss {} Minuten für Eindringlinge offen bleiben
+
+> The invader you indicted is found
+= Der Eindringling, den du angeklagt hast, ist gefunden
+
 > The Gravelord Servant is defeated
 = Der Grabesfürstendiener ist besiegt
 

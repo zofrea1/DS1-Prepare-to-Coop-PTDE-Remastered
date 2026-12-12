@@ -3562,6 +3562,126 @@ void apply_teams() {
     }
 }
 
+// ---------------------------------------------------------------- hits between players (diagnostic, 3.6.0)
+// A hit on another player's character is the attacker's game's to judge: the player's hit handler (PlayerIns
+// vt+0x228, 0xE527C0) ignores one whose attacker is another player's character, and for our own player's hit on
+// another player's character sends it to that player's game (0xE519D0, the damage worked out here, packet 18 through
+// 0xD30870) and applies it here without a throw (flag 1). The game hit takes it in its PlayerIns update (0xE528A0:
+// 0xD2F860 pops it into 0x14088D0, 0xE4C4B0 rebuilds the hit and applies it through vt+0x22C with flag 0), and
+// that is where a backstab or a riposte is decided (0xE2E8A0): the thrown player's game starts the throw and sends
+// it (packet 16) to the thrower's. On 2026-12-12 the user's invader backstabbed another invader in the free play
+// world: the backstab played and did no damage, and the log could not say which game left it out. Each hit our player
+// sends another player and each one another player's game sends ours is logged (kPvpLines a game run): the damage,
+// the hit's kind (+0xB1: 2 a throw's damage), the attack, both characters' teams and chr types, and our health
+// before and after.
+constexpr uint32_t kPlayerHitSend = 0x00E519D0;      // thiscall(ecx = hit; defender), ret 4
+constexpr uint32_t kPlayerHitSendSite = 0x00E52823;
+constexpr uint32_t kPlayerHitApply = 0x00E4C4B0;     // stdcall(defender, attacker), ret 8
+constexpr uint32_t kPlayerHitApplySite = 0x00E52EB6;
+constexpr uint32_t kPlayerHitIn = 0x014088D0;        // the popped packet: +0x10 four damage shorts, +0x1C attack id
+constexpr int kPvpLines = 80;
+int g_pvp_lines = 0;
+int g_pvp_hp_before = 0;
+uint32_t g_pvp_defender = 0, g_pvp_attacker = 0;
+
+const char* pvp_role(uint32_t chr) {
+    if (chr == game::player()) return g_state.invader ? "our invader" : "our player";
+    for (const auto& r : g_remote) {
+        if (r.chr != chr) continue;
+        if (!r.known) return "another player (unknown to the session)";
+        if (r.invader) return "an invader";
+        if (r.blade) return "a blade of the Darkmoon";
+        return r.host ? "the host" : "a co-op player";
+    }
+    return "another player";
+}
+
+uint32_t pvp_u32(uint32_t at) {
+    uint32_t v = 0;
+    read32(at, &v);
+    return v;
+}
+
+int16_t pvp_short(uint32_t at, int i) {
+    const uint32_t w = pvp_u32(at + (i & ~1) * 2);
+    return static_cast<int16_t>((i & 1) ? (w >> 16) : (w & 0xFFFF));
+}
+
+void __stdcall pvp_sent(uint32_t hit, uint32_t defender) {
+    if (!g_state.active || g_pvp_lines >= kPvpLines || !hit || !defender) return;
+    ++g_pvp_lines;
+    int dmg[4] = {};
+    for (int i = 0; i < 4; ++i) {
+        const uint32_t f = pvp_u32(hit + 0x114 + i * 4);
+        float factor = 0;
+        std::memcpy(&factor, &f, 4);
+        dmg[i] = static_cast<int>(pvp_short(hit + 0x10, i) * factor);
+    }
+    uint8_t kind = 0xFF;
+    read8(hit + 0xB1, &kind);
+    const uint32_t me = game::player();
+    LOG_INFO("[coop] Our hit on %s's character %08X goes to their game: damage %d/%d/%d/%d (physical, magic, fire, "
+             "lightning, before their defence), kind %u (2 a throw's), attack %d; teams ours %u theirs %u, chr types "
+             "ours %u theirs %u; their HP here %d",
+             pvp_role(defender), defender, dmg[0], dmg[1], dmg[2], dmg[3], kind,
+             static_cast<int>(pvp_u32(hit + 0x38)), me ? pvp_u32(me + kTeamOffset) : 0, pvp_u32(defender + kTeamOffset),
+             me ? pvp_u32(me + 0x70) : 0, pvp_u32(defender + 0x70), static_cast<int>(pvp_u32(defender + 0x2D4)));
+}
+
+void __stdcall pvp_before(uint32_t defender, uint32_t attacker) {
+    g_pvp_defender = defender;
+    g_pvp_attacker = attacker;
+    g_pvp_hp_before = defender ? static_cast<int>(pvp_u32(defender + 0x2D4)) : 0;
+}
+
+void __stdcall pvp_after() {
+    const uint32_t defender = g_pvp_defender, attacker = g_pvp_attacker;
+    g_pvp_defender = g_pvp_attacker = 0;
+    if (!g_state.active || g_pvp_lines >= kPvpLines || !defender || defender != game::player()) return;
+    ++g_pvp_lines;
+    const int after = static_cast<int>(pvp_u32(defender + 0x2D4));
+    uint32_t action = 0, ctrl = 0;
+    if (read32(defender + 0x28, &ctrl) && ctrl) read32(ctrl + 0x2C, &action);
+    const uint32_t bits = action ? (pvp_u32(action + 0x84) >> 14) & 3 : 0;
+    LOG_INFO("[coop] A hit from %s's character %08X came from their game: damage %d/%d/%d/%d, attack %d; our HP %d -> "
+             "%d%s; teams ours %u theirs %u, chr types ours %u theirs %u, our throw bits %u (1: thrown, only a throw's "
+             "damage lands)",
+             pvp_role(attacker), attacker, pvp_short(kPlayerHitIn + 0x10, 0), pvp_short(kPlayerHitIn + 0x10, 1),
+             pvp_short(kPlayerHitIn + 0x10, 2), pvp_short(kPlayerHitIn + 0x10, 3),
+             static_cast<int>(pvp_u32(kPlayerHitIn + 0x1C)), g_pvp_hp_before, after,
+             after == g_pvp_hp_before ? " (no damage taken)" : "", pvp_u32(defender + kTeamOffset),
+             attacker ? pvp_u32(attacker + kTeamOffset) : 0, pvp_u32(defender + 0x70),
+             attacker ? pvp_u32(attacker + 0x70) : 0, bits);
+}
+
+// The send's call site: ecx = the hit, [esp+4] = the defender.
+__declspec(naked) void hk_pvp_send() {
+    __asm {
+        pushad
+        push dword ptr [esp + 36]    // the defender
+        push ecx                     // the hit
+        call pvp_sent
+        popad
+        mov eax, kPlayerHitSend
+        jmp eax
+    }
+}
+
+// The apply's call site: stdcall(defender, attacker). eax, ecx and edx are free after it (the caller reads none).
+__declspec(naked) void hk_pvp_apply() {
+    __asm {
+        push dword ptr [esp + 8]     // attacker
+        push dword ptr [esp + 8]     // defender (one push later)
+        call pvp_before
+        push dword ptr [esp + 8]
+        push dword ptr [esp + 8]
+        mov eax, kPlayerHitApply
+        call eax
+        call pvp_after
+        ret 8
+    }
+}
+
 // Friendly fire (Ominous Tome, world rules 1) puts allies on team 13 so they can hurt each other. Lock-on and the
 // bonfire's "an enemy is here" check are not part of that: they run with the teams the game gave the characters.
 // Teams mode (world rules 2) keeps team 13 for those checks, so opponents lock on and a nearby opponent blocks a rest,
@@ -9811,6 +9931,10 @@ int install() {
         static const uint8_t k[6] = {0x83, 0xEC, 0x0C, 0x8D, 0x14, 0x24};
         g_throw_try_orig = detour(kThrowTry, k, sizeof(k), reinterpret_cast<void*>(&hk_throw_try));
         if (!g_throw_try_orig) LOG_ERROR("[coop] Throw diagnostic did not match this build");
+    }
+    if (!redirect_call(kPlayerHitSendSite, kPlayerHitSend, reinterpret_cast<const void*>(&hk_pvp_send)) ||
+        !redirect_call(kPlayerHitApplySite, kPlayerHitApply, reinterpret_cast<const void*>(&hk_pvp_apply))) {
+        LOG_ERROR("[coop] Diagnostic of hits between players did not match this build");  // its failure stops nothing
     }
     failed += install_one("respawn points set by events", install_respawn_point());
     {

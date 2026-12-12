@@ -811,6 +811,12 @@
 > The Gravelord Servant who cursed you is found
 = Trovato il Servitore del Re Tombale che ti ha maledetto
 
+> {} is indicted: their world is cursed and must stay open to invaders for {} minutes
+= {} è accusato: il suo mondo è maledetto e deve restare aperto agli invasori per {} minuti
+
+> The invader you indicted is found
+= Trovato l'invasore che hai accusato
+
 > The Gravelord Servant is defeated
 = Il Servitore del Re Tombale è stato sconfitto
 

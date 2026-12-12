@@ -811,6 +811,12 @@
 > The Gravelord Servant who cursed you is found
 = あなたを呪った墓王の眷属を見つけました
 
+> {} is indicted: their world is cursed and must stay open to invaders for {} minutes
+= {} を告罪しました。その世界は呪われ、{} 分間は侵入者に開かれたままになります
+
+> The invader you indicted is found
+= あなたが告罪した侵入者を見つけました
+
 > The Gravelord Servant is defeated
 = 墓王の眷属は敗れました
 

@@ -77,6 +77,10 @@ using HurtList = std::map<uint32_t, Hurt>;   // net handle -> health
 HurtList g_host_hurt;                         // a guest: the host's hurt enemies during our death
 std::map<uint64_t, HurtList> g_mates_hurt;   // the host: each guest's
 HurtList g_hurt_apply;                        // what our reload is to put back
+// The host: our own hurt enemies as our death's respawn warp went. Our game decides every enemy's health for the
+// others (the guests' copies take its numbers), so its list is the world's up to then; the guests' lists add what was
+// lost while ours was gone (a share left out of theirs while it settles is not lost with it).
+HurtList g_own_hurt;
 HurtList g_hurt_left;                         // an earlier reload's, still waiting when the next kept load began
 double g_hurt_until = 0;                      // 0: nothing to put back; else when the ones left are logged
 bool g_hurt_armed = false;                    // our respawn warp went with the world kept; lists still come in
@@ -137,6 +141,7 @@ void merge_hurt(HurtList* base, const HurtList& add) {
 void collect_hurt(bool own) {
     g_hurt_apply.clear();
     if (own) {
+        g_hurt_apply = g_own_hurt;
         for (const auto& [id, mate] : g_mates_hurt) merge_hurt(&g_hurt_apply, mate);
     } else {
         g_hurt_apply = g_host_hurt;
@@ -258,9 +263,16 @@ void hurt_tick() {
         if (want < static_cast<int>(hp)) {
             set_hp(chr, want);
             ++g_hurt_applied;
+            static int lines = 0;
             if (g_hurt_reported && ++late_lines <= 40) {
                 LOG_INFO("[coop] Hurt enemy (net handle %u) put back %.0f s after our reload: HP %d -> %d of %d",
                          it->first, now() - g_hurt_loaded_at, static_cast<int>(hp), want, static_cast<int>(max_hp));
+            } else if (!g_hurt_reported && ++lines <= 60) {
+                uint32_t entity = 0;
+                read32(chr + 0x208, &entity);
+                LOG_INFO("[coop] Hurt enemy %d (net handle %u) put back: HP %d -> %d of %d (its share in the lists "
+                         "%d/%d)", static_cast<int>(entity), it->first, static_cast<int>(hp), want,
+                         static_cast<int>(max_hp), it->second.hp, it->second.max_hp);
             }
         } else {
             ++g_hurt_low;
@@ -591,6 +603,7 @@ std::vector<uint8_t> build_hurt() {
         return out;
     }
     std::vector<int32_t> words;
+    int left_out = 0;
     for (uint32_t k = 0; k < blocks; ++k) {
         uint32_t set = 0, n = 0, entries = 0;
         if (!read32(wcm + 0x240 + k * 4, &set) || !set || !read32(set, &n) || !read32(set + 4, &entries) || n > 0x800) {
@@ -603,11 +616,27 @@ std::vector<uint8_t> build_hurt() {
                 !read32(chr + 0x2D8, &max_hp) || static_cast<int>(hp) <= 0 || hp >= max_hp) {
                 continue;
             }
+            // A share that is not the enemy's (its scaling changing here, or a guest's copy holding the host's number
+            // for another max) is left out: the reload takes the lowest share any list gives, so one such list kept
+            // it. As the host fell, the guest's copies of the Bell Gargoyles stood at 1218 of 2967 and 699 of 2967
+            // (the host's numbers, the max grown here), and the host's reload put the first, whole before its
+            // fight, back to 41 % and the second to 24 % (2026-12-12).
+            if (!world::share_known(chr)) {
+                ++left_out;
+                continue;
+            }
             words.push_back(static_cast<int32_t>(net));
             words.push_back(static_cast<int32_t>(hp));
             words.push_back(static_cast<int32_t>(max_hp));
         }
     }
+    static int said_left_out = 0, left_out_lines = 0;
+    if (left_out != said_left_out && left_out_lines < 30) {
+        ++left_out_lines;
+        LOG_INFO("[coop] Our list of hurt enemies: %u, %d left out (their share of health here is not settled)",
+                 static_cast<unsigned>(words.size() / 3), left_out);
+    }
+    said_left_out = left_out;
     const uint32_t head[2] = {kHurtMagic, static_cast<uint32_t>(words.size() / 3)};
     out.resize(8 + words.size() * 4);
     std::memcpy(out.data(), head, 8);
@@ -631,6 +660,7 @@ void note_rest() {
     g_mates.clear();
     g_host_hurt.clear();
     g_mates_hurt.clear();
+    g_own_hurt.clear();
     hurt_end("a rest starts the world over");
     late_end("a rest starts the world over");
     g_taken = false;
@@ -657,9 +687,15 @@ bool arm(bool own_world) {
     g_armed = give("Our death's respawn warp goes");
     if (g_armed) {
         hurt_begin(own_world);
+        g_own_hurt.clear();
+        if (own_world) {
+            const std::vector<uint8_t> h = build_hurt();
+            parse_hurt(h.data(), h.size(), &g_own_hurt);
+        }
         collect_hurt(own_world);
         LOG_INFO("[coop] Our reload is to put back the health of %u hurt enemies (%s)",
-                 static_cast<unsigned>(g_hurt_apply.size()), own_world ? "the guests' lists" : "the host's list");
+                 static_cast<unsigned>(g_hurt_apply.size()),
+                 own_world ? "our own list and the guests'" : "the host's list");
     }
     return g_armed;
 }

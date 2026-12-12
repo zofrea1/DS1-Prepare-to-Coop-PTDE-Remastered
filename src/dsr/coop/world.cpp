@@ -213,6 +213,7 @@ struct Fill {
 };
 std::map<uintptr_t, Fill> g_fill_hp;
 std::map<uintptr_t, int> g_base_max;     // EnemyIns -> its max HP before our scaling (when first applied)
+std::map<uintptr_t, int> g_base_hp;      // EnemyIns -> its health then (settle_max: what it lacked then is a share)
 std::map<uintptr_t, double> g_scaled_at; // EnemyIns -> when our scaling was first applied
 std::map<uintptr_t, int> g_forced_max;   // EnemyIns -> the max HP we wrote while the game did not update it
 // An enemy whose max HP settle_max raised while our effect on it was not counted yet, until the game has updated it
@@ -2185,6 +2186,24 @@ int settled_hp(int h, int m, int to) {
     return std::max(1, std::min(to, static_cast<int>(static_cast<double>(h) * to / m + 0.5)));
 }
 
+// settled_hp for a bigger max, for an enemy whose health when our scaling first came to it is known (g_base_hp): what
+// it lacked then is its own state, not damage another game counted, and keeps its share; only what it lost since keeps
+// its points. The second Bell Gargoyle (1010801) is made at 48 % (its SpEffect 5490 takes 52 % of its max) and waits
+// on its tower, where no game updates it: with all it lacked kept in points it came in at 1136 of 1654 (69 %) for two
+// players, and with a Bloody Mary on top higher still (2026-12-12; the user: it is meant to come in at about half).
+int settled_own_hp(uintptr_t chr, int h, int m, int to) {
+    const auto b = g_base_max.find(chr);
+    const auto bh = g_base_hp.find(chr);
+    if (to < m || m <= 0 || b == g_base_max.end() || bh == g_base_hp.end() || b->second <= 0 || bh->second <= 0 ||
+        bh->second >= b->second) {
+        return settled_hp(h, m, to);
+    }
+    const double own = static_cast<double>(bh->second) / b->second;  // its share when our scaling first came
+    const int own_here = static_cast<int>(own * m + 0.5);             // that share of the max it has now
+    if (h >= own_here) return std::max(1, std::min(to, static_cast<int>(static_cast<double>(h) * to / m + 0.5)));
+    return std::max(1, std::min(to, static_cast<int>(own * to + 0.5) - (own_here - h)));
+}
+
 // Gives an enemy the game does not update the max HP `to` in place of `m`, with the health `h`. The game's growth
 // reference (+0x408, PTDE +0x2F4) moves with it (see the Bloody Mary above): once the game updates the enemy again it
 // works the same max out, and without this it added the growth to the health a second time. An effect given while the
@@ -2231,7 +2250,7 @@ void settle_max(uintptr_t chr, int want) {
     // again (the game works it out only then): the scaling seemed to go up as players joined and never come down.
     const bool stale = m == base || (f != g_forced_max.end() && m == f->second) || other_level_max(base, m, want);
     if (!stale || std::abs(m - expected) <= 1 || h <= 0) return;
-    force_max(chr, want, m, expected, settled_hp(h, m, expected));
+    force_max(chr, want, m, expected, settled_own_hp(chr, h, m, expected));
     static int lines = 0;
     if (++lines <= 20) {
         LOG_INFO("[coop] An enemy this game does not update kept %s max HP: scaled here (%d/%d -> %d/%d)",
@@ -2510,6 +2529,7 @@ uintptr_t hk_send_damage(uintptr_t a, const uint8_t* msg) {
 // host's last HP report for it. 2026-12-11: the Gaping Dragon stood at 276 of 4660 when its fight began, in the
 // Remastered host's game too, and nothing in either log said where the rest went.
 std::map<uint16_t, int> g_last_report;  // net handle -> the host's last HP report (guest; under g_owed_lock)
+std::map<uint16_t, int> g_report_max;   // net handle -> our max HP for it when that report came (share_known)
 std::map<uintptr_t, int> g_boss_seen_hp;
 int g_boss_watch_lines = 0;
 
@@ -2545,6 +2565,8 @@ int report_hp(uintptr_t chr, int reported) {
     if (!chr || !net_handle(chr, &handle)) return reported;
     std::lock_guard<std::mutex> lock(g_owed_lock);
     g_last_report[handle] = reported;
+    if (g_report_max.size() > 4096) g_report_max.clear();
+    g_report_max[handle] = max_hp(chr);
     const auto it = g_owed.find(handle);
     if (it == g_owed.end()) return reported;
     Owed& o = it->second;
@@ -2735,6 +2757,7 @@ void scale_tick() {
                 if (want && apply(chr, want)) {
                     if (!have && !g_base_max.count(chr)) {
                         g_base_max[chr] = before;
+                        g_base_hp[chr] = was.hp;
                         g_scaled_at[chr] = now();
                     }
                     g_scaled[chr] = want;
@@ -2813,6 +2836,9 @@ void scale_tick() {
     }
     for (auto it = g_base_max.begin(); it != g_base_max.end();) {
         it = seen.count(it->first) ? std::next(it) : g_base_max.erase(it);
+    }
+    for (auto it = g_base_hp.begin(); it != g_base_hp.end();) {
+        it = seen.count(it->first) ? std::next(it) : g_base_hp.erase(it);
     }
     for (auto it = g_scaled_at.begin(); it != g_scaled_at.end();) {
         it = seen.count(it->first) ? std::next(it) : g_scaled_at.erase(it);
@@ -4022,6 +4048,19 @@ bool scale_ready(uintptr_t chr) {
     const auto b = g_base_max.find(chr);
     if (b == g_base_max.end()) return true;
     return std::abs(max_hp(chr) - scaled_max(b->second, it->second)) <= 1;
+}
+
+// A guest's copy takes the host's health numbers as they come (report_hp), each for the max HP the host's game had then.
+// A max that changes here afterwards (a Bloody Mary as the host falls, the players near it counted again as the host's
+// game stops running it) leaves that number on the new max until the host reports again, which it does not do while
+// it is dead or loading. Such a share is not the enemy's.
+bool share_known(uintptr_t chr) {
+    if (!scale_ready(chr)) return false;
+    uint16_t handle = 0;
+    if (!session::guest() || !net_handle(chr, &handle)) return true;
+    std::lock_guard<std::mutex> lock(g_owed_lock);
+    const auto it = g_report_max.find(handle);
+    return it == g_report_max.end() || std::abs(it->second - max_hp(chr)) <= 1;
 }
 
 // A gauge counts unless its boss is here and dead (a gauge left up after its fight: rules::own_gauge_tick).

@@ -268,6 +268,11 @@ int main(int argc, char** argv) {
             } else if (line.compare(0, 4, "web ") == 0) {
                 // A page in the Steam overlay of the game: we are that game to Steam (the game's own link says
                 // Spacewar, and Steam would open the page in its own window).
+                // The page opens modal (1): alone in the overlay and closed with it, not a new tab each time (the
+                // user, 2026-12-12). SteamFriends017 (asked of Steam by name: ISteamClient method 8) has the mode in
+                // its ActivateGameOverlayToWebPage, method 30; the game's own interface (SteamFriends014 / 015) has
+                // none and is the fallback. The game's steam.cpp open_web says more.
+                void* modal = nullptr;
 #if defined(PTC_REMASTERED)
                 using FriendsFn = void*(__cdecl*)(void*, int, int, const char*);
                 using WebFn = void(__cdecl*)(void*, const char*);
@@ -275,19 +280,42 @@ int main(int argc, char** argv) {
                     reinterpret_cast<FriendsFn>(GetProcAddress(api, "SteamAPI_ISteamClient_GetISteamFriends"));
                 auto web = reinterpret_cast<WebFn>(
                     GetProcAddress(api, "SteamAPI_ISteamFriends_ActivateGameOverlayToWebPage"));
-                void* friends = friends_fn && web && client ? friends_fn(client, user_fn(), pipe, "SteamFriends015")
-                                                            : nullptr;
-                if (friends) web(friends, line.c_str() + 4);
+                modal = friends_fn && client ? friends_fn(client, user_fn(), pipe, "SteamFriends017") : nullptr;
+                void* friends = modal ? modal
+                                : friends_fn && web && client ? friends_fn(client, user_fn(), pipe, "SteamFriends015")
+                                                              : nullptr;
+                if (modal) {
+                    void** fvt = *reinterpret_cast<void***>(modal);
+                    reinterpret_cast<void(__cdecl*)(void*, const char*, int)>(fvt[30])(modal, line.c_str() + 4, 1);
+                } else if (friends) {
+                    web(friends, line.c_str() + 4);
+                }
 #else
+                using ClientFn = void*(__cdecl*)();
+                using HandleFn = int(__cdecl*)();
+                auto client_fn = reinterpret_cast<ClientFn>(GetProcAddress(api, "SteamClient"));
+                auto user_fn = reinterpret_cast<HandleFn>(GetProcAddress(api, "GetHSteamUser"));
+                auto pipe_fn = reinterpret_cast<HandleFn>(GetProcAddress(api, "GetHSteamPipe"));
+                void* client = client_fn ? client_fn() : nullptr;
+                if (client && user_fn && pipe_fn) {
+                    void** cvt = *reinterpret_cast<void***>(client);
+                    modal = reinterpret_cast<void*(__thiscall*)(void*, int, int, const char*)>(cvt[8])(
+                        client, user_fn(), pipe_fn(), "SteamFriends017");
+                }
                 // SteamFriends014: ActivateGameOverlayToWebPage is method 24.
                 auto friends_fn = reinterpret_cast<GetIfaceFn>(GetProcAddress(api, "SteamFriends"));
-                void* friends = friends_fn ? friends_fn() : nullptr;
-                if (friends) {
+                void* friends = modal ? modal : friends_fn ? friends_fn() : nullptr;
+                if (modal) {
+                    void** fvt = *reinterpret_cast<void***>(modal);
+                    reinterpret_cast<void(__thiscall*)(void*, const char*, int)>(fvt[30])(modal, line.c_str() + 4, 1);
+                } else if (friends) {
                     void** fvt = *reinterpret_cast<void***>(friends);
                     reinterpret_cast<void(__thiscall*)(void*, const char*)>(fvt[24])(friends, line.c_str() + 4);
                 }
 #endif
-                say("log the page %s", friends ? "asked of the Steam overlay" : "not opened (no friends interface)");
+                say("log the page %s", modal     ? "asked of the Steam overlay (one page at a time: SteamFriends017, modal)"
+                                        : friends ? "asked of the Steam overlay (a new tab: no SteamFriends017)"
+                                                  : "not opened (no friends interface)");
             }
         }
         if (g_input_closed || WaitForSingleObject(parent, 0) == WAIT_OBJECT_0) break;

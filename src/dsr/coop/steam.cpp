@@ -1184,9 +1184,29 @@ std::string persona(uint64_t id) {
     return n ? n : "?";
 }
 
-// Remastered's steam_api64.dll exports the flat call (SteamFriends015), so no method number is needed here.
+// Remastered's steam_api64.dll exports the flat call (SteamFriends015's, without a mode).
+// The page opens modal (k_EActivateGameOverlayToWebPageMode_Modal, 1): alone in the overlay, closed with it, so each
+// open shows one page instead of adding a tab beside the last (the user, 2026-12-12: the activity page "always opens
+// a new tab in the steam overlay"). The mode came with a later SDK than the game's: SteamFriends017 is asked of Steam
+// by name (ISteamClient method 8, GetISteamFriends), and its ActivateGameOverlayToWebPage(url, mode) is method 30
+// (a SteamFriends017 steam_api64.dll's flat SteamAPI_ISteamFriends_ActivateGameOverlayToWebPage jumps through
+// vtable +0xF0). Without it the old call (no mode: a new tab each time) is made.
 bool open_web(const char* url) {
     if (!g_friends || !url || !g_api.dll) return false;
+    static void* f017 = nullptr;
+    static bool asked = false;
+    if (!asked && g_api.client && g_api.user_handle && g_api.pipe && g_api.friends) {
+        asked = true;
+        void* client = g_api.client();
+        f017 = client ? g_api.friends(client, g_api.user_handle(), g_api.pipe(), "SteamFriends017") : nullptr;
+        LOG_INFO("[coop] Steam overlay pages: %s", f017 ? "one at a time (SteamFriends017, modal)"
+                                                   : "a new tab each (Steam gave no SteamFriends017)");
+    }
+    if (f017) {
+        using ModalFn = void (*)(void*, const char*, int32_t);
+        reinterpret_cast<ModalFn>((*reinterpret_cast<void***>(f017))[30])(f017, url, 1);
+        return true;
+    }
     using Fn = void (*)(void*, const char*);
     static Fn fn = reinterpret_cast<Fn>(GetProcAddress(g_api.dll, "SteamAPI_ISteamFriends_ActivateGameOverlayToWebPage"));
     if (!fn) return false;

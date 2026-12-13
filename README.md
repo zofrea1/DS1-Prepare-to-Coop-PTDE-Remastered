@@ -47,6 +47,7 @@ It is inspired by Yui's **Seamless Co-op** for Dark Souls Remastered. Nothing of
 ## What's new in 3.7.0
 
 - **The Moonlight Butterfly flies in from its perch**: the host's game could take it as its fight began and cut its flight to the bridge off, and it cast from its perch for the whole fight. The game that has it now keeps it while it waits, and one still on its perch 5 seconds into its fight is sent on its flight again.
+- **A boss picks its own first target as it wakes**: a rule of ours for bosses left with no target turned the butterfly, mid-flight from its perch, onto the player of the game moving it, even one outside the fight. It now waits for that first animation to end.
 - **Includes the DS1 FPS Unlock 3.6.0** for each game, as 3.6.0. Plays with 3.6.0 and 3.5.0.
 
 The details are in the [3.7.0 release notes](release-notes/v3.7.0.md).

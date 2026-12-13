@@ -8344,6 +8344,12 @@ void gauge_boss_chrs(std::vector<uint32_t>* out) {
 // thiscall(chr), what the events' "Character Target State" test reads: an entity id, see chr_of_target) or a character
 // that is dead or gone. It is turned on our player with the event scripts' ForceChangeTarget (0xD61E00:
 // stdcall(entity, target), the target 10000 = the local player; ret 8), at most once every kNoTargetRetry per boss.
+// Not while it plays the animation it woke with: the Moonlight Butterfly wakes with its fly-in from the perch
+// (7001, the cancel animation of the standby its event 11205382 gave it, played by the game itself as its AI comes
+// on, no event request), 12.8 s with no target, and its AI takes its first target as that ends. In the comparison
+// with the game's own rules (2026-12-12, 11 fights on two PCs) this turned it 9.5 s into every fly-in onto the
+// player of the game that moved it, the host standing under the bridge out of the fight too, and it fought that
+// player first. The animation it plays at the first moment its AI is on here counts until another one starts.
 constexpr uint32_t kForceChangeTarget = 0x00D61E00;
 constexpr uint32_t kTargetOf = 0x00CE3710;
 constexpr double kNoTargetGrace = 4.0;
@@ -8352,6 +8358,7 @@ constexpr float kNoTargetReach = 40.0f;
 struct NoTarget {
     double since = -1;  // when it was first seen with no target (-1: it has one)
     double turned = -100;
+    int woke = -2;  // the animation it woke with here (-2: its AI is off here yet, -3: that one has ended)
 };
 std::map<uint32_t, NoTarget> g_no_target;  // chr -> its target watch
 
@@ -8821,6 +8828,7 @@ bool install_remote_hp() {
 }
 
 void boss_target_tick() {
+    if (g_native_rules) return;  // the game's own rules (a test): no turns of ours
     static double last = 0;
     const double t = seconds();
     if (t - last < 0.25) return;
@@ -8835,19 +8843,28 @@ void boss_target_tick() {
         const uint32_t chr = chr_by_entity(e);
         if (!chr) continue;
         NoTarget& w = g_no_target[chr];
+        const int action = action_of(chr);
+        if (ai_off_here(chr)) {
+            w.woke = -2;
+        } else if (w.woke == -2) {
+            w.woke = action;
+        } else if (w.woke >= 0 && action != w.woke) {
+            w.woke = -3;
+        }
         game::Vec3 at{};
         uint32_t request = 0;
         uint32_t anim = 0xFFFFFFFF;
         if (read32(chr + 0x10, &request) && request >= 0x10000) read32(request + 4, &anim);
         if (!moved_here(chr) || chr_dead(chr) || ai_off_here(chr) || anim != 0xFFFFFFFF ||
-            !game::chr_position(chr, &at) || dist3(mine, at) > kNoTargetReach) {
+            (w.woke >= 0 && action == w.woke) || !game::chr_position(chr, &at) ||
+            dist3(mine, at) > kNoTargetReach) {
             w.since = -1;
             continue;
         }
         const uint32_t target = target_of(chr);
         const uint32_t target_chr = chr_of_target(target);
         // Not in the middle of an attack either: the AI turns to its target at the start of the next one.
-        if ((target_chr && !chr_dead(target_chr)) || attack_action(action_of(chr))) {
+        if ((target_chr && !chr_dead(target_chr)) || attack_action(action)) {
             w.since = -1;
             continue;
         }

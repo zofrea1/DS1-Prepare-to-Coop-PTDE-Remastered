@@ -1230,6 +1230,20 @@ void resend_block_states(int block, const char* who) {
 
 namespace {
 
+// The states a far copy is told: PTDE's comment (src/coop/netrate.cpp, kPendingTest) has the whole of it. A copy
+// away from our player takes what its NetAIManipulator adopted (+0x28D) as the state each layer is to change to, the
+// state numbers alone (0x385205, PTDE 0xE2A5F0; action controller +0x70 layer 0, +0x74 layer 1, PTDE +0x50 / +0x54;
+// -1 none), and the action controller's update changes the layers to them only if one of the two is above 0 (jg at
+// 0x3850D8, jle at 0x3850DE; PTDE 0xE2EDEF / 0xE2EDF5): an owner's idle states (0, 0) were never applied, and a copy
+// stood in its fall's pose on the ground until it came back (PTDE, 2026-12-13). The same two tests take 0 as a
+// state here too (jge / jl).
+constexpr uintptr_t kPendingTest = 0x3850D0;
+// cmp [rbp+70h],0 / lea rbx,[rbp+70h] / jg +6 / cmp [rbp+74h],0 / jle +59h
+const uint8_t kPendingTestCode[] = {0x83, 0x7D, 0x70, 0x00, 0x48, 0x8D, 0x5D, 0x70,
+                                    0x7F, 0x06, 0x83, 0x7D, 0x74, 0x00, 0x7E, 0x59};
+constexpr size_t kPendingJg = 8;   // 7F -> 7D (jge)
+constexpr size_t kPendingJle = 14;  // 7E -> 7C (jl)
+
 // The game's character state conditions (the EzState environment query 0x38B540, PTDE 0xE272C0) for environments
 // 303 and 304 take the character's manipulator (EnemyCtrl +0x298, else +0x88) as an AI manipulator and read its
 // target at +0x230, then the target's +0x2F4. An enemy copy another game moves has the NetAIManipulator (vtable
@@ -1315,6 +1329,20 @@ bool install() {
     } else {
         LOG_ERROR("[coop] Character states: the target tests of environments 303/304 did not match this build (%s)",
                   last_error());
+    }
+    // Optional: a game fix; without it a far copy told (0, 0) keeps what it played.
+    {
+        uint8_t code[sizeof(kPendingTestCode)];
+        std::memcpy(code, kPendingTestCode, sizeof(code));
+        code[kPendingJg] = 0x7D;
+        code[kPendingJle] = 0x7C;
+        if (patch(kPendingTest, kPendingTestCode, code, sizeof(code))) {
+            LOG_INFO("[coop] Character states: enemy copies away from us take their owner's idle states (0, 0) as "
+                     "well (the game's test at 0x%llX)",
+                     static_cast<unsigned long long>(kPendingTest));
+        } else {
+            LOG_ERROR("[coop] Character states: the far copies' state test did not match this build (%s)", last_error());
+        }
     }
     return g_turn && g_newest && g_cover && send && g_floor && g_snap;
 }

@@ -1341,6 +1341,28 @@ void rearm_tick() {
     }
 }
 
+// ---------------------------------------------------------------- the states a far copy is told
+// A copy away from our player (update rate chr+0xF4 above 0) runs the character controller's network path 0xE36020:
+// its NetAIManipulator's update (vt+0x20) adopts a new record, and 0xE2A5F0 at once takes what was adopted (vt+0x80
+// reads and clears +0x28D) as the state each layer is to change to, the state numbers alone, into the action
+// controller (+0x50 layer 0, +0x54 layer 1; -1 none). The action controller's update (0xE2EDE0) changes the layers to
+// them only if one of the two is above 0 (jg at 0xE2EDEF, jle at 0xE2EDF5), so two 0s, both layers back in their
+// first state (an enemy standing idle), are never applied and stay there: the copy keeps what it played before. The
+// near path (0xE2EB12 -> 0xE2B320, with the change counters) applies a 0 like any other state.
+// Seen 2026-12-13 with two PTDE games, the host and the guest trading places in the Undead Burg: this game moved a
+// hollow its player had walked away from, and had it in its fall (layer 0 state 1, action 1500) when the session
+// handed it to the guest's game; that game sent its idle states (0, 0), and our copy stood in the fall's pose on the
+// ground until the hollow came back to us, 30 s to minutes later (the user's "arms up, stretched out like falling,
+// started later as the co-op players moved away and came back", a 3.6.0 host; fall_tick's "held its fall" lines,
+// 25 in an hour of trading places). The two tests take 0 as a state, as -1 means none (jge / jl); on the stuck
+// copy the waiting 0s went in at once and its fall ended. A layer already in the state it is told is left as it is.
+constexpr uint32_t kPendingTest = 0x00E2EDE6;
+// cmp [ebp+50h],0 / lea ebx,[ebp+50h] / push esi / push edi / jg +6 / cmp [ebp+54h],0 / jle +47h
+const uint8_t kPendingTestCode[] = {0x83, 0x7D, 0x50, 0x00, 0x8D, 0x5D, 0x50, 0x56, 0x57,
+                                    0x7F, 0x06, 0x83, 0x7D, 0x54, 0x00, 0x7E, 0x47};
+constexpr size_t kPendingJg = 9;   // 7F -> 7D (jge)
+constexpr size_t kPendingJle = 15;  // 7E -> 7C (jl)
+
 // The game's character state conditions (EzState environment query 0xE272C0) for environments 303 and 304 take
 // the character's manipulator (EnemyCtrl +0x244, else +0x54) as an AI manipulator and read its target at +0x230,
 // then the target's +0x25C. An enemy copy another game moves has the NetAIManipulator (vtable 0x0118DCCC), whose
@@ -1502,6 +1524,20 @@ bool install() {
                  kEnv303Read, kEnv304Read);
     } else {
         LOG_ERROR("[coop] Character states: the target tests of environments 303/304 did not match this build");
+    }
+    // Optional: a game fix; without it a far copy told (0, 0) keeps what it played.
+    {
+        uint8_t code[sizeof(kPendingTestCode)];
+        std::memcpy(code, kPendingTestCode, sizeof(code));
+        code[kPendingJg] = 0x7D;
+        code[kPendingJle] = 0x7C;
+        if (patch(kPendingTest, kPendingTestCode, code, sizeof(code))) {
+            LOG_INFO("[coop] Character states: enemy copies away from us take their owner's idle states (0, 0) as "
+                     "well (the game's test 0x%08X)",
+                     kPendingTest);
+        } else {
+            LOG_ERROR("[coop] Character states: the far copies' state test did not match this build");
+        }
     }
     return g_turn && g_newest && g_cover && send && g_floor && g_snap;
 }

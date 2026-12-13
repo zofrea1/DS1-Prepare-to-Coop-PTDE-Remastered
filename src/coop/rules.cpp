@@ -24,6 +24,7 @@
 
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <share.h>
 
 #include <algorithm>
 #include <cmath>
@@ -7261,6 +7262,19 @@ constexpr uint32_t kBidAiOffKeep = 4;
 constexpr uint32_t kBidFallen = 5;
 constexpr uint32_t kBidCap = 0x7FFF;  // the game's own cap (0xE6D250)
 
+// ---------------------------------------------------------------- the game's own rules, for comparisons (3.7.0)
+// A test switch (`native 1` on the remote control, in every game of the session): who moves each enemy goes by the
+// game's own rules alone, as in the game's co-op, so that ours can be measured against them (the user's request,
+// 2026-12-12, with the Moonlight Butterfly as the first case). The bid is the one 0xE6D250 makes, except that a guest's
+// game leaves out the forced authority (4095): each of the 28 "Set Network Update Authority" lines in the maps' events
+// stands behind "SKIP IF Multiplayer State Client", so in the game's co-op only the host's game gives a boss 4095,
+// while ours runs every event as a host's (hk_multiplay_test). None of our own rules then: no low bids, no holds (a
+// change's, an attack's, a boss fight's, its standby's), no event leads and no perch restart; aimsync only measures an
+// enemy bullet's copy. The enemies shown only for another player (EnemiesNearOtherPlayers) and the Death Knell's view
+// still bid nothing: those copies are ours alone, not the game's. The pace is the host's NetworkTickRate: at 6 (the
+// game's own, `netrate 6`) the host hands enemies out every 3 s from reports every 5 s, with the game's own smoothing.
+volatile bool g_native_rules = false;
+
 // The character whose event animation is being watched (note_event_anim) and this game's last bid for it.
 uint32_t g_watch_chr = 0;
 uint32_t g_watch_bid = 0;
@@ -7393,9 +7407,23 @@ bool boss_standby_hold(uint32_t chr, const game::Vec3& at, const game::Vec3& me)
     return true;
 }
 
+// The game's own bid, as a guest's game makes it in the game's co-op (g_native_rules).
+uint32_t native_bid(uint32_t chr, uint32_t bid) {
+    if (!bid || farenemies::shown_only(chr) || spectate::view_pinned(chr)) return 0;
+    uint32_t authority = 0;
+    if ((g_state.guest || g_state.invader) && read32(chr + 0x204, &authority) && authority == 4095) {
+        bid = bid > 4095 ? bid - 4095 : 0;
+    }
+    return bid;
+}
+
+extern uint32_t g_trace_chr, g_trace_raw;
+
 uint32_t net_priority(uint32_t chr) {
     using Fn = uint32_t(__stdcall*)(uint32_t);
     const uint32_t bid = reinterpret_cast<Fn>(kNetPriority)(chr);
+    if (chr == g_trace_chr) g_trace_raw = bid;
+    if (g_native_rules) return native_bid(chr, bid);
     // A held boss stays with its game first of all: a game whose player is dead makes no bid of its own, and with that
     // player's body far below the boss counted as one shown here only for the teammate; when the holder fell, the
     // boss went to no game at all (2026-11-29 test: both games had the Moonlight Butterfly as the other's from 3 s
@@ -7482,8 +7510,11 @@ uint32_t net_priority(uint32_t chr) {
 
 void note_sleeper_bid(uint32_t chr, uint32_t bid);
 
+extern uint32_t g_trace_bid;
+
 uint32_t __stdcall hk_net_priority(uint32_t chr) {
     const uint32_t bid = net_priority(chr);
+    if (chr == g_trace_chr) g_trace_bid = bid;
     if (chr == g_watch_chr) {
         g_watch_bid = bid;
         g_watch_bid_at = seconds();
@@ -9493,6 +9524,7 @@ void end_lead(uint32_t handle, const char* why) {
 
 // An event of ours forces an animation on a character other than a player's.
 void lead_event_anim(uint32_t chr, int anim, bool loop, bool remote_run, int event) {
+    if (g_native_rules) return;  // the game's own rules: no leads
     if (!seamless_rules() || !g_world_events || loop || remote_run || game::loading()) return;
     if (chr == game::player() || is_remote_player(chr)) return;
     // Not the host's people (team 8 Ally, 9 Hostile Ally): their state is the host's game's to keep.
@@ -9574,6 +9606,7 @@ void set_event_lead_listener(void (*fn)(uint32_t handle, int entity, int anim, b
 
 void remote_event_lead(uint32_t handle, int entity, int anim, bool start, uint64_t leader) {
     if (!seamless_rules() || static_cast<int>(handle) < 0) return;
+    if (g_native_rules && start) return;  // the game's own rules: no leads
     if (!g_lead_self) g_lead_self = steam::self();
     EventLead* l = find_lead(handle);
     if (!start) {
@@ -9666,6 +9699,10 @@ void perch_tick() {
         tries = 0;
         return;
     }
+    if (g_native_rules) {  // the game's own rules: no restart
+        since = -1;
+        return;
+    }
     const double t = seconds();
     const uint32_t chr = seamless_rules() && g_state.active && !g_state.invader && g_awake_bosses.count(kButterfly)
                              ? chr_by_entity(kButterfly)
@@ -9699,6 +9736,86 @@ void perch_tick() {
     }
     if (!force_animation(chr, kFlyInAnim)) end_lead(handle, "its animation did not start");
 }
+
+// ---------------------------------------------------------------- a boss's trace (a test)
+// `bosstrace ENTITY MS`: every MS ms while that character is loaded here, one row of PTDE-Coop-Trace.csv in the game's
+// folder, for comparing our rules with the game's own (g_native_rules) across two PCs: the wall clock (ms since 1970,
+// to line up the games' rows), the rules and rate in use, our role, who moves it (1 this game, 0 another, -1 neither),
+// where it is, its animation, AI, HP and target, where our player is and whether they fell, the game's bid and ours for
+// it (the last made), its authority and engagement, and an event lead on it (1 ours, 0 another game's, -1 none).
+volatile LONG g_trace_entity = 0;
+volatile LONG g_trace_ms = 100;
+uint32_t g_trace_chr = 0, g_trace_raw = 0, g_trace_bid = 0;
+FILE* g_trace_file = nullptr;
+
+void trace_tick() {
+    static double last = 0;
+    const int entity = static_cast<int>(g_trace_entity);
+    if (!entity) {
+        if (g_trace_file) {
+            std::fclose(g_trace_file);
+            g_trace_file = nullptr;
+        }
+        g_trace_chr = 0;
+        return;
+    }
+    const double t = seconds();
+    if (t - last < g_trace_ms / 1000.0) return;
+    last = t;
+    const uint32_t chr = game::loading() ? 0 : chr_by_entity(entity);
+    g_trace_chr = chr;
+    if (!chr) return;
+    if (!g_trace_file) {
+        g_trace_file = _fsopen("PTDE-Coop-Trace.csv", "a", _SH_DENYWR);
+        if (!g_trace_file) return;
+        std::fprintf(g_trace_file, "wall_ms,entity,native,rate,role,mover,x,y,z,anim,ai,hp,hp_max,target,me_x,me_y,me_z,"
+                                   "me_dead,raw_bid,bid,authority,engagement,lead\n");
+    }
+    FILETIME ft{};
+    GetSystemTimePreciseAsFileTime(&ft);
+    const uint64_t wall = ((static_cast<uint64_t>(ft.dwHighDateTime) << 32) | ft.dwLowDateTime) / 10000 - 11644473600000ULL;
+    uint32_t current = 0, own_ai = 0, net_ai = 0, hp = 0, max_hp = 0, authority = 0, handle = 0;
+    int32_t engagement = 0;
+    read32(chr + 0x2C, &current);
+    read32(chr + 0x410, &own_ai);
+    read32(chr + 0x414, &net_ai);
+    read32(chr + 0x2D4, &hp);
+    read32(chr + 0x2D8, &max_hp);
+    read32(chr + 0x204, &authority);
+    read32(chr + 0xF4, reinterpret_cast<uint32_t*>(&engagement));
+    const int lead = read32(chr + 0x78, &handle) ? lead_mode(handle) : -1;
+    const int moved = current && current == own_ai ? 1 : current && current == net_ai ? 0 : -1;
+    game::Vec3 at{}, me{};
+    game::chr_position(chr, &at);
+    game::position(&me, nullptr);
+    const uint32_t target_chr = chr_of_target(target_of(chr));
+    const char* target = !target_chr                    ? "none"
+                         : target_chr == game::player() ? "me"
+                         : is_remote_player(target_chr) ? "player"
+                                                        : "other";
+    const char* role = g_state.guest ? "guest" : g_state.invader ? "invader" : g_state.active ? "host" : "solo";
+    std::fprintf(g_trace_file, "%llu,%d,%d,%d,%s,%d,%.2f,%.2f,%.2f,%d,%d,%d,%d,%s,%.2f,%.2f,%.2f,%d,%u,%u,%u,%d,%d\n",
+                 static_cast<unsigned long long>(wall), entity, g_native_rules ? 1 : 0, session::net_rate(), role,
+                 moved, at.x, at.y, at.z, action_of(chr), ai_off_here(chr) ? 0 : 1, static_cast<int>(hp),
+                 static_cast<int>(max_hp), target, me.x, me.y, me.z, world::local_dead() ? 1 : 0, g_trace_raw,
+                 g_trace_bid, authority, engagement, lead);
+    std::fflush(g_trace_file);
+}
+
+void set_native_rules(bool on) {
+    if (g_native_rules != on) {
+        LOG_INFO("[coop] Test: who moves the enemies goes by %s", on ? "the game's own rules alone (native)" : "our rules");
+    }
+    g_native_rules = on;
+}
+bool native_rules() { return g_native_rules; }
+void set_boss_trace(int entity, int ms) {
+    g_trace_ms = ms > 0 ? ms : 100;
+    InterlockedExchange(&g_trace_entity, entity);
+    LOG_INFO("[coop] Test: trace of %d every %d ms %s", entity, static_cast<int>(g_trace_ms),
+             entity ? "into PTDE-Coop-Trace.csv" : "off");
+}
+bool boss_trace_on() { return g_trace_entity != 0; }
 
 void __stdcall note_ai_state(int entity, int state) {
     if (gauge_boss(entity)) {
@@ -10701,6 +10818,7 @@ void tick() {
     hit_log_tick();
     lead_tick();
     perch_tick();
+    trace_tick();
     invader_walls_tick();
     beaten_fogs_tick();
     if (!seamless_rules()) return;

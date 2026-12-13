@@ -1127,3 +1127,7 @@ void coop_install(const CoopConfig& config) {
 
 bool coop_enabled() { return g_enabled; }
 void coop_fake_emu(bool on) { g_fake_emu = on ? 1 : 0; }
+void coop_test_net_rate(int rate) {
+    g_menu_cfg.net_rate = rate;
+    menu_apply();
+}

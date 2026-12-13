@@ -29,3 +29,5 @@ bool coop_enabled();
 // Diagnostics (RemoteControl `fakeemu 1|0`): the Steam check (coop.cpp, steam_check) runs again on the next tick and
 // sees no official Steam client (true, as under a Steam emulator) or what is there (false).
 void coop_fake_emu(bool on);
+// Diagnostics (RemoteControl `netrate N`): NetworkTickRate now, as the settings page sets it.
+void coop_test_net_rate(int rate);

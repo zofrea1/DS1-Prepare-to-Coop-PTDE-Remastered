@@ -258,7 +258,9 @@ void apply(const Birth& c, const Aim& a, double t) {
         point[2] = a.where[2];
         point[3] = 1.0f;
     }
-    if (obj == 0 && (th != 0xFFFFFFFF || !no_point(point))) {
+    // The game's own rules (a test, rules::native_rules): an enemy's copy is only measured.
+    const bool measured = c.enemy && rules::native_rules();
+    if (!measured && obj == 0 && (th != 0xFFFFFFFF || !no_point(point))) {
         // The caster's target: its character here (with the caster's offset on it) or the caster's point.
         std::memcpy(block, &th, 4);
         std::memcpy(block + 0x10, a.offset, 16);
@@ -269,11 +271,11 @@ void apply(const Birth& c, const Aim& a, double t) {
     const float sa = length(a.vel), sc = length(vel);
     const float off = angle_between(vel, a.vel);
     bool launch = false;
-    if (sa > 0.01f && sc > 0.01f && std::fabs(sa - sc) <= 0.5f * sa) {
+    if (!measured && sa > 0.01f && sc > 0.01f && std::fabs(sa - sc) <= 0.5f * sa) {
         launch = wr(c.bullet + kQuat, a.quat, 16) && wr(c.bullet + kVel, a.vel, 12) && wr(c.bullet + kVel2, a.vel, 12);
     }
     ++g_applied;
-    if (g_lines[c.enemy ? 0 : 1] < kMaxLines) {
+    if (g_lines[c.enemy ? 0 : 1] < kMaxLines || (c.enemy && rules::boss_trace_on() && g_lines[0] < 600)) {
         ++g_lines[c.enemy ? 0 : 1];
         char who[40];
         if (c.enemy) {
@@ -284,7 +286,8 @@ void apply(const Birth& c, const Aim& a, double t) {
         LOG_INFO("[coop] Bullet %d of %s here: %s%s; our copy left %.1f degrees off the caster's launch "
                  "(speed %.2f, theirs %.2f), the report came %.3f s after its birth (sent %.3f s after theirs)%s",
                  a.param, who,
-                 target ? (th != 0xFFFFFFFF ? "homes in on the caster's target"
+                 measured ? "measured only (the game's own rules)"
+                 : target ? (th != 0xFFFFFFFF ? "homes in on the caster's target"
                            : stood ? "turns toward where the caster's target stood (it is not in our world)"
                                    : "turns toward the caster's point")
                         : (a.kind ? "the caster's target is not in our world" : "kept its target"),

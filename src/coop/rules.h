@@ -115,6 +115,13 @@ void gauge_boss_chrs(std::vector<uint32_t>* out);
 uint32_t chr_of_handle(uint32_t handle);
 // RemoteControl `chrstate ENTITY` (tests): the character's state in the log (HP, the disabled bit, flags, AI, mover).
 void log_chr_state(int entity);
+// RemoteControl `native 1|0` (tests): who moves each enemy goes by the game's own rules alone (rules.cpp
+// g_native_rules), for comparing ours with them; `bosstrace ENTITY MS`: that character's rows in the trace file every
+// MS ms (0: off).
+void set_native_rules(bool on);
+bool native_rules();
+void set_boss_trace(int entity, int ms);
+bool boss_trace_on();
 // RemoteControl `hitlog on|off` (tests): each of our player's hits on an enemy in the log, with the gate of the game's
 // hit (EnemyIns vt+0x22C) that stopped it or that it was applied. Off, the game's pointer is back. Returns the reply.
 const char* hit_log(bool on);

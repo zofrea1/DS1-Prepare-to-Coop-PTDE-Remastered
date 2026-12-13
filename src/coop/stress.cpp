@@ -800,6 +800,30 @@ bool remote(const char* line, char* reply, size_t size) {
         std::snprintf(reply, size, "regene %d: asked", obj);
         return true;
     }
+    if (std::strcmp(cmd, "native") == 0) {
+        // native 1|0: who moves the enemies by the game's own rules alone (rules.cpp g_native_rules), for comparisons.
+        int on = 1;
+        sscanf_s(line, "%*s %d", &on);
+        rules::set_native_rules(on != 0);
+        std::snprintf(reply, size, "native %d", on != 0 ? 1 : 0);
+        return true;
+    }
+    if (std::strcmp(cmd, "bosstrace") == 0) {
+        // bosstrace ENTITY [MS]: that character's rows in the trace file every MS ms (100 by default); 0 stops it.
+        int entity = 0, ms = 100;
+        sscanf_s(line, "%*s %d %d", &entity, &ms);
+        rules::set_boss_trace(entity, ms);
+        std::snprintf(reply, size, "bosstrace %d every %d ms", entity, ms);
+        return true;
+    }
+    if (std::strcmp(cmd, "netrate") == 0) {
+        // netrate N: our NetworkTickRate now, as the settings page sets it (a host's goes to its guests).
+        int rate = 60;
+        sscanf_s(line, "%*s %d", &rate);
+        coop_test_net_rate(rate);
+        std::snprintf(reply, size, "netrate %d", rate);
+        return true;
+    }
     if (std::strcmp(cmd, "chrstate") == 0) {
         // chrstate ENTITY: that character's state in the log (tests: HP, the disabled bit, flags, AI, mover).
         int entity = 0;

@@ -7581,6 +7581,31 @@ bool boss_fight_hold(uintptr_t chr, const game::Vec3& at, const game::Vec3& me) 
     return true;
 }
 
+// Before its fight the butterfly waits on its perch (MSB part c3230_0000) in its standby (7000, given by 11205382 at
+// each load with its AI off in every game). The fight's start reaches every game at once (11205383's run), 11205382
+// switches its AI on in each, and the game that moves it at that moment plays its fly-in from the perch down onto the
+// bridge: 7001, the standby's "cancel" animation, played as its AI wakes, there only. The game that moved it while it
+// slept bid only kBidAiOffKeep, and the session host's game, whose own bid rose to the game's (the forced 4095 and its
+// engagement) the moment its own copy woke, handed it to itself with that guest's report from before the start (each
+// game reports its bids every second): twice in the user's 2026-12-12 free play session, 0.16 s and 0.08 s into our
+// fly-in, with a 3.5.0 host. Its AI woke on the perch with no fly-in, cast from there, and its fight hold kept it so
+// ("stuck in one place"). So the game that moves it keeps it from before the fight too, at the same bid, while its
+// player stands within the bid's reach: its copy sleeps (its AI off), it has not died, and no teammate is in a boss
+// fight yet. A teammate whose game began the fight while ours did not (its run not taken here) has its gauge up and
+// ours has no fight: the butterfly then goes to a game where its AI runs, as before (kBidAiOff).
+bool boss_standby_hold(uintptr_t chr, const game::Vec3& at, const game::Vec3& me) {
+    if (!g_held_boss_chrs.count(chr) || !moved_here(chr) || chr_dead(chr) || !ai_off_here(chr) || world::local_dead() ||
+        g_state.teammate_boss_fight || dist3(me, at) > kBidReach) {
+        return false;
+    }
+    static std::set<uintptr_t> logged;
+    if (logged.size() < 20 && logged.insert(chr).second) {
+        LOG_INFO("[coop] Boss %llX: it waits for its fight, moved by this game, which keeps it so that its fly-in plays "
+                 "here (our player within %.0f m: %.0f m now)", hx(chr), kBidReach, dist3(me, at));
+    }
+    return true;
+}
+
 uint32_t net_priority(uintptr_t chr) {
     const uint32_t bid = static_cast<uint32_t>(g_net_priority_orig(chr, 0, 0, 0));
     // A held boss stays with its game first of all: a game whose player is dead makes no bid of its own, and with that
@@ -7592,7 +7617,7 @@ uint32_t net_priority(uintptr_t chr) {
         game::Vec3 at{}, me{};
         if (game::chr_position(chr, &at)) {
             game::position(&me, nullptr);
-            if (boss_fight_hold(chr, at, me)) return kBidCap - 1;
+            if (boss_fight_hold(chr, at, me) || boss_standby_hold(chr, at, me)) return kBidCap - 1;
         }
     }
     // An enemy shown here only for another player near it (EnemiesNearOtherPlayers), or updated here only for the Death
@@ -9899,6 +9924,81 @@ bool install_own_test() {
     return g_own_test_orig != nullptr;
 }
 
+// ---------------------------------------------------------------- the butterfly's fly-in
+// The Moonlight Butterfly's fight begins with its fly-in from its perch onto the bridge (boss_standby_hold), played
+// only in the game that moves it as its AI wakes. If another game takes it in that moment (from a game running 3.6.0
+// or older, which does not keep it while it waits), or its fight begins before its standby was set (the 2026-11-29 test
+// that started inside the start region), its AI wakes on the perch: it casts from there, and its first flight (3020) starts outside every air region
+// and never ends (kHeldBosses). In the user's 2026-12-12 session it stayed on the perch through both tries of the
+// fight, moved by a 3.5.0 host's game. So a game whose standing player is within the bid's reach starts the fly-in again
+// once the butterfly has stood on its perch kPerchStuck into its fight. Its waypoints are 28 m below and 30 m away at
+// the nearest (points 1202180 to 1202189), so in its fight it stands there only if it never flew in. The fly-in goes as
+// an event's animation does (lead_event_anim): this game moves the butterfly until the animation ends, the others (3.5.0
+// too) let it go and bid nothing meanwhile, so the hand-out gives it to this game (the fly-in takes 12.8 s; logs of
+// 2026-11-29 and 12-08), and its fight hold keeps it there.
+constexpr int kButterfly = 1200801;
+constexpr float kPerch[3] = {210.4f, 41.0f, 59.4f};  // c3230_0000
+constexpr float kOnPerch = 4.0f;
+constexpr double kPerchStuck = 5.0;
+constexpr double kPerchRetry = 15.0;  // a fly-in that left it there is tried again after this
+constexpr int kPerchTries = 3;        // per load
+constexpr int kStandbyAnim = 7000, kFlyInAnim = 7001;
+
+// ChrIns event animation start (knell.cpp kEventAnimStart; PTDE 0x00E69590): (character, animation, loop).
+constexpr uintptr_t kForceAnimation = 0x32C130;
+
+bool force_animation(uintptr_t chr, int anim) {
+    __try {
+        using StartFn = void (*)(uintptr_t, int, uint8_t);
+        reinterpret_cast<StartFn>(va(kForceAnimation))(chr, anim, 0);
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        return false;
+    }
+    return true;
+}
+
+void perch_tick() {
+    static double since = -1, tried_at = -100;
+    static int tries = 0;
+    if (game::loading()) {
+        since = -1;
+        tries = 0;
+        return;
+    }
+    const double t = seconds();
+    const uintptr_t chr = seamless_rules() && g_state.active && !g_state.invader && g_awake_bosses.count(kButterfly)
+                              ? chr_by_entity(kButterfly)
+                              : 0;
+    game::Vec3 at{}, me{};
+    const int action = chr ? action_of(chr) : -1;
+    const bool stuck = chr && !chr_dead(chr) && !ai_off_here(chr) && game::chr_position(chr, &at) &&
+                       dist3(at, game::Vec3{kPerch[0], kPerch[1], kPerch[2]}) <= kOnPerch && action != kStandbyAnim &&
+                       action != kFlyInAnim;
+    if (!stuck) {
+        since = -1;
+        return;
+    }
+    if (since < 0) since = t;
+    if (t - since < kPerchStuck || t - tried_at < kPerchRetry || tries >= kPerchTries) return;
+    if (world::local_dead() || !game::position(&me, nullptr) || dist3(me, at) > kBidReach) return;
+    uint32_t handle = 0;
+    if (!read32(chr + kChrNetHandle, &handle)) return;
+    const EventLead* other = find_lead(handle);
+    if (other && !other->mine) return;  // another game plays a move of it
+    tried_at = t;
+    ++tries;
+    LOG_INFO("[coop] Boss %d: on its perch %.0f s into its fight (moved by %s, animation %d, %.0f m from us): its fly-in "
+             "(%d) starts again here (try %d of %d)", kButterfly, t - since, mover(chr), action, dist3(me, at),
+             kFlyInAnim, tries, kPerchTries);
+    lead_event_anim(chr, kFlyInAnim, false, false, 0);
+    const EventLead* l = find_lead(handle);
+    if (!l || !l->mine) {
+        LOG_INFO("[coop] Boss %d: its fly-in not started: this game could not move it", kButterfly);
+        return;
+    }
+    if (!force_animation(chr, kFlyInAnim)) end_lead(handle, "its animation did not start");
+}
+
 void note_ai_state(int entity, int state) {
     if (gauge_boss(entity)) {
         if (state) {
@@ -10772,6 +10872,7 @@ void tick() {
     anim_watch_tick();
     hit_log_tick();
     lead_tick();
+    perch_tick();
     invader_walls_tick();
     beaten_fogs_tick();
     if (!seamless_rules()) return;

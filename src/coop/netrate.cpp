@@ -1545,6 +1545,26 @@ bool copy_stats(uint32_t manip, CopyStats* out) {
 
 uint32_t copy_sender(uint32_t manip) { return sender_of(manip); }
 
+bool copy_record(uint32_t chr, uint32_t* layer1, uint32_t* layer0, bool* fresh) {
+    uint32_t wcm = 0, table = 0, net = 0, handle = 0;
+    if (!chr || game::loading() || !read32(game::kWorldChrManVar, &wcm) || !wcm || !read32(wcm + kChrTable, &table) ||
+        !table || !read32(chr + kChrNetAi, &net) || !net || !read32(net + kNetHandle, &handle)) {
+        return false;
+    }
+    __try {
+        uint32_t* rec = nullptr;
+        uint8_t* flags = nullptr;
+        uint32_t who = 0;
+        if (!record_of(table, handle, &rec, &flags, &who) || who != chr) return false;
+        *layer1 = rec[0];
+        *layer0 = rec[1];
+        *fresh = (*flags & kRecordNew) != 0;
+        return true;
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        return false;
+    }
+}
+
 double since_update(uint32_t manip) {
     const Track* t = manip ? track(manip, false) : nullptr;
     if (!t || t->last <= 0) return -1;

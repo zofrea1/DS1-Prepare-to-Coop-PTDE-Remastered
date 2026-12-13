@@ -56,6 +56,10 @@ bool copy_stats(uint32_t manip, CopyStats* out);
 // The character of the player whose game sent the last position update of an enemy copy (its network manipulator),
 // 0 when none is known since the last load.
 uint32_t copy_sender(uint32_t manip);
+// An enemy copy's state record as its owner's game last sent it (packet type 0x21: layer 1's state, then layer 0's,
+// packed as game::anim_state gives them; 0 none came since its page was made) and whether it is still flagged new
+// (the copy's next update takes it). False when the page does not hold the character.
+bool copy_record(uint32_t chr, uint32_t* layer1, uint32_t* layer0, bool* fresh);
 // Another player's character: every update its game took since the last call (which resets it), standing or moving.
 // copy_stats' updates count only those it moved to (one where it already stands skips the jump test). -1 when the
 // manipulator has no sample.

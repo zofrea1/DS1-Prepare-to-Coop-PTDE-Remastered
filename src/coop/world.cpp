@@ -2003,6 +2003,34 @@ void air_watch(uint32_t chr, const game::Vec3& at, int mover, double t) {
              mover == 1 ? "this game" : mover == 2 ? "another game" : "?", held, ground, static_cast<int>(anim));
 }
 
+// The player whose game sends an enemy copy's updates, for a line ("SOY_PAM's").
+std::string sender_name(uint32_t sender) {
+    if (!sender) return "an unknown";
+    std::string name = "?";
+    session::remote_player_down(sender, &name);
+    return name + "'s";
+}
+
+// An enemy's move set: EnemyCtrl+0x1C8 (EnemyCtrl vt+0x3C, 0xE30630, sets it: the game's ChangeMoveAnimParam,
+// 0xCF1E00, and a copy's state record, 0xE2A480), the one of its 20 MoveParam rows (+0x178) its stand, walk, run and
+// turn animations come from (0xE10B50, 0xE142C0); the network carries it in bits 19-24 of each state. -1 not an enemy.
+constexpr uint32_t kEnemyCtrlVtable = 0x0118CB0C;  // EnemyCtrl: +0x1C8 its move set (MoveParam row of 20, vt+0x3C)
+int move_set(uint32_t chr) {
+    uint32_t ctrl = 0, vt = 0, set = 0;
+    if (!read32(chr + 0x28, &ctrl) || !ctrl || !read32(ctrl, &vt) || vt != kEnemyCtrlVtable ||
+        !read32(ctrl + 0x1C8, &set)) {
+        return -1;
+    }
+    return static_cast<int>(set);
+}
+
+std::string ago(double t, double at) {
+    if (at < 0) return "not seen";
+    char b[32];
+    std::snprintf(b, sizeof(b), "%.1f s ago", t - at);
+    return b;
+}
+
 // Enemy copies that glide (the user's two reports of 2026-12-12, a 2.8.0 host in the morning and a 3.5.0 host in the
 // evening: enemies moved about with their feet off the floor, not playing their walk). The evening's log had no
 // air_watch line, so those copies were not in the fall pose, and it could not say what they played instead. Each copy
@@ -2071,9 +2099,173 @@ void glide_watch(uint32_t chr, const game::Vec3& at, int mover, double t) {
     read32(chr + 0x208, &entity);
     LOG_INFO("[coop] Enemy %08X (entity %d), moved by another game, went %.1f m/s over %.1f s (rose %+.2f m) at (%.1f, "
              "%.1f, %.1f): playing %08X %08X (layers 0, 1), states taken from its owner %08X %08X (layers 1, 0), "
-             "action %d, air %u held %u ground found %u",
+             "move set %d, action %d, air %u held %u ground found %u, sent by %s game",
              chr, static_cast<int>(entity), speed, span, rise, at.x, at.y, at.z, game::anim_state(chr, 0),
-             game::anim_state(chr, 1), adopted1, adopted0, game::chr_action(chr), air, held, ground);
+             game::anim_state(chr, 1), adopted1, adopted0, move_set(chr), game::chr_action(chr), air, held, ground,
+             sender_name(net ? netrate::copy_sender(net) : 0).c_str());
+}
+
+// Enemy copies held in their fall on the ground (the user's 2026-12-13 invasion of a 3.6.0 world: a hollow standing
+// still in the fall pose, arms up and out, not in the air; it began only after the co-op players had gone off and come
+// back). That log's enemy list (the Death Knell's) had one copy so, a c1201 by the Undead Burg's bridge: animation 1500
+// (the enemies' fall, as air_watch's airborne ones play it), air 0, ground found 1, moved by the network; the same spot
+// and state turned up in a 2026-12-02 log. What started it and what ended it is not known, nor whether it is the copy's
+// own fall or one its owner sent. Each copy another game moves within kFallNear whose action is a fall (kFallFirst to
+// kFallLast) while not in the air for kFallFor gets one line (kFallLines a game run): what it plays and has taken, the
+// record its owner last sent, its move set, whose game sends it, and how long ago its map entity was set going here, it
+// was last in the air, its sender changed and it last took states. When it leaves the fall, a second line says after
+// how long and what changed. Every enemy the network moves is followed for those times, far ones too, ten times a
+// second.
+constexpr float kFallNear = 60.0f;
+constexpr double kFallFor = 1.5;
+constexpr int kFallFirst = 1500, kFallLast = 1599;
+constexpr int kFallLines = 40;
+struct FallTrack {
+    uint32_t sender = 0;
+    double sender_at = -1;   // when its sender last changed (-1: not seen change)
+    bool active = false;
+    double active_at = -1;   // when its map entity was last set going here
+    double air_at = -1;      // when it was last in the air here
+    uint32_t words1 = 0xFFFFFFFF, words0 = 0xFFFFFFFF;
+    double words_at = -1;    // when it last took states (its two words changed)
+    int action = -1;
+    double ground_since = -1;  // in a fall on the ground since
+    double told_at = -1;       // its start line (cleared by its end line)
+    uint32_t seen = 0;         // the walk that last saw it
+    uint32_t told_sender = 0;
+    uint32_t told_words1 = 0, told_words0 = 0;
+};
+std::map<uint32_t, FallTrack> g_falls;
+int g_fall_lines = 0, g_fall_end_lines = 0;
+
+void fall_tick() {
+    if (!g_active || game::loading()) {
+        g_falls.clear();
+        return;
+    }
+    if (g_fall_lines >= kFallLines && g_fall_end_lines >= kFallLines) return;
+    static double last = 0;  // ten times a second, as sender_tick
+    const double t = now();
+    if (t - last < 0.1) return;
+    last = t;
+    game::Vec3 me{};
+    if (!game::position(&me, nullptr)) return;
+    if (g_falls.size() > 2048) g_falls.clear();
+    static uint32_t gen = 0;
+    ++gen;
+    each_enemy([&](uint32_t chr) {
+        uint32_t current = 0, net = 0;
+        if (!read32(chr + 0x2C, &current) || !read32(chr + 0x414, &net) || !current || !net) return;
+        const bool by_net = current == net;
+        if (!by_net && !g_falls.count(chr)) return;
+        const int action = game::chr_action(chr);
+        uint32_t ctrl = 0, body = 0, ent = 0, ent_state = 0, ent_asked = 0;
+        uint8_t air = 0xFF, held = 0xFF, ground = 0xFF;
+        if (read32(chr + 0x28, &ctrl) && ctrl && read32(ctrl + 0x1C, &body) && body) {
+            read8(body + 0x1CC, &air);
+            read8(body + 0x1CF, &held);
+            read8(body + 0x32, &ground);
+        }
+        if (read32(chr + 0xC, &ent) && ent) {
+            read32(ent + 8, &ent_state);  // 2 active (netrate entity_active)
+            read32(ent + 0xC, &ent_asked);  // 2 asked for (farenemies)
+        }
+        const bool active = ent_state == 2;
+        const uint32_t sender = by_net ? netrate::copy_sender(net) : 0;
+        uint32_t w1 = 0xFFFFFFFF, w0 = 0xFFFFFFFF;
+        read32(net + 0x1EC, &w1);
+        read32(net + 0x1F0, &w0);
+        const auto [it, added] = g_falls.try_emplace(chr);
+        FallTrack& f = it->second;
+        if (added) {  // first seen: what it is now has no time of its own
+            f.active = active;
+            f.sender = sender;
+            f.words1 = w1;
+            f.words0 = w0;
+        }
+        f.seen = gen;
+        if (active && !f.active) f.active_at = t;
+        f.active = active;
+        if (air == 1) f.air_at = t;
+        if (sender && sender != f.sender) {
+            if (f.sender) f.sender_at = t;
+            f.sender = sender;
+        }
+        if (w1 != f.words1 || w0 != f.words0) {
+            f.words1 = w1;
+            f.words0 = w0;
+            f.words_at = t;
+        }
+        const bool falling = action >= kFallFirst && action <= kFallLast;
+        const bool on_ground = falling && air == 0 && by_net && hp(chr) > 0;
+        if (on_ground && (f.ground_since < 0 || action != f.action)) f.ground_since = t;
+        if (!on_ground) f.ground_since = -1;
+        const int was_action = f.action;
+        f.action = action;
+        if (f.told_at < 0 && (!by_net || !on_ground || g_fall_lines >= kFallLines)) {
+            if (!by_net) g_falls.erase(it);
+            return;
+        }
+        uint32_t entity = 0;
+        read32(chr + 0x208, &entity);
+        game::Vec3 at{};
+        game::chr_position(chr, &at);
+        const float dx = at.x - me.x, dy = at.y - me.y, dz = at.z - me.z;
+        const float dist = std::sqrt(dx * dx + dy * dy + dz * dz);
+        if (f.told_at >= 0 && !on_ground) {
+            if (++g_fall_end_lines <= kFallLines) {
+                std::string what;
+                auto add = [&what](const char* s) { what += what.empty() ? s : std::string(", ") + s; };
+                if (!by_net) add("this game moves it now");
+                if (hp(chr) <= 0) add("it died");
+                if (air == 1) add("it is in the air here");
+                if (f.words1 != f.told_words1 || f.words0 != f.told_words0) add("it took new states");
+                if (f.sender != f.told_sender) add("its sender changed");
+                if (!active) add("its map entity is no longer active here");
+                if (what.empty()) what = "none of these (its own animation ended)";
+                LOG_INFO("[coop] Enemy %08X (entity %d) left its fall on the ground after %.1f s: now animation %d "
+                         "(was %d), playing %08X %08X (layers 0, 1), taken %08X %08X, sent by %s game, %.0f m from us; "
+                         "changed: %s",
+                         chr, static_cast<int>(entity), t - f.told_at, action, was_action, game::anim_state(chr, 0),
+                         game::anim_state(chr, 1), f.words1, f.words0, sender_name(f.sender).c_str(), dist,
+                         what.c_str());
+            }
+            f.told_at = -1;
+            if (!by_net) g_falls.erase(it);
+            return;
+        }
+        if (f.told_at >= 0 || t - f.ground_since < kFallFor || dist > kFallNear) return;
+        ++g_fall_lines;
+        f.told_at = t;
+        f.told_sender = f.sender;
+        f.told_words1 = f.words1;
+        f.told_words0 = f.words0;
+        uint32_t r1 = 0, r0 = 0, rate = 0;
+        bool fresh = false;
+        char rec[64] = "not found";
+        if (netrate::copy_record(chr, &r1, &r0, &fresh)) {
+            std::snprintf(rec, sizeof(rec), "%08X %08X (%s)", r1, r0, fresh ? "not taken yet" : "taken");
+        }
+        read32(chr + 0xF4, &rate);
+        const std::string set_going = active ? "set going here " + ago(t, f.active_at) : std::string("inactive here");
+        LOG_INFO("[coop] Enemy %08X (entity %d) has held its fall %d on the ground here %.1f s, moved by the network, "
+                 "at (%.1f, %.1f, %.1f) %.0f m from us: playing %08X %08X (layers 0, 1), taken from its owner %08X "
+                 "%08X (layers 1, 0; changed %s), its record %s, move set %d, sent by %s game (changed %s), map entity "
+                 "%s (asked %u active %u)%s, last in the air here %s, rate %d, air %u held %u ground found %u, last "
+                 "update %.2f s ago",
+                 chr, static_cast<int>(entity), action, t - f.ground_since, at.x, at.y, at.z, dist,
+                 game::anim_state(chr, 0), game::anim_state(chr, 1), f.words1, f.words0, ago(t, f.words_at).c_str(),
+                 rec, move_set(chr), sender_name(f.sender).c_str(), ago(t, f.sender_at).c_str(), set_going.c_str(),
+                 ent_asked, ent_state, farenemies::shown_only(chr) ? ", shown here only for another player" : "",
+                 ago(t, f.air_at).c_str(), static_cast<int>(rate), air, held, ground, netrate::since_update(net));
+    });
+    for (auto it = g_falls.begin(); it != g_falls.end();) {
+        if (it->second.seen != gen) {
+            it = g_falls.erase(it);
+        } else {
+            ++it;
+        }
+    }
 }
 
 void handoff_tick() {
@@ -3900,6 +4092,7 @@ void tick() {
     owed_tick();
     handoff_tick();
     sender_tick();
+    fall_tick();
     const uint32_t me = game::player();
     const bool alive = me && hp(me) > 0;
     if (me && g_was_alive && !alive) {

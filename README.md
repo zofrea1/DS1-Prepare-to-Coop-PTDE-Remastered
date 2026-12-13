@@ -12,6 +12,7 @@ It is inspired by Yui's **Seamless Co-op** for Dark Souls Remastered. Nothing of
 
 | Release | Includes |
 | --- | --- |
+| Prepare to Co-op Edition 3.7.0 | DS1 PTDE FPS Unlock 3.6.0; for Remastered, DS1 Remastered FPS Unlock 3.6.0 |
 | Prepare to Co-op Edition 3.6.0 | DS1 PTDE FPS Unlock 3.6.0; for Remastered, DS1 Remastered FPS Unlock 3.6.0 |
 | Prepare to Co-op Edition 3.5.0 | DS1 PTDE FPS Unlock 3.6.0; for Remastered, DS1 Remastered FPS Unlock 3.6.0 |
 | Prepare to Co-op Edition 3.4.0 | DS1 PTDE FPS Unlock 3.5.0; for Remastered, DS1 Remastered FPS Unlock 3.5.0 |
@@ -42,6 +43,13 @@ It is inspired by Yui's **Seamless Co-op** for Dark Souls Remastered. Nothing of
 | Prepare to Co-op Edition 1.2.0 | DS1 PTDE FPS Unlock 1.8.0 |
 | Prepare to Co-op Edition 1.1.0 | DS1 PTDE FPS Unlock 1.8.0 |
 | Prepare to Co-op Edition 1.0.0 | DS1 PTDE FPS Unlock 1.7.0 |
+
+## What's new in 3.7.0
+
+- **The Moonlight Butterfly flies in from its perch**: the host's game could take it as its fight began and cut its flight to the bridge off, and it cast from its perch for the whole fight. The game that has it now keeps it while it waits, and one still on its perch 5 seconds into its fight is sent on its flight again.
+- **Includes the DS1 FPS Unlock 3.6.0** for each game, as 3.6.0. Plays with 3.6.0 and 3.5.0.
+
+The details are in the [3.7.0 release notes](release-notes/v3.7.0.md).
 
 ## What's new in 3.6.0
 
@@ -659,7 +667,7 @@ To correct a translation or add a language without a new build, put a text file 
 
 ## Known issues
 
-Still open in 3.6.0:
+Still open in 3.7.0:
 
 - Seen twice on a Steam Deck and not reproduced on a PC: the game closed as the Death Knell's view went to a teammate in another, far map. The log of such a session helps.
 - **Windows Defender may remove the mod's DLL** (`Trojan:Win32/Bearfoos.A!ml`): a false positive of Defender's machine learning on a new, unsigned DLL. See [Install](#install) to restore it and keep it.

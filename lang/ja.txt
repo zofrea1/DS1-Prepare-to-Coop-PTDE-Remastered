@@ -925,8 +925,8 @@
 > That world is full
 = その世界は満員です
 
-> That world's host is loading or has fallen. Try again in a moment
-= その世界の主はロード中か、倒れています。少し待ってもう一度試してください
+> The host is busy, try again in a moment
+= 世界の主は取り込み中です。少し待ってもう一度試してください
 
 > That world takes no invaders right now
 = その世界は今、侵入者を受け入れていません
@@ -1408,8 +1408,8 @@
 > full
 = 満員
 
-> loading or fallen
-= ロード中か死亡中
+> busy
+= 取り込み中
 
 > closed to invaders
 = 侵入不可

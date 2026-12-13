@@ -925,8 +925,8 @@
 > That world is full
 = Тот мир заполнен
 
-> That world's host is loading or has fallen. Try again in a moment
-= Хозяин того мира загружается или пал. Повторите попытку чуть позже
+> The host is busy, try again in a moment
+= Хозяин занят. Повторите попытку чуть позже
 
 > That world takes no invaders right now
 = Тот мир сейчас не принимает захватчиков
@@ -1408,8 +1408,8 @@
 > full
 = нет мест
 
-> loading or fallen
-= загрузка или гибель хозяина
+> busy
+= хозяин занят
 
 > closed to invaders
 = закрыт для захватчиков

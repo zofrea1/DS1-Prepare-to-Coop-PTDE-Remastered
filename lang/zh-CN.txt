@@ -925,8 +925,8 @@
 > That world is full
 = 那个世界已满
 
-> That world's host is loading or has fallen. Try again in a moment
-= 那个世界的主人正在加载或已倒下。请稍后再试
+> The host is busy, try again in a moment
+= 主人正忙。请稍后再试
 
 > That world takes no invaders right now
 = 那个世界目前不接纳侵入者
@@ -1408,8 +1408,8 @@
 > full
 = 已满
 
-> loading or fallen
-= 加载中或已倒下
+> busy
+= 主人正忙
 
 > closed to invaders
 = 不对侵入者开放

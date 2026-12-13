@@ -925,8 +925,8 @@
 > That world is full
 = 그 세계는 가득 찼습니다
 
-> That world's host is loading or has fallen. Try again in a moment
-= 그 세계의 호스트가 로딩 중이거나 쓰러졌습니다. 잠시 후 다시 시도하십시오
+> The host is busy, try again in a moment
+= 호스트가 바쁩니다. 잠시 후 다시 시도하십시오
 
 > That world takes no invaders right now
 = 그 세계는 지금 침입자를 받지 않습니다
@@ -1408,8 +1408,8 @@
 > full
 = 가득 참
 
-> loading or fallen
-= 로딩 중이거나 쓰러짐
+> busy
+= 바쁨
 
 > closed to invaders
 = 침입자에게 닫힘

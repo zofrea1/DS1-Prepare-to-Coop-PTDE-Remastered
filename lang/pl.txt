@@ -925,8 +925,8 @@
 > That world is full
 = Tamten świat jest pełny
 
-> That world's host is loading or has fallen. Try again in a moment
-= Gospodarz tamtego świata wczytuje grę lub poległ. Spróbuj ponownie za chwilę
+> The host is busy, try again in a moment
+= Gospodarz jest zajęty. Spróbuj ponownie za chwilę
 
 > That world takes no invaders right now
 = Tamten świat nie przyjmuje teraz najeźdźców
@@ -1408,8 +1408,8 @@
 > full
 = pełny
 
-> loading or fallen
-= wczytuje lub poległ
+> busy
+= gospodarz zajęty
 
 > closed to invaders
 = zamknięty dla najeźdźców

@@ -928,8 +928,8 @@
 > That world is full
 = Ce monde est complet
 
-> That world's host is loading or has fallen. Try again in a moment
-= L'hôte de ce monde charge ou est tombé. Réessayez dans un instant
+> The host is busy, try again in a moment
+= L'hôte est occupé. Réessayez dans un instant
 
 > That world takes no invaders right now
 = Ce monde n'accepte pas d'envahisseurs pour l'instant
@@ -1411,8 +1411,8 @@
 > full
 = complet
 
-> loading or fallen
-= en chargement ou tombé
+> busy
+= occupé
 
 > closed to invaders
 = fermé aux envahisseurs

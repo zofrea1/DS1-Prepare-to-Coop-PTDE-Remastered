@@ -214,8 +214,8 @@ constexpr const wchar_t* kMsgEyeCursed = TR(L"The Eye of Death has cursed {} wor
 constexpr const wchar_t* kMsgEyeBusy = TR(L"The Eye of Death is still seeking");
 constexpr const wchar_t* kMsgGravelordFound = TR(L"The Gravelord Servant who cursed you is found");
 // 3.6.0 (the user, 2026-12-12: an indictment showed the indicting player nothing of what it did): the co-op player
-// who indicts an invader is told, and their invasion searches find that invader's world first while it must stay
-// open (g_we_indicted, pick_invade_world), as a Gravelord Servant's are found by the world it cursed.
+// who indicts an invader is told, and for kIndictedPull their invasion searches find that invader's world first
+// (g_we_indicted, pick_invade_world), as a Gravelord Servant's are found by the world it cursed.
 constexpr const wchar_t* kMsgYouIndicted =
     TR(L"{} is indicted: their world is cursed and must stay open to invaders for {} minutes");
 constexpr const wchar_t* kMsgIndictedFound = TR(L"The invader you indicted is found");
@@ -268,7 +268,9 @@ constexpr const wchar_t* kMsgCrossPlayOffTheirs =
 constexpr const wchar_t* kMsgBossFight = TR(L"That world is in a boss fight. Try again when it is over");
 constexpr const wchar_t* kMsgCooldown = TR(L"That world was invaded recently. Invaders can enter again in {}");
 constexpr const wchar_t* kMsgWorldFull = TR(L"That world is full");
-constexpr const wchar_t* kMsgWorldBusy = TR(L"That world's host is loading or has fallen. Try again in a moment");
+// 3.6.0 (the user): a host is busy between maps, at the title screen, while its death waits and in a cutscene, so
+// the line no longer names loading or a fall.
+constexpr const wchar_t* kMsgWorldBusy = TR(L"The host is busy, try again in a moment");
 constexpr const wchar_t* kMsgNoInvaders = TR(L"That world takes no invaders right now");
 constexpr const wchar_t* kMsgNoWorldInvade = TR(L"No world can take an invader right now: {}");
 constexpr const wchar_t* kMsgNoWorldJoin = TR(L"No world can take you right now: {}");
@@ -490,7 +492,7 @@ bool g_last_busy = false;  // the host's last answer was "busy"
 // over for InvasionCooldown), for the line shown when none could (finish_search).
 struct Refusals {
     int cooldown = 0, boss = 0, full = 0, busy = 0, refused = 0;
-    int quiet = 0;  // a group's ask that had no answer in kGroupAskWait (not "loading or fallen": they never said)
+    int quiet = 0;  // a group's ask that had no answer in kGroupAskWait (not "busy": they never said)
     int older = 0, newer = 0;  // worlds of another version in the search's list (an older or a newer protocol)
     double open_at = 0;  // the soonest a world on cooldown takes invaders again (now())
     // The level limit (kLevelTooHigh): the worlds too low in level for us, the highest soul level the most lenient of
@@ -817,8 +819,8 @@ double g_indict_until = 0;
 // When the curse laid on our world ends, whichever of the two lasts longer (0: none).
 double curse_end() { return std::max(g_curse_until, g_indict_until); }
 double g_forced_until = 0;
-// 3.6.0: the invaders we indicted, and until when their worlds must stay open (kForcedOpen from our "yes"; their
-// games keep that time only while they stand at home, so it may outlast this).
+// 3.6.0: the invaders we indicted, and until when our invasion searches favour their worlds (kIndictedPull from our
+// "yes"; their worlds must stay open for kForcedOpen of their time at home).
 std::map<uint64_t, double> g_we_indicted;
 bool g_gravelording = false;  // the forced opening is our own Eye of Death's (2.8.0): drawn dark at home
 bool g_dragon = false;        // our invasion is a Dragon Spirit's (the Dragon Eye, 2.8.0): drawn dark
@@ -1915,6 +1917,10 @@ void friendly_fire_tick() {
     }
 }
 
+// 3.6.0 (the user): how long an indicting co-op player's invasion searches favour the indicted invader's world
+// (g_we_indicted); a Gravelord Servant's curse draws the cursed for its whole time.
+constexpr double kIndictedPull = 3.0 * 60.0;
+
 // The Indictment (2.8.0, indict.cpp). A co-op player's game: the session's invaders standing in our world, for the
 // game's Revenge Request, and what it tells each of them (kRevenge, directly). An invader's game: whether a Revenge
 // Request naming us still waits for its answer (asked less than kRevengeWait ago).
@@ -1946,7 +1952,7 @@ void revenge_tick() {
         const bool sent = send_to(i.id, m);
         LOG_INFO("[coop] Told %s: %s%s", i.name.c_str(), what, sent ? "" : " (not sent)");
         if (news == indict::News::Indicted && sent) {
-            g_we_indicted[i.id] = now() + kForcedOpen;
+            g_we_indicted[i.id] = now() + kIndictedPull;
             say(fmt(fmt(kMsgYouIndicted, text::widen(i.name)).c_str(), std::to_wstring(kCurseMinutes)));
         }
     }
@@ -5655,7 +5661,7 @@ double since_invaded(uint64_t lobby) {
     return -1;
 }
 
-// The invader we indicted who hosts lobby `l`, while their world must stay open (g_we_indicted).
+// The invader we indicted who hosts lobby `l`, within kIndictedPull of our "yes" (g_we_indicted).
 bool indicted_host(uint64_t l) {
     const uint64_t host = lobby_host(l);
     const auto it = host ? g_we_indicted.find(host) : g_we_indicted.end();
@@ -5771,10 +5777,11 @@ constexpr int kMaxWorldTries = 5;
 
 bool can_try_another() { return !g_mismatch.active && !g_worlds.empty() && g_world_tries < kMaxWorldTries; }
 
-// How often we knock on one world before trying another: a host answering "busy" (between maps, its player down) gets
-// more tries than one that does not answer at all. With no other world to try, 8, and 32 for "busy" (kBusyRetry apart,
-// 1.6.0: the 24 s of patience the 8 tries 3 s apart gave, asked four times as often).
-int knock_limit(bool busy) { return !can_try_another() ? (busy ? 32 : 8) : busy ? 4 : 2; }
+// How often we knock on one world before trying another: a host answering "busy" (between maps, its player down, in a
+// cutscene) gets more tries than one that does not answer at all. With no other world to try, 8, and 10 for "busy"
+// (kBusyRetry apart: 7.5 s; 3.6.0, the user: it was 32, 24 s, and a cutscene can run a minute, so the joiner is told
+// sooner that the host is busy and tries again themselves).
+int knock_limit(bool busy) { return !can_try_another() ? (busy ? 10 : 8) : busy ? 4 : 2; }
 
 void join_world(uint64_t lobby);
 
@@ -5869,7 +5876,7 @@ void finish_search(const wchar_t* fallback) {
         add(r.cooldown, tr(L"invaded recently"));
         add(r.boss, tr(L"in a boss fight"));
         add(r.full, tr(L"full"));
-        add(r.busy, tr(L"loading or fallen"));
+        add(r.busy, tr(L"busy"));
         const bool invade = g_invade;  // finish clears it
         add(r.refused, invade ? tr(L"closed to invaders") : tr(L"refused"));
         add(r.level, tr(L"too low in level for you"));
@@ -8726,7 +8733,7 @@ std::wstring group_none_line() {
     add(r.cooldown, tr(L"invaded recently"));
     add(r.boss, tr(L"in a boss fight"));
     add(r.full, solo ? tr(L"full") : tr(L"without room for you all"));
-    add(r.busy, tr(L"loading or fallen"));
+    add(r.busy, tr(L"busy"));
     add(r.quiet, tr(L"not answering"));
     add(r.refused, tr(L"closed to invaders"));
     add(r.level, tr(L"too low in level for you"));

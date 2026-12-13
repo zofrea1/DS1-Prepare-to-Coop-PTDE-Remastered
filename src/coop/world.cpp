@@ -2015,8 +2015,12 @@ constexpr double kGlideFor = 1.0;
 constexpr float kGlideSpeed = 1.0f;
 constexpr double kGlideAgain = 30.0;
 constexpr int kGlideLines = 40;
+// A copy not sampled for longer than this (out of kHandOffNear, a load, dead, or moved by this game) starts its window
+// again: the gap is no glide of its own (Grok's review of 3cf8c59).
+constexpr double kGlideGap = 0.5;
 struct GlideWatch {
     double since = 0;
+    double seen = 0;  // its last sample
     game::Vec3 from{};
     double told = -1e9;
 };
@@ -2032,11 +2036,17 @@ void glide_watch(uint32_t chr, const game::Vec3& at, int mover, double t) {
     if (it == g_glide.end()) {
         GlideWatch w;
         w.since = t;
+        w.seen = t;
         w.from = at;
         g_glide[chr] = w;
         return;
     }
     GlideWatch& w = it->second;
+    if (t - w.seen > kGlideGap) {
+        w.since = t;
+        w.from = at;
+    }
+    w.seen = t;
     const double span = t - w.since;
     if (span < kGlideFor) return;
     const float dx = at.x - w.from.x, dz = at.z - w.from.z;

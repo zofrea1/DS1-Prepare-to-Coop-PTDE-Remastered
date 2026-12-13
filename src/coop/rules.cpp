@@ -3572,7 +3572,8 @@ void apply_teams() {
 // it (packet 16) to the thrower's. On 2026-12-12 the user's invader backstabbed another invader in the free play
 // world: the backstab played and did no damage, and the log could not say which game left it out. Each hit our player
 // sends another player and each one another player's game sends ours is logged (kPvpLines a game run): the damage,
-// the hit's kind (+0xB1: 2 a throw's damage), the attack, both characters' teams and chr types, and our health
+// the hit's kind (+0xB1, read by the hit's apply: 0xE805C0 lets only kind 2 reach a character held in a throw,
+// 0xE7FC80 tests it for 1), the attack, both characters' teams and chr types, and our health
 // before and after.
 constexpr uint32_t kPlayerHitSend = 0x00E519D0;      // thiscall(ecx = hit; defender), ret 4
 constexpr uint32_t kPlayerHitSendSite = 0x00E52823;

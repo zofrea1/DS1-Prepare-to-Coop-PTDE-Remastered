@@ -7,9 +7,11 @@
 //
 // Order (Remastered's Arxan rules it):
 //   DllMain (attach): the INI. PrepareToCoop = false: nothing else, and the DLL is the plain FPS Unlock (no cut-off;
-//     it starts dearxan itself under its online guard, as attach returned false). true: the FromSoftware server cut-off's first part (cutoff.h: Steam app 480, FromSoftware's names
-//     refused, the login code checked); only when all of it is in, dearxan is started. When it is not, Arxan stays
-//     on, the co-op stays off, and the log and a message box say why.
+//     it starts dearxan itself under its online guard, as attach returned false). true: the start-up order's event,
+//     then the FromSoftware server cut-off's first part (cutoff.h: Steam app 480, FromSoftware's names refused, the
+//     login code checked); only when all of it is in, dearxan is started. When either is not, nothing of the cut-off
+//     is armed, the co-op stays off, the log and a message box say why, and the DLL goes on as the plain FPS Unlock
+//     (attach returned false).
 //   dearxan's callback (the game's entry point): the login blocked in the game's code first, then the co-op's early
 //     hooks (coop_install_early), then the FPS Unlock's own DllMain work (`early`); then the FPS Unlock's start-up
 //     thread may patch (wait_patching).
@@ -129,15 +131,19 @@ bool attach(HMODULE dll, void (*early)()) {
     load(dll);
     if (!g_config.enabled) return false;  // the plain FPS Unlock: it runs `early` itself
     g_early = early;
-    if (!coop::cutoff::install_before_neuter(static_cast<uint32_t>(g_config.app_id))) {
-        refuse(std::string("the FromSoftware server cut-off could not be put in place: ") + coop::cutoff::why() +
-               ". The co-op does not start dearxan.");
-        return false;  // the FPS Unlock goes on as on its own (its online guard, onlineguard.h)
-    }
+    // The event before the cut-off: install_before_neuter arms it (the Steam app, the names refused) as its last
+    // step, and a false return after that would leave a run that is not the FPS Unlock on its own.
     g_patch_ok = CreateEventW(nullptr, TRUE, FALSE, nullptr);
     if (!g_patch_ok) {
         refuse("no event for the start-up order. The co-op does not start dearxan.");
-        return false;
+        return false;  // nothing armed: the FPS Unlock goes on as on its own (its online guard, onlineguard.h)
+    }
+    if (!coop::cutoff::install_before_neuter(static_cast<uint32_t>(g_config.app_id))) {
+        refuse(std::string("the FromSoftware server cut-off could not be put in place: ") + coop::cutoff::why() +
+               ". The co-op does not start dearxan.");
+        CloseHandle(g_patch_ok);
+        g_patch_ok = nullptr;
+        return false;  // the FPS Unlock goes on as on its own (its online guard, onlineguard.h)
     }
     g_coop_mode = true;
     coop::startlog::info("[coop] Arxan: starting dearxan 0.5.8 (it calls back at the game's entry point)");

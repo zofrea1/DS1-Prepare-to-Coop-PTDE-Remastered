@@ -31,25 +31,25 @@ namespace {
 // The player's character (PadManipulator update 0x3976E0, PTDE 0xE1DC60): [rsi+0x238] (PTDE [ebx+0x234]) counts down
 // and the update goes (packet type 1) when it runs out, then it is reloaded at 0x397AB9 (PTDE 0xE1DF7F). Remastered
 // counts 60 FPS frames: the game's reload is `mov dword ptr [rsi+238h], 0Ah` (10 frames, a sixth of a second, as
-// PTDE's 5 at 30). The FPS Unlock's ghost fix (fps-unlock src/dsr/patches.cpp, kGhostNetReload) makes it `add dword
-// ptr [rsi+238h], 10 << 16` and counts 1/65536 of a 60 FPS frame, so the rate holds at any frame rate (its countdown,
-// kGhostNetDec 0x3976FE, is a call to its own stub). D6: this is the one patch both share, and the FPS Unlock is its
-// one writer (netsample.h): only the immediate is written, as on PTDE, through netsample_set_rate, in whichever form
-// the reload is; a rate written before FixGhosts' patch goes in is carried over into its units.
+// PTDE's 5 at 30). The FPS Unlock's ghost fix (fps-unlock src/dsr/patches.cpp, patch_ghosts) leaves that code as it is
+// and wraps the update's vtable slot: the counter counts the frame's whole 1/60 s ticks and a reload keeps what went
+// past zero (at least 1), so the rate holds at any frame rate, still in 60 FPS frames (up to FPS Unlock 3.6.0 the
+// reload was made an `add` in 1/65536 of a frame). D6: the reload's value is the one patch both share, and the FPS
+// Unlock is its one writer (netsample.h): only the immediate is written, as on PTDE, through netsample_set_rate.
 constexpr uintptr_t kSendReload = 0x397AB9;  // PTDE 0x00E1DF7F
-constexpr uint8_t kReloadMov = 0xC7, kReloadAdd = 0x81;
+constexpr uint8_t kReloadMov = 0xC7, kReloadAdd = 0x81;  // `add`: FPS Unlock 3.6.0 and older
 static const uint8_t kReloadOperand[5] = {0x86, 0x38, 0x02, 0x00, 0x00};  // [rsi+238h]
 constexpr uintptr_t kSendCounter = 0x238;                          // PTDE 0x234
 constexpr double kFrames = 60.0;  // Remastered's frame counts are 60 FPS frames (PTDE 30)
 
 // The send test before it (`cmp dword ptr [rsi+238h], r13d` with r13d 0, then `jg` past the update; PTDE 0xE1DDE4).
 // At most one update goes a frame, so a game drawing fewer frames a second than the rate (a slow PC, a long frame)
-// sends every frame and, with the FPS Unlock's reload added on, the counter sinks further below zero each time (on
-// PTDE, at 30 a second and 25 FPS it wrapped round after about two hours, and then no update went for a quarter of an
-// hour). A game that sped up again sent every frame until it had made up the debt. The hook holds the counter at
-// minus one reload (netsample_floor, in the units the reload holds at the time), so a slow game simply sends every
+// sends every frame and, with a reload that adds on (PTDE's, Remastered's up to FPS Unlock 3.6.0), the counter sinks
+// further below zero each time (on PTDE, at 30 a second and 25 FPS it wrapped round after about two hours, and then no
+// update went for a quarter of an hour). A game that sped up again sent every frame until it had made up the debt. The
+// hook holds the counter at minus one reload (netsample_floor, in 60 FPS frames), so a slow game simply sends every
 // frame; a game as fast as the rate or faster never reaches it, and its leftover part of a frame carries on as before.
-// (The game's own `mov` reload never goes below zero.)
+// (The game's own `mov` reload never goes below zero, and the FPS Unlock's wrapper keeps at least 1 after a reload.)
 constexpr uintptr_t kSendTest = 0x3978D8;  // PTDE 0x00E1DDE4
 static const uint8_t kSendTestCode[7] = {0x44, 0x39, 0xAE, 0x38, 0x02, 0x00, 0x00};
 
@@ -107,12 +107,12 @@ constexpr uintptr_t kEnemyCover = 0x394A94;   // mulss xmm0, dword ptr [0x14132E
 static const uint8_t kPlayerCoverCode[8] = {0xF3, 0x0F, 0x59, 0x05, 0x0F, 0x0F, 0xF9, 0x00};
 static const uint8_t kEnemyCoverCode[8] = {0xF3, 0x0F, 0x59, 0x05, 0x1C, 0xA1, 0xF9, 0x00};
 
-// The same decode sets the turn its character is given every 60 FPS frame (+0x2B0; the FPS Unlock scales it by the
-// frame time where it is handed over, kGhostRemoteTurn 0x39580B) to a tenth of the angle left (`movaps xmm0, [1.0 x4]
-// ; divps xmm0, [10.0 x4]`, then `mulps xmm4, xmm0`), which takes the 10 frames of a sixth of a second (PTDE a fifth
-// at 0xE1F83C / 0xE1F8CB). The hook loads a 60 FPS frame over the time the turn is to take instead: the gap the update
-// took since the one before (+0x2DC) plus NetworkSmoothing, never less than the game's tenth and at most the whole turn
-// in one frame.
+// The same decode sets the turn its character is given every 60 FPS frame (+0x2B0; the FPS Unlock scales what is
+// handed over, +0x20, by the frame time after the update: patch_ghosts) to a tenth of the angle left (`movaps xmm0,
+// [1.0 x4] ; divps xmm0, [10.0 x4]`, then `mulps xmm4, xmm0`), which takes the 10 frames of a sixth of a second (PTDE
+// a fifth at 0xE1F83C / 0xE1F8CB). The hook loads a 60 FPS frame over the time the turn is to take instead: the gap
+// the update took since the one before (+0x2DC) plus NetworkSmoothing, never less than the game's tenth and at most
+// the whole turn in one frame.
 constexpr uintptr_t kTurnLoad = 0x395D56;  // movaps xmm0, xmmword ptr [0x141608DB0]; PTDE 0x00E1F83C / 0x00E1F8CB
 static const uint8_t kTurnLoadCode[7] = {0x0F, 0x28, 0x05, 0x53, 0x30, 0x27, 0x01};
 constexpr uintptr_t kTurnLoadSize = 14;    // the movaps and the divps after it

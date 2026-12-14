@@ -6,8 +6,8 @@
 // twin of src/extension.cpp.
 //
 // Order (Remastered's Arxan rules it):
-//   DllMain (attach): the INI. PrepareToCoop = false: nothing else, and the DLL is the plain FPS Unlock (no dearxan, no
-//     cut-off). true: the FromSoftware server cut-off's first part (cutoff.h: Steam app 480, FromSoftware's names
+//   DllMain (attach): the INI. PrepareToCoop = false: nothing else, and the DLL is the plain FPS Unlock (no cut-off;
+//     its own StartOffline = false starts dearxan under its online guard, as attach returned false). true: the FromSoftware server cut-off's first part (cutoff.h: Steam app 480, FromSoftware's names
 //     refused, the login code checked); only when all of it is in, dearxan is started. When it is not, Arxan stays
 //     on, the co-op stays off, and the log and a message box say why.
 //   dearxan's callback (the game's entry point): the login blocked in the game's code first, then the co-op's early

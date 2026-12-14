@@ -142,8 +142,8 @@ $head = @"
 # PrepareToCoop = true: Arxan (the executable's protection) is neutered with dearxan so the co-op's
 # changes stay in, and FromSoftware's servers are cut off first (the game runs as Steam's Spacewar,
 # app 480, and its login to FromSoftware is blocked). If either cannot be done, the co-op stays off.
-# PrepareToCoop = false: this is the plain Remastered FPS Unlock (no cut-off). With its
-# StartOffline = false it switches Arxan off itself for online play, under its own guard ([Online]).
+# PrepareToCoop = false: this is the plain Remastered FPS Unlock (no cut-off). It switches Arxan off
+# itself, under its own guard, for its online play: Log In or StartOffline = false ([Online]).
 #
 # The co-op settings are Prepare to Die Edition's; where Remastered differs, the text below says so.
 

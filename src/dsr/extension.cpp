@@ -7,7 +7,7 @@
 //
 // Order (Remastered's Arxan rules it):
 //   DllMain (attach): the INI. PrepareToCoop = false: nothing else, and the DLL is the plain FPS Unlock (no cut-off;
-//     its own StartOffline = false starts dearxan under its online guard, as attach returned false). true: the FromSoftware server cut-off's first part (cutoff.h: Steam app 480, FromSoftware's names
+//     it starts dearxan itself under its online guard, as attach returned false). true: the FromSoftware server cut-off's first part (cutoff.h: Steam app 480, FromSoftware's names
 //     refused, the login code checked); only when all of it is in, dearxan is started. When it is not, Arxan stays
 //     on, the co-op stays off, and the log and a message box say why.
 //   dearxan's callback (the game's entry point): the login blocked in the game's code first, then the co-op's early
@@ -131,12 +131,12 @@ bool attach(HMODULE dll, void (*early)()) {
     g_early = early;
     if (!coop::cutoff::install_before_neuter(static_cast<uint32_t>(g_config.app_id))) {
         refuse(std::string("the FromSoftware server cut-off could not be put in place: ") + coop::cutoff::why() +
-               ". Arxan is left as it is.");
-        return false;  // Arxan stays on; the FPS Unlock works around it as on its own
+               ". The co-op does not start dearxan.");
+        return false;  // the FPS Unlock goes on as on its own (its online guard, onlineguard.h)
     }
     g_patch_ok = CreateEventW(nullptr, TRUE, FALSE, nullptr);
     if (!g_patch_ok) {
-        refuse("no event for the start-up order. Arxan is left as it is.");
+        refuse("no event for the start-up order. The co-op does not start dearxan.");
         return false;
     }
     g_coop_mode = true;

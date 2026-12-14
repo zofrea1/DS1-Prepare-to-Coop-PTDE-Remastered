@@ -2297,19 +2297,19 @@
 > Crimson Blossom received: maximum HP lowered until anyone rests
 = Crimson Blossom received: maximum HP lowered until anyone rests
 
-# src/coop/world.cpp:3767, src/dsr/coop/world.cpp:3625
+# src/coop/world.cpp:3959, src/dsr/coop/world.cpp:3625
 > The other players are waiting for you to leave the bonfire
 = The other players are waiting for you to leave the bonfire
 
-# src/coop/world.cpp:3768, src/dsr/coop/world.cpp:3626
+# src/coop/world.cpp:3960, src/dsr/coop/world.cpp:3626
 > The other players are waiting for you to close the menu
 = The other players are waiting for you to close the menu
 
-# src/coop/world.cpp:3781, src/dsr/coop/world.cpp:3639
+# src/coop/world.cpp:3973, src/dsr/coop/world.cpp:3639
 > The boss fight was lost: the world starts over
 = The boss fight was lost: the world starts over
 
-# src/coop/world.cpp:4109, src/dsr/coop/world.cpp:3954
+# src/coop/world.cpp:4302, src/dsr/coop/world.cpp:3954
 > The boss fogs are sealed while an invader is in this world
 = The boss fogs are sealed while an invader is in this world
 

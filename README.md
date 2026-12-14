@@ -50,7 +50,7 @@ It is inspired by Yui's **Seamless Co-op** for Dark Souls Remastered. Nothing of
 - **A boss picks its own first target as it wakes**: a rule of ours for bosses left with no target turned the butterfly, mid-flight from its perch, onto the player of the game moving it, even one outside the fight. It now waits for that first animation to end.
 - **Enemies no longer stand frozen in their fall pose**: an enemy that was falling in your game when another player's game took it over stood on the ground with its arms up and out until it came back near you, because the game passed on every move but the standing ones to a far copy. It now takes those too.
 - **The game's sound follows the Windows default playback device** (from the DS1 FPS Unlock, `FollowDefaultAudioDevice`): a new default set while the game runs takes its sound, where it used to stay on the old device or go silent.
-- **Includes the DS1 FPS Unlock 3.6.0** for each game, with the sound device change made since. Plays with 3.6.0 and 3.5.0.
+- **Includes the DS1 FPS Unlock 3.6.0** for each game, with the changes made since: the sound device, and for Remastered a ghost replay fix that no longer changes the game's code and play beside PvP Overhaul. Plays with 3.6.0 and 3.5.0.
 
 The details are in the [3.7.0 release notes](release-notes/v3.7.0.md).
 

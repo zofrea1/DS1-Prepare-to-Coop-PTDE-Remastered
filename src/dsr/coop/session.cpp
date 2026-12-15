@@ -414,6 +414,7 @@ bool g_invade = false;
 // guest without the password, for as long as an invader is there).
 bool g_protect = false;
 bool g_protect_quiet = false;     // the search began by itself (DarkmoonSummons): nothing is said when none calls
+bool g_protect_called = false;    // a world under invasion called this search (the minute's pause after it, finish)
 double g_protect_next = 0;        // when the next search of that kind may begin
 double g_protect_peace = 0;       // since when no invader has been in the world we protect (0: one is there)
 bool g_protect_met = false;       // an invader was there while we were
@@ -3718,7 +3719,12 @@ void finish(const std::wstring& why) {
     g_vouch_wait.clear();
     g_vouched.clear();
     if (g_group.phase == GroupPhase::None) g_dragon = false;  // (a host's group invasion goes on after this finish)
-    if (g_protect) g_protect_next = now() + 60.0;  // no new call for a minute after one ended, however it did
+    // No new call for a minute after one ended, however it did; a look that no world answered is no call, and the
+    // next comes kCovenantSummonEvery s on. From 2.8.0 to 3.7.0's test builds every look counted: a blade alone at
+    // home looked once a minute whatever the summons' pace said (night test 2026-12-14: a blade came 41 s into an
+    // invasion).
+    if (g_protect && g_protect_called) g_protect_next = now() + 60.0;
+    g_protect_called = false;
     g_protect = false;
     g_protect_quiet = false;
     // A Forest Hunter's summon that found a world: no new one for two minutes after it ended.
@@ -6303,6 +6309,7 @@ void issue_search() {
                 return;
             }
             say(kMsgBladeCalled);
+            g_protect_called = true;
         }
         // Sessions of another Prepare to Co-op version cannot be joined or invaded: they are set apart and,
         // when nothing else was found, reported.

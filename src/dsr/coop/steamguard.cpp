@@ -193,14 +193,16 @@ DWORD WINAPI canary_thread(void*) {
             InterlockedExchange(&g_running, 0);  // every-frame calls go as without the guard
             return 0;
         }
-        void* u = utils_now();
+        // The question starts before the interface is fetched: SteamClient()->GetISteamUtils is itself a call to the
+        // Steam client and waits out its pause like any other. Started after it, the clock saw a quick answer from
+        // the pause's end, and the guard saw 0 to 3 of the 12 pauses a minute (Wi-Fi PC, 2026-12-15: the fetch took
+        // the 14 ms wait in 4 of 5 pauses). PTDE's SteamUtils() is the API's own pointer, no call to Steam.
         const LONGLONG t0 = now_qpc();
-        if (u) {
-            g_canary_start = t0;
-            InterlockedExchange(&g_canary_out, 1);
-            ask(u);
-            InterlockedExchange(&g_canary_out, 0);
-        }
+        g_canary_start = t0;
+        InterlockedExchange(&g_canary_out, 1);
+        void* u = utils_now();
+        if (u) ask(u);
+        InterlockedExchange(&g_canary_out, 0);
         const LONGLONG t1 = now_qpc();
         const double ms = ms_of(t1 - t0);
         // Quick: under 1 ms, or under 3x the usual answer where Steam is slower everywhere.

@@ -1,0 +1,431 @@
+# Dark Souls 1.0
+
+Research notes for a "Dark Souls 1.0" rules option: the game as it was on the disc in 2011, before the 1.04/1.05
+balance patch, the 1.06 Artorias patch and the later fixes. Started 2026-12-15 on branch `dark-souls-1.0`.
+
+This file is the dissection: what 1.0 does differently from the final game, how sure we are, and whether a 1.0
+recreation should bring it back. Nothing here is built or tested in the game yet.
+
+## How it was compared
+
+The source is the North American PS3 disc (Dark Souls (USA) (En,Fr,Es), the version 1.00 data on the disc).
+
+1. The disc's encrypted parts were decrypted with the public RPCS3 key set:
+   - the scripts (SDAT);
+   - the executable (EBOOT.BIN, SELF).
+2. The game archive (dvdbnd) was unpacked. File names come from Remastered's loose file tree.
+3. Every gameplay format was read in both byte orders and compared, field by field, with the final PTDE data:
+   - params;
+   - event scripts and map layouts;
+   - player, enemy and talk state machines;
+   - AI Lua;
+   - animation events;
+   - the executable's code.
+4. The official FromSoftware patch notes (Japanese originals) and the community's records served only as a
+   checklist of where to look, never as the source.
+
+Every params value that differs between 1.0 and PTDE holds the PTDE value in Remastered as well (8,587 of 8,587
+checked). A single table of 1.0 values therefore restores both games.
+
+The PS3 data matches the "before 1.04" values that the Japanese wikis recorded in 2011, for example:
+- Dragon Greatsword 360;
+- curse levels 25%/12.5%/6%;
+- Hornet Ring x1.5;
+- Homeward Bone 800 souls;
+- rat humanity 1%.
+
+The research tools and the raw outputs are kept outside the repository, in `_reference/ds1-v100`. They hold
+console keys and FromSoftware data, and neither belongs in a public repository.
+
+Labels used below:
+- **Restore**: deliberate 1.0 design. A recreation brings it back.
+- **Keep final**: a 1.0 bug or exploit that the patches fixed.
+- **Your call**: either reading is defensible, so the choice is made by taste.
+- **Online**, **DLC**: out of scope for the rules option; keep final.
+
+## The short version
+
+What made 1.0 harder, in order of how much a player feels it:
+
+1. **Fewer souls and almost no free humanity.**
+   - About 140 enemy types paid less, typically 60% of final. Catacombs skeletons, ghosts and slimes paid
+     nothing at all.
+   - Bosses paid much smaller bonuses, for example:
+     - Bell Gargoyles 1,500 instead of 10,000;
+     - Capra Demon 1,200 instead of 6,000;
+     - Gwyn 50,000 instead of 70,000.
+   - No boss gave Humanity, Twin Humanities or a Homeward Bone.
+   - The hidden humanity points from kills hardly ever added a humanity. The thresholds after the first were
+     150 ... 65,000 instead of 105 ... 300.
+2. **Tougher enemies.**
+   - HP was higher on 42 rows, for example Hollows 88 instead of 53 and Balder Knights 190 instead of 108.
+   - Poise was higher on 66 rows, for example Mimics 200 instead of 65 and Heavy Knights 200 instead of 130.
+   - Heavy Hollow Soldiers had 120 stamina instead of 50.
+3. **More aggressive enemy AI.**
+   - When they noticed you, 26 enemy types walked toward you instead of turning to face you and waiting. These are
+     every kind of Hollow, the Forest Hunters, Darkwraiths, rats, the Basilisk and others.
+   - Several groups started fighting from much farther away:
+     - the Demon Ruins Capra pack;
+     - the Lost Izalith Bounding Demons;
+     - Darkwraiths;
+     - Royal Sentinels.
+   - The Bounding Demons also all attacked at once.
+4. **Different weapon balance.** Elemental weapons (Fire, Lightning, Chaos) were stronger; stat-scaling infusions and
+   most boss weapons were weaker.
+5. **Different spells.**
+   - Stronger: Force broke guards, Iron Flesh, Magic Shield, homing soulmasses, soul spears, Tranquil Walk.
+   - Weaker: Firestorm, the Lightning Spear family.
+6. **Harsher rules.**
+   - Curse stacked: each new curse halved max HP again, down to about 6%.
+   - Absolution cost 2,000 souls per level instead of 500.
+   - Joining the Warriors of Sunlight needed Faith + 5 × co-op wins of at least 50, instead of 25.
+7. **Thinner shops and drops.**
+   - The Giant Blacksmith, Andre and the merchants sold no arrows, bolts or titanite shards.
+   - Vamos had no shop.
+   - Drops were rarer, and luck (item discovery) mattered for many more of them.
+   - No drop was guaranteed after repeated kills.
+8. **A few boss differences.**
+   - Gwyn turned almost three times as fast, attacked from wider angles and never paused to circle after his
+     strings.
+   - The Four Kings always ran when far away, their large dark blast could not be blocked, and the next King came
+     after 30 s instead of 40 s.
+   - The Hellkite strafed the Undead Burg bridge from the start.
+   - Seath gave you 45 s instead of 20 before the forced capture.
+
+9. **Less carrying capacity, and a stricter roll.**
+   - Max equip load was Endurance + 34 instead of Endurance + 40.
+   - The roll weight classes switched at exactly 25%, 50% and 100%: in 1.0, a load of exactly 25% was already a
+     medium roll.
+   - The Dark Wood Grain Ring's flip worked up to 50% load, instead of 25%.
+10. **Humanity found fewer items.** Item discovery from humanity rose much more slowly: x1.59 at 10 humanity, against
+    x2.1 in final. It reached the x2.1 cap only at 30 humanity.
+
+**Level-up costs did not change.** The 1.0 executable runs the same routine with the same constants: cost =
+0.02L³ + 3.06L² + 105.6L − 895 from level 13, the same table below it. For example, level 20 costs 2,601 souls and
+level 50 costs 14,535 in both versions. No patch note mentions a change either; the official 1.04 note only made
+the level-up menu show the cost of the next level. "More souls to level" is the memory of a much lower soul income.
+
+## The Demon Ruins / Lost Izalith rush
+
+**This is data, not a code fault, and it restores exactly.** Neither version has an event script that wakes or
+groups these demons. It comes from the AI parameter row each enemy uses (NpcThinkParam, chosen per enemy in the
+map file) and from where the map file places the enemies.
+
+### The Capra Demon pack by the Demon Ruins bonfire
+
+Seven Capra Demons stand together on the floor 12-38 m from the Demon Ruins bonfire: five normal ones and two that
+appear only in a Gravelord-cursed world.
+
+| | 1.0 | final |
+|---|---|---|
+| AI row | 224000 | 224003, new in the patch: "strictly defensive" |
+| distance at which a demon that has seen you starts fighting | 25 m | 9 m |
+| chase leash (gives up at / returns home at) | 75 m / 50 m | 30 m / 20 m |
+| on noticing you | walks toward you | turns toward you |
+| poise | 90 | 45 |
+
+The pack is 30 m wide. Walking from the bonfire toward it, 1.0 puts 3, then 4, then 6, then all 7 demons inside
+their fighting radius, and they chase you all the way back to the bonfire. Final puts 0, 1 or 3 in range, and those
+give up after 20-30 m.
+
+The patch also moved three more demons away:
+- a sixth demon that stood on the bonfire's own floor, 32 m away (85 m off, with a new "super defensive" 7 m row);
+- one demon 22 m away;
+- one cursed-world demon 72 m away.
+
+Row 224000 is unchanged in final. Pointing the pack back at it, or writing its values into the new rows, restores
+the 1.0 behaviour exactly; moving the three demons back restores the layout.
+
+### The Bounding Demons in the Lost Izalith lava field
+
+There are 29 of them around the Lost Izalith bonfire, all on AI row 342100.
+
+| | 1.0 | final |
+|---|---|---|
+| distance at which one that has seen you starts fighting | 30 m | 12 m |
+| team attack limit | none: they all attack together | 100: they take turns |
+| bystander role | off | on: the others circle |
+
+Their sight (50 m) and hearing (10 m) are the same in both versions. Players in 2011 described the patch as "aggro
+range cut by 90%", which matches 30 m to 12 m and the turn-taking. 11 of the 29 were also moved, 10-101 m. In 1.0
+the densest spot has 5 within 30 m of each other.
+
+The seven Taurus Demons of the Lost Izalith ambush and the Demon Ruins Taurus Demons are identical in both versions.
+
+**Restore** both, high confidence. This is the user's own example of 1.0 to keep, and the data shows it was
+designed that way.
+
+## Everything that differs, by area
+
+The "where" column says which kind of game data holds each change. The full field-level lists are in the research
+folder.
+
+### Souls, humanity and progression
+
+| Difference (1.0 vs final) | Where | Label |
+|---|---|---|
+| Enemy souls: 138 rows lower in 1.0, about 0.6x. Two rows higher: the Anor Londo rock-throwing Giant 3000 (1000) and a Depths Butcher black phantom 500 (150) | NpcParam | Restore |
+| Boss soul bonus lower for all 18 bosses (table in the research notes) | GameAreaParam | Restore |
+| Bosses give no Humanity, Twin Humanities or Homeward Bone (final added 27 rewards in common event 970); no Homeward Bone for the second Bell or for leaving the Painted World | event scripts | Restore |
+| Hidden humanity points: thresholds after the first, 150 ... 65,000 (final 105 ... 300); Undead Burg Hollows give 2 points (6); Catacombs skeletons and Bonewheels give none | GameAreaParam, NpcParam | Restore |
+| Host receives only part of the boss souls in co-op (official 1.04 note) | code, not located | Open |
+| Level-up cost | code | No difference |
+| Feeding Frampt/Kaathe: every good is worth 100 souls (final grades them: Humanity 1000, boss souls 4000-40000) | EquipParamGoods.sellValue | Your call (may be a placeholder; harmless) |
+| Firelink bonfire kindled to 30 when the Lordvessel is placed (final: after Anastacia's prayer); the Firelink Altar bonfire kindled to 10 (final: 30, when the sealed gate opens) | event scripts | Restore |
+
+### Enemies
+
+| Difference | Where | Label |
+|---|---|---|
+| HP higher on 42 rows | NpcParam | Restore |
+| Poise higher on 66 rows | NpcParam | Restore |
+| Heavy Hollow Soldiers' stamina 120 (50) | NpcParam | Restore |
+| Black-phantom enemies at normal HP and defence (final gives them 2x HP and 1.2x defences) | SpEffectParam 7100 | Restore |
+| Armored Tusk lightning defence 149 (34) | NpcParam | Restore |
+| 26 enemy types (Hollows, Forest Hunters, Darkwraiths, rats, the Basilisk...) walk toward you on alert or first sight; final turns them to face you | NpcThinkParam | Restore |
+| Ranged Hollows and Man-serpent mages take the "surrounding" role | NpcThinkParam | Restore |
+| Demon Ruins Capra pack, Bounding Demons (see above) | NpcThinkParam, map | Restore |
+| Darkwraiths start fighting at 25 m (20); Royal Sentinels 20 m with a 35 m leash (15 m, 20 m) | NpcThinkParam, map | Restore |
+| Undead Burg Hellkite strafes the middle and the Parish end of the bridge from the start; final waits until the ladder shortcut is down; three bridge soldiers stood mid-bridge | event scripts, map | Restore |
+| Forest Hunter bandits respawn | NpcParam, events | Restore |
+| Shiva and his bodyguard can become wandering phantoms; team "hostile ally" | NpcParam, events | Your call (online flavour) |
+| Sen's Fortress roof giant: its own AI aims the firebombs at its target; final uses six fixed target areas chosen by events from the host's position (part of the co-op sync rework) | AI Lua, events, BehaviorParam | Your call: 1.0 design, but restoring it needs three kinds of data and probably breaks co-op sync |
+| Small rats' hitbox 1.21 m tall (1.61): low attacks miss more | NpcParam | Your call (feels like a bug) |
+| Mimic grab reach (lower Y range 0.09 vs 0.2) | ThrowParam | Your call |
+| Gravelord curse black phantoms exist exactly while black tendency > 50 (final: at least 600 s, plus a ban flag) | event scripts | Online |
+
+### Bosses
+
+| Difference | Where | Label |
+|---|---|---|
+| Gwyn turns at 400 deg/s (145) | NpcParam | Restore |
+| Gwyn starts attacks from 30-60 degrees (final 20-40) and has no 1.8 s strafe after his strings | AI Lua | Restore |
+| Gwyn's slashes: damage level 2 (1) and 60 stamina off a blocking player (40) | AtkParam_Npc | Restore |
+| Four Kings always run when far (final walks 60% of the time) | AI Lua | Restore |
+| Four Kings' large dark blast cannot be blocked | AtkParam_Npc | Restore |
+| Next King every 30 s (40 s) | map generator | Restore |
+| Seath's first encounter: 45 s before the forced capture (20 s) | AI Lua | Restore |
+| Hellkite's travelling fire 230 (150) | AtkParam_Npc | Restore |
+| Every other boss's AI, attacks and fight script are identical | | |
+
+### Player: weapons, armour, spells
+
+| Difference | Where | Label |
+|---|---|---|
+| Infusions: elemental paths stronger (Fire/Chaos/Lightning growth), stat paths weaker (no growth on Str/Dex/Int/Faith multipliers, different scaling curves and per-path Str/Dex splits); Chaos split evenly physical/fire | EquipParamWeapon, ReinforceParamWeapon, CalcCorrectGraph | Restore |
+| Boss and rare weapons weaker, e.g.:<br>• Black Knight weapons 205/213/230 (220/229/245)<br>• Dragon Greatsword 360 (390)<br>• Greatsword of Artorias 158 (178)<br>• Great Lord Greatsword 231 (256)<br>• Giant's Halberd 110 (140) | EquipParamWeapon | Restore |
+| Black Knight Greataxe motion values 100/120 (80/100) and stamina 30/42 (35/48); Claymore one-handed charge 135 (125) | AtkParam_Pc, BehaviorParam_PC | Restore |
+| Guard-counter thrusts (thrust swords, spears) cost 20-30 stamina (32-48) | BehaviorParam_PC | Restore |
+| Catalysts: Ascended Pyromancy Flame 154 (96, the official "Pyromancy Flame magic adjust" note); Thorolund 50 (65); Velka's Talisman 120 (110); Darkmoon Talisman curve | EquipParamWeapon, CalcCorrectGraph | Restore |
+| Shields: Eagle Shield 100% physical (95%), Sunlight Shield resistances 90 (60), small stability changes | EquipParamWeapon | Restore |
+| Armour: Crystalline set less than half the physical defence; Gold-Hemmed, Antiquated, Painting Guardian and the knight sets more magic/fire; Silver Knight and Brass less | EquipParamProtector | Restore |
+| Firestorm 180 (320); Chaos lava 125 (200); Lightning Spear family 200-110 (270-180) | AtkParam_Pc | Restore |
+| Soul Spear-type projectiles stronger; Crystal Soul Spear 255 (280) | AtkParam_Pc | Restore |
+| Force and Wrath of the Gods stamina damage 500 (150): they break guards | AtkParam_Pc | Restore |
+| Iron Flesh takes 0.3x of every damage type (final 0.6x physical only) | SpEffectParam | Restore |
+| Poison/Toxic Mist build-up 20 (10); Acid Surge shorter; Sunlight Blade 150 (180); Power Within also adjusted by magic/faith | SpEffectParam, Bullet | Restore |
+| Greatsword of Stone weapon art and the Stone Knight gravity field: 15 m and 15 s (4 m, 8 s) | Bullet | Restore |
+| Magic Shield and Strong Magic Shield last 25 s (15); Strong Magic Shield's guard state differs | SpEffectParam | Your call: FromSoftware filed these under "defects" in its 2011-10-17 notice, but the data is plain numbers |
+| Tranquil Walk of Peace 30 s over 10 m (10 s, 4 m) | SpEffectParam, Bullet | Your call (same notice) |
+| Ring of Fog: no camouflage distances (final 17/12 m) and lock-on rules | SpEffectVfxParam, code | Your call (same notice) |
+| Homing Soulmass and Homing Crystal Soulmass bullets: no attack id and no range on the homing stage | Bullet | Your call until the bullet chain is checked in game |
+| Hornet Ring criticals x1.5 (x1.3); Mask of the Father +15% equip load (+5%); Mask of the Mother +15% HP (+10%) | SpEffectParam | Restore |
+| Curse stacks: levels 2/3/4 cut max HP to 25%/12.5%/6% (final 50% at every level) | SpEffectParam | Restore (harsh, but deliberate per-level data) |
+| Red Sign Soapstone and (Cracked) Red Eye Orbs usable in hollow form | EquipParamGoods | Online (PTC's own invasion rules decide) |
+| NPC summons have 0 humanity (Solaire 5, Lautrec 8...): slightly frailer | CharaInitParam | Restore |
+| Grant scales with Dex 116 instead of Faith | EquipParamWeapon | Keep final (data entry error; the official 1.04 list fixes it) |
+| Logan's Catalyst uses the Darkmoon Talisman's scaling curve | EquipParamWeapon | Keep final (data error) |
+| Bonewheel Shield stamina costs shifted onto the wrong actions (first light attack 0, "fall loop" 65) | BehaviorParam_PC | Keep final (misaligned table) |
+| Crystal Ring Shield's magic sword behaviour category | BehaviorParam_PC | Keep final (official fix) |
+| Silver Knight Straight Sword special attribute 6 and not buffable | EquipParamWeapon | Your call |
+| Some weapons on different upgrade paths (Club, Silver Knight Shield and 29 others) | EquipParamWeapon | Check in game first |
+
+### Player: movement and actions
+
+| Difference | Where | Label |
+|---|---|---|
+| Two-handed greatsword R1 chain recovers sooner: next R1 6-8 frames, roll 4-6 frames, other actions 2-4 frames earlier (Bastard Sword, Claymore, Flamberge, Zweihander-class greatswords, Black Knight Sword, Artorias and others) | TAE (c0000 a25) | Restore |
+| Two-handed great axe R1 recovers 1-4 frames sooner | TAE (c0000 a32) | Restore |
+| Parry whiff: right-hand attack cancel at 15 (17) | TAE | Restore |
+| Sorceries: you can walk during the second half of a cast; final locks the legs for the whole cast | c0000.esd | Restore |
+| Guard is stricter: no buffered rolls, attacks, magic or items while guarding; no deflect/parry straight from raising the guard; final also added cancel windows to idle and guard animations | c0000.esd + TAE (must go together) | Restore, as one piece |
+| Spells and three item uses can be cancelled from frame 0; final added a "no early cancel" flag to 91 casts | TAE | Keep final (looks like the official "infinite use of magic" exploit fix) |
+| A short throw immunity after knockdowns and after being backstabbed or riposted does not exist; final added it | TAE + SpEffect 39 | Keep final (the backstab-lock fix) |
+| Landing on a "slope" surface takes no landing animation; final lands normally but forbids rolling out of hits and landings on slopes | c0000.esd | Your call (needs the engine's slope test checked) |
+| Plunging attack possible with a two-handed bow | c0000.esd | Keep final |
+| Special stay animation can loop forever | c0000.esd, enemycommon.esd | Keep final |
+| Bonfire warp: a pending sit-down can override the warp | c0000.esd | Keep final |
+| Equip load 34 + Endurance (final 40 + Endurance); weight classes switch at >= 25%/50%/100% (final >); the Dark Wood Grain Ring's flip works below 50% (final 25%, official 1.06 note) | code | Restore |
+| Roll i-frames, backstep, every attack's hit frames, parry windows, backstab/riposte attacker animations | | No difference |
+
+### Items, drops, shops and NPCs
+
+| Difference | Where | Label |
+|---|---|---|
+| Luck (item discovery) multiplies many more drops; final turned luck off for them and raised their base chance instead, e.g.:<br>• Maneater Clam Twinkling Titanite 3%/6% (20%/30%)<br>• Royal Sentinel chunk 2% (8%)<br>• Dragon Scale 1% (5%)<br>• Eye of Death 1% (6%)<br>• rat humanity 1% (3-5%) | ItemLotParam | Restore |
+| Item discovery from humanity is lower: x1.59 at 10 humanity, x2.1 only at 30 (final x2.1 at 10) | code | Restore |
+| Crystal lizards: 1 Twinkling Titanite 90% of the time (always 2) | ItemLotParam | Restore |
+| No pity counters: no guaranteed drop after N kills (Titanite Catch Pole, Gargoyle Halberd, Symbol of Avarice, Fang Boar Helm, Sack); the Necromancer drops no Skull Lantern, Egg Carriers no Egg Vermifuge | ItemLotParam | Restore |
+| Bell Gargoyles' drop lot holds halberd, shield and helm (3% each) | ItemLotParam | Restore |
+| Drops from lizards, tails, Black Knights, Gargoyles and the Blighttown snipers fall on the ground where the enemy died; final puts them straight into the host's inventory | NpcParam + event scripts | Your call: 1.0 design, but drops can fall into lava or off ledges |
+| Shops: no arrows or bolts from the merchants, Andre or the Giant Blacksmith; no smithboxes or titanite from the Giant Blacksmith; no Bottomless Box from the male merchant; Vamos has no shop | ShopLineupParam, talk ESD | Restore |
+| Prices: Homeward Bone 800 (500); Oswald's Indictment 2000 (200), Purging Stone 4000 (3000) | ShopLineupParam | Restore |
+| Absolution 2000 x level (500) | talk ESD | Restore |
+| Warriors of Sunlight: Faith + 5 × co-op wins >= 50 (25) | talk ESD | Restore |
+| Kirk drops after 3 encounters (2) | ItemLotParam | Restore |
+| Crystal Cave's two hint messages hidden | event scripts | Restore |
+| Six bonfires cannot be warped to (added in 1.06) | code/params, being checked | Your call (DLC-era QoL) |
+| Firelink rescue chest: returns only lost keys and lord items (28 kinds), with data errors; final 70 kinds | event scripts, ItemLotParam | Keep final (a safety net, not difficulty) |
+| Quest and NPC bugs (Solaire stalls in NG+, shared covenant reward flags, Griggs and Logan, Eingyi's lines, Shiva's talk while you are a phantom, Quelana refusing an Ascended flame, Laurentius hittable while freed, Siegmeyer vanishing from Sen's, Catacombs skeletons immortal after their necromancer dies, Sunlight Maggot drop lost on reload, the Bed of Chaos floor reloading half-broken, Chaos Eaters under the map, mimic wake-ups, Snuggly's unlimited trades) | event scripts, talk ESD | Keep final |
+| Sin for killing a covenant leader does not exist (1.0 only breaks the covenant) | event scripts | Your call (Indictment is online) |
+
+### Code
+
+The PS3 executable (PowerPC) was paired with PTDE's (x86) routine by routine. Pairs were found through the
+gameplay constant table, shared constants and the Lua function names. Addresses are PTDE first, then PS3.
+
+**Restore:**
+
+| Difference | Final | 1.0 |
+|---|---|---|
+| Max equip load: Endurance × 1.0 + 34 (final + 40). The base is one writable value in both. A debug option can set it to 1e8. | 0xEAA4C0, base at 0x12DF51C | 0x366A14, base at 0x197B49C |
+| Weight class: > 25% medium, > 50% heavy, > 100% overloaded in final; >= in 1.0 | 0xEA3660 and 0xDBF530 (strict) | 0x3671B8 (inclusive) |
+| Dark Wood Grain Ring (the routine's ring flag): the flip roll in the 25-50% band too | 0xEA3660/0xDBF530: medium roll | 0x3671B8: flip |
+| Humanity → item discovery | 0xEA51E0: 1.5 + 0.075(h−1) up to 5, then 1.8 + 0.06(h−5), cap 2.1 at 10 | 0x364730: 1.2 + 0.0429(h−1) up to 15, then 1.8 + 0.02(h−15), cap 2.1 at 30 |
+
+The ring flag is almost certainly the Dark Wood Grain Ring, given the official 1.06 note.
+
+**Keep final:** fall damage. The formula is the same in both, (height / 20)² times an equipment factor, nothing below
+5 m, death from 20 m. 1.0 skips a clamp, so with one equipment value between 99 and 100 a 5-20 m fall did no damage.
+
+**Platform:**
+- The AI Lua garbage collection interval, 0.3 s on PS3 and 0.5 s on PC.
+- PTDE's anti-cheat level clamp.
+- Debug menus.
+
+**Identical:**
+- the level-up cost;
+- defence from stats and the defence reduction curve;
+- the damage total, including the counter-hit x1.4;
+- stamina from Endurance;
+- the Dex casting curve;
+- chaos weapons' humanity bonus;
+- NPC fall damage;
+- the quit/disconnect penalty;
+- every value in the gameplay constant table except the equip load base above.
+
+Neither version has soul memory. The Lua functions the scripts can call are the same set, apart from one DLC
+function.
+
+**Not located:** the host's share of boss souls in co-op and the Cracked Red Eye Orb on a failed invasion (both
+official 1.04 notes, both online), stamina and poise regeneration, and the backstab/parry checks. The last three are
+mostly data, and that data matches.
+
+**Remastered:** its routines and addresses still have to be found. The PTDE pairs above tell us what to look for.
+
+### Out of scope
+
+- **Online, keep final:**
+  - vagrants (1.0 has only test data for them);
+  - network smoothing distances;
+  - the co-op sync rework (host-only quest steps, network authority, fixed waits);
+  - matching rules.
+- **DLC, keep final:**
+  - Artorias of the Abyss and everything that supports it, including Darkroot's entrance and the Dried Finger;
+  - the throw immunity flag's DLC name.
+- **No gameplay effect:**
+  - a PS3-only dummy state machine in every map's character bundle;
+  - two unused talk scripts;
+  - the per-map Lua name lists.
+
+## Your calls
+
+The items marked "Your call" above, gathered here:
+
+1. **Ground drops:** drops from crystal lizards, tails, Black Knights and Gargoyles land on the ground in 1.0 and can
+   be lost; final hands them to you.
+2. **Magic Shield, Strong Magic Shield, Tranquil Walk, Ring of Fog:** FromSoftware called these "defects" before the
+   1.04 patch, but the 1.0 values are ordinary numbers.
+3. **The Sen's Fortress firebomb giant:** 1.0 aims at its target; restoring it is a large job and works against
+   co-op sync.
+4. **The slope rule** for landings and rolls.
+5. **Small rats' hitbox** and the Mimic's grab reach.
+6. **The flat 100-soul feeding value** for Frampt and Kaathe.
+7. **The six bonfires** that only 1.06 made warpable.
+8. **Shiva's wandering phantom flag** and the leader-kill sin.
+9. **The Homing Soulmass bullet values**, after a test in game.
+
+## Where it should live
+
+**Recommendation: in Prepare to Co-op, as a world rule the host chooses. Not in standalone FPS Unlock, and not as a
+separate mod.**
+
+- **Every machine in a session has to agree.**
+  - Almost every change is gameplay data: enemy HP, poise and AI, damage, drops, event scripts, equip load.
+  - In a co-op session each player's game simulates part of that world: its own attacks, its copies of the enemies,
+    the event scripts.
+  - A 1.0 host with a final-patch guest would disagree on enemy HP, on who an AI attacks and on rewards.
+  - Prepare to Co-op already has the session handshake, its own online and the lobby. The rule can travel with the
+    world: the host's choice applies to everyone, and the activity page and lobby can show it.
+- **Standalone FPS Unlock goes online on FromSoftware's servers.**
+  - There, 1.0 values would mix with final-patch players: summons and invaders would see different enemy HP, AI and
+    damage. Remastered's server also watches for modified game data (see the ban tests of 2026-12-14).
+  - FPS Unlock is the performance and graphics mod; a gameplay ruleset is outside what it is for.
+  - If you later want it for offline-only FPS Unlock players, the same code can be enabled there for offline play.
+- **A separate mod would duplicate everything.** It would need its own param, event and script hooks, which would
+  collide with Prepare to Co-op's, and co-op players would need it plus a way to sync it anyway.
+
+## How it would be built
+
+**Nothing from the PS3 disc is shipped.** The mod carries only our own tables of numbers and small patches, written
+from these notes. It applies them in memory after the game loads its own files, as the mod already does elsewhere.
+Both games get the same tables:
+- **Params:** every final value involved is identical in PTDE and Remastered.
+- **Fields:** they are named in the tables, not given as byte offsets, because three params (EquipParamWeapon,
+  EquipParamGoods, ReinforceParamWeapon) are laid out differently in Remastered.
+- **Code:** patches need each game's own addresses.
+
+Suggested phases, from most effect for the least risk:
+
+1. **Numbers.**
+   - The params table: about 3,700 field values, out of the 8,587 that differ. The other 4,800 are vagrant item
+     ids and menu sort orders, and 41 belong to debug test characters. The few "Keep final" rows come off that count.
+     Most of the 3,700 are the infused weapon copies.
+   - The Demon Ruins and Lost Izalith AI rows: row 224000's values into 224003/224004, which only those 11 Capra
+     Demons use, and row 342100 back.
+   - The three code values: equip load base, inclusive weight classes with the Dark Wood Grain Ring band, and the
+     item-discovery curve.
+
+   This alone carries most of what players remember: souls, humanity, enemy toughness, the AI aggression, weapon
+   and spell balance, drops, shops and prices.
+2. **Map and event changes.**
+   - Move back the demons the patch moved.
+   - Remove the boss Humanity and Homeward Bone rewards.
+   - The Hellkite from the start.
+   - Firelink and Altar kindling.
+   - The Four Kings' 30 s.
+   - The Crystal Cave hints.
+   - Forest Hunter respawns.
+   - Ground drops, if you choose them.
+3. **Scripts.**
+   - Gwyn, the Four Kings and Seath (constants in their AI scripts).
+   - Oswald's 2,000 and the Sunlight 50 (talk scripts).
+   - Vamos without a shop.
+4. **The player's actions.**
+   - The greatsword and great axe recovery frames.
+   - The parry whiff.
+   - Walking during sorceries.
+   - The stricter guard. This last one is the largest single piece: it is a coordinated change across the player's
+     state machine and the idle and guard animations, and must go in whole or not at all.
+
+**Each phase is testable on its own in the game. Phase 1 can go in a release by itself.**
+
+## Open
+
+- The host's share of boss souls in co-op and the Cracked Red Eye Orb rule: official 1.04 notes, not yet found in
+  the code.
+- Whether the PTDE-era "no early cancel" flag on spells closes the exploit FromSoftware described (infinite casts by
+  swapping spells).
+- The meaning of the "slope" test in the player's state machine.
+- Remastered's addresses for the code values.
+- Nothing here has been run in the game. Phase 1 needs a test pass in both games before anyone plays it.

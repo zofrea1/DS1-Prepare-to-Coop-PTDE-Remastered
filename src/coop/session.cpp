@@ -4976,6 +4976,18 @@ void carry_join(uint64_t lobby) {
     });
 }
 
+// Guest: going home while the host's game may still play (Steam took it out of its lobby, and we do not follow it:
+// an invader, or a look that found nothing). Our leaving that lobby is nothing it hears of, so it is told directly and
+// frees our place at once, not after our silence (60 s). Night test 2026-12-14: an invader that went home so left the
+// world under invasion for a minute, its blade still answering it.
+void bye_to_host() {
+    if (!g_host || g_host_heard <= 0 || now() - g_host_heard > kCarryHeard) return;
+    Simple bye{};
+    fill_header(&bye, kBye);
+    send_to(g_host, bye);
+    LOG_INFO("[coop] We go: told the host's game directly (it may play on in a new lobby)");
+}
+
 // Guest, each frame while we look: true when the look gave up and we went home.
 bool carry_tick() {
     const double t = now();
@@ -4983,6 +4995,7 @@ bool carry_tick() {
         LOG_INFO("[coop] Lobby carryover: no lobby of the host's found in %.0f s (%zu tried)", kCarryWait,
                  g_carry.tried.size());
         carry_end();
+        bye_to_host();
         guest_go_home(kMsgReturnHome, "the host left the lobby and no new one of theirs was found");
         return true;
     }
@@ -13704,6 +13717,7 @@ void set_callbacks() {
         if (g_role == Role::Guest && user == g_host) {
             if (g_step == Step::Hello && try_next_world("the host left its lobby")) return;
             if (carry_start("the host left the lobby")) return;
+            bye_to_host();
             guest_go_home(kMsgReturnHome, "the host left the lobby");
         } else if (g_role == Role::Host) {
             const bool member = admitted(user);

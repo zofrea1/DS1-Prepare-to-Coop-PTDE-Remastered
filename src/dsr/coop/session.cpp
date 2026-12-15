@@ -558,6 +558,45 @@ std::map<uint64_t, double> g_p2p_failed;  // when Steam last reported the link t
 std::vector<uint64_t> g_lost;             // host: dropped players, until they ask to join again (kDropped)
 double g_host_heard = 0;                  // guest: the last message from the host (not counting kPong)
 double g_quiet_grace_until = 0;           // no drops before this (we were not running)
+// The lobby carryover (3.7.0). Steam can take a host out of its lobby while its game still plays with its guests (a
+// dropped connection to Steam); its game then makes a new lobby for the same world (host_lobby_watch), and its guests
+// were sent home at once, as for a host who left (the user's 2026-12-14 Sif fight: home at "the host left the lobby"
+// while the host's game kept sending to us for 20 s). Now the host tells the players with it its new lobby
+// (kLobbyMoved), and a co-op guest whose host's game was heard within kCarryHeard s looks for it instead of going
+// home: the host's word, or a search for the lobbies its host's id names ("ptdesc_host", 2.8.0 on, so an older host's
+// new lobby is found too), every kCarryLookEvery s for kCarryWait s; a lobby is taken once Steam says the host holds
+// it. Not for an invader, nor when our own connection to Steam takes us out of the host's lobby: the host's game takes
+// our leaving its lobby for our leaving its world (on_lobby_member). Anything else that ends the session (the host's
+// Bye, its game session ending, its silence) ends it as before, and a look that finds nothing goes home as before.
+// A host's game that goes quiet for kCarryQuiet s while we look is gone (it crashed or was closed: Steam takes such a
+// player out of its lobby at once), and we go home then. Its broadcasts are no sign: they reach us while Steam is away
+// from it (its list of its lobby's members is the old one, us in it: the Sif host's came every 2 s for 20 s), but not
+// from Steam's return until we are in its new lobby (5 to 10 s before host_lobby_watch makes it). So we ask its game
+// itself every kCarryPingEvery s (kPing, value 0: no round trip timed), which every version answers to a player it has
+// let in (kPong), and anything from it counts.
+constexpr double kCarryHeard = 5.0;
+constexpr double kCarryQuiet = 8.0;
+constexpr double kCarryPingEvery = 2.0;
+constexpr double kCarryWait = 30.0;
+constexpr double kCarryLookEvery = 3.0;
+constexpr double kCarryTellFor = 30.0;
+constexpr double kCarryTellEvery = 3.0;
+struct Carry {
+    double since = 0;              // guest: when we began to look (0: not looking)
+    double looked = 0;             // guest: when our last search went out
+    uint64_t from = 0;             // guest: the lobby we were in
+    uint64_t offered = 0;          // guest: the lobby the host's kLobbyMoved named
+    uint64_t joining = 0;          // guest: the lobby we are entering
+    std::vector<uint64_t> tried;   // guest: lobbies entered that were not the host's, or could not be entered
+    uint32_t gen = 0;              // guest: answers for an earlier look are dropped
+    double alive = 0;              // guest: the host's game last heard while we look (its kPong too)
+    double pinged = 0;             // guest: our last kPing to it
+    double moved_at = 0;           // host: when our lobby was made anew (0: not lately)
+    double told_at = 0;            // host: when we last sent kLobbyMoved
+    bool told = false;             // host: said in the log for this lobby
+};
+Carry g_carry;
+void carry_end();  // below
 int g_ping_ms = -1;  // guest: our own round trip to the host (what our Info reports)
 // Our round trips. Every kPingEvery s each player times each other player of the session (kPing, answered by kPong
 // with the ping's number, which every version sends back as it came), and their floating health bar shows the newest.
@@ -3637,6 +3676,8 @@ void free_tick() {
 
 void finish(const std::wstring& why) {
     const FreeEnd free_end = free_ending();
+    carry_end();
+    g_carry.moved_at = 0;
     note_invasion_over();
     test_forget(0);
     if (!why.empty() && !free_end.quiet) say(why);
@@ -4817,6 +4858,154 @@ bool out_of_lobby() {
     return misses >= 2;
 }
 
+void guest_go_home(const std::wstring& why, const char* reason);  // below
+
+// The lobby carryover (see kCarryHeard). Guest: the look ends (found, or the session ends another way).
+void carry_end() {
+    if (g_carry.since == 0 && g_carry.joining == 0) return;
+    g_carry.since = 0;
+    g_carry.looked = 0;
+    g_carry.from = 0;
+    g_carry.offered = 0;
+    g_carry.joining = 0;
+    g_carry.tried.clear();
+    ++g_carry.gen;
+}
+
+bool carry_tried(uint64_t lobby) {
+    return std::find(g_carry.tried.begin(), g_carry.tried.end(), lobby) != g_carry.tried.end();
+}
+
+// Guest: the host's lobby is gone for us (why): true when we look for its new one, false to go home as before.
+bool carry_start(const char* why) {
+    if (g_carry.since > 0) return true;
+    if (g_role != Role::Guest || g_step != Step::InWorld || !g_host || g_invade || rules::state().leaving ||
+        g_group.phase != GroupPhase::None || game::session_state() != 6 || !steam::online()) {
+        return false;
+    }
+    const double heard = g_host_heard > 0 ? now() - g_host_heard : -1;
+    if (heard < 0 || heard > kCarryHeard) {
+        LOG_INFO("[coop] Lobby carryover: not tried (%s; the host's game was last heard %s)", why,
+                 heard < 0 ? "never" : (std::to_string(static_cast<int>(heard)) + " s ago").c_str());
+        return false;
+    }
+    g_carry.since = now();
+    g_carry.looked = 0;
+    g_carry.alive = g_host_heard;
+    g_carry.pinged = 0;
+    g_carry.from = g_lobby;
+    g_carry.offered = 0;
+    g_carry.joining = 0;
+    g_carry.tried.clear();
+    ++g_carry.gen;
+    LOG_INFO("[coop] Lobby carryover: %s, but the host's game still plays with us (heard %.1f s ago): we look for "
+             "its lobby for up to %.0f s (we were in %016llx)", why, heard, kCarryWait,
+             static_cast<unsigned long long>(g_lobby));
+    if (g_lobby) steam::leave_lobby(g_lobby);
+    g_lobby = 0;
+    return true;
+}
+
+void carry_join(uint64_t lobby) {
+    g_carry.joining = lobby;
+    const uint32_t gen = g_carry.gen;
+    steam::join_lobby(lobby, [gen](bool ok, uint64_t l) {
+        if (gen != g_carry.gen || g_carry.since == 0) {  // the look ended meanwhile
+            if (ok && l != g_lobby) steam::leave_lobby(l);
+            return;
+        }
+        g_carry.joining = 0;
+        g_carry.tried.push_back(l);
+        const uint64_t owner = ok ? steam::lobby_owner(l) : 0;
+        if (!ok || owner != g_host) {
+            if (ok) steam::leave_lobby(l);
+            LOG_INFO("[coop] Lobby carryover: lobby %016llx %s", static_cast<unsigned long long>(l),
+                     ok ? "is not the host's (another player holds it)" : "could not be entered");
+            return;
+        }
+        const double took = now() - g_carry.since;
+        const bool offered = l == g_carry.offered;
+        carry_end();
+        g_lobby = l;
+        LOG_INFO("[coop] Lobby carryover: in the host's lobby %016llx %.1f s after it left the last one (%s): the "
+                 "session goes on", static_cast<unsigned long long>(l), took,
+                 offered ? "the host named it" : "found by its id");
+    });
+}
+
+// Guest, each frame while we look: true when the look gave up and we went home.
+bool carry_tick() {
+    const double t = now();
+    if (t - g_carry.since > kCarryWait) {
+        LOG_INFO("[coop] Lobby carryover: no lobby of the host's found in %.0f s (%zu tried)", kCarryWait,
+                 g_carry.tried.size());
+        carry_end();
+        guest_go_home(kMsgReturnHome, "the host left the lobby and no new one of theirs was found");
+        return true;
+    }
+    if (t - g_carry.alive > kCarryQuiet) {
+        LOG_INFO("[coop] Lobby carryover: the host's game has not answered for %.0f s: it is gone", t - g_carry.alive);
+        carry_end();
+        guest_go_home(kMsgReturnHome, "the host left the lobby and its game went quiet");
+        return true;
+    }
+    if (t - g_carry.pinged >= kCarryPingEvery) {
+        g_carry.pinged = t;
+        Simple p{};
+        fill_header(&p, kPing);
+        p.value = 0;
+        send_to(g_host, p, false);
+    }
+    if (g_carry.joining) return false;
+    if (g_carry.offered && !carry_tried(g_carry.offered)) {
+        carry_join(g_carry.offered);
+        return false;
+    }
+    if (t - g_carry.looked < kCarryLookEvery) return false;
+    g_carry.looked = t;
+    const uint32_t gen = g_carry.gen;
+    steam::find_lobbies({{"ptdesc_host", std::to_string(g_host)}}, 10, [gen](std::vector<uint64_t> found) {
+        if (gen != g_carry.gen || g_carry.since == 0 || g_carry.joining) return;
+        // The one we were in comes last: with the host gone from it, Steam handed it to one of its guests.
+        uint64_t pick = 0;
+        for (uint64_t l : found) {
+            if (carry_tried(l)) continue;
+            if (!pick || pick == g_carry.from) pick = l;
+        }
+        if (pick) carry_join(pick);
+    });
+    return false;
+}
+
+// Host: our new lobby for the players with us not in it (kLobbyMoved), every kCarryTellEvery s for kCarryTellFor s
+// after host_lobby_watch made it.
+void host_carry_tell() {
+    if (g_carry.moved_at == 0) return;
+    if (g_role != Role::Host || now() - g_carry.moved_at > kCarryTellFor) {
+        g_carry.moved_at = 0;
+        return;
+    }
+    if (g_step != Step::Hosting || !g_lobby || now() - g_carry.told_at < kCarryTellEvery) return;
+    g_carry.told_at = now();
+    const std::vector<uint64_t> members = steam::lobby_members(g_lobby);
+    LobbyMovedMsg m{};
+    fill_header(&m, kLobbyMoved);
+    m.lobby = g_lobby;
+    int sent = 0;
+    for (const auto& p : g_peers) {
+        if (!admitted(p.id) || is_lost(p.id) || std::find(members.begin(), members.end(), p.id) != members.end()) {
+            continue;
+        }
+        send_to(p.id, m);
+        ++sent;
+    }
+    if (sent > 0 && !g_carry.told) {
+        g_carry.told = true;
+        LOG_INFO("[coop] Lobby carryover: our new lobby %016llx sent to the %d player(s) with us not in it",
+                 static_cast<unsigned long long>(g_lobby), sent);
+    }
+}
+
 // Host: our lobby is how other players find our world and how our messages reach them. A network change or a lost
 // connection to Steam takes us out of it, and Steam deletes a lobby its last member has left: the world could no
 // longer be found while everything else still said we hosted, and the host had to close it and open it again
@@ -4848,6 +5037,9 @@ void host_lobby_watch() {
     if (g_free.world) free_hide_lobby(g_lobby);
     if (g_lobby) steam::leave_lobby(g_lobby);
     g_lobby = 0;
+    g_carry.moved_at = now();  // the players with us are told the new one (host_carry_tell)
+    g_carry.told_at = 0;
+    g_carry.told = false;
     host_open_lobby();
 }
 
@@ -5411,6 +5603,7 @@ void host_tick() {
     host_invasions_open();
     host_ensure_game_session();
     host_lobby_watch();
+    host_carry_tell();
     if (g_step != Step::Hosting) return;  // a new lobby is being made
     drop_quiet_players();
     const bool ready = game::session_state() == 3;
@@ -6569,6 +6762,7 @@ bool holds(const std::vector<int32_t>& v, int32_t id) { return std::find(v.begin
 
 void guest_go_home(const std::wstring& why, const char* reason) {
     LOG_INFO("[coop] Going home (%s; session state %d, step %d)", reason, game::session_state(), game::join_step());
+    carry_end();
     if (g_free.world && g_free.rank_seen < 0) {
         // 3.1.0: our turn to open the next world, counted from here: the world's players leave it within a moment
         // of each other, but come home at very different times (each game's load).
@@ -7216,7 +7410,9 @@ void guest_tick() {
             }
             // Our own connection to Steam dropped (a network change): we are out of the host's lobby, so the host
             // no longer sends to us. Home now, not after the minute of silence.
-            if (out_of_lobby()) {
+            if (g_carry.since > 0) {
+                if (carry_tick()) break;
+            } else if (out_of_lobby()) {
                 guest_go_home(kMsgHostLost, "we are no longer in the host's lobby (our connection to Steam dropped)");
                 break;
             }
@@ -11245,6 +11441,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
     }
     // A kPong only shows the host's game is running, not that it still has us in its session.
     if (g_role == Role::Guest && from == g_host && h.type != kPong) g_host_heard = now();
+    if (g_carry.since > 0 && from == g_host) g_carry.alive = now();  // the lobby carryover: its game is there
     // A player we dropped for silence is still playing in our world as far as they know (a machine woken from
     // sleep): tell them to go home.
     if (g_role == Role::Host && h.type != kHello && is_lost(from)) {
@@ -12797,6 +12994,19 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             g_group.back = m.lobby;
             break;
         }
+        case kLobbyMoved: {
+            // Our host's world goes on in a new lobby (the lobby carryover). Its word can come before Steam's that it
+            // left the old one.
+            LobbyMovedMsg m{};
+            if (!as(&m) || from != g_host || g_role != Role::Guest || !m.lobby || m.lobby == g_lobby) return;
+            if (g_carry.since == 0) {
+                LOG_INFO("[coop] The host's world goes on in a new lobby (%016llx)",
+                         static_cast<unsigned long long>(m.lobby));
+                if (!carry_start("the host made a new lobby")) return;
+            }
+            if (!carry_tried(m.lobby) && g_carry.joining != m.lobby) g_carry.offered = m.lobby;
+            break;
+        }
         case kGroupHere: {
             if (!g_group.lead || g_group.phase == GroupPhase::None || !in_group(from)) return;
             g_group.member_heard[from] = now();
@@ -13950,6 +14160,7 @@ void set_callbacks() {
         }
         if (g_role == Role::Guest && user == g_host) {
             if (g_step == Step::Hello && try_next_world("the host left its lobby")) return;
+            if (carry_start("the host left the lobby")) return;
             guest_go_home(kMsgReturnHome, "the host left the lobby");
         } else if (g_role == Role::Host) {
             const bool member = admitted(user);
@@ -15344,6 +15555,9 @@ bool heard_across(uint64_t from, uint8_t type, const uint8_t* data, uint32_t siz
         case kGroupBack:
             // Our group's host while we are out of its session (home alone, our links in an extras-only lobby).
             return !g_group.lead && g_group.phase != GroupPhase::None && from == g_group.leader;
+        case kLobbyMoved:
+            // Our host, out of the lobby we are in (the lobby carryover).
+            return g_role == Role::Guest && from == g_host;
         case kGroupHere:
             // A player of our group still out, until back in our world.
             return g_group.lead && g_group.phase != GroupPhase::None && in_group(from);

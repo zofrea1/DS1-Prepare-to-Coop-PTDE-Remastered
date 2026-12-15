@@ -1812,10 +1812,15 @@ void watch_low_hp(uintptr_t chr, int h, int m, bool was_up) {
 // souls not given: 0x1FF bit 7) and that has read 0 HP for kZombieWait gets the game's own death here; the other
 // games' copies follow the game that moves it. One whose death began (a Catacombs skeleton that falls apart and gets
 // up again) is left alone.
+// 3.7.0: one in its fall (actions kZombieFallFirst to kZombieFallLast) too, once it has read 0 HP for kZombieFallWait:
+// it waits for its landing, as a fall's own end, and a fall that has not ended in that long never will (the user's
+// 2026-12-14 Silver Knight hung in the air at 0 HP). The game runs a death in the air as well (a falling enemy shot).
 // Remastered: 0x32CA20, rcx = the character (its callers 0x36F269, 0x37284E: `cmp [chr+0x3E8],0 ; jg ; call`). Its
 // entry is an Arxan stub in the file: called after dearxan as the game calls it, never hooked (runtime check).
 constexpr uintptr_t kChrDeath = 0x32CA20;  // PTDE 0x00E80790 (esi = the character)
 constexpr double kZombieWait = 3.0;
+constexpr double kZombieFallWait = 10.0;
+constexpr int kZombieFallFirst = 1500, kZombieFallLast = 1599;  // the enemies' fall (as PTDE's air_watch sees it)
 std::map<uintptr_t, double> g_zero_since;  // an enemy reading 0 HP with no death begun -> since when (cleared on loads)
 std::set<uintptr_t> g_zombie_done;
 int g_zombie_lines = 0;
@@ -1861,19 +1866,23 @@ void zombie_check(uintptr_t chr, int h, int m, bool was_up) {
         g_zero_since.erase(chr);
         return;
     }
-    // Only one that acts alive: standing, walking (animations under 1000) or attacking (3000-4999). A fall, a
-    // knock-down or a pile of bones (2000s), a death and an event animation are left as they are.
+    // Only one that acts alive: standing, walking (animations under 1000) or attacking (3000-4999), or one in its fall
+    // after kZombieFallWait. A knock-down or a pile of bones (2000s), a death and an event animation are left as they
+    // are.
     uintptr_t ctrl = 0;
     uint32_t anim = 0xFFFFFFFF;
     if (read_ptr(chr + 0x68, &ctrl) && ctrl) anim = static_cast<uint32_t>(game::chr_action(chr));
     const int a = static_cast<int>(anim);
-    if (!(a < 1000 || (a >= 3000 && a < 5000))) {
+    const bool acting = a < 1000 || (a >= 3000 && a < 5000);
+    const bool falling = a >= kZombieFallFirst && a <= kZombieFallLast;
+    if (!acting && !falling) {
         g_zero_since.erase(chr);
         return;
     }
     const double t = now();
     const auto it = g_zero_since.emplace(chr, t).first;
-    if (t - it->second < kZombieWait) return;
+    const double zero_for = t - it->second;
+    if (zero_for < (acting ? kZombieWait : kZombieFallWait)) return;
     std::vector<uintptr_t> bosses;
     rules::gauge_boss_chrs(&bosses);
     if (std::find(bosses.begin(), bosses.end(), chr) != bosses.end()) return;
@@ -1885,8 +1894,9 @@ void zombie_check(uintptr_t chr, int h, int m, bool was_up) {
     if (++g_zombie_lines <= 30) {
         game::Vec3 at{};
         game::chr_position(chr, &at);
-        LOG_INFO("[coop] Enemy %llX (entity %d) stood at 0 HP for %.0f s with no death, moved by this game (animation "
-                 "%d, 2A7 %02X, at %.1f, %.1f, %.1f): its death %s", chr, static_cast<int>(entity), kZombieWait,
+        LOG_INFO("[coop] Enemy %llX (entity %d) %s at 0 HP for %.0f s with no death, moved by this game (animation "
+                 "%d, 2A7 %02X, at %.1f, %.1f, %.1f): its death %s", chr, static_cast<int>(entity),
+                 acting ? "stood" : "hung in its fall", zero_for,
                  static_cast<int>(anim), f1ff, at.x, at.y, at.z, ok ? "runs now" : "faulted");
     }
 }

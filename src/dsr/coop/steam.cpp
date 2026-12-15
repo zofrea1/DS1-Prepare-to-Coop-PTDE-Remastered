@@ -308,6 +308,17 @@ void register_callbacks() {
     g_cb_chat = new Callback<LobbyChatUpdate_t>([](const LobbyChatUpdate_t& u) {
         // k_EChatMemberStateChangeEntered = 1; left/disconnected/kicked/banned = 2/4/8/16
         const bool entered = (u.m_rgfChatMemberStateChange & 1) != 0;
+        if (!entered) {
+            static int left_lines = 0;
+            if (++left_lines <= 60) {
+                LOG_INFO("[coop] Steam: %s is out of lobby %016llx (%s)", persona(u.m_ulSteamIDUserChanged).c_str(),
+                         static_cast<unsigned long long>(u.m_ulSteamIDLobby),
+                         (u.m_rgfChatMemberStateChange & 4)    ? "disconnected"
+                         : (u.m_rgfChatMemberStateChange & 8)  ? "kicked"
+                         : (u.m_rgfChatMemberStateChange & 16) ? "banned"
+                                                               : "left");
+            }
+        }
         if (g_member_fn) g_member_fn(u.m_ulSteamIDLobby, u.m_ulSteamIDUserChanged, entered);
         const uint64_t who = u.m_ulSteamIDUserChanged;
         const auto waiting = g_waiting_requests.find(who);

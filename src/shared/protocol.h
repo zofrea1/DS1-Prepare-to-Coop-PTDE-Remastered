@@ -135,6 +135,8 @@ enum MsgType : uint8_t {
     kFriendVouch = 66,   // 3.5.0, a co-op guest -> its host: yes (FriendMsg)
     kShowBlock = 67,     // 3.5.0, a player whose Death Knell view made enemy copies of a far map index -> host -> all:
                          // send that map index's enemy states again (ShowBlockMsg; netrate::resend_block_states)
+    kLobbyMoved = 68,    // 3.7.0, host -> the players with it not in its lobby: our world goes on in this new lobby
+                         // (LobbyMovedMsg; the lobby carryover, host_lobby_watch and carry_start)
 };
 // Older games ignore message types they do not know: a 1.1.0 host never answers a travel request (the guest is
 // told after kTravelWait), and a 1.1.0 guest neither gets the host's keys nor asks to travel.
@@ -728,6 +730,12 @@ struct ShowBlockMsg {
     Header h;
     uint8_t block;
     uint8_t pad[3];
+};
+// kLobbyMoved: the host's lobby, made anew for the same world (Steam took it out of the old one), for the players with
+// it who are not in it, every kCarryTellEvery s for kCarryTellFor s. An older guest ignores it and goes home as before.
+struct LobbyMovedMsg {
+    Header h;
+    uint64_t lobby;
 };
 #pragma pack(pop)
 constexpr uint8_t kNetExtra = 64;   // NetExtraMsg: an item of the game's network databases (D4, online extras)

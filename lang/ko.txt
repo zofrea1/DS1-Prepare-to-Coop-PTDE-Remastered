@@ -862,6 +862,30 @@
 > {}, whose world your Eye of Death cursed, has invaded for vengeance!
 = 당신의 죽음의 눈동자에 세계를 저주받은 {}이(가) 복수하러 침입했습니다!
 
+> Blade of the Darkmoon {} has invaded to punish your sin!
+= 암월의 검 {}에게 침입당했습니다! 당신의 죄를 벌하러 왔습니다
+
+> Blade of the Darkmoon {} has invaded to punish the host's sin!
+= 암월의 검 {}에게 침입당했습니다! 호스트의 죄를 벌하러 왔습니다
+
+> Invaded a sinner's world as a blade of the Darkmoon! Defeat {} players
+= 암월의 검으로서 죄인의 세계에 침입했습니다! 플레이어 {}명을 쓰러뜨리십시오
+
+> The sinner is punished! Returning to your world
+= 죄인을 벌했습니다! 원래 세계로 돌아갑니다
+
+> Blade of the Darkmoon {} has left
+= 암월의 검 {}이(가) 원래 세계로 돌아갔습니다
+
+> Blade of the Darkmoon {} lost the connection
+= 암월의 검 {}와(과)의 접속이 끊겼습니다
+
+> Blade of the Darkmoon {} has died
+= 암월의 검 {}이(가) 소멸했습니다
+
+> Punished by the Darkmoon: one of your sins is atoned for ({} left)
+= 암월의 벌을 받았습니다: 죄 하나를 속죄했습니다 (남은 죄 {})
+
 > A Gravelord Servant has cursed this world with the Eye of Death
 = 묘왕의 권속이 죽음의 눈동자로 이 세계를 저주했습니다
 

@@ -862,6 +862,30 @@
 > {}, whose world your Eye of Death cursed, has invaded for vengeance!
 = Вторжение духа мести: {}! Ваше Око смерти прокляло его мир
 
+> Blade of the Darkmoon {} has invaded to punish your sin!
+= Вторжение Клинка Темной Луны: {}. Ваш грех будет наказан!
+
+> Blade of the Darkmoon {} has invaded to punish the host's sin!
+= Вторжение Клинка Темной Луны: {}. Грех хозяина мира будет наказан!
+
+> Invaded a sinner's world as a blade of the Darkmoon! Defeat {} players
+= Вы вторглись в мир грешника как Клинок Темной Луны! Победите игроков: {}
+
+> The sinner is punished! Returning to your world
+= Грешник наказан! Возвращение в ваш мир
+
+> Blade of the Darkmoon {} has left
+= Клинок Темной Луны {} покинул мир
+
+> Blade of the Darkmoon {} lost the connection
+= Клинок Темной Луны {}: связь потеряна
+
+> Blade of the Darkmoon {} has died
+= Клинок Темной Луны {} побежден
+
+> Punished by the Darkmoon: one of your sins is atoned for ({} left)
+= Кара Темной Луны: один из ваших грехов искуплен (осталось: {})
+
 > A Gravelord Servant has cursed this world with the Eye of Death
 = Слуга Повелителя Могил проклял этот мир Оком смерти
 

@@ -235,6 +235,15 @@ constexpr const wchar_t* kMsgBladeHunts = TR(L"{}, a blade of the Darkmoon, has 
 constexpr const wchar_t* kMsgForestInvaded = TR(L"Forest Hunter {} has invaded: you trespass in the Darkroot Garden!");
 constexpr const wchar_t* kMsgForestMission = TR(L"Summoned as a Forest Hunter! Defeat {} trespassers");
 constexpr const wchar_t* kMsgVengeance = TR(L"{}, whose world your Eye of Death cursed, has invaded for vengeance!");
+// 3.7.0: a Blade of the Darkmoon's invasion of a world whose host has sin (host_answer, g_hunter_ids, g_hunt).
+constexpr const wchar_t* kMsgHuntInvaded = TR(L"Blade of the Darkmoon {} has invaded to punish your sin!");
+constexpr const wchar_t* kMsgHuntInvadedHost = TR(L"Blade of the Darkmoon {} has invaded to punish the host's sin!");
+constexpr const wchar_t* kMsgHuntMission = TR(L"Invaded a sinner's world as a blade of the Darkmoon! Defeat {} players");
+constexpr const wchar_t* kMsgHuntWon = TR(L"The sinner is punished! Returning to your world");
+constexpr const wchar_t* kMsgHuntLeft = TR(L"Blade of the Darkmoon {} has left");
+constexpr const wchar_t* kMsgHuntLost = TR(L"Blade of the Darkmoon {} lost the connection");
+constexpr const wchar_t* kMsgHuntDied = TR(L"Blade of the Darkmoon {} has died");
+constexpr const wchar_t* kMsgSinAtoned = TR(L"Punished by the Darkmoon: one of your sins is atoned for ({} left)");
 constexpr const wchar_t* kMsgCurseFarHost = TR(L"A Gravelord Servant has cursed this world with the Eye of Death");
 constexpr const wchar_t* kMsgEyeNeedsOpen = TR(L"Your world must be open to use the Eye of Death");
 constexpr const wchar_t* kMsgEyeMarked = TR(L"The Eye of Death marks you: your world stays open to invaders for {} minutes");
@@ -533,6 +542,17 @@ std::set<uint64_t> g_invader_ids;
 // does, so its game's word changes nothing in the world either (peer_is_visitor): until 3.2.0 a blade was heard
 // as a co-op guest, and a changed game could have knocked as one to be let in without the password.
 std::set<uint64_t> g_blade_ids;
+// 3.7.0: the invaders let in as Blades of the Darkmoon hunting the host's sin (host_answer: an invader of the
+// Darkmoon covenant, a host with sin; a guest's by the host's role byte on their arrival, kRoleHunt), until they
+// leave. As in the game, where a Blue Eye Orb invades a sinner: drawn blue (their own game's own_look), named so in
+// every line about them, never indicted (revenge_tick), and the host's team falling to them costs the host one sin
+// (fights_tick). Everything else is an invader's.
+std::set<uint64_t> g_hunter_ids;
+bool is_hunter(uint64_t id) { return g_hunter_ids.count(id) != 0; }
+// The line about an invader: a Blade of the Darkmoon's own when they hunt the host's sin.
+const wchar_t* invader_line(uint64_t id, const wchar_t* evil_spirit, const wchar_t* blade) {
+    return is_hunter(id) ? blade : evil_spirit;
+}
 // Host: the players whose hello said their CrossPlay is off (HelloMore2.cross_off, 2.9.0). Such a player and one of
 // the other edition are never let into our world together (host_answer, kCrossPlayOff).
 std::set<uint64_t> g_cross_off;
@@ -871,6 +891,9 @@ double g_forced_until = 0;
 // "yes"; their worlds must stay open for kForcedOpen of their time at home).
 std::map<uint64_t, double> g_we_indicted;
 bool g_gravelording = false;  // the forced opening is our own Eye of Death's (2.8.0): drawn dark at home
+// 3.7.0: our invasion is a Blade of the Darkmoon's hunt of the host's sin, by the host's word (WelcomeMore2.hunt): we
+// are drawn blue (own_look) and named so, and the host loses a sin if its team falls to us.
+bool g_hunt = false;
 bool g_dragon = false;        // our invasion is a Dragon Spirit's (the Dragon Eye, 2.8.0): drawn dark
 bool g_dragon_asked = false;
 double g_invader_since = 0;   // since when an invader has been in the world (0: none; the Abyssal Eye Orb's wait)
@@ -1185,6 +1208,8 @@ struct Importance {
 const Importance kImportance[] = {
     // Three times: something hostile is coming or has come, the player's own world is cursed, the host is gone.
     {kMsgInvaded, 3},
+    {kMsgHuntInvaded, 3},
+    {kMsgHuntInvadedHost, 3},
     {kMsgVengeance, 3},
     {kMsgForestInvaded, 3},
     {kMsgBladeHunts, 3},
@@ -1205,6 +1230,10 @@ const Importance kImportance[] = {
     {kMsgInvaderLeft, 2},
     {kMsgDied, 2},
     {kMsgInvaderDied, 2},
+    {kMsgHuntLost, 2},
+    {kMsgHuntLeft, 2},
+    {kMsgHuntDied, 2},
+    {kMsgSinAtoned, 2},
     {kMsgFellowInvader, 2},
     {kMsgFellowInvaders, 2},
     {kMsgHostClosed, 2},
@@ -1213,6 +1242,7 @@ const Importance kImportance[] = {
     {kMsgBladeMission, 2},
     {kMsgForestMission, 2},
     {kMsgBreakInMission, 2},
+    {kMsgHuntMission, 2},
     {kMsgBreakInSuccess, 2},
     {kMsgBreakInFailed, 2},
     {kMsgBladeDone, 2},
@@ -1874,6 +1904,7 @@ void set_admitted(uint64_t id, bool on) {
     } else {
         pin_invader(id, false);
         g_blade_ids.erase(id);
+        g_hunter_ids.erase(id);
         invasion_over(id);
     }
 }
@@ -2023,7 +2054,9 @@ void revenge_tick() {
     if (coop_player) {
         const uint64_t me = steam::self();
         for (const auto& p : g_peers) {
-            if (!p.invader || p.id == me) continue;
+            // A Blade of the Darkmoon hunting our host's sin is none of the game's indictable invaders (3.7.0): the
+            // Revenge Request says "Cannot use indictment" when only such a one is here, as for the game's own.
+            if (!p.invader || p.id == me || is_hunter(p.id)) continue;
             const uintptr_t chr = chr_of_peer(p.id);
             if (chr) here.push_back({p.id, chr, utf8(shown_name(p))});
         }
@@ -2078,7 +2111,7 @@ void invasion_won() {
         say(kMsgGravelordSlain);
         g_curse_until = now();
     }
-    say(kMsgBreakInSuccess);
+    say(g_hunt ? kMsgHuntWon : kMsgBreakInSuccess);
     if (!fallen) game::call_lua("HostDead");  // the game's own invader victory
     if (g_cfg.invasion_rewards) {  // one per co-op player defeated, as "Defeat {} players" counted them
         const int units = std::max(1, g_host_coop_players);
@@ -3756,6 +3789,7 @@ void finish(const std::wstring& why) {
     g_host = 0;
     g_role = Role::None;
     g_invade = false;
+    g_hunt = false;
     g_friend_join = 0;
     g_join_then_friends = false;
     g_invited.clear();
@@ -3780,6 +3814,7 @@ void finish(const std::wstring& why) {
     g_admitted.clear();
     g_invader_ids.clear();
     g_blade_ids.clear();
+    g_hunter_ids.clear();
     rules::state().invader_about = false;
     g_lost.clear();
     g_p2p_failed.clear();
@@ -4260,7 +4295,7 @@ void drop_quiet_players() {
         const PeerInfo p = *it;
         LOG_INFO("[coop] %s: nothing heard for %.0f s%s; dropped from the session", p.name.c_str(), quiet,
                  failed ? " and Steam reports the link lost" : "");
-        say(fmt(p.invader ? kMsgInvaderLost : kMsgLost, shown_name(p)));
+        say(fmt(p.invader ? invader_line(p.id, kMsgInvaderLost, kMsgHuntLost) : kMsgLost, shown_name(p)));
         PlayerEvent e = player_event(kLeft, id, p.invader, utf8(shown_name(p)));
         e.lost = 1;
         broadcast(e, true, id);
@@ -4611,6 +4646,16 @@ void host_answer(const Pending& p) {
     } else {
         g_blade_ids.erase(p.from);
     }
+    // 3.7.0: an invader of the Darkmoon covenant (its hello's vow) who finds us with sin hunts it, as the game's Blue
+    // Eye Orb does. An older invader is told nothing and comes as an evil spirit.
+    const bool hunts_sin = w.status == kOk && p.invade && !p.forest && p.vow == covenant::kDarkmoon && own_sin() > 0;
+    if (hunts_sin) {
+        g_hunter_ids.insert(p.from);
+        LOG_INFO("[coop] %s invades as a Blade of the Darkmoon: we have sin (%d)", steam::persona(p.from).c_str(),
+                 own_sin());
+    } else {
+        g_hunter_ids.erase(p.from);
+    }
     if (w.status == kOk && p.invade) g_last_state = 0;
     if (w.status == kOk && holder) {
         LOG_INFO("[coop] %s takes the place held for their group", steam::persona(p.from).c_str());
@@ -4623,6 +4668,7 @@ void host_answer(const Pending& p) {
     more.wait_s = w.status == kLevelTooHigh ? level_cap : wait;
     more2.game = kGameRemastered;
     more2.arrival = arrival;
+    more2.hunt = hunts_sin ? 1 : 0;
     if (w.status == kOk && inv.size() >= 16) {  // game::build_invitation: [i32 join type][i32 flag][u64 lobby]
         std::memcpy(&more2.join_type, inv.data(), 4);
         int32_t flag = 0;
@@ -5240,6 +5286,21 @@ void fights_tick(const std::vector<party::Remote>& members) {
     g_fights_down = true;
     ++g_fights_lost;
     LOG_INFO("[coop] Every co-op player of our world has fallen to the invasion (the census: %d)", g_fights_lost);
+    // 3.7.0, the game's own rule (the global event script's SoloPlayDeath): a player with sin who falls while a
+    // Blade of the Darkmoon's invader is in their world loses one sin (SetBountyRankPoint(-1)). Ours as the
+    // invasion is lost, every co-op player down (a host alone falls and loses at once, as in the game). The Blade may
+    // have fallen before: a fallen invader wins with its team.
+    if (g_role != Role::Host) return;
+    const PeerInfo* hunter = nullptr;
+    for (const auto& p : g_peers) {
+        if (p.invader && is_hunter(p.id) && admitted(p.id) && now() - p.last_seen <= 10.0) hunter = &p;
+    }
+    const int sin = own_sin();
+    if (!hunter || sin <= 0) return;
+    const bool atoned = indict::atone_sin_point();
+    LOG_INFO("[coop] %s, a Blade of the Darkmoon, defeated us: our sin %d -> %d%s", utf8(shown_name(*hunter)).c_str(),
+             sin, own_sin(), atoned ? "" : " (the game's call failed)");
+    if (atoned) say(fmt(kMsgSinAtoned, std::to_wstring((std::max)(0, own_sin()))));
 }
 
 void publish_world_census() {
@@ -6566,7 +6627,7 @@ void apply_host_rules(int world_rules, bool infection, bool taunt) {
 }
 
 // `arrival`: WelcomeMore2.arrival (kArrivalPoint from a host that sends none).
-void guest_on_welcome(const Welcome& w, uint32_t wait_s, uint8_t arrival) {
+void guest_on_welcome(const Welcome& w, uint32_t wait_s, uint8_t arrival, uint8_t hunt = 0) {
     if (g_step != Step::Hello) return;
     if (w.status == kBusy && g_hello_tries < knock_limit(true)) {
         g_last_busy = true;
@@ -6662,6 +6723,9 @@ void guest_on_welcome(const Welcome& w, uint32_t wait_s, uint8_t arrival) {
     st.guest = true;
     st.invader = g_invade;
     st.own_chr_type = type;
+    // 3.7.0: the host took our invasion for a Blade of the Darkmoon's hunt of its sin (host_answer).
+    g_hunt = g_invade && hunt != 0;
+    if (g_hunt) LOG_INFO("[coop] The host has sin: we invade as a Blade of the Darkmoon");
     st.protector = g_protect;  // a blade of the Darkmoon arrives as a phantom, not in their own body (rules.cpp)
     apply_host_rules(w.world_rules, w.infection != 0, w.taunt != 0);
     g_host_coop_players = w.coop_players ? w.coop_players : 1;
@@ -7100,7 +7164,8 @@ void guest_arrived() {
         }
         int defeat = g_host_coop_players;
         say_on_arrival(tag_first_sentence(
-            fmt(g_forest ? kMsgForestMission : kMsgBreakInMission, std::to_wstring(defeat)), host_edition_tag()));
+            fmt(g_forest ? kMsgForestMission : g_hunt ? kMsgHuntMission : kMsgBreakInMission, std::to_wstring(defeat)),
+            host_edition_tag()));
         if (free_lobby(g_lobby)) {
             say_on_arrival(kMsgFreeInvaded);
             LOG_INFO("[coop] The world we invade is the free play world");
@@ -7636,6 +7701,7 @@ int own_look() {
     if (g_test_look >= 0) return g_test_look;
     if (protecting()) return rules::kLookBlue;
     if (g_role == Role::Guest && g_invade && g_step == Step::InWorld) {
+        if (g_hunt) return rules::kLookBlue;  // 3.7.0: a Blade of the Darkmoon hunting the host's sin
         if (g_forest) return rules::kLookWhite;
         if (g_dragon) return rules::kLookDark;
     }
@@ -7800,7 +7866,9 @@ void looks_tick() {
     if (mine != last_mine) {
         static const char* const kNames[] = {"the game's own", "blue", "white", "dark"};
         LOG_INFO("[coop] Our character is drawn %s (%s)", mine >= 0 && mine <= 3 ? kNames[mine] : "?",
-                 g_test_look >= 0 ? "test" : protecting() ? "a blade of the Darkmoon" : g_forest && g_invade ? "a Forest Hunter"
+                 g_test_look >= 0 ? "test" : protecting() ? "a blade of the Darkmoon"
+                 : g_hunt && g_invade ? "a Blade of the Darkmoon hunting the host's sin"
+                 : g_forest && g_invade ? "a Forest Hunter"
                  : g_dragon && g_invade ? "a Dragon Spirit" : mine == rules::kLookDark ? "our Eye of Death opened our world"
                  : "no covenant look");
         last_mine = mine;
@@ -11822,6 +11890,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             WelcomeMore2 m2{};
             const uint8_t host_game = as(&m2) ? m2.game : static_cast<uint8_t>(kGamePtde);
             const uint8_t arrival = as(&m2) ? m2.arrival : kArrivalPoint;
+            const uint8_t hunt = as(&m2) ? m2.hunt : 0;
             // The translator's host (a PTDE host's number is 1 before its type 6 says so; the empty type 68 after its
             // type 5). Never set until 2026-12-02: every PTDE host's own-player SpEffects (type 34) before its first
             // type 6 were dropped, 73 in xplay7's three joins, one in xplay8's.
@@ -11848,11 +11917,11 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
                 steam::set_synthetic_lobby(m2.game_lobby, from);
                 LOG_INFO("[coop] %s hosts in Dark Souls: Prepare to Die Edition: joining its game lobby %016llx (type "
                          "%d)", steam::persona(from).c_str(), static_cast<unsigned long long>(m2.game_lobby), type);
-                guest_on_welcome(m.w, m.wait_s, arrival);
+                guest_on_welcome(m.w, m.wait_s, arrival, hunt);
                 break;
             }
             if (as(&m)) {
-                guest_on_welcome(m.w, m.wait_s, arrival);
+                guest_on_welcome(m.w, m.wait_s, arrival, hunt);
             } else if (as(&m.w)) {
                 guest_on_welcome(m.w, 0, kArrivalPoint);  // a host of 1.2.0 or older
             }
@@ -12109,7 +12178,9 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
                 if (m.who != from) return;
                 m.invader = g_invader_ids.count(from) ? 1 : 0;  // as we let them in, not as they say
                 name_event(&m);
-                if (const PeerInfo* q = find_peer(from)) role = q->protector ? kRoleBlade : q->forest ? kRoleForest : 0;
+                if (const PeerInfo* q = find_peer(from)) {
+                    role = q->protector ? kRoleBlade : q->forest ? kRoleForest : is_hunter(from) ? kRoleHunt : 0;
+                }
                 ArrivedMsg relay{};
                 relay.e = m;
                 relay.role = role;
@@ -12154,6 +12225,12 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
                 } else {
                     g_blade_ids.erase(m.who);
                 }
+                // ... and on who hunts its sin as a Blade of the Darkmoon (3.7.0).
+                if (role == kRoleHunt && m.invader) {
+                    g_hunter_ids.insert(m.who);
+                } else {
+                    g_hunter_ids.erase(m.who);
+                }
             }
             if (g_role == Role::Guest && g_test_info_hold_ms.load() > 0) g_test_arrived[m.who] = now();
             if (g_role == Role::Guest && g_joined.insert(m.who).second) {
@@ -12171,7 +12248,12 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
                 const auto cursed = g_cursed_by_us.find(m.who);
                 const bool vengeance = m.invader && g_role == Role::Host && cursed != g_cursed_by_us.end() &&
                                        now() < cursed->second;
-                const wchar_t* line = m.invader ? (vengeance ? kMsgVengeance : forest ? kMsgForestInvaded : kMsgInvaded)
+                const bool hunter = m.invader && is_hunter(m.who);
+                const wchar_t* line = m.invader ? (vengeance ? kMsgVengeance
+                                                   : forest  ? kMsgForestInvaded
+                                                   : hunter  ? (g_role == Role::Host ? kMsgHuntInvaded
+                                                                                     : kMsgHuntInvadedHost)
+                                                             : kMsgInvaded)
                                       : blade   ? (g_invade ? kMsgBladeHunts : kMsgBladeCame)
                                                 : kMsgJoined;
                 say_arrival(m.who, line, event_name(m));  // "Zofrea2 [Remastered] has joined!" (say_arrival)
@@ -12369,7 +12451,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
                 p->went_kept = false;
                 ++p->death_events;  // their character here gets rebuilt (party::tick)
             }
-            say(fmt(m.invader ? kMsgInvaderDied : kMsgDied, event_name(m)));
+            say(fmt(m.invader ? invader_line(m.who, kMsgInvaderDied, kMsgHuntDied) : kMsgDied, event_name(m)));
             // We invade and the last co-op player fell (the host alone is not enough while a guest stands).
             if (invasion_undecided() && coop_team_down()) invasion_won();
             // An invader's death that lost its invasion (its game decides): the co-op team won, fallen players too.
@@ -12681,7 +12763,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
                 const PeerInfo* p = peer(from);
                 PlayerEvent e = player_event(kLeft, from, p->invader, utf8(shown_name(*p)));
                 broadcast(e, true, from);
-                say(fmt(p->invader ? kMsgInvaderLeft : kMsgLeft, shown_name(*p)));
+                say(fmt(p->invader ? invader_line(p->id, kMsgInvaderLeft, kMsgHuntLeft) : kMsgLeft, shown_name(*p)));
                 g_peers.erase(std::remove_if(g_peers.begin(), g_peers.end(),
                                              [from](const PeerInfo& q) { return q.id == from; }),
                               g_peers.end());
@@ -12724,10 +12806,13 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
         case kLeft: {
             PlayerEvent m;
             if (from != g_host || g_role != Role::Guest || !as(&m) || m.who == steam::self()) return;
+            const bool hunter = is_hunter(m.who);
             pin_invader(m.who, false);
             g_blade_ids.erase(m.who);
+            g_hunter_ids.erase(m.who);
             flush_untagged_arrival(m.who);
-            say(fmt(m.lost ? (m.invader ? kMsgInvaderLost : kMsgLost) : (m.invader ? kMsgInvaderLeft : kMsgLeft),
+            say(fmt(m.lost ? (m.invader ? (hunter ? kMsgHuntLost : kMsgInvaderLost) : kMsgLost)
+                           : (m.invader ? (hunter ? kMsgHuntLeft : kMsgInvaderLeft) : kMsgLeft),
                     event_name(m)));
             const uint64_t who = m.who;
             g_peers.erase(std::remove_if(g_peers.begin(), g_peers.end(),
@@ -14285,7 +14370,7 @@ void set_callbacks() {
             const bool group = g_group.lead && g_group.phase == GroupPhase::Leaving && in_group(user);
             for (const auto& p : g_peers) {
                 if (p.id != user || group) continue;
-                say(fmt(p.invader ? kMsgInvaderLeft : kMsgLeft, shown_name(p)));
+                say(fmt(p.invader ? invader_line(p.id, kMsgInvaderLeft, kMsgHuntLeft) : kMsgLeft, shown_name(p)));
                 if (member) {
                     // The guests see it too (an invader sent home by the game leaves without a Bye).
                     PlayerEvent e = player_event(kLeft, user, p.invader, utf8(shown_name(p)));

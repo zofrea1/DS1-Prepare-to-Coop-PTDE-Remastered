@@ -499,9 +499,11 @@ struct PlayerEvent {
 // shorter one from them has no role).
 struct ArrivedMsg {
     PlayerEvent e;
-    uint8_t role;  // kRoleBlade, kRoleForest, 0
+    uint8_t role;  // kRoleBlade, kRoleForest, kRoleHunt, 0
 };
-constexpr uint8_t kRoleBlade = 1, kRoleForest = 2;
+// kRoleHunt (3.7.0): an invader of the Darkmoon covenant whom the host, having sin, took for a Blade of the
+// Darkmoon hunting it (WelcomeMore2.hunt). An older game reads an invader with a role it does not know.
+constexpr uint8_t kRoleBlade = 1, kRoleForest = 2, kRoleHunt = 3;
 // A co-op guest's kArrived sent again because the host's answer has not come (3.5.0); a host before 3.5.0 reads its
 // role from its own records, so the bit never reaches anyone as a role.
 constexpr uint8_t kRoleResend = 0x80;
@@ -839,7 +841,8 @@ struct WelcomeMore2 {
     uint8_t game;         // the host's Game
     uint8_t join_flag;    // Remastered host -> Remastered guest: the join's flag
     uint8_t arrival;      // kArrivalPoint or kArrivalBonfire (after 2.8.0; 0 before)
-    uint8_t spare;
+    uint8_t hunt;         // 3.7.0: 1, the invader is a Blade of the Darkmoon hunting the host's sin (its covenant,
+                          // the host's sin); 0 from an older host, whose world it invades as an evil spirit
     int32_t join_type;    // ... and its type (-1 white, -2 black: session-design 13.8)
     uint64_t game_lobby;  // the host's game-lobby Steam id: a Remastered host's session lobby, or for a Remastered
                           // guest of a PTDE host the PTDE game lobby used as the synthetic lobby id (session-design

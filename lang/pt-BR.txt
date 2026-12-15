@@ -862,6 +862,30 @@
 > {}, whose world your Eye of Death cursed, has invaded for vengeance!
 = {}, cujo mundo o seu Olho da morte amaldiçoou, invadiu em busca de vingança!
 
+> Blade of the Darkmoon {} has invaded to punish your sin!
+= A Lâmina da Lua Negra {} invadiu para punir o seu pecado!
+
+> Blade of the Darkmoon {} has invaded to punish the host's sin!
+= A Lâmina da Lua Negra {} invadiu para punir o pecado do anfitrião!
+
+> Invaded a sinner's world as a blade of the Darkmoon! Defeat {} players
+= Você invadiu o mundo de um pecador como Lâmina da Lua Negra! Derrote {} jogadores
+
+> The sinner is punished! Returning to your world
+= O pecador foi punido! Voltando ao seu mundo
+
+> Blade of the Darkmoon {} has left
+= A Lâmina da Lua Negra {} saiu
+
+> Blade of the Darkmoon {} lost the connection
+= A Lâmina da Lua Negra {} perdeu a conexão
+
+> Blade of the Darkmoon {} has died
+= A Lâmina da Lua Negra {} morreu
+
+> Punished by the Darkmoon: one of your sins is atoned for ({} left)
+= Punido pela Lua Negra: um dos seus pecados foi expiado (restam {})
+
 > A Gravelord Servant has cursed this world with the Eye of Death
 = Um Servo do Lorde das Tumbas amaldiçoou este mundo com o Olho da morte
 

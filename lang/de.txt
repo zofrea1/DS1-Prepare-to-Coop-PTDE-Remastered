@@ -865,6 +865,30 @@
 > {}, whose world your Eye of Death cursed, has invaded for vengeance!
 = {}, dessen Welt dein Auge des Todes verfluchte, ist aus Rache eingedrungen!
 
+> Blade of the Darkmoon {} has invaded to punish your sin!
+= Invasion der Klinge des Finstermonds {}: Deine Sünde wird bestraft!
+
+> Blade of the Darkmoon {} has invaded to punish the host's sin!
+= Invasion der Klinge des Finstermonds {}: Die Sünde des Gastgebers wird bestraft!
+
+> Invaded a sinner's world as a blade of the Darkmoon! Defeat {} players
+= Invasion der Welt eines Sünders als Klinge des Finstermonds! Besiege {} Spieler
+
+> The sinner is punished! Returning to your world
+= Der Sünder ist bestraft! Rückkehr in deine Welt
+
+> Blade of the Darkmoon {} has left
+= Klinge des Finstermonds {} ist gegangen
+
+> Blade of the Darkmoon {} lost the connection
+= Klinge des Finstermonds {} hat die Verbindung verloren
+
+> Blade of the Darkmoon {} has died
+= Klinge des Finstermonds {} ist gestorben
+
+> Punished by the Darkmoon: one of your sins is atoned for ({} left)
+= Vom Finstermond bestraft: Eine deiner Sünden ist gesühnt (noch {})
+
 > A Gravelord Servant has cursed this world with the Eye of Death
 = Ein Grabesfürstendiener hat diese Welt mit dem Auge des Todes verflucht
 

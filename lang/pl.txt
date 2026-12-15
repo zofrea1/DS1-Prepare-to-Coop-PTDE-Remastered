@@ -862,6 +862,30 @@
 > {}, whose world your Eye of Death cursed, has invaded for vengeance!
 = {} atakuje z zemsty: twoje Oko śmierci przeklęło świat tego gracza!
 
+> Blade of the Darkmoon {} has invaded to punish your sin!
+= Miecz Mrocznego Księżyca {} zaatakował, by ukarać twój grzech!
+
+> Blade of the Darkmoon {} has invaded to punish the host's sin!
+= Miecz Mrocznego Księżyca {} zaatakował, by ukarać grzech gospodarza!
+
+> Invaded a sinner's world as a blade of the Darkmoon! Defeat {} players
+= Zaatakowano świat grzesznika jako Miecz Mrocznego Księżyca! Gracze do pokonania: {}
+
+> The sinner is punished! Returning to your world
+= Grzesznik został ukarany! Wracasz do swojego świata
+
+> Blade of the Darkmoon {} has left
+= Miecz Mrocznego Księżyca {} powrócił do domu
+
+> Blade of the Darkmoon {} lost the connection
+= Miecz Mrocznego Księżyca {} utracił połączenie
+
+> Blade of the Darkmoon {} has died
+= Miecz Mrocznego Księżyca {} został wypędzony
+
+> Punished by the Darkmoon: one of your sins is atoned for ({} left)
+= Kara Mrocznego Księżyca: jeden z twoich grzechów został odpokutowany (pozostało: {})
+
 > A Gravelord Servant has cursed this world with the Eye of Death
 = Sługa Gravelorda rzucił na ten świat klątwę Oka śmierci
 

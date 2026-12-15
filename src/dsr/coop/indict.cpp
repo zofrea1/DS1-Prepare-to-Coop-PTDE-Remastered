@@ -107,15 +107,17 @@ int bounty_points() {
     return pgd && read32(pgd + kPgdBounty, &v) ? static_cast<int>(v) : -1;
 }
 
-// The game's SetBountyRankPoint(1) for our player.
-bool add_sin_point() {
+// The game's SetBountyRankPoint(add) for our player.
+bool add_sin_points(int add) {
     __try {
-        reinterpret_cast<void (*)(uintptr_t, int)>(va(kSetBounty))(0, 1);
+        reinterpret_cast<void (*)(uintptr_t, int)>(va(kSetBounty))(0, add);
         return true;
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         return false;
     }
 }
+
+bool add_sin_point() { return add_sin_points(1); }
 
 // A character's name (PlayerGameData+0xA0, 16 characters at most) into `out`; "" when it cannot be read.
 void read_name(uintptr_t at, wchar_t (&out)[17]) {
@@ -239,6 +241,8 @@ void indicted_by(const std::string& who) {
              ok ? "" : " (SetBountyRankPoint faulted)");
     text::show(event_text(kIndictedText, tr(L"You were indicted")), 3);
 }
+
+bool atone_sin_point() { return bounty_points() > 0 && add_sin_points(-1); }
 
 void test_request() {
     const uintptr_t me = game::player();

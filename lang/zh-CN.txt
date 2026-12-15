@@ -862,6 +862,30 @@
 > {}, whose world your Eye of Death cursed, has invaded for vengeance!
 = 世界遭您的死者眼眸诅咒的 {} 已前来侵入复仇！
 
+> Blade of the Darkmoon {} has invaded to punish your sin!
+= 已遭暗月之剑 {} 侵入！前来惩罚您的罪孽
+
+> Blade of the Darkmoon {} has invaded to punish the host's sin!
+= 已遭暗月之剑 {} 侵入！前来惩罚世界主人的罪孽
+
+> Invaded a sinner's world as a blade of the Darkmoon! Defeat {} players
+= 已以暗月之剑的身份侵入罪人的世界！请打倒 {} 名玩家
+
+> The sinner is punished! Returning to your world
+= 罪人已受惩罚！将返回原来的世界
+
+> Blade of the Darkmoon {} has left
+= 暗月之剑 {} 已离开
+
+> Blade of the Darkmoon {} lost the connection
+= 暗月之剑 {} 的联机已中断
+
+> Blade of the Darkmoon {} has died
+= 暗月之剑 {} 已死亡
+
+> Punished by the Darkmoon: one of your sins is atoned for ({} left)
+= 受到暗月的惩罚：您的一项罪孽已被赎清（剩余 {}）
+
 > A Gravelord Servant has cursed this world with the Eye of Death
 = 墓王手下已用死者眼眸诅咒了这个世界
 

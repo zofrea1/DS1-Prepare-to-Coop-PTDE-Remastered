@@ -38,6 +38,11 @@ News take_news(std::vector<Invader>* who);
 // Invader side: a co-op player of the world we invade indicted us. Game thread.
 void indicted_by(const std::string& who);
 
+// 3.7.0: one of our sins atoned for, as the game's event script does when a player with sin falls while a Blade of
+// the Darkmoon's invader is in their world (SoloPlayDeath: SetBountyRankPoint(-1)). False when the call failed.
+// Game thread.
+bool atone_sin_point();
+
 // Diagnostics (RemoteControl `revenge`, stress.cpp), game thread: the Revenge Request opens as the event script opens
 // it after a death (0xC0F780(0, 0, 0)), with our own character standing in for an invader for a minute (an Indictment
 // is given first when none is held).

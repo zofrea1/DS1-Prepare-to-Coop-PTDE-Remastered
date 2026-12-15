@@ -862,6 +862,30 @@
 > {}, whose world your Eye of Death cursed, has invaded for vengeance!
 = {}, il cui mondo è stato maledetto dal tuo Occhio della morte, ha invaso per vendetta!
 
+> Blade of the Darkmoon {} has invaded to punish your sin!
+= La Lama della Luna Oscura {} ha invaso per punire il tuo peccato!
+
+> Blade of the Darkmoon {} has invaded to punish the host's sin!
+= La Lama della Luna Oscura {} ha invaso per punire il peccato dell'host!
+
+> Invaded a sinner's world as a blade of the Darkmoon! Defeat {} players
+= Hai invaso il mondo di un peccatore come Lama della Luna Oscura! Sconfiggi {} giocatori
+
+> The sinner is punished! Returning to your world
+= Il peccatore è stato punito! Ritorno nel tuo mondo
+
+> Blade of the Darkmoon {} has left
+= La Lama della Luna Oscura {} se n'è andata
+
+> Blade of the Darkmoon {} lost the connection
+= La Lama della Luna Oscura {} ha perso la connessione
+
+> Blade of the Darkmoon {} has died
+= La Lama della Luna Oscura {} è morta
+
+> Punished by the Darkmoon: one of your sins is atoned for ({} left)
+= Punito dalla Luna Oscura: uno dei tuoi peccati è espiato (ne restano {})
+
 > A Gravelord Servant has cursed this world with the Eye of Death
 = Un Servitore del Re Tombale ha maledetto questo mondo con l'Occhio della morte
 

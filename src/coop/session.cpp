@@ -583,6 +583,11 @@ double g_quiet_grace_until = 0;           // no drops before this (we were not r
 // from Steam's return until we are in its new lobby (5 to 10 s before host_lobby_watch makes it). So we ask its game
 // itself every kCarryPingEvery s (kPing, value 0: no round trip timed), which every version answers to a player it has
 // let in (kPong), and anything from it counts.
+// The players of our game's session stay as they were while we look and for kCarrySettle s after (carry_holds): who
+// the other editions' members are, and who our game's frames go to, come from our lobby's members, and out of a lobby
+// (or in the new one before the others are back in it) there are none. Night test 2026-12-14: a PTDE guest's carry
+// took the Remastered guest's member out of its game's session, and 16 s later its game's session ended (home); a
+// Remastered host's member would have gone at once.
 constexpr double kCarryHeard = 5.0;
 constexpr double kCarryQuiet = 8.0;
 constexpr double kCarryPingEvery = 2.0;
@@ -590,6 +595,7 @@ constexpr double kCarryWait = 30.0;
 constexpr double kCarryLookEvery = 3.0;
 constexpr double kCarryTellFor = 30.0;
 constexpr double kCarryTellEvery = 3.0;
+constexpr double kCarrySettle = 15.0;
 struct Carry {
     double since = 0;              // guest: when we began to look (0: not looking)
     double looked = 0;             // guest: when our last search went out
@@ -603,9 +609,11 @@ struct Carry {
     double moved_at = 0;           // host: when our lobby was made anew (0: not lately)
     double told_at = 0;            // host: when we last sent kLobbyMoved
     bool told = false;             // host: said in the log for this lobby
+    double settled = 0;            // guest: when we entered the host's new lobby (the hold after it, carry_holds)
 };
 Carry g_carry;
 void carry_end();  // below
+bool carry_holds();  // guest: the session's players are held as they were (a lobby carryover, or just after one)
 int g_ping_ms = -1;  // guest: our own round trip to the host (what our Info reports)
 // Our round trips. Every kPingEvery s each player times each other player of the session (kPing, answered by kPong
 // with the ping's number, which every version sends back as it came), and their floating health bar shows the newest.
@@ -1049,6 +1057,10 @@ constexpr const char* kGroupVersion = "1.6.0";
 constexpr const char* kEndingHomeVersion = "3.3.0";
 
 double now() { return GetTickCount64() / 1000.0; }
+
+bool carry_holds() {
+    return g_carry.since > 0 || (g_carry.settled > 0 && now() - g_carry.settled < kCarrySettle);
+}
 
 // ---------------------------------------------------------------- the Bloody Mary (1.5.0)
 // The host counts the session's co-op deaths (its own and its co-op guests', up to five) while BloodyMary is on, and
@@ -3625,6 +3637,7 @@ void finish(const std::wstring& why) {
     const FreeEnd free_end = free_ending();
     carry_end();
     g_carry.moved_at = 0;
+    g_carry.settled = 0;
     note_invasion_over();
     test_forget(0);
     if (!why.empty() && !free_end.quiet) say(why);
@@ -4950,6 +4963,7 @@ void carry_join(uint64_t lobby) {
         const bool offered = l == g_carry.offered;
         carry_end();
         g_lobby = l;
+        g_carry.settled = now();  // the others come back into it too (carry_holds)
         LOG_INFO("[coop] Lobby carryover: in the host's lobby %016llx %.1f s after it left the last one (%s): the "
                  "session goes on", static_cast<unsigned long long>(l), took,
                  offered ? "the host named it" : "found by its id");
@@ -9866,7 +9880,8 @@ void sync_cross_play_peers() {
     bool any = !g_cross_peers.empty();
     for (const auto& [id, game] : g_peer_game) any = any || game == kGameRemastered;
     if (!any) return;  // PTDE players only: nothing to look at
-    const std::set<uint64_t> next = cross_play_peers();
+    std::set<uint64_t> next = cross_play_peers();
+    if (g_role == Role::Guest && carry_holds()) next.insert(g_cross_peers.begin(), g_cross_peers.end());
     if (next == g_cross_peers) return;
     for (uint64_t id : g_cross_peers) {
         if (next.count(id)) continue;
@@ -9886,7 +9901,10 @@ void sync_cross_play_peers() {
 // game's session as a real lobby's events would (crossplay::set_ptde_fellows). Anyone else: nothing.
 void sync_ptde_fellows() {
     static bool told = false;
+    static std::vector<std::pair<uint64_t, bool>> last;  // what crossplay was told last
+    if (g_role == Role::Guest && told && carry_holds() && !g_lobby) return;  // out of a lobby: as they were
     if (g_role != Role::Guest || !g_host || !g_lobby || !remastered_peer(g_host)) {
+        last.clear();
         g_cross_arrived.clear();
         if (told) crossplay::set_ptde_fellows({});
         told = false;
@@ -9901,14 +9919,22 @@ void sync_ptde_fellows() {
         const bool ptde = game != g_peer_game.end() && game->second == kGamePtde;  // its Info said so
         fellows.emplace_back(id, ptde && g_cross_arrived.count(id) > 0);
     }
+    if (carry_holds()) {  // in the host's new lobby before every fellow is back in it: those not yet back are held
+        for (const auto& f : last) {
+            const bool back =
+                std::any_of(fellows.begin(), fellows.end(), [&f](const auto& n) { return n.first == f.first; });
+            if (!back && !is_lost(f.first)) fellows.push_back(f);
+        }
+    }
     for (auto it = g_cross_arrived.begin(); it != g_cross_arrived.end();) {
-        if (std::find(members.begin(), members.end(), *it) == members.end()) {
+        if (!carry_holds() && std::find(members.begin(), members.end(), *it) == members.end()) {
             it = g_cross_arrived.erase(it);
         } else {
             ++it;
         }
     }
     crossplay::set_ptde_fellows(fellows);
+    last = fellows;
     told = true;
 }
 

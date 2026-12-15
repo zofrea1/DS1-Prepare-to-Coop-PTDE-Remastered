@@ -5080,6 +5080,14 @@ void host_carry_tell() {
     g_carry.told_at = now();
     if (!g_test_carry_tell.load()) return;  // test: a host before 3.7.0 (carrytell 0)
     const std::vector<uint64_t> members = steam::lobby_members(g_lobby);
+    // Steam took us out of this lobby too (host_lobby_watch makes the next one once it sees that, up to 2 checks on):
+    // it is not named. A guest given it tried to enter a lobby gone or held by another guest (R-R test 2026-12-15,
+    // a second drop 14 s after the first: "JoinLobby failed" before the new lobby came). Asked again in 0.5 s, so a
+    // list read without us just as the lobby is made holds its first word back no longer than that.
+    if (std::find(members.begin(), members.end(), steam::self()) == members.end()) {
+        g_carry.told_at = now() - kCarryTellEvery + 0.5;
+        return;
+    }
     LobbyMovedMsg m{};
     fill_header(&m, kLobbyMoved);
     m.lobby = g_lobby;

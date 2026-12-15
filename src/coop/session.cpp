@@ -4986,6 +4986,15 @@ bool carry_start(const char* why) {
     LOG_INFO("[coop] Lobby carryover: %s, but the host's game still plays with us (heard %.1f s ago): we look for "
              "its lobby for up to %.0f s (we were in %016llx)", why, heard, kCarryWait,
              static_cast<unsigned long long>(g_lobby));
+    // Who we send to while we look (session_members): the lobby we leave, besides those kept from a look before it (a
+    // second look in the 15 s after a join; Grok review 3.7.0-7).
+    if (g_lobby) {
+        for (uint64_t m : steam::lobby_members(g_lobby)) {
+            if (std::find(g_members_kept.begin(), g_members_kept.end(), m) == g_members_kept.end()) {
+                g_members_kept.push_back(m);
+            }
+        }
+    }
     if (g_lobby) steam::leave_lobby(g_lobby);
     g_lobby = 0;
     return true;

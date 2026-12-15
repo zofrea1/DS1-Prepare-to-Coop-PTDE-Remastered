@@ -1721,10 +1721,47 @@ bool is_lost(uint64_t id) { return std::find(g_lost.begin(), g_lost.end(), id) !
 
 void unmark_lost(uint64_t id) { g_lost.erase(std::remove(g_lost.begin(), g_lost.end(), id), g_lost.end()); }
 
+bool admitted(uint64_t id);  // below
+
+// 3.7.0, the lobby carryover: the session goes on while its lobby is made anew, a host's between its old lobby and its
+// new one (g_carry.moved_at), a guest's while it looks for its host's new lobby and the 15 s after it moved in
+// (carry_holds). What we send meanwhile goes to the session's players as we know them (session_members). Up to 3.7.0's
+// test builds it went to the lobby's members only, and nothing went while we had no lobby: a guest's flags, rests,
+// deaths and event leads of those seconds were lost, the host's did not reach it until it was in the new lobby, and
+// the shared drops were forgotten.
+bool session_on() {
+    if (g_lobby) return true;
+    if (g_role == Role::Guest) return carry_holds();
+    return g_role == Role::Host && g_carry.moved_at > 0;
+}
+
+std::vector<uint64_t> g_members_kept;  // a guest's: its host's lobby's members as last read before a carryover
+
+// Who a message to everyone goes to: the lobby's members; a host's admitted players too (into a new lobby of ours they
+// come one by one); a guest's, while a carryover holds, the members as they were, and the host.
+std::vector<uint64_t> session_members() {
+    std::vector<uint64_t> list;
+    if (g_lobby) list = steam::lobby_members(g_lobby);
+    const auto add = [&list](uint64_t id) {
+        if (id && std::find(list.begin(), list.end(), id) == list.end()) list.push_back(id);
+    };
+    if (g_role == Role::Host) {
+        for (const auto& p : g_peers) {
+            if (admitted(p.id)) add(p.id);
+        }
+    } else if (g_role == Role::Guest && carry_holds()) {
+        for (uint64_t m : g_members_kept) add(m);
+        add(g_host);
+    } else if (g_role == Role::Guest && g_lobby) {
+        g_members_kept = list;
+    }
+    return list;
+}
+
 void broadcast_raw(const void* data, uint32_t size, bool reliable = true, uint64_t except = 0) {
-    if (!g_lobby) return;
+    if (!session_on()) return;
     const uint64_t me = steam::self();
-    for (uint64_t m : steam::lobby_members(g_lobby)) {
+    for (uint64_t m : session_members()) {
         if (m != me && m != except && !is_lost(m)) send_msg(m, data, size, reliable);
     }
 }
@@ -1740,9 +1777,9 @@ bool peer_is_invader(uint64_t id);
 // invader of an older version that would (a bonfire's first light).
 template <typename T>
 void broadcast_coop(T& msg, uint64_t except = 0) {
-    if (!g_lobby) return;
+    if (!session_on()) return;
     const uint64_t me = steam::self();
-    for (uint64_t m : steam::lobby_members(g_lobby)) {
+    for (uint64_t m : session_members()) {
         if (m != me && m != except && !is_lost(m) && !peer_is_invader(m)) send_msg(m, &msg, sizeof(msg), true);
     }
 }
@@ -3695,6 +3732,7 @@ void finish(const std::wstring& why) {
     carry_end();
     g_carry.moved_at = 0;
     g_carry.settled = 0;
+    g_members_kept.clear();
     note_invasion_over();
     test_forget(0);
     if (!why.empty() && !free_end.quiet) say(why);
@@ -7637,7 +7675,7 @@ void send_bullet_aim(const aimsync::Aim& a) {
 // there would give the others back the lizards their loads just brought back.
 void lizards_tick() {
     const auto& st = rules::state();
-    const bool in_session = g_lobby && !g_peers.empty() && (g_step == Step::Hosting || g_step == Step::InWorld) &&
+    const bool in_session = session_on() && !g_peers.empty() && (g_step == Step::Hosting || g_step == Step::InWorld) &&
                             st.active && !st.invader && !st.leaving && !g_invade;
     const bool grew = rules::lizards_tick(in_session);
     static double last = 0;
@@ -7671,7 +7709,7 @@ void host_lizards_back(const char* why) {
 }
 
 void bullet_aim_tick() {
-    const bool active = g_lobby && !g_peers.empty() && (g_step == Step::Hosting || g_step == Step::InWorld) &&
+    const bool active = session_on() && !g_peers.empty() && (g_step == Step::Hosting || g_step == Step::InWorld) &&
                         !game::loading();
     aimsync::tick(active, &send_bullet_aim);
 }
@@ -8389,9 +8427,9 @@ bool invader_in_world() { return g_role == Role::Guest && g_invade && g_step == 
 // To the invaders in our world (the host's game): the co-op players' summon signs.
 template <typename T>
 void send_to_invaders(T& msg, uint64_t except = 0) {
-    if (!g_lobby) return;
+    if (!session_on()) return;
     const uint64_t me = steam::self();
-    for (uint64_t m : steam::lobby_members(g_lobby)) {
+    for (uint64_t m : session_members()) {
         if (m != me && m != except && !is_lost(m) && peer_is_invader(m)) send_msg(m, &msg, sizeof(msg), true);
     }
 }
@@ -13082,7 +13120,7 @@ void send_rest() {
         bloody_reset("we rested");
         host_lizards_back("our rest");
     }
-    if (g_role == Role::None || !g_lobby) return;
+    if (g_role == Role::None || !session_on()) return;
     static uint32_t n = 0;
     g_rest_id = static_cast<uint32_t>(GetTickCount64()) * 2654435761u ^ static_cast<uint32_t>(steam::self()) ^ ++n;
     if (!g_rest_id) g_rest_id = 1;
@@ -13100,7 +13138,7 @@ void send_death() {
     g_respawn = kRespawnNone;
     if (g_role == Role::Host && !g_invade) bloody_add("we");
     if (g_role == Role::Host && forced_open() && invaders_here(0) > 0) penalties_served();
-    if (g_role == Role::None || !g_lobby) return;
+    if (g_role == Role::None || !session_on()) return;
     const bool undecided = invasion_undecided();
     const bool team_waits = undecided && team_invasion_host() && invader_teammate_standing();
     const bool lost_invasion = undecided && !team_waits;
@@ -13191,7 +13229,7 @@ void send_bonfire_lit(int bonfire) {
 }
 
 void send_anim_done(int entity, int anim) {
-    if (g_role == Role::None || !g_lobby) return;
+    if (g_role == Role::None || !session_on()) return;
     AnimDoneMsg m{};
     fill_header(&m, kAnimDone);
     m.entity = entity;
@@ -13204,7 +13242,7 @@ void send_anim_done(int entity, int anim) {
 }
 
 void send_event_lead(uint32_t handle, int entity, int anim, bool start) {
-    if (g_role == Role::None || !g_lobby) return;
+    if (g_role == Role::None || !session_on()) return;
     EventLeadMsg m{};
     fill_header(&m, kEventLead);
     m.handle = handle;
@@ -13246,7 +13284,7 @@ void send_item_claim(uint64_t origin, uint32_t seq) {
 }
 
 void send_item_taken(uint64_t origin, uint32_t seq, uint64_t taker) {
-    if (g_role != Role::Host || !g_lobby) return;
+    if (g_role != Role::Host || !session_on()) return;
     ItemTakenMsg m{};
     fill_header(&m, kItemTaken);
     m.origin = origin;
@@ -13277,15 +13315,15 @@ void itemshare_tick() {
         asked = now();
         host_shares = steam::lobby_data(g_lobby, "ptdesc_items") == "1";
     }
-    const bool host = g_role == Role::Host && g_lobby && g_cfg.share_items;
-    const bool guest = g_role == Role::Guest && g_lobby && g_step == Step::InWorld && !g_invade && host_shares;
+    const bool host = g_role == Role::Host && session_on() && g_cfg.share_items;
+    const bool guest = g_role == Role::Guest && session_on() && g_step == Step::InWorld && !g_invade && host_shares;
     itemshare::set_session(host || guest, host, steam::self());
     itemshare::tick();
 }
 
 // An NPC's line in our game, for the players near that NPC in theirs (talk.cpp). Invaders hear them too.
 void send_npc_talk(int talk, int line, int row, int a2, int a3, talk::Kind kind) {
-    if (g_role == Role::None || !g_lobby) return;
+    if (g_role == Role::None || !session_on()) return;
     NpcTalkMsg m{};
     fill_header(&m, kNpcTalk);
     m.talk = talk;
@@ -13318,7 +13356,7 @@ void send_boss_souls(int souls, int flag) {
 }
 
 void queue_flag(int id, bool on) {
-    if (g_role == Role::None || !g_lobby) return;
+    if (g_role == Role::None || !session_on()) return;
     // An invader's game sends where a lift stands after a trip of its own (rules before_set_flag), nothing else.
     if (g_role == Role::Guest && (g_step != Step::InWorld || (g_invade && !rules::lift_place_flag(id)))) return;
     if (g_role == Role::Guest && g_copy_hold) {
@@ -13379,9 +13417,9 @@ void send_flags_to(uint64_t member, const FlagsMsg& m, int n) {
 
 // Host: a guest's flags passed on to everyone else.
 void relay_flags(const FlagsMsg& m, int n, uint64_t from) {
-    if (!g_lobby) return;
+    if (!session_on()) return;
     const uint64_t me = steam::self();
-    for (uint64_t member : steam::lobby_members(g_lobby)) {
+    for (uint64_t member : session_members()) {
         if (member != me && member != from && !is_lost(member)) send_flags_to(member, m, n);
     }
 }
@@ -13400,7 +13438,7 @@ void flush_flags() {
         const uint32_t bytes = static_cast<uint32_t>(sizeof(Header) + 2 + n * 5);
         if (g_role == Role::Host) {
             const uint64_t me = steam::self();
-            for (uint64_t member : steam::lobby_members(g_lobby)) {
+            for (uint64_t member : session_members()) {
                 if (member == me || is_lost(member)) continue;
                 if (!peer_is_invader(member)) {
                     send_flags_to(member, m, static_cast<int>(n));  // (a blade: whole, but for an ending it would take)
@@ -14680,7 +14718,7 @@ void tick() {
     revenge_tick();
     friendly_fire_tick();
     // Jolly cooperation: our Praise the Sun goes to the co-op players (jolly.cpp).
-    if (jolly::tick() && g_role != Role::None && g_lobby && !g_invade) {
+    if (jolly::tick() && g_role != Role::None && session_on() && !g_invade) {
         PraiseMsg m{};
         fill_header(&m, kPraise);
         m.who = steam::self();
@@ -14704,7 +14742,7 @@ void tick() {
         // A walk's tilt that changed by more than a little goes out too (at most ten times a second).
         const bool stick_moved = gait == motion::kWalk && std::abs(walk_stick - g_sent_walk_stick) > 2 &&
                                  now() - g_last_gait > 0.1;
-        if (g_role != Role::None && g_lobby && (gait != g_sent_gait || stick_moved || now() - g_last_gait > 0.5)) {
+        if (g_role != Role::None && session_on() && (gait != g_sent_gait || stick_moved || now() - g_last_gait > 0.5)) {
             g_sent_gait = gait;
             g_sent_walk_stick = walk_stick;
             g_last_gait = now();
@@ -14714,7 +14752,7 @@ void tick() {
             m.walk_stick = static_cast<uint8_t>(walk_stick);
             broadcast(m, false);
         }
-        if (g_role != Role::None && g_lobby) {
+        if (g_role != Role::None && session_on()) {
             for (const motion::Anim& a : anims) {
                 // An invader's game sends the Death Knell's only (its crouch, the rings, the arrival), not the
                 // bonfire ceremonies (1.5.0).
@@ -14905,7 +14943,7 @@ void tick() {
     copy_hold_tick();
     copy_watch_tick();
     if (!g_flag_queue.empty()) flush_flags();
-    if (g_role != Role::None && g_lobby) {
+    if (g_role != Role::None && session_on()) {
         const bool changed = now() - g_last_info > 0.1 && info_changed();
         const bool floor = now() - g_last_info > kFloorReportGap && floor_changed();
         if (changed || floor || now() - g_last_info > 1.0 || (g_info_again_at > 0 && now() >= g_info_again_at)) {
@@ -14918,7 +14956,7 @@ void tick() {
             LARGE_INTEGER qpc{};
             QueryPerformanceCounter(&qpc);
             const uint64_t me = steam::self();
-            for (uint64_t to : steam::lobby_members(g_lobby)) {
+            for (uint64_t to : session_members()) {
                 // (A host answers only the players it let in, and so times only those.)
                 if (to == me || is_lost(to) || (g_role == Role::Host && !admitted(to))) continue;
                 if (++g_ping_seq == 0) ++g_ping_seq;  // 0 is no ping

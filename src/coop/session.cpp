@@ -9855,7 +9855,10 @@ bool send_cross_frame(uint64_t to, const uint8_t* frame, uint32_t size, bool rel
 }
 
 // The Remastered players in our session now: the host's, those it let in; a guest's, its host (10.3) and the other
-// guests in our lobby whose game joined.
+// guests in our lobby whose game joined. A guest's list of its lobby's members without the host in it tells nothing
+// of the session (the host is leaving it, Steam's word not yet heard, or Steam's list is being made anew): those
+// with us stay as they were. Night test 2026-12-14: as the host left its lobby, the list read here 50 ms before
+// Steam's word took the Remastered guest out of our game's session, and 17 ms later back in, its character made anew.
 std::set<uint64_t> cross_play_peers() {
     std::set<uint64_t> out;
     if (g_role == Role::Host) {
@@ -9863,9 +9866,11 @@ std::set<uint64_t> cross_play_peers() {
             if (remastered_peer(id) && !is_lost(id)) out.insert(id);
         }
     } else if (g_role == Role::Guest && g_host && g_lobby) {
+        const std::vector<uint64_t> members = steam::lobby_members(g_lobby);
+        if (std::find(members.begin(), members.end(), g_host) == members.end()) return g_cross_peers;
         if (remastered_peer(g_host)) out.insert(g_host);
         const uint64_t me = steam::self();
-        for (uint64_t id : steam::lobby_members(g_lobby)) {
+        for (uint64_t id : members) {
             if (id != me && id != g_host && !is_lost(id) && remastered_peer(id) && g_cross_joined.count(id)) {
                 out.insert(id);
             }
@@ -9912,6 +9917,8 @@ void sync_ptde_fellows() {
     }
     const uint64_t me = steam::self();
     const std::vector<uint64_t> members = steam::lobby_members(g_lobby);
+    // Without the host in it, the list tells nothing of the session (cross_play_peers): as they were.
+    if (told && std::find(members.begin(), members.end(), g_host) == members.end()) return;
     std::vector<std::pair<uint64_t, bool>> fellows;
     for (uint64_t id : members) {
         if (id == me || id == g_host || is_lost(id) || remastered_peer(id)) continue;

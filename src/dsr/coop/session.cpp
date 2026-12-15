@@ -11329,6 +11329,7 @@ void pump_game_frames() {
         install_chr_type_rule();
     }
     std::map<uint64_t, uint8_t> next;
+    bool hold = false;
     auto game_of = [](uint64_t id) {
         const auto it = g_peer_game.find(id);
         return it == g_peer_game.end() ? static_cast<uint8_t>(kGameRemastered) : it->second;
@@ -11339,13 +11340,17 @@ void pump_game_frames() {
     } else if (g_role == Role::Guest && g_host) {
         next[g_host] = game_of(g_host);
         if (g_lobby) {
-            for (uint64_t id : steam::lobby_members(g_lobby)) {
+            const std::vector<uint64_t> members = steam::lobby_members(g_lobby);
+            for (uint64_t id : members) {
                 if (id != me && !is_lost(id)) next.emplace(id, game_of(id));
             }
+            // A list without the host in it tells nothing of the session (the host is leaving it, or Steam's list
+            // is being made anew; PTDE's cross_play_peers): the fellows stay as they were.
+            if (std::find(members.begin(), members.end(), g_host) == members.end()) hold = true;
         }
     }
     static std::map<uint64_t, uint8_t> before;
-    if (g_role == Role::Guest && carry_holds()) {  // the lobby carryover: the fellows stay as they were
+    if (g_role == Role::Guest && (hold || carry_holds())) {  // the lobby carryover too: the fellows stay as they were
         for (const auto& [id, game] : before) {
             if (!is_lost(id)) next.emplace(id, game);
         }

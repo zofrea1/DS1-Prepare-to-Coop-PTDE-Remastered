@@ -3049,6 +3049,11 @@ void host_tell_open(bool opened) {
 void guest_tell_open(bool invaders) {
     if (g_step != Step::InWorld || g_invade) return;
     const int kind = (invaders ? 4 : 0) + g_host_bonus;
+    if (kind == g_guest_told && carry_holds()) {
+        // The same world in a new lobby (the lobby carryover), as for the host (g_open_quiet): not said again.
+        if (g_lobby) g_guest_told_lobby = g_lobby;
+        return;
+    }
     if (g_guest_told_lobby == g_lobby && kind == g_guest_told) return;
     g_guest_told_lobby = g_lobby;
     g_guest_told = kind;

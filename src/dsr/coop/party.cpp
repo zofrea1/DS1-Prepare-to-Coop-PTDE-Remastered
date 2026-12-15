@@ -319,9 +319,13 @@ Stuck g_stuck[kSlots];
 // The game itself completes a joiner's record about 4 s into the join (when the joiner stands in the world: a member
 // answers a request only in the host's world, PTDE's join step 4 at 0xD31EA0, Remastered's 5). 3 s raced that on
 // every join (2026-11-30 rc28 test); the stuck record of the invisible host never completed at all.
-constexpr double kStuckFor = 15.0;
-constexpr double kAskEvery = 4.0;
-constexpr int kMaxAsks = 15;
+// 3.7.0: 5 s, then every 2 s for a minute (was 15 s, then every 4 s). A request that a joiner still loading gets is
+// not answered, and none goes once the record is complete, so one after the game's own ~4 s costs nothing: a blade
+// of the Darkmoon who came while we invaded stood unseen here for 13 s, its packets 6 and 11 missing until the 15 s
+// request, answered in 0.25 s (2026-12-14, the user's PTDE log).
+constexpr double kStuckFor = 5.0;
+constexpr double kAskEvery = 2.0;
+constexpr int kMaxAsks = 30;
 // A member of the other edition is made in our game's session later than one of ours: PTDE makes a Remastered
 // player one when PTC hears it is in our session (PTDE crossplay.cpp manage_members), Remastered a PTDE player when
 // its first game frame comes. Arriving in a world after it, our game asked the members it had at the end of its load
@@ -329,8 +333,8 @@ constexpr int kMaxAsks = 15;
 // own loads: its data came only with the 15 s request, in both directions (xplay21m, 2026-12-03: every arrival of a
 // PTDE invader beside a Remastered one, and back). While we are in the host's world as a guest or an invader, such a
 // member is asked 1 s after its record is seen incomplete and every 2 s after; its game answers once it stands in the
-// world itself (a newcomer still loading does not), for up to a minute. A member of our own edition keeps the 15 s
-// wait.
+// world itself (a newcomer still loading does not), for up to a minute. A member of our own edition is asked from 5 s
+// on (kStuckFor).
 constexpr double kCrossAskAfter = 1.0;
 constexpr double kCrossAskEvery = 2.0;
 constexpr int kMaxCrossAsks = 30;

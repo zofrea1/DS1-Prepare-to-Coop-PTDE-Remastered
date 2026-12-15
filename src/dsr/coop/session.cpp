@@ -14796,17 +14796,16 @@ void covenant_probe(int what) {
 }
 
 // The covenant summons (CovenantSummons, the settings page's "Covenant summons"): in the Forest Hunter or the Blade of
-// the Darkmoon covenant, alone in our own world (alone_at_home: closed, or open with nobody in it), standing and out
-// of a boss fight, every 20 s (a blade every 5 s): a Forest Hunter invades a world whose host is in the Darkroot
-// Garden, a blade answers a world under invasion, as the covenant's ring did when worn in the game (2.8.0 test builds
-// asked for the ring, worn, then carried). Nothing is shown until a world is found. Not while our world must stay open
-// (force_open), nor while the Death Knell's view is open (a search's end takes that view's loads for ours).
+// the Darkmoon covenant, alone in our own world (alone_at_home: closed, or open with nobody in it), standing and out of
+// a boss fight, every 5 s: a Forest Hunter invades a world whose host is in the Darkroot Garden, a blade answers a
+// world under invasion, as the covenant's ring did when worn in the game (2.8.0 test builds asked for the ring, worn,
+// then carried). Nothing is shown until a world is found. Not while our world must stay open (force_open), nor while
+// the Death Knell's view is open (a search's end takes that view's loads for ours).
 // Each try asks Steam for a lobby list (a quiet search, or the probe of an open world); nothing shows when none calls.
-// 20 s (2.8.0 test builds: 40 s; the user, 2026-11-28: summons should come sooner). A blade looks every 5 s (3.7.0;
-// the user, 2026-12-14: blades should get into an invasion quickly). A world calls for one only while an invader is
-// in it, each look is one lobby list of the worlds calling, and it waits behind any search of the game's (steam.cpp).
-constexpr double kCovenantSummonEvery = 20.0;
-constexpr double kBladeSummonEvery = 5.0;
+// 5 s (2.8.0 test builds: 40 s; 2.8.0 to 3.6.0: 20 s; the user, 2026-11-28: summons should come sooner, and
+// 2026-12-14: blades and Forest Hunters should get into a world quickly). Each look is one lobby list of the worlds
+// calling, and it waits behind any search of the game's (steam.cpp).
+constexpr double kCovenantSummonEvery = 5.0;
 
 void covenant_summons_tick() {
     // 3.1.0: no covenant summons out of free play (a summon would close the free play world or leave it).
@@ -14857,7 +14856,7 @@ void covenant_summons_tick() {
     const bool forest = vow == covenant::kForest;
     if (!forest && vow != covenant::kDarkmoon) return;
     if (now() < (forest ? g_forest_next : g_protect_next)) return;
-    g_cov_next = now() + (forest ? kCovenantSummonEvery : kBladeSummonEvery);
+    g_cov_next = now() + kCovenantSummonEvery;
     // A world that must stay open may still be left to invade (a Forest Hunter), not to join (a blade).
     if ((forced_open() && !forest) || world::local_dead() || world::boss_fight() || knell::viewing() ||
         !alone_at_home()) {

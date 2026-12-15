@@ -5024,7 +5024,10 @@ void carry_join(uint64_t lobby) {
 // frees our place at once, not after our silence (60 s). Night test 2026-12-14: an invader that went home so left the
 // world under invasion for a minute, its blade still answering it.
 void bye_to_host() {
-    if (!g_host || g_host_heard <= 0 || now() - g_host_heard > kCarryHeard) return;
+    // A look's word from the host counts too (g_carry.alive: its pongs; an older host sends a guest outside its lobby
+    // nothing else).
+    const double heard = (std::max)(g_host_heard, g_carry.alive);
+    if (!g_host || heard <= 0 || now() - heard > kCarryHeard) return;
     Simple bye{};
     fill_header(&bye, kBye);
     send_to(g_host, bye);
@@ -12753,7 +12756,7 @@ void send_event_lead(uint32_t handle, int entity, int anim, bool start) {
 // ---------------------------------------------------------------- shared drops (itemshare.cpp)
 // A drop of ours, or one the host passes on (relayed in on_message): through the host, as the other world news.
 void send_item_drop(const itemshare::Drop& d) {
-    if (g_role == Role::None || !g_lobby || g_invade) return;
+    if (g_role == Role::None || !session_on() || g_invade) return;
     ItemDropMsg m{};
     fill_header(&m, kItemDrop);
     m.origin = d.origin;
@@ -12835,7 +12838,7 @@ void send_npc_talk(int talk, int line, int row, int a2, int a3, talk::Kind kind)
 // Our game paid its player a boss's souls (rules.cpp hk_clear_bonus): the amount, for a player whose game did not
 // run the boss's defeat (world.cpp). Invaders take no boss souls and tell nobody.
 void send_boss_souls(int souls, int flag) {
-    if (g_role == Role::None || !g_lobby || g_invade || souls <= 0) return;
+    if (g_role == Role::None || !session_on() || g_invade || souls <= 0) return;
     boss_felled(flag);
     BossSoulsMsg m{};
     fill_header(&m, kBossSouls);
@@ -15735,7 +15738,7 @@ bool trip_slot_busy() {
 // sends their states again (kShowBlock), so the view shows them as they are, idle ones too.
 void show_block_tick() {
     for (int b = netrate::new_block(); b >= 0; b = netrate::new_block()) {
-        if (g_role == Role::None || !knell::viewing() || !g_lobby) continue;
+        if (g_role == Role::None || !knell::viewing() || !session_on()) continue;
         ShowBlockMsg m{};
         fill_header(&m, kShowBlock);
         m.block = static_cast<uint8_t>(b);
@@ -15883,7 +15886,7 @@ const PeerInfo* host_peer() {
 }
 
 bool team_respawn_wait() {
-    if (g_role == Role::None || g_invade || !g_lobby) return false;
+    if (g_role == Role::None || g_invade || !session_on()) return false;
     const PeerInfo* mate = resetting_mate(kResetWaiting);
     if (mate && (g_role == Role::Host || g_step == Step::InWorld)) {
         respawn_signal(kRespawnWaiting);
@@ -15930,7 +15933,7 @@ bool team_respawn_go() {
     const double waited = now() - g_respawn_since;
     if (g_reset_hold) {
         const char* why = nullptr;
-        if (g_role == Role::None || !g_lobby) {
+        if (g_role == Role::None || !session_on()) {
             why = "the session ended";
         } else if (!resetting_mate(kResetWaiting)) {
             why = "no teammate's reload is pending any more";
@@ -15942,7 +15945,7 @@ bool team_respawn_go() {
         return true;
     }
     std::string why;
-    if (g_role == Role::None || !g_lobby) {
+    if (g_role == Role::None || !session_on()) {
         why = "the session ended";
     } else if (g_role == Role::Host) {
         int fallen = 0;
@@ -15977,7 +15980,7 @@ bool team_respawn_go() {
 }
 
 void report_reset_phase() {
-    if (g_role == Role::None || !g_lobby || g_invade) return;
+    if (g_role == Role::None || !session_on() || g_invade) return;
     ResetPhase m{};
     fill_header(&m, kResetPhase);
     m.rest = g_rest_id;
@@ -16099,7 +16102,7 @@ bool fallen_at_respawn() {
 }
 
 void note_respawn_went(bool kept) {
-    if (g_role == Role::None || g_invade || !g_lobby || g_respawn == kRespawnWent) return;
+    if (g_role == Role::None || g_invade || !session_on() || g_respawn == kRespawnWent) return;
     if (g_role == Role::Guest && g_step != Step::InWorld) return;
     // A reload that starts the world over (a team wipe; the host alone) sends every NPC phantom home, before the
     // load, the game's own way: every other game gets packet 49, and our emptied list goes out at once (we send

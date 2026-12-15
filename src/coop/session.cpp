@@ -400,6 +400,7 @@ struct Pending {
     int vow = 0;                  // the joiner's covenant (HelloMore3.vow; 0 from an older game)
     bool knows_free = false;      // HelloMore3.free_play: its FreePlay is on (the free play world takes no other game)
     bool knows_level = false;     // HelloMore3.level_rule: told kLevelTooHigh (an older joiner kRefused)
+    bool knows_hunt = false;      // HelloMore3.hunt (3.7.0): it can hunt our sin as a Blade of the Darkmoon
 };
 
 struct RestPoint {
@@ -550,7 +551,18 @@ std::set<uint64_t> g_blade_ids;
 // every line about them, never indicted (revenge_tick), and the host's team falling to them costs the host one sin
 // (fights_tick). Everything else is an invader's.
 std::set<uint64_t> g_hunter_ids;
-bool is_hunter(uint64_t id) { return g_hunter_ids.count(id) != 0; }
+// A co-op guest also takes an invader drawn blue for one (its own look, InfoMore6.look): only a Blade hunting the
+// host's sin is drawn so, and the host's word on its arrival (kRoleHunt) reaches only the guests already there. A
+// guest who came later named it an evil spirit in its lines and offered it to the Indictment (Grok's review
+// 3.7.0-11). The host goes by its own word alone.
+bool is_hunter(uint64_t id) {
+    if (g_hunter_ids.count(id) != 0) return true;
+    if (g_role != Role::Guest) return false;
+    for (const auto& p : g_peers) {
+        if (p.id == id) return p.invader && p.look == rules::kLookBlue;
+    }
+    return false;
+}
 // The line about an invader: a Blade of the Darkmoon's own when they hunt the host's sin.
 const wchar_t* invader_line(uint64_t id, const wchar_t* evil_spirit, const wchar_t* blade) {
     return is_hunter(id) ? blade : evil_spirit;
@@ -4663,13 +4675,21 @@ void host_answer(const Pending& p) {
         g_blade_ids.erase(p.from);
     }
     // 3.7.0: an invader of the Darkmoon covenant (its hello's vow) who finds us with sin hunts it, as the game's Blue
-    // Eye Orb does. An older invader is told nothing and comes as an evil spirit.
-    const bool hunts_sin = w.status == kOk && p.invade && !p.forest && p.vow == covenant::kDarkmoon && own_sin() > 0;
+    // Eye Orb does. Only a game that says it can (HelloMore3.hunt): an older one would stay an evil spirit in its own
+    // game, drawn red, while we named it a Blade, kept it from the Indictment and paid a sin to it (Grok's review
+    // 3.7.0-11). It comes as an evil spirit everywhere.
+    const bool hunts_sin = w.status == kOk && p.invade && !p.forest && p.knows_hunt && p.vow == covenant::kDarkmoon &&
+                           own_sin() > 0;
     if (hunts_sin) {
         g_hunter_ids.insert(p.from);
         LOG_INFO("[coop] %s invades as a Blade of the Darkmoon: we have sin (%d)", steam::persona(p.from).c_str(),
                  own_sin());
     } else {
+        if (w.status == kOk && p.invade && !p.forest && !p.knows_hunt && p.vow == covenant::kDarkmoon &&
+            own_sin() > 0) {
+            LOG_INFO("[coop] %s, of the Darkmoon, invades as an evil spirit: their game is older than 3.7.0",
+                     steam::persona(p.from).c_str());
+        }
         g_hunter_ids.erase(p.from);
     }
     if (w.status == kOk && p.invade) g_last_state = 0;
@@ -5922,6 +5942,7 @@ void guest_send_hello() {
     // world takes them so (host_answer); a 3.1.0 to 3.5.0 host lets in only a knock that says it. Our game has
     // room for everyone there (own_room: every game starts with room for 64 since 3.3.0).
     more3.free_play = g_free_on || ((g_invade || g_protect) && free_lobby(g_lobby)) ? 1 : 0;
+    more3.hunt = 1;  // 3.7.0: we can invade a host with sin as a Blade of the Darkmoon (WelcomeMore2.hunt)
     // 3.2.0: the proof that we have the host's password (a co-op join's; the host reads no one else's).
     joinproof::make(g_key_password, g_host, steam::self(), more4.proof);
     if (g_test_bad_proof) more4.proof[0] ^= 0x5A;  // RemoteControl `badproof 1`: a knock without the password
@@ -11300,6 +11321,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
                 pending.vow = more3.vow;
                 pending.knows_level = more3.level_rule == 1;
                 pending.knows_free = more3.free_play == 1;
+                pending.knows_hunt = more3.hunt == 1;
             }
             if (size >= sizeof(HelloMore)) {
                 HelloMore more{};
@@ -11738,11 +11760,13 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
                 const bool vengeance = m.invader && g_role == Role::Host && cursed != g_cursed_by_us.end() &&
                                        now() < cursed->second;
                 const bool hunter = m.invader && is_hunter(m.who);
-                const wchar_t* line = m.invader ? (vengeance ? kMsgVengeance
-                                                   : forest  ? kMsgForestInvaded
-                                                   : hunter  ? (g_role == Role::Host ? kMsgHuntInvaded
-                                                                                     : kMsgHuntInvadedHost)
-                                                             : kMsgInvaded)
+                // A Blade hunting our sin is named so before the vengeance of one our Eye of Death cursed, as in
+                // every other line about them (Grok's review 3.7.0-11).
+                const wchar_t* line = m.invader ? (hunter      ? (g_role == Role::Host ? kMsgHuntInvaded
+                                                                                       : kMsgHuntInvadedHost)
+                                                   : vengeance ? kMsgVengeance
+                                                   : forest    ? kMsgForestInvaded
+                                                               : kMsgInvaded)
                                       : blade   ? (g_invade ? kMsgBladeHunts : kMsgBladeCame)
                                                 : kMsgJoined;
                 say_arrival(m.who, line, event_name(m));  // "Zofrea2 [Remastered] has joined!" (say_arrival)

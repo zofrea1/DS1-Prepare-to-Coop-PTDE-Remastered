@@ -815,7 +815,8 @@ struct HelloMore3 {
     uint8_t free_play;   // 3.1.0: 1, the joiner's FreePlay is on: it knows free play's rules and keeps its save out of
                          // them. The free play world takes no other game (host_answer); an older hello leaves 0 here.
                          // Room for 64 does not say so: MaxPlayers has gone up to 64 since 2.7.0.
-    uint8_t spare;
+    uint8_t hunt;        // 3.7.0: 1, the invader can hunt a host's sin as a Blade of the Darkmoon (WelcomeMore2.hunt);
+                         // 0 from an older game, which the host lets in as an evil spirit
 };
 // Behind HelloMore3, from 3.2.0 on: the proof that a co-op guest's game has the host's password (joinproof.h). The
 // password used to be the key of the lobby search only, which the host never checked. A host from 3.2.0 on lets a

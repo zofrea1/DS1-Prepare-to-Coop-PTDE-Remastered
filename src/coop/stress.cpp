@@ -1058,6 +1058,16 @@ bool remote(const char* line, char* reply, size_t size) {
         std::snprintf(reply, size, "%s %d", cmd, n);
         return true;
     }
+    if (std::strcmp(cmd, "lobbydrop") == 0 || std::strcmp(cmd, "carrytell") == 0) {
+        // lobbydrop: as a host, leave our lobby now as Steam would take us out of it (the lobby carryover's test).
+        // carrytell 0/1: as a host, name our new lobby to the players with us or not (0: as a host before 3.7.0).
+        int n = 1;
+        sscanf_s(line, "%*s %d", &n);
+        const bool drop = std::strcmp(cmd, "lobbydrop") == 0;
+        session::test_lobby(drop ? 1 : -1, drop ? -1 : n);
+        std::snprintf(reply, size, "%s %d", cmd, drop ? 1 : n);
+        return true;
+    }
     if (std::strcmp(cmd, "infohold") == 0) {
         // infohold MS: as a guest, a fellow guest's Info is dropped until MS ms after the host says it arrived (the
         // host's word comes first, xplay21b); 0 ends it. Set it before the other player joins.

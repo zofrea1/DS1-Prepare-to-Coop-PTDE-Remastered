@@ -210,6 +210,9 @@ void test_say(const std::string& utf8);
 void test_info_hold(int ms);
 // Tests: arrivedrop N (a host drops the next N arrivals) and arrivenohost 0/1 (a guest's reload test); -1 keeps one.
 void test_arrive(int drop, int nohost);
+// Lobby carryover tests: drop 1 = as a host, leave our lobby now as Steam would take us out of it; tell 0/1 = as a
+// host, name our new lobby to the players with us (kLobbyMoved) or not, as a host before 3.7.0. -1 leaves each.
+void test_lobby(int drop, int tell);
 
 // Requests (items, hotkeys). Each does nothing (and says why in the log) when it does not apply.
 void host();         // Blessed Eye Orb

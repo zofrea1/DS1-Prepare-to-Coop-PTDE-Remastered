@@ -1102,6 +1102,9 @@ constexpr double kArrivalReloadAfter = 12.0;
 // the host's character for not made here (its 12 s reload then comes).
 std::atomic<int> g_test_arrive_drop{0};
 std::atomic<bool> g_test_arrive_nohost{false};
+// Tests of the lobby carryover (RemoteControl `lobbydrop`, `carrytell 0/1`; see test_lobby).
+std::atomic<bool> g_test_lobby_drop{false};
+std::atomic<bool> g_test_carry_tell{true};
 // Guest: from the welcome until our copy of the host's world is the host's, our game sends the others nothing of
 // what it does there: no flag (queue_flag) and no run of a map event (rules::hold_event_runs). That copy is the
 // host's from the host's map flags on arrival, 2 s on (kSettle) for what the load still had in flight; without
@@ -5007,6 +5010,7 @@ void host_carry_tell() {
     }
     if (g_step != Step::Hosting || !g_lobby || now() - g_carry.told_at < kCarryTellEvery) return;
     g_carry.told_at = now();
+    if (!g_test_carry_tell.load()) return;  // test: a host before 3.7.0 (carrytell 0)
     const std::vector<uint64_t> members = steam::lobby_members(g_lobby);
     LobbyMovedMsg m{};
     fill_header(&m, kLobbyMoved);
@@ -5621,6 +5625,11 @@ void host_tick() {
     host_hide_while_away();
     host_invasions_open();
     host_ensure_game_session();
+    if (g_test_lobby_drop.exchange(false) && g_lobby) {
+        LOG_INFO("[coop] Test: we leave our lobby %016llx as Steam would take us out of it (lobbydrop)",
+                 static_cast<unsigned long long>(g_lobby));
+        steam::leave_lobby(g_lobby);  // g_lobby kept: host_lobby_watch finds us out of it
+    }
     host_lobby_watch();
     host_carry_tell();
     if (g_step != Step::Hosting) return;  // a new lobby is being made
@@ -13860,6 +13869,13 @@ namespace {
 std::mutex g_test_say_lock;
 std::vector<std::wstring> g_test_say;
 }  // namespace
+
+void test_lobby(int drop, int tell) {
+    if (drop > 0) g_test_lobby_drop = true;
+    if (tell >= 0) g_test_carry_tell = tell != 0;
+    LOG_INFO("[coop] Test: lobby drop %s, our new lobby named to the players with us %d",
+             drop > 0 ? "asked" : "not asked", g_test_carry_tell.load() ? 1 : 0);
+}
 
 void test_arrive(int drop, int nohost) {
     if (drop >= 0) g_test_arrive_drop = drop;

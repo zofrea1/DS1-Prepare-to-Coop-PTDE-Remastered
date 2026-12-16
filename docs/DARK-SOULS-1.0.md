@@ -478,8 +478,9 @@ Suggested phases, from most effect for the least risk:
 
 - The "slope" rule for landings and rolls: the user tests it in game.
 - The Four Kings every 30 s: in the map's data (read back from the game), not yet seen in a fight.
-- The Chaos Servant door's message from both sides: built from the event's own client branch, not yet seen in
-  game.
+- A live switch and an event already waiting: the event keeps the rules it started with until it starts again (the
+  next load of its map). See the test of 2026-12-16 below; whether a switch should restart these events is the
+  user's call.
 
 ## Status
 
@@ -621,3 +622,29 @@ is another version for the handshake.
   bought items are in the inventory.
 
 **Rules version 7**, built 2026-12-16: the missed parry kept final too (phase 4 is the two R1 items).
+
+**Tested 2026-12-16 (rules version 7, three PCs: this PC's PTDE host, the 6700k's PTDE and the 5600x3d's
+Remastered).** The aim was the map scripts where the two games differ, and the rules in play rather than in memory:
+- Sen's Fortress: every game loaded the giant's 1.0 script, the Remastered guest's too, and event 0 left out all ten
+  lane events in all three, Remastered's included (its m15_00 event 0 has more lines). The roof giant was run by
+  the Remastered guest's game; with 1.0's script its bombs reached the PTDE host outside every lane and killed it.
+- Darkroot: the Forest Hunters rule ran in the Remastered guest's game.
+- The host switched off and on in the session: both guests followed and were told each time. The table's "3
+  already so" are the giant's three values, which follow the loaded script until Sen's Fortress loads again.
+- The Chaos Servant door, with Lost Izalith loaded under 1.0 and the host not in the covenant: "Locked by some
+  contraption" from both sides, for the host (PTDE) and for the Remastered guest, and the door stayed shut.
+- Found: an event already waiting keeps the rules it started with. The game runs an event's conditions once per run
+  and keeps them while it waits, so a live switch reaches an event rule when that event starts again, at the next
+  load of its map. The guests had loaded Lost Izalith under final; after the host switched to 1.0, the Remastered
+  guest's waiting door event still opened the door from the near side, and the door's flag reached the host's
+  world. The rules on such waiting lines: the Chaos Servant door's two events, the Hellkite's two and Firelink's
+  bonfire (its wait for the Lordvessel). Rules on a line an event runs as it starts take a switch at the map's next
+  load in any case: event 0's (the giant's lanes, the Forest Hunters, the two bonfires' load lines) and the Painted
+  World dragon's first line. The Painted World exit's rule is on the line run at the exit, so it takes the rules of
+  that moment.
+- The Painted World exit, as host in both games (a 6700k PTDE guest in the Remastered host's world, on its 1.0
+  rules from the join): the cutscene took the host to Anor Londo, the rule was logged at line 15, and after a death
+  there both hosts came back in front of the painting (271.2, 96, 316), 1.0's point.
+- The Abyss: the host loaded m16_00 with 1.0's layout and the Four Kings' and Gwyn's 1.0 scripts. The fight was not
+  reached: the landing kills without the Covenant of Artorias equipped, and an effect given for the test wears off
+  before the landing.

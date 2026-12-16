@@ -247,7 +247,7 @@ folder.
 | Two-handed greatsword R1 chain recovers sooner: next R1 6-8 frames, roll 4-6 frames, other actions 2-4 frames earlier (Bastard Sword, Claymore, Flamberge, Zweihander-class greatswords, Black Knight Sword, Artorias and others) | TAE (c0000 a25) | Restore |
 | Two-handed great axe R1 recovers 1-4 frames sooner | TAE (c0000 a32) | Restore |
 | Parry whiff: right-hand attack cancel at 15 (17) | TAE | Restore |
-| Sorceries: you can walk during the second half of a cast; final locks the legs for the whole cast | c0000.esd | Restore |
+| Sorceries: the second half of a cast plays on the upper body; final plays it on the whole body. The cast's own animation still holds the legs until its frame 41, in both (tested 2026-12-16) | c0000.esd | Restore |
 | Guard is stricter: no buffered rolls, attacks, magic or items while guarding; no deflect/parry straight from raising the guard; final also added cancel windows to idle and guard animations | c0000.esd + TAE (must go together) | Restore, as one piece |
 | Spells and three item uses can be cancelled from frame 0; final added a "no early cancel" flag to 91 casts | TAE | Keep final (looks like the official "infinite use of magic" exploit fix) |
 | A short throw immunity after knockdowns and after being backstabbed or riposted does not exist; final added it | TAE + SpEffect 39 | Keep final (the backstab-lock fix) |
@@ -362,10 +362,10 @@ The items marked "Your call" above, gathered here, with the decisions of 2026-12
    with the official fix of "the soulmass flew at the caster". Leaning keep final; the user tests it in game.
    Tested 2026-12-16 (PTDE with the 1.0 rules on, INT 40, Sorcerer's Catalyst, the Burg's hollows; only the two
    held Bullet 3040 values written by hand between casts, the bullet trace on): with 1.0's values as with final's,
-   the cast made five orbs, they followed the
-   caster through 22 m of hops, launched (each orb becomes a 3050) and killed a hollow. Nothing flew at the caster
-   in these casts. So 1.0's spell works; the bug of the official fix did not show with one hollow at a time (not
-   tried: several targets, a target that dies or leaves, other players).
+   the cast made five orbs, they followed the caster through 22 m of hops, launched (each orb becomes a 3050) and
+   killed a hollow. Nothing flew at the caster in these casts. So 1.0's spell works; the bug of the official fix
+   did not show with one hollow at a time (not tried: several targets, a target that dies or leaves, other
+   players).
 10. **Hollow invasions, the Gravelord phantom timer, the host's boss-soul share and the Cracked Red Eye Orb, free
     play's rules:** keep final.
 11. **The Painted World exit** (respawn in front of the painting, no Homeward Bone), **the Chaos Servant door**
@@ -546,4 +546,31 @@ onwards):
   bytes) came through and the test load was taken. (The guests arrive at the host's last bonfire, the Burg's, so
   their games did not load the giant's script there.)
 
-**Phase 4 (the player's actions)**: not built yet.
+**Phase 4 (the player's actions)**, built 2026-12-16 (rules version 5; FPS Unlock 6a241b0 onwards, Prepare to
+Co-op ac1c9f0 onwards). These live in the player's state machine (c0000.esd) and animation events (c0000.anibnd's
+TAE), which the game loads once at the title screen and keeps. The mod finds both copies by name in the game's
+resource lists and writes into them; nothing on disk changes. Five items, each all or nothing:
+- **Greatswords' two-handed R1** (89 places) and **great axes' two-handed R1** (56): 1.0's event times.
+- **The missed parry** (1 place): the right-hand attack cancel at 15.
+- **The guard** (26 places in the state machine, 394 animation flag words): 1.0's guard states and its idle and
+  guard animations' cancel windows, together.
+- **Walking while casting** (27 places): the second half of a sorcery on the upper body. Its states hand the legs
+  back on exit, so this item changes only while no player is loaded (at the title screen or during a load); a
+  switch in game takes it at the next load, and the log says so.
+
+Every place is checked first: one holding neither the final nor the 1.0 value is another mod's, and its item is
+left alone (named in the log once). Writes are whole aligned words, the counts of a list before its entries when
+going to 1.0 and after them when going back. The `v100` command's line shows each item's state.
+
+**Tested 2026-12-16:**
+- PTDE: at the title screen all five went to 1.0; in game the four switch live both ways, walking while casting at
+  the next load, the values read back from the game each time.
+- Remastered: the same, through its own resource lists (switched off in Darkroot, walking while casting at the
+  quit to the title screen, on again at the title screen).
+- Under 1.0 in both games: guard thrust, cast and roll from the guard, a cast or roll pressed while raising it,
+  weapon switches idle and in the guard. Nothing stuck. The differences of the stricter guard are in presses
+  buffered during other actions; these were not checked one by one.
+- Walking while casting (Homing Soulmass): 1.0's second half runs on the upper body, but the player stays held
+  for the same time as in final. The hold ends at frame 41 of the cast's animation (6400), where its own flags 7
+  and 89 end, and those are the same in 1.0's animation. So in these games the item changes the legs' pose during
+  the cast, not the walking; whether the PS3 game let the legs walk there cannot be checked here.

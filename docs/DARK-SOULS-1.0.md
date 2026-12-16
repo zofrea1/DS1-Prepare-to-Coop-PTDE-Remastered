@@ -248,7 +248,7 @@ folder.
 | Two-handed great axe R1 recovers 1-4 frames sooner | TAE (c0000 a32) | Restore |
 | Parry whiff: right-hand attack cancel at 15 (17) | TAE | Restore |
 | Sorceries: the second half of a cast plays on the upper body; final plays it on the whole body. The cast's own animation still holds the legs until its frame 41, in both (tested 2026-12-16) | c0000.esd | Restore |
-| Guard is stricter: no buffered rolls, attacks, magic or items while guarding; no deflect/parry straight from raising the guard; final also added cancel windows to idle and guard animations | c0000.esd + TAE (must go together) | Restore, as one piece |
+| Guard is stricter: no parry while the guard is up (official 1.06 note: "You can now parry while blocking"); no buffered rolls, attacks, magic or items while guarding; no deflect straight from raising the guard; final also added cancel windows to idle and guard animations | c0000.esd + TAE (must go together) | Restore, as one piece |
 | Spells and three item uses can be cancelled from frame 0; final added a "no early cancel" flag to 91 casts | TAE | Keep final (looks like the official "infinite use of magic" exploit fix) |
 | A short throw immunity after knockdowns and after being backstabbed or riposted does not exist; final added it | TAE + SpEffect 39 | Keep final (the backstab-lock fix) |
 | Landing on a "slope" surface takes no landing animation; final lands normally but forbids rolling out of hits and landings on slopes | c0000.esd | Your call (needs the engine's slope test checked) |
@@ -569,8 +569,11 @@ going to 1.0 and after them when going back. The `v100` command's line shows eac
 - Remastered: the same, through its own resource lists (switched off in Darkroot, walking while casting at the
   quit to the title screen, on again at the title screen).
 - Under 1.0 in both games: guard thrust, cast and roll from the guard, a cast or roll pressed while raising it,
-  weapon switches idle and in the guard. Nothing stuck. The differences of the stricter guard are in presses
-  buffered during other actions; these were not checked one by one.
+  weapon switches idle and in the guard. Nothing stuck.
+- The parry (PTDE, a shield, the parry pressed while raising the guard and while holding it): under final it
+  parries at once both times; under 1.0 it does not parry while the guard is up, and the parry comes out when the
+  guard is lowered. This is the 1.06 note's "You can now parry while blocking". The other differences of the
+  stricter guard are in presses buffered during other actions; these were not checked one by one.
 - Walking while casting (Homing Soulmass): 1.0's second half runs on the upper body, but the player stays held
   for the same time as in final. The hold ends at frame 41 of the cast's animation (6400), where its own flags 7
   and 89 end, and those are the same in 1.0's animation. So in these games the item changes the legs' pose during

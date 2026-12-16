@@ -385,6 +385,9 @@ The items marked "Your call" above, gathered here, with the decisions of 2026-12
 15. **Shops:** final's added rows are hidden (see Status). Left final, because the list did not name them: the
     female merchant's Purging Stone, the Master Key (a progress rescue), Ingward's Transient Curse and Oswald's
     Homeward Bone.
+16. **Walking while casting:** built as 1.0 has it (the second half of a sorcery on the upper body), but in these
+    games the cast animation's own flags hold the legs just as long as in final (see Status, phase 4): only the
+    legs' pose differs. Kept, as 1.0's data; it can be dropped without touching the other four items.
 
 ## Where it lives
 
@@ -462,11 +465,9 @@ Suggested phases, from most effect for the least risk:
 
 ## Open
 
-- The host's share of boss souls in co-op and the Cracked Red Eye Orb rule: official 1.04 notes, not yet found in
-  the code.
-- Whether the PTDE-era "no early cancel" flag on spells closes the exploit FromSoftware described (infinite casts by
-  swapping spells).
-- The meaning of the "slope" test in the player's state machine.
+- The "slope" rule for landings and rolls: the user tests it in game.
+- The stricter guard's differences are in presses buffered during other actions; the tests covered fresh presses
+  (all the same as final) and found nothing stuck, but did not go through the buffered cases one by one.
 - The Chaos Servant door's "won't open" message: 1.0 restores the door's rule, but the message event (11410341) is
   final's, which shows the message from one side only.
 
@@ -574,3 +575,8 @@ going to 1.0 and after them when going back. The `v100` command's line shows eac
   for the same time as in final. The hold ends at frame 41 of the cast's animation (6400), where its own flags 7
   and 89 end, and those are the same in 1.0's animation. So in these games the item changes the legs' pose during
   the cast, not the walking; whether the PS3 game let the legs walk there cannot be checked here.
+- Three PCs (this PC's PTDE host, the 6700k's PTDE and the 5600x3d's Remastered as guests, their own setting off):
+  each guest took the four live items while joining and walking while casting 2.5 s later, during the join's
+  load, and was told the world's rules. The host switched off and on again: both guests followed within 1.3 s
+  and were told each time. A guest of rules version 4 (the phase 3 build) was turned away as another version, and
+  the host was told it needs to update.

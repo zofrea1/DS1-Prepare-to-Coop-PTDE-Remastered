@@ -360,8 +360,9 @@ The items marked "Your call" above, gathered here, with the decisions of 2026-12
 9. **The Homing Soulmass bullet values:** all of 1.0's extra damage (100 and 160) is in its attack rows, which the
    table restores. The held values give the floating orbs final's DLC-era attack rows and a launch range; they came
    with the official fix of "the soulmass flew at the caster". Leaning keep final; the user tests it in game.
-   Tested 2026-12-16 (PTDE, INT 40, Sorcerer's Catalyst, the Burg's hollows; the two Bullet 3040 values written
-   by hand, the bullet trace on): with 1.0's values as with final's, the cast made five orbs, they followed the
+   Tested 2026-12-16 (PTDE with the 1.0 rules on, INT 40, Sorcerer's Catalyst, the Burg's hollows; only the two
+   held Bullet 3040 values written by hand between casts, the bullet trace on): with 1.0's values as with final's,
+   the cast made five orbs, they followed the
    caster through 22 m of hops, launched (each orb becomes a 3050) and killed a hollow. Nothing flew at the caster
    in these casts. So 1.0's spell works; the bug of the official fix did not show with one hollow at a time (not
    tried: several targets, a target that dies or leaves, other players).
@@ -374,7 +375,9 @@ The items marked "Your call" above, gathered here, with the decisions of 2026-12
     the tag; its 1.0 attack (165) is a separate balance change and is restored.
 13. **The 29 upgrade paths** (the Club, the bows, three shields): every 1.0 path is in the final data with the same
     levels and materials, and held back they gave weapons of neither game. Restored. The 56 unused armour values
-    stay final (no effect).
+    stay final (no effect). Tested 2026-12-16 in PTDE's equipment menu, switching the rules while playing: Club+15
+    217 (1.0) and 182 (final), Magic Club+10 162 + 177 and 136 + 149, Lightning Warrior's Round Shield+5 100 + 100
+    and 80 + 80, each the computed value of its game.
 14. **Shiva's group's team type:** 1.0 makes the Darkroot group Hostile Ally (team 9) instead of Enemy (team 6).
     Against the host both act the same; Hostile Ally cannot hit or be hit by white phantoms, does not target NPC
     summons or invaders, and can trade stray hits with Darkroot's enemies. In Prepare to Co-op guests are team 1, so

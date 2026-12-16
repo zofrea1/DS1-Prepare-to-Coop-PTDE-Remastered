@@ -875,6 +875,10 @@ const SettingsMenuRow kMenuRows[] = {
     {"SealBossFogsDuringInvasions", L"Boss fogs shut during invasions", L"While an invader is in your world, boss "
      L"fog stays shut for you and your guests, so a fight with an invader cannot be ended by walking into a boss.",
      kMenuOffOn, _countof(kMenuOffOn), menu_seal_fogs, false, kMenuHost},
+    {"CovenantSummons", TR(L"Covenant summons"), TR(L"As a Forest Hunter or a Blade of the Darkmoon, alone in your own world "
+     L"(closed, or open with nobody in it), you are summoned when a world calls for your covenant, as wearing the "
+     L"covenant's ring did. Off: as with the ring taken off."), kMenuOnOff, _countof(kMenuOnOff),
+     menu_covenant_summons, false, TR(L"Applies at once")},
     {"VicinityScaling", L"Enemies scaled by nearby players", L"Each enemy is scaled for the co-op players near it "
      L"rather than for the whole session.", kMenuOnOff, _countof(kMenuOnOff), menu_vicinity, false, kMenuHost},
     {"ShareDroppedItems", L"Shared drops", L"An item a co-op player drops lies on everyone's floor; the first to pick it "
@@ -894,10 +898,6 @@ const SettingsMenuRow kMenuRows[] = {
      L"or black.", kMenuOnOff, _countof(kMenuOnOff), menu_phantom_lights, false, L"Applies at once"},
     {"NetworkTickRate", L"Network updates", L"How often your session's games send where their players are. Lower it "
      L"if someone's upload is slow.", kMenuRate, _countof(kMenuRate), menu_rate, false, kMenuHost},
-    {"CovenantSummons", TR(L"Covenant summons"), TR(L"As a Forest Hunter or a Blade of the Darkmoon, alone in your own world "
-     L"(closed, or open with nobody in it), you are summoned when a world calls for your covenant, as wearing the "
-     L"covenant's ring did. Off: as with the ring taken off."), kMenuOnOff, _countof(kMenuOnOff),
-     menu_covenant_summons, false, TR(L"Applies at once")},
 };
 }  // namespace
 

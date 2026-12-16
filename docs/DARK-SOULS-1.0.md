@@ -478,9 +478,8 @@ Suggested phases, from most effect for the least risk:
 
 - The "slope" rule for landings and rolls: the user tests it in game.
 - The Four Kings every 30 s: in the map's data (read back from the game), not yet seen in a fight.
-- A live switch and an event already waiting: the event keeps the rules it started with until it starts again (the
-  next load of its map). See the test of 2026-12-16 below; whether a switch should restart these events is the
-  user's call.
+- A live switch and an event already waiting: **decided 12-16: restart it while it waits, where that is safe**
+  (rules version 8, below).
 
 ## Status
 
@@ -648,3 +647,36 @@ Remastered).** The aim was the map scripts where the two games differ, and the r
 - The Abyss: the host loaded m16_00 with 1.0's layout and the Four Kings' and Gwyn's 1.0 scripts. The fight was not
   reached: the landing kills without the Covenant of Artorias equipped, and an effect given for the test wears off
   before the landing.
+
+**Rules version 8**, built 2026-12-16 (FPS Unlock e768090 and d9d3825, Prepare to Co-op c220e73): a live switch
+restarts the five events that wait behind a rule's conditions, while they wait there:
+- **Which events:** the Chaos Servant door's two (11410340, 11410341), the Hellkite's two (11015302, 11015303) and
+  Firelink's bonfire (11020105). The table (RESTARTS, from both games' scripts) holds the line each one stands at
+  while it waits under the final rules and under the 1.0 rules (the 1.0 rules move the door's MAIN condition from
+  line 10 to line 9, so under 1.0 it stands at line 10, not 11). A switch restarts an event only if it stands at the
+  line of the rules it started under; one that stands anywhere else (it has gone past its wait or has not reached
+  it) is left as it is. Running the lines before the wait again changes nothing, so a restart there only reads the
+  conditions again: the Hellkite does not start over, and nothing already done is undone. Firelink's bonfire, whose
+  first lines enable a treasure (line 6), is followed from its start and left alone once that line has run.
+- **When:** on the events' frame, before any event's step (PTDE: the game step's call of 0xF9EA20 at 0xD78E43;
+  Remastered: the events' frame's call of the update 0x7CAC90 at 0x7CC380). The first design ran from an event's
+  step and never saw a waiting event, which does not step.
+- **How:** the three calls of the game's own Set Event State with restart (PTDE 0xF9D9A0, Remastered 0x7CB090) on
+  the event itself: its finish with restart (vtable +0x14 / +0x28), its iterator, and the step to its first line.
+  The finish marks the event done even on a restart (the flag "event id + slot", PTDE 0xBBEEB0, Remastered inline
+  at 0x7D42CC); the game's own restarts use it, but here it opened the Chaos Servant door (the restarted event read
+  its own flag at line 0 and reproduced the open door) and Prepare to Co-op would share the end with the others.
+  The finish skips the mark for an event whose slot is below 0, so the slot reads -1 for the finish's length. On
+  Remastered the call goes through Prepare to Co-op's detour on the finish, as the game's own restart does.
+
+**Tested 2026-12-16 (rules version 8):**
+- This PC's PTDE alone in Lost Izalith: final to 1.0 to final, both door events restarted each way, the flag
+  stayed off; under 1.0 "Locked by some contraption" from both sides, under final the near side opened the door.
+- The 6700k's PTDE in the Burg: both Hellkite events restarted each way and took their 1.0 lines (3, 13, 16); the
+  flags 11015302 and 11015303 stayed off. The 5600x3d's Remastered the same once the restart went through the
+  detour (the first build refused it: "not the game's event class or routines").
+- Three PCs in one session (this PC's PTDE host in Lost Izalith, the 6700k's PTDE and the 5600x3d's Remastered as
+  guests): each switch of the host's restarted the waiting events in all three games within 1.5 s (the guests'
+  Hellkite events in the Burg; then, with everyone in Lost Izalith, the door events both ways), and no flag came on.
+  Under 1.0 the PTDE guest got "Locked by some contraption" from the side that opens under final; after the switch
+  back the Remastered guest opened the door from there, and its flag reached the host and the other guest.

@@ -574,6 +574,9 @@ going to 1.0 and after them when going back. The `v100` command's line shows eac
   parries at once both times; under 1.0 it does not parry while the guard is up, and the parry comes out when the
   guard is lowered. This is the 1.06 note's "You can now parry while blocking". The other differences of the
   stricter guard are in presses buffered during other actions; these were not checked one by one.
+- The missed parry: a parry with that shield (its animation is 5100 plus the shield's category) went to the held
+  attack after about 680 ms under both rules; the restored event is in animation 110, which this parry does not
+  play, so the item was not seen at work in play (its value is read back from the game).
 - Walking while casting (Homing Soulmass): 1.0's second half runs on the upper body, but the player stays held
   for the same time as in final. The hold ends at frame 41 of the cast's animation (6400), where its own flags 7
   and 89 end, and those are the same in 1.0's animation. So in these games the item changes the legs' pose during

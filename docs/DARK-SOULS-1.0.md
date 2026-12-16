@@ -466,8 +466,9 @@ Suggested phases, from most effect for the least risk:
 ## Open
 
 - The "slope" rule for landings and rolls: the user tests it in game.
-- The stricter guard's differences are in presses buffered during other actions; the tests covered fresh presses
-  (all the same as final) and found nothing stuck, but did not go through the buffered cases one by one.
+- The stricter guard: of the fresh presses tested, only the parry differs from final (no parry while the guard is
+  up, as the 1.06 note says); nothing got stuck. Its other differences are in presses buffered during other
+  actions, which were not gone through one by one.
 - The Chaos Servant door's "won't open" message: 1.0 restores the door's rule, but the message event (11410341) is
   final's, which shows the message from one side only.
 

@@ -340,7 +340,7 @@ mostly data, and that data matches.
 
 ## Your calls
 
-The items marked "Your call" above, gathered here. The first three were decided on 2026-12-15.
+The items marked "Your call" above, gathered here, with the decisions of 2026-12-15 and the research of 12-16.
 
 1. **Ground drops:** drops from crystal lizards, tails, Black Knights and Gargoyles land on the ground in 1.0 and can
    be lost; final hands them to you. **Decided: on the ground** (phase 2). In a Prepare to Co-op session the
@@ -350,12 +350,33 @@ The items marked "Your call" above, gathered here. The first three were decided 
    1.04 patch, but the 1.0 values are ordinary numbers. **Decided: 1.0 behaviour.**
 3. **The Sen's Fortress firebomb giant:** 1.0 aims at its target; restoring it is a large job and works against
    co-op sync. **Decided: it aims at its target** (phase 3).
-4. **The slope rule** for landings and rolls.
-5. **Small rats' hitbox** and the Mimic's grab reach.
-6. **The flat 100-soul feeding value** for Frampt and Kaathe.
-7. **The six bonfires** that only 1.06 made warpable.
-8. **Shiva's wandering phantom flag** and the leader-kill sin.
-9. **The Homing Soulmass bullet values**, after a test in game.
+4. **The slope rule** for landings and rolls. The user tests it in game and compares.
+5. **Small rats' hitbox:** **restore** (1.21 m). **The Mimic's grab reach:** keep final.
+6. **The flat 100-soul feeding value** for Frampt and Kaathe: keep final.
+7. **The six bonfires** that only 1.06 made warpable (Depths, Undead Parish, Painted World, Tomb of the Giants,
+   Duke's Archives, Crystal Cave): **restore**, left out of the warp menu. Resting at them still lights them.
+8. **Shiva's wandering phantom flag:** keep final. In 1.0 it made Shiva and his bodyguard untouchable wandering
+   ghosts in a guest's game while they attacked the host. **Killing a covenant leader gives sin:** keep final.
+9. **The Homing Soulmass bullet values:** all of 1.0's extra damage (100 and 160) is in its attack rows, which the
+   table restores. The held values give the floating orbs final's DLC-era attack rows and a launch range; they came
+   with the official fix of "the soulmass flew at the caster". Leaning keep final; the user tests it in game.
+10. **Hollow invasions, the Gravelord phantom timer, the host's boss-soul share and the Cracked Red Eye Orb, free
+    play's rules:** keep final.
+11. **The Painted World exit** (respawn in front of the painting, no Homeward Bone), **the Chaos Servant door**
+    (the covenant from both sides) and **the Painted World's undead dragon** (stays awake once woken): restore.
+12. **The Silver Knight Straight Sword:** its "mystery effect" is a lightning hit-effect tag on a sword with no
+    lightning damage (the only one of 120 such weapons), which also kept resins and buffs off it. Keep final for
+    the tag; its 1.0 attack (165) is a separate balance change and is restored.
+13. **The 29 upgrade paths** (the Club, the bows, three shields): every 1.0 path is in the final data with the same
+    levels and materials, and held back they gave weapons of neither game. Restored. The 56 unused armour values
+    stay final (no effect).
+14. **Shiva's group's team type:** 1.0 makes the Darkroot group Hostile Ally (team 9) instead of Enemy (team 6).
+    Against the host both act the same; Hostile Ally cannot hit or be hit by white phantoms, does not target NPC
+    summons or invaders, and can trade stray hits with Darkroot's enemies. In Prepare to Co-op guests are team 1, so
+    it hardly matters there. Leaning keep final; restoring it is safe if wanted.
+15. **Shops:** final's added rows are hidden (see Status). Left final, because the list did not name them: the
+    female merchant's Purging Stone, the Master Key (a progress rescue), Ingward's Transient Curse and Oswald's
+    Homeward Bone.
 
 ## Where it lives
 
@@ -379,6 +400,12 @@ The items marked "Your call" above, gathered here. The first three were decided 
   - The free play world always plays the final game's rules, between worlds too: it has no single host.
 - **Mixed versions keep working.** The additions sit behind the last part of each message, so older games read
   only what they know. Players with 1.0 off and players with it on share worlds by the host's choice.
+- **Matchmaking is never filtered by the rules.** A player arriving in a world on the 1.0 rules is told so (even
+  when their own setting is the same); a player whose own setting is 1.0 is told when a world plays the final
+  game's; and everyone in a world is told when the host switches.
+- **The activity census counts it.** A host's lobby says `ptdesc_v100` = 1 while its world plays by the 1.0 rules,
+  0 otherwise, and changes with it. The census counts worlds and players on each, now and over the last 7 days
+  (world minutes and player minutes), and the activity page shows them once any world says.
 
 ## How it would be built
 
@@ -432,7 +459,45 @@ Suggested phases, from most effect for the least risk:
 - Whether the PTDE-era "no early cancel" flag on spells closes the exploit FromSoftware described (infinite casts by
   swapping spells).
 - The meaning of the "slope" test in the player's state machine.
-- Phase 1 is built (FPS Unlock 80d8242, Prepare to Co-op a5f5306) and was run in both games on one PC: the table
-  and the code values apply at start-up and switch live both ways, and the settings rows write the INI. Not yet
-  run: a session between two PCs (a guest taking the host's rules, a host switching mid-session, an older game
-  turned away).
+- The Chaos Servant door's "won't open" message: 1.0 restores the door's rule, but the message event (11410341) is
+  final's, which shows the message from one side only.
+
+## Status
+
+**Phase 1 (numbers)** is built and was tested in both games. The table is now 3270 values: the 12-15 answers, the
+29 upgrade paths, the sword's attack, the shops.
+
+**Phase 2 (map events)**, built 2026-12-16 (FPS Unlock 9c1ca93 onwards, Prepare to Co-op eb25104 onwards):
+- **Event rules:** 66 instructions of the map scripts, named by their content (event, bank, id, arguments) in a
+  table generated from both games' files. Under the 1.0 rules each one is swapped for its own dispatch: the running
+  event points at our copy of the instruction and our arguments, then back. Nothing in the script is written.
+  - The Hellkite strafes the bridge from the start.
+  - Firelink's bonfire kindles to 30 with the Lordvessel; the Firelink Altar stays at 10.
+  - The Painted World exit respawns you in front of the painting; its undead dragon stays awake once woken.
+  - The Chaos Servant door needs the covenant from both sides.
+  - The Forest Hunters respawn.
+  - The 24 ground-drop lots are no longer handed out by scripts (their enemies drop them on the ground).
+- **Hooks:** PTDE hooks the event dispatcher's one call (0xBBF468). On Remastered, Prepare to Co-op owns that call
+  (0x7D414A) and runs the swap around each step; the FPS Unlock alone hooks it itself.
+- **Warp list:** the six late bonfires are left out of the menu (PTDE: the list and count stop after 14 entries;
+  Remastered: their flag reads answer "not set" to the menu alone).
+- **Ground drops in a session:** Prepare to Co-op's one-time drop guard knows these lots, so a session still hands
+  them out on the enemy's death, into the inventory.
+- **Shops:** the game lists a shop row while its purchase count (eight event flags from `eventFlag`) is below
+  `sellQuantity`, and always when `eventFlag` is -1 (PTDE 0xC52D52). The rows final added are given
+  `sellQuantity` 0 and a flag to count, which hides them. The Giant Blacksmith's 6204-6208 take 1.0's lineup back.
+- **Not yet built:** the moved demons, the Four Kings' 30 s and the Crystal Cave hints (map data, being located in
+  both games).
+
+**Tested 2026-12-16** on three PCs (this PC PTDE host, 6700k PTDE, 5600x3d Remastered):
+- The event rules ran in both games: on load the Firelink and Hellkite rules, in Darkroot the Forest Hunters.
+- A PTDE guest with its own setting off joined a 1.0 host, took its rules and was told.
+- A 3.7.0 game knocked on a 1.0 host and was turned away; the host was told it needs to update.
+- A Remastered guest took a PTDE host's 1.0 rules, with the event rules running through Prepare to Co-op's hook.
+- With a 3.7.0 guest in, the host switched 1.0 on: the world stayed final and the host was told who it waits
+  for. When the guest left, the world went to 1.0 and the Remastered guest was told within 0.2 s. The host
+  switched off and on again; the guest followed and was told each time.
+- Found and fixed: the host's own game applied 1.0 for one upkeep pass (about 80 ms) when switched on with an
+  older guest in.
+
+**Phase 3 (scripts)** and **phase 4 (the player's actions)**: not built yet.

@@ -228,7 +228,7 @@ folder.
 | Magic Shield and Strong Magic Shield last 25 s (15); Strong Magic Shield's guard state differs | SpEffectParam | Your call: FromSoftware filed these under "defects" in its 2011-10-17 notice, but the data is plain numbers |
 | Tranquil Walk of Peace 30 s over 10 m (10 s, 4 m) | SpEffectParam, Bullet | Your call (same notice) |
 | Ring of Fog: no camouflage distances (final 17/12 m) and lock-on rules | SpEffectVfxParam, code | Your call (same notice) |
-| Homing Soulmass and Homing Crystal Soulmass bullets: no attack id and no range on the homing stage | Bullet | Your call until the bullet chain is checked in game |
+| Homing Soulmass and Homing Crystal Soulmass bullets: no attack id and no range on the homing stage | Bullet | Your call: works in game under both (12-16), see call 9 |
 | Hornet Ring criticals x1.5 (x1.3); Mask of the Father +15% equip load (+5%); Mask of the Mother +15% HP (+10%) | SpEffectParam | Restore |
 | Curse stacks: levels 2/3/4 cut max HP to 25%/12.5%/6% (final 50% at every level) | SpEffectParam | Restore (harsh, but deliberate per-level data) |
 | Red Sign Soapstone and (Cracked) Red Eye Orbs usable in hollow form | EquipParamGoods | Online (PTC's own invasion rules decide) |
@@ -360,6 +360,11 @@ The items marked "Your call" above, gathered here, with the decisions of 2026-12
 9. **The Homing Soulmass bullet values:** all of 1.0's extra damage (100 and 160) is in its attack rows, which the
    table restores. The held values give the floating orbs final's DLC-era attack rows and a launch range; they came
    with the official fix of "the soulmass flew at the caster". Leaning keep final; the user tests it in game.
+   Tested 2026-12-16 (PTDE, INT 40, Sorcerer's Catalyst, the Burg's hollows; the two Bullet 3040 values written
+   by hand, the bullet trace on): with 1.0's values as with final's, the cast made five orbs, they followed the
+   caster through 22 m of hops, launched (each orb becomes a 3050) and killed a hollow. Nothing flew at the caster
+   in these casts. So 1.0's spell works; the bug of the official fix did not show with one hollow at a time (not
+   tried: several targets, a target that dies or leaves, other players).
 10. **Hollow invasions, the Gravelord phantom timer, the host's boss-soul share and the Cracked Red Eye Orb, free
     play's rules:** keep final.
 11. **The Painted World exit** (respawn in front of the painting, no Homeward Bone), **the Chaos Servant door**

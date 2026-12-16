@@ -246,7 +246,7 @@ folder.
 |---|---|---|
 | Two-handed greatsword R1 chain recovers sooner: next R1 6-8 frames, roll 4-6 frames, other actions 2-4 frames earlier (Bastard Sword, Claymore, Flamberge, Zweihander-class greatswords, Black Knight Sword, Artorias and others) | TAE (c0000 a25) | Restore |
 | Two-handed great axe R1 recovers 1-4 frames sooner | TAE (c0000 a32) | Restore |
-| Parry whiff: right-hand attack cancel at 15 (17) | TAE | Restore |
+| Parry whiff (the base parry animation, a00 110): right-hand attack cancel at 15 (17). Every shield's and parrying weapon's own parry (5100/5102/5103 of its type) is the same in both; 110 is played only by one state reached through an internal request (35) | TAE | Keep final (decided 12-16, call 20) |
 | Sorceries: the second half of a cast plays on the upper body; final plays it on the whole body. The cast's own animation still holds the legs until its frame 41, in both (tested 2026-12-16) | c0000.esd | Keep final (decided 12-16, call 16) |
 | Guard is stricter: no parry while the guard is up (official 1.06 note: "You can now parry while blocking"); no buffered rolls, attacks, magic or items while guarding; no deflect straight from raising the guard; final also added cancel windows to idle and guard animations | c0000.esd + TAE (must go together) | Keep final (decided 12-16, call 17) |
 | Spells and three item uses can be cancelled from frame 0; final added a "no early cancel" flag to 91 casts | TAE | Keep final (looks like the official "infinite use of magic" exploit fix) |
@@ -398,6 +398,9 @@ The items marked "Your call" above, gathered here, with the decisions of 2026-12
 18. **Grant:** **decided 12-16:** 1.0's attack (125, final 130), with final's Faith scaling (1.0 put the 116 on Dex
     by mistake).
 19. **The Four Kings every 30 s** (final 40 s): **decided 12-16: restore** (in phase 2's map layout).
+20. **The missed parry:** 1.0 opens the right-hand attack cancel of the base parry animation (a00 110) at frame 15,
+    final at 17 (67 ms). The parries players make use their shield's or weapon's own animations, which are the same
+    in both, so the change would rarely if ever show. **Decided 12-16: keep final** (rules version 7).
 
 ## Where it lives
 
@@ -466,8 +469,8 @@ Suggested phases, from most effect for the least risk:
    - Vamos without a shop.
 4. **The player's actions.**
    - The greatsword and great axe recovery frames.
-   - The parry whiff.
-   - (Walking during sorceries and the stricter guard were built too, and taken out again: kept final, 12-16.)
+   - (The parry whiff, walking during sorceries and the stricter guard were built too, and taken out again: kept
+     final, 12-16.)
 
 **Each phase is testable on its own in the game. Phase 1 can go in a release by itself.**
 
@@ -563,11 +566,11 @@ onwards):
 **Phase 4 (the player's actions)**, built 2026-12-16 (rules version 5; FPS Unlock 6a241b0 onwards, Prepare to
 Co-op ac1c9f0 onwards). These live in the player's animation events (c0000.anibnd's TAE), which the game loads once
 at the title screen and keeps. The mod finds them by name in the game's resource lists and writes into them;
-nothing on disk changes. Three items since rules version 6, each all or nothing, all switched live:
+nothing on disk changes. Two items since rules version 7, each all or nothing, both switched live:
 - **Greatswords' two-handed R1** (89 places) and **great axes' two-handed R1** (56): 1.0's event times.
-- **The missed parry** (1 place): the right-hand attack cancel at 15.
 
-Rules version 5 also had the guard (26 places in the state machine, 394 animation flag words) and walking while
+Rules version 6 also had the missed parry (1 place: the base parry's right-hand attack cancel at 15), kept final
+since rules version 7. Rules version 5 also had the guard (26 places in the state machine, 394 animation flag words) and walking while
 casting (27 places in the state machine); both are kept final since 12-16, and the mod no longer writes the
 player's state machine.
 
@@ -616,3 +619,5 @@ is another version for the handshake.
   across switches both ways: the Residence Key bought under 1.0 and the Bottomless Box bought under final stayed
   sold under either rules. Purchases are counted in event flags in the save, which the rules never touch, and the
   bought items are in the inventory.
+
+**Rules version 7**, built 2026-12-16: the missed parry kept final too (phase 4 is the two R1 items).

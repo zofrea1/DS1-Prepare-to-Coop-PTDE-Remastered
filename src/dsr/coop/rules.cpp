@@ -23,6 +23,8 @@
 #include "steam.h"
 #include "summons.h"
 #include "text.h"
+#include "v100.h"
+#include "v100game.h"
 #include "world.h"
 
 #define WIN32_LEAN_AND_MEAN
@@ -1521,7 +1523,10 @@ uintptr_t hk_event_step(uintptr_t self, float dt, uintptr_t ev, uintptr_t d) {
     g_cur_event = ev;
     if (g_call_holding) call_step(ev);
     if (g_lift_someone) lift_step(ev);
+    // The Dark Souls 1.0 rules' instruction swap for this step (the FPS Unlock's, which leaves this call to us).
+    v100::event_pre(ev);
     const uintptr_t done = reinterpret_cast<EventStepFn>(g_event_step_orig)(self, dt, ev, d);
+    v100::event_post();
     g_cur_event = outer;
     return done;
 }
@@ -1534,6 +1539,9 @@ int cur_event_id() {
 }  // namespace
 
 bool install_event_step() {
+    // The FPS Unlock's Dark Souls 1.0 rules hook this same call when they run alone: they stand aside for ours, which
+    // calls them (hk_event_step).
+    v100game_events_external();
     return hooked(redirect_call(kEventStepCall, kEventStep, reinterpret_cast<const void*>(&hk_event_step),
                                 &g_event_step_orig), kEventStepCall);
 }

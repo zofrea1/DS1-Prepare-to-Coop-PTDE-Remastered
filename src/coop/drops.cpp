@@ -12,6 +12,7 @@
 #include "party.h"
 #include "session.h"
 #include "text.h"
+#include "v100.h"
 
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
@@ -106,15 +107,28 @@ double now() { return GetTickCount64() / 1000.0; }
 // Our part of a session: the host or a co-op guest. An invader's game keeps the vanilla drops.
 bool active() { return g_installed && session::in_session() && !session::invader(); }
 
+// Under the Dark Souls 1.0 rules (the FPS Unlock's v100.h) the enemies whose drop fell on the ground in 1.00 (crystal
+// lizards, tails, Black Knights, Gargoyles, the Blighttown snipers) have it back as their own NpcParam drop, and their
+// scripts' award is skipped: such a row's award lot is its floor drop then.
+// The two Anor Londo Gargoyles (NpcParam 535100) are paid the Bell Gargoyles' lot by their script; their own 1.0 drop is
+// 53510000.
+int floor_lot(const Row& r) {
+    if (r.floor > 0) return r.floor;
+    if (!r.entity || !v100::ground_drop_lot(r.lots[0])) return 0;
+    if (r.lots[0] == 53500000 && (r.entity == 1510450 || r.entity == 1510452)) return 53510000;
+    return r.lots[0];
+}
+int script_lot(const Row& r, int k) { return r.entity && v100::ground_drop_lot(r.lots[k]) ? 0 : r.lots[k]; }
+
 uint8_t needs(const Row& r) {
-    uint8_t n = r.floor > 0 ? kFloorBit : 0;
+    uint8_t n = floor_lot(r) > 0 ? kFloorBit : 0;
     for (int i = 0; i < 3; ++i) {
-        if (r.lots[i] > 0) n |= static_cast<uint8_t>(1u << i);
+        if (script_lot(r, i) > 0) n |= static_cast<uint8_t>(1u << i);
     }
     return n;
 }
 
-int lot_of(const Row& r, int bit) { return bit == 3 ? r.floor : r.lots[bit]; }
+int lot_of(const Row& r, int bit) { return bit == 3 ? floor_lot(r) : script_lot(r, bit); }
 
 bool gift(const Row& r) { return r.event == 911 || r.event == 890 || r.event == 910; }
 
@@ -172,7 +186,7 @@ void scan_stood_gone(double t, bool act, bool loading, bool load_started) {
     g_stood_scan_at = t + 0.25;
     for (int i = 0; i < kRowCount && g_stood_gone.size() < 256; ++i) {
         const Row& r = kRows[i];
-        if (!r.entity || r.floor <= 0 || !game::flag(r.flag)) continue;
+        if (!r.entity || floor_lot(r) <= 0 || !game::flag(r.flag)) continue;
         const uint32_t chr = chr_by_entity(r.entity);
         if (!chr || chr_hp(chr) <= 0 || stood_gone(chr)) continue;
         g_stood_gone.push_back(chr);
@@ -462,7 +476,7 @@ bool corpse_of_script(uint32_t chr) {
 int row_of_entity(uint32_t chr) {
     if (!chr) return -1;
     for (int i = 0; i < kRowCount; ++i) {
-        if (kRows[i].entity && kRows[i].floor > 0 && chr_by_entity(kRows[i].entity) == chr) return i;
+        if (kRows[i].entity && floor_lot(kRows[i]) > 0 && chr_by_entity(kRows[i].entity) == chr) return i;
     }
     return -1;
 }
@@ -480,7 +494,7 @@ int __stdcall floor_drop_here(uint32_t chr) {
         // After the session: a drop the mod rolls is held back (while its flag is on); one the game pays is noted.
         for (auto it = g_rows.begin(); it != g_rows.end(); ++it) {
             const Row& r = kRows[it->first];
-            if (!r.entity || r.floor <= 0 || chr_by_entity(r.entity) != chr) continue;
+            if (!r.entity || floor_lot(r) <= 0 || chr_by_entity(r.entity) != chr) continue;
             State& s = in_this_world(it->second);
             if (!game::flag(r.flag)) {
                 forget(&s);  // a new playthrough's enemy
@@ -541,7 +555,7 @@ int __stdcall floor_drop_here(uint32_t chr) {
     s.ours |= kFloorBit;
     s.give |= kFloorBit;
     LOG_INFO("[coop] One-time drop: enemy %d died here; its lot %d goes into the inventory (put at 0 by %08X)",
-             kRows[row].entity, kRows[row].floor, rules::zeroed_by(chr));
+             kRows[row].entity, floor_lot(kRows[row]), rules::zeroed_by(chr));
     return 0;
 }
 
@@ -623,7 +637,7 @@ bool allow_award(int lot, int event, int slot) {
         for (int i = 0; i < kRowCount && row < 0; ++i) {
             if (kRows[i].event != event || kRows[i].slot != slot) continue;
             for (int k = 0; k < 3; ++k) {
-                if (kRows[i].lots[k] == lot) {
+                if (script_lot(kRows[i], k) == lot) {
                     row = i;
                     bit = k;
                     break;
@@ -635,7 +649,7 @@ bool allow_award(int lot, int event, int slot) {
         for (int i = 0; i < kRowCount && row < 0; ++i) {
             if (gift(kRows[i]) || kRows[i].flag != flag) continue;
             for (int k = 0; k < 3; ++k) {
-                if (kRows[i].lots[k] == lot) {
+                if (script_lot(kRows[i], k) == lot) {
                     row = i;
                     bit = k;
                     break;

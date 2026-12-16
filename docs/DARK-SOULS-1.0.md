@@ -188,7 +188,7 @@ folder.
 | Darkwraiths start fighting at 25 m (20); Royal Sentinels 20 m with a 35 m leash (15 m, 20 m) | NpcThinkParam, map | Restore |
 | Undead Burg Hellkite strafes the middle and the Parish end of the bridge from the start; final waits until the ladder shortcut is down; three bridge soldiers stood mid-bridge | event scripts, map | Restore |
 | Forest Hunter bandits respawn | NpcParam, events | Restore |
-| Shiva and his bodyguard can become wandering phantoms; team "hostile ally" | NpcParam, events | Your call (online flavour) |
+| Shiva and his bodyguard can become wandering phantoms; team "hostile ally" | NpcParam, events | Keep final (decided 12-15 and 12-16) |
 | Sen's Fortress roof giant: its own AI aims the firebombs at its target; final uses six fixed target areas chosen by events from the host's position (part of the co-op sync rework) | AI Lua, events, BehaviorParam | Your call: 1.0 design, but restoring it needs three kinds of data and probably breaks co-op sync |
 | Small rats' hitbox 1.21 m tall (1.61): low attacks miss more | NpcParam | Your call (feels like a bug) |
 | Mimic grab reach (lower Y range 0.09 vs 0.2) | ThrowParam | Your call |
@@ -228,17 +228,17 @@ folder.
 | Magic Shield and Strong Magic Shield last 25 s (15); Strong Magic Shield's guard state differs | SpEffectParam | Your call: FromSoftware filed these under "defects" in its 2011-10-17 notice, but the data is plain numbers |
 | Tranquil Walk of Peace 30 s over 10 m (10 s, 4 m) | SpEffectParam, Bullet | Your call (same notice) |
 | Ring of Fog: no camouflage distances (final 17/12 m) and lock-on rules | SpEffectVfxParam, code | Your call (same notice) |
-| Homing Soulmass and Homing Crystal Soulmass bullets: no attack id and no range on the homing stage | Bullet | Your call: works in game under both (12-16), see call 9 |
+| Homing Soulmass and Homing Crystal Soulmass: per-orb damage 100 (95) and 160 (115); the bullets have no attack id and no range on the homing stage | AtkParam_Pc, Bullet | Keep final, all of it (decided 12-16, call 9) |
 | Hornet Ring criticals x1.5 (x1.3); Mask of the Father +15% equip load (+5%); Mask of the Mother +15% HP (+10%) | SpEffectParam | Restore |
 | Curse stacks: levels 2/3/4 cut max HP to 25%/12.5%/6% (final 50% at every level) | SpEffectParam | Restore (harsh, but deliberate per-level data) |
 | Red Sign Soapstone and (Cracked) Red Eye Orbs usable in hollow form | EquipParamGoods | Online (PTC's own invasion rules decide) |
 | NPC summons have 0 humanity (Solaire 5, Lautrec 8...): slightly frailer | CharaInitParam | Restore |
-| Grant scales with Dex 116 instead of Faith | EquipParamWeapon | Keep final (data entry error; the official 1.04 list fixes it) |
+| Grant: attack 125 (130), and it scales with Dex 116 instead of Faith | EquipParamWeapon | Restore the attack; keep the Faith scaling (a data entry error the official 1.04 list fixes). Decided 12-16 |
 | Logan's Catalyst uses the Darkmoon Talisman's scaling curve | EquipParamWeapon | Keep final (data error) |
 | Bonewheel Shield stamina costs shifted onto the wrong actions (first light attack 0, "fall loop" 65) | BehaviorParam_PC | Keep final (misaligned table) |
 | Crystal Ring Shield's magic sword behaviour category | BehaviorParam_PC | Keep final (official fix) |
-| Silver Knight Straight Sword special attribute 6 and not buffable | EquipParamWeapon | Your call |
-| Some weapons on different upgrade paths (Club, Silver Knight Shield and 29 others) | EquipParamWeapon | Check in game first |
+| Silver Knight Straight Sword special attribute 6 and not buffable | EquipParamWeapon | Keep final (call 12) |
+| Some weapons on different upgrade paths (Club, Silver Knight Shield and 29 others) | EquipParamWeapon | Restore (checked in game, call 13) |
 
 ### Player: movement and actions
 
@@ -247,11 +247,11 @@ folder.
 | Two-handed greatsword R1 chain recovers sooner: next R1 6-8 frames, roll 4-6 frames, other actions 2-4 frames earlier (Bastard Sword, Claymore, Flamberge, Zweihander-class greatswords, Black Knight Sword, Artorias and others) | TAE (c0000 a25) | Restore |
 | Two-handed great axe R1 recovers 1-4 frames sooner | TAE (c0000 a32) | Restore |
 | Parry whiff: right-hand attack cancel at 15 (17) | TAE | Restore |
-| Sorceries: the second half of a cast plays on the upper body; final plays it on the whole body. The cast's own animation still holds the legs until its frame 41, in both (tested 2026-12-16) | c0000.esd | Restore |
-| Guard is stricter: no parry while the guard is up (official 1.06 note: "You can now parry while blocking"); no buffered rolls, attacks, magic or items while guarding; no deflect straight from raising the guard; final also added cancel windows to idle and guard animations | c0000.esd + TAE (must go together) | Restore, as one piece |
+| Sorceries: the second half of a cast plays on the upper body; final plays it on the whole body. The cast's own animation still holds the legs until its frame 41, in both (tested 2026-12-16) | c0000.esd | Keep final (decided 12-16, call 16) |
+| Guard is stricter: no parry while the guard is up (official 1.06 note: "You can now parry while blocking"); no buffered rolls, attacks, magic or items while guarding; no deflect straight from raising the guard; final also added cancel windows to idle and guard animations | c0000.esd + TAE (must go together) | Keep final (decided 12-16, call 17) |
 | Spells and three item uses can be cancelled from frame 0; final added a "no early cancel" flag to 91 casts | TAE | Keep final (looks like the official "infinite use of magic" exploit fix) |
 | A short throw immunity after knockdowns and after being backstabbed or riposted does not exist; final added it | TAE + SpEffect 39 | Keep final (the backstab-lock fix) |
-| Landing on a "slope" surface takes no landing animation; final lands normally but forbids rolling out of hits and landings on slopes | c0000.esd | Your call (needs the engine's slope test checked) |
+| Landing on a "slope" surface takes no landing animation; final lands normally but forbids rolling out of hits and landings on slopes | c0000.esd | Your call (the user tests it in game) |
 | Plunging attack possible with a two-handed bow | c0000.esd | Keep final |
 | Special stay animation can loop forever | c0000.esd, enemycommon.esd | Keep final |
 | Bonfire warp: a pending sit-down can override the warp | c0000.esd | Keep final |
@@ -268,8 +268,8 @@ folder.
 | No pity counters: no guaranteed drop after N kills (Titanite Catch Pole, Gargoyle Halberd, Symbol of Avarice, Fang Boar Helm, Sack); the Necromancer drops no Skull Lantern, Egg Carriers no Egg Vermifuge | ItemLotParam | Restore |
 | Bell Gargoyles' drop lot holds halberd, shield and helm (3% each) | ItemLotParam | Restore |
 | Drops from lizards, tails, Black Knights, Gargoyles and the Blighttown snipers fall on the ground where the enemy died; final puts them straight into the host's inventory | NpcParam + event scripts | Your call: 1.0 design, but drops can fall into lava or off ledges |
-| Shops: no arrows or bolts from the merchants, Andre or the Giant Blacksmith; no smithboxes or titanite from the Giant Blacksmith; no Bottomless Box from the male merchant; Vamos has no shop | ShopLineupParam, talk ESD | Restore |
-| Prices: Homeward Bone 800 (500); Oswald's Indictment 2000 (200), Purging Stone 4000 (3000) | ShopLineupParam | Restore |
+| Shops: no arrows or bolts from the merchants, Andre or the Giant Blacksmith; no smithboxes or titanite from the Giant Blacksmith; no Bottomless Box from the male merchant; Vamos has no shop; the female merchant's Purging Stone, Domhnall's Master Key, Ingward's Transient Curse and Oswald's Homeward Bone are final's additions too | ShopLineupParam, talk ESD | Restore (decided 12-16, call 15) |
+| Prices: Homeward Bone 800 (500); Oswald's Indictment 2000 (200), Purging Stone 4000 (3000) | ShopLineupParam | Restore, but Oswald's Indictment stays 200 (decided 12-16) |
 | Absolution 2000 x level (500) | talk ESD | Restore |
 | Warriors of Sunlight: Faith + 5 × co-op wins >= 50 (25) | talk ESD | Restore |
 | Kirk drops after 3 encounters (2) | ItemLotParam | Restore |
@@ -357,10 +357,11 @@ The items marked "Your call" above, gathered here, with the decisions of 2026-12
    Duke's Archives, Crystal Cave): **restore**, left out of the warp menu. Resting at them still lights them.
 8. **Shiva's wandering phantom flag:** keep final. In 1.0 it made Shiva and his bodyguard untouchable wandering
    ghosts in a guest's game while they attacked the host. **Killing a covenant leader gives sin:** keep final.
-9. **The Homing Soulmass bullet values:** all of 1.0's extra damage (100 and 160) is in its attack rows, which the
-   table restores. The held values give the floating orbs final's DLC-era attack rows and a launch range; they came
-   with the official fix of "the soulmass flew at the caster". Leaning keep final; the user tests it in game.
-   Tested 2026-12-16 (PTDE with the 1.0 rules on, INT 40, Sorcerer's Catalyst, the Burg's hollows; only the two
+9. **Homing Soulmass:** all of 1.0's extra damage (per orb 100 for Homing Soulmass, final 95; 160 for Homing
+   Crystal Soulmass, final 115) is in its attack rows. The bullet values give the floating orbs final's DLC-era
+   attack rows and a launch range; they came with the official fix of "the soulmass flew at the caster".
+   **Decided 12-16: keep final, all of it** (the bullets and the attack rows): an exception to "1.0 where it is
+   reasonable". Tested 2026-12-16 (PTDE with the 1.0 rules on, INT 40, Sorcerer's Catalyst, the Burg's hollows; only the two
    held Bullet 3040 values written by hand between casts, the bullet trace on): with 1.0's values as with final's,
    the cast made five orbs, they followed the caster through 22 m of hops, launched (each orb becomes a 3050) and
    killed a hollow. Nothing flew at the caster in these casts. So 1.0's spell works; the bug of the official fix
@@ -370,9 +371,12 @@ The items marked "Your call" above, gathered here, with the decisions of 2026-12
     play's rules:** keep final.
 11. **The Painted World exit** (respawn in front of the painting, no Homeward Bone), **the Chaos Servant door**
     (the covenant from both sides) and **the Painted World's undead dragon** (stays awake once woken): restore.
+    **Decided 12-16:** the door's "won't open" message comes from both sides too, as in 1.0.
 12. **The Silver Knight Straight Sword:** its "mystery effect" is a lightning hit-effect tag on a sword with no
     lightning damage (the only one of 120 such weapons), which also kept resins and buffs off it. Keep final for
-    the tag; its 1.0 attack (165) is a separate balance change and is restored.
+    the tag; its 1.0 attack (165) is a separate balance change and is restored. Its 175 in final came with 1.04's
+    broad buff to unique weapons (the Silver Knight Spear 155 to 163, for example), not as amends for the tag.
+    Kept as built.
 13. **The 29 upgrade paths** (the Club, the bows, three shields): every 1.0 path is in the final data with the same
     levels and materials, and held back they gave weapons of neither game. Restored. The 56 unused armour values
     stay final (no effect). Tested 2026-12-16 in PTDE's equipment menu, switching the rules while playing: Club+15
@@ -381,13 +385,19 @@ The items marked "Your call" above, gathered here, with the decisions of 2026-12
 14. **Shiva's group's team type:** 1.0 makes the Darkroot group Hostile Ally (team 9) instead of Enemy (team 6).
     Against the host both act the same; Hostile Ally cannot hit or be hit by white phantoms, does not target NPC
     summons or invaders, and can trade stray hits with Darkroot's enemies. In Prepare to Co-op guests are team 1, so
-    it hardly matters there. Leaning keep final; restoring it is safe if wanted.
-15. **Shops:** final's added rows are hidden (see Status). Left final, because the list did not name them: the
-    female merchant's Purging Stone, the Master Key (a progress rescue), Ingward's Transient Curse and Oswald's
-    Homeward Bone.
-16. **Walking while casting:** built as 1.0 has it (the second half of a sorcery on the upper body), but in these
-    games the cast animation's own flags hold the legs just as long as in final (see Status, phase 4): only the
-    legs' pose differs. Kept, as 1.0's data; it can be dropped without touching the other four items.
+    it hardly matters there. **Decided 12-16: keep final.**
+15. **Shops:** **Decided 12-16: 1.0's shops.** Every row final added is hidden, the female merchant's Purging Stone,
+    Domhnall's Master Key, Ingward's Transient Curse and Oswald's Homeward Bone included (nothing on the main path
+    needs the Master Key). Exception: Oswald's Indictment keeps final's price, 200; his Purging Stone is 1.0's
+    4000. How the shops behave when the rules switch: see Status, rules version 6.
+16. **Walking while casting:** in these games the cast animation's own flags hold the legs just as long as in final
+    (see Status, phase 4): only the legs' pose differs. **Decided 12-16: keep final.** Taken out of phase 4.
+17. **The stricter guard:** the parry while blocking, the left-hand attack from the guard, presses buffered while
+    guarding, a spell or item buffered after a block stagger, which input wins when the guard is released, and the
+    spear and rapier guard counter against a roll. **Decided 12-16: keep final.** Taken out of phase 4.
+18. **Grant:** **decided 12-16:** 1.0's attack (125, final 130), with final's Faith scaling (1.0 put the 116 on Dex
+    by mistake).
+19. **The Four Kings every 30 s** (final 40 s): **decided 12-16: restore** (in phase 2's map layout).
 
 ## Where it lives
 
@@ -457,35 +467,34 @@ Suggested phases, from most effect for the least risk:
 4. **The player's actions.**
    - The greatsword and great axe recovery frames.
    - The parry whiff.
-   - Walking during sorceries.
-   - The stricter guard. This last one is the largest single piece: it is a coordinated change across the player's
-     state machine and the idle and guard animations, and must go in whole or not at all.
+   - (Walking during sorceries and the stricter guard were built too, and taken out again: kept final, 12-16.)
 
 **Each phase is testable on its own in the game. Phase 1 can go in a release by itself.**
 
 ## Open
 
 - The "slope" rule for landings and rolls: the user tests it in game.
-- The stricter guard: of the fresh presses tested, only the parry differs from final (no parry while the guard is
-  up, as the 1.06 note says); nothing got stuck. Its other differences are in presses buffered during other
-  actions, which were not gone through one by one.
-- The Chaos Servant door's "won't open" message: 1.0 restores the door's rule, but the message event (11410341) is
-  final's, which shows the message from one side only.
+- The Four Kings every 30 s: in the map's data (read back from the game), not yet seen in a fight.
+- The Chaos Servant door's message from both sides: built from the event's own client branch, not yet seen in
+  game.
 
 ## Status
 
-**Phase 1 (numbers)** is built and was tested in both games. The table is now 3273 values: the 12-15 answers, the
-29 upgrade paths, the sword's attack, the shops, the firebomb giant's three throws (phase 3).
+**Phase 1 (numbers)** is built and was tested in both games. The table is now 3278 values: the 12-15 answers, the
+29 upgrade paths, the sword's attack, the shops, the firebomb giant's three throws (phase 3), and the 12-16
+decisions (Grant's attack; Homing Soulmass's attack rows final; the last four shop rows hidden; Oswald's Indictment
+at 200).
 
 **Phase 2 (map events)**, built 2026-12-16 (FPS Unlock 9c1ca93 onwards, Prepare to Co-op eb25104 onwards):
-- **Event rules:** 66 instructions of the map scripts (76 with phase 3's ten for the firebomb giant), named by their
+- **Event rules:** 71 instructions of the map scripts (81 with phase 3's ten for the firebomb giant), named by their
   content (event, bank, id, arguments) in a table generated from both games' files. Under the 1.0 rules each one is
   swapped for its own dispatch: the running event points at our copy of the instruction and our arguments, then
   back. Nothing in the script is written.
   - The Hellkite strafes the bridge from the start.
   - Firelink's bonfire kindles to 30 with the Lordvessel; the Firelink Altar stays at 10.
   - The Painted World exit respawns you in front of the painting; its undead dragon stays awake once woken.
-  - The Chaos Servant door needs the covenant from both sides.
+  - The Chaos Servant door needs the covenant from both sides, and from rules version 6 its "won't open" message
+    shows from both sides (five instructions of event 11410341: the client branch's buttons for both sides answer).
   - The Forest Hunters respawn.
   - The 24 ground-drop lots are no longer handed out by scripts (their enemies drop them on the ground).
 - **Hooks:** PTDE hooks the event dispatcher's one call (0xBBF468). On Remastered, Prepare to Co-op owns that call
@@ -536,7 +545,10 @@ onwards):
 - **Talk scripts:** Oswald's absolution 2000 souls a level, Solaire and the Sunlight Altar asking for more than 50
   Sunlight Medals, Vamos without Purchase Item (his menu list loses that command and counts 7). The talk script
   register's call (PTDE 0xFB829E, Remastered 0x5AA175) goes through ours, which writes the 1.0 bytes in the resident
-  project (or the final ones back) after the game has made it; a map's talk takes them at its next load.
+  project (or the final ones back) after the game has made it. From rules version 6 the talk scripts already loaded
+  switch with the rules too: the mod finds each by name in the game's EzState repository and writes the same bytes,
+  so a switch shows at the next talk. The game reads the project at every step, and the menu a talk has already
+  built keeps its list until it closes.
 
 **Tested 2026-12-16:**
 - PTDE alone: all four AI scripts were taken by the game's loader (Sen's Fortress, New Londo, the Duke's Archives,
@@ -549,22 +561,21 @@ onwards):
   their games did not load the giant's script there.)
 
 **Phase 4 (the player's actions)**, built 2026-12-16 (rules version 5; FPS Unlock 6a241b0 onwards, Prepare to
-Co-op ac1c9f0 onwards). These live in the player's state machine (c0000.esd) and animation events (c0000.anibnd's
-TAE), which the game loads once at the title screen and keeps. The mod finds both copies by name in the game's
-resource lists and writes into them; nothing on disk changes. Five items, each all or nothing:
+Co-op ac1c9f0 onwards). These live in the player's animation events (c0000.anibnd's TAE), which the game loads once
+at the title screen and keeps. The mod finds them by name in the game's resource lists and writes into them;
+nothing on disk changes. Three items since rules version 6, each all or nothing, all switched live:
 - **Greatswords' two-handed R1** (89 places) and **great axes' two-handed R1** (56): 1.0's event times.
 - **The missed parry** (1 place): the right-hand attack cancel at 15.
-- **The guard** (26 places in the state machine, 394 animation flag words): 1.0's guard states and its idle and
-  guard animations' cancel windows, together.
-- **Walking while casting** (27 places): the second half of a sorcery on the upper body. Its states hand the legs
-  back on exit, so this item changes only while no player is loaded (at the title screen or during a load); a
-  switch in game takes it at the next load, and the log says so.
+
+Rules version 5 also had the guard (26 places in the state machine, 394 animation flag words) and walking while
+casting (27 places in the state machine); both are kept final since 12-16, and the mod no longer writes the
+player's state machine.
 
 Every place is checked first: one holding neither the final nor the 1.0 value is another mod's, and its item is
-left alone (named in the log once). Writes are whole aligned words, the counts of a list before its entries when
-going to 1.0 and after them when going back. The `v100` command's line shows each item's state.
+left alone (named in the log once). Writes are whole aligned words. The `v100` command's line shows each item's
+state.
 
-**Tested 2026-12-16:**
+**Tested 2026-12-16 (rules version 5, five items):**
 - PTDE: at the title screen all five went to 1.0; in game the four switch live both ways, walking while casting at
   the next load, the values read back from the game each time.
 - Remastered: the same, through its own resource lists (switched off in Darkroot, walking while casting at the
@@ -587,3 +598,21 @@ going to 1.0 and after them when going back. The `v100` command's line shows eac
   load, and was told the world's rules. The host switched off and on again: both guests followed within 1.3 s
   and were told each time. A guest of rules version 4 (the phase 3 build) was turned away as another version, and
   the host was told it needs to update.
+
+**Rules version 6**, built 2026-12-16 (FPS Unlock a09b126, Prepare to Co-op ce93ac0 onwards): the decisions of
+12-16 (Homing Soulmass, walking while casting and the guard final; Grant's attack; 1.0's shops but Oswald's
+Indictment; the Chaos Servant door's message) and talk scripts that switch while loaded. A game of rules version 5
+is another version for the handshake.
+
+**Tested 2026-12-16:**
+- PTDE and Remastered alone, switched both ways in game: the table's 3278 values, the three phase 4 items, and the
+  loaded talk scripts (Oswald's and the two Sunlight ones in the Burg, Vamos's in the Catacombs) each time, read
+  back from the game.
+- Vamos (Remastered): under final his menu has Purchase Item; switched to 1.0 while his menu was open, that menu
+  kept its list; at the next talk it had no Purchase Item, and after switching back it had it again. No load in
+  between.
+- The male merchant's shop (PTDE): a switch with the shop open shows when the tab is entered again (the Bottomless
+  Box came and went with the rules); closing and reopening the shop shows the current rules. A purchase is kept
+  across switches both ways: the Residence Key bought under 1.0 and the Bottomless Box bought under final stayed
+  sold under either rules. Purchases are counted in event flags in the save, which the rules never touch, and the
+  bought items are in the inventory.

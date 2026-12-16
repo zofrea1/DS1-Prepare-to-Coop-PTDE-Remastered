@@ -12,6 +12,7 @@ It is inspired by Yui's **Seamless Co-op** for Dark Souls Remastered. Nothing of
 
 | Release | Includes |
 | --- | --- |
+| Prepare to Co-op Edition 3.8.0 | DS1 PTDE FPS Unlock 3.8.0; for Remastered, DS1 Remastered FPS Unlock 3.8.0 |
 | Prepare to Co-op Edition 3.7.0 | DS1 PTDE FPS Unlock 3.7.0; for Remastered, DS1 Remastered FPS Unlock 3.7.0 |
 | Prepare to Co-op Edition 3.6.0 | DS1 PTDE FPS Unlock 3.6.0; for Remastered, DS1 Remastered FPS Unlock 3.6.0 |
 | Prepare to Co-op Edition 3.5.0 | DS1 PTDE FPS Unlock 3.6.0; for Remastered, DS1 Remastered FPS Unlock 3.6.0 |
@@ -43,6 +44,16 @@ It is inspired by Yui's **Seamless Co-op** for Dark Souls Remastered. Nothing of
 | Prepare to Co-op Edition 1.2.0 | DS1 PTDE FPS Unlock 1.8.0 |
 | Prepare to Co-op Edition 1.1.0 | DS1 PTDE FPS Unlock 1.8.0 |
 | Prepare to Co-op Edition 1.0.0 | DS1 PTDE FPS Unlock 1.7.0 |
+
+## What's new in 3.8.0
+
+- **Dark Souls 1.0** (`DarkSouls10`, off by default): the true Dark Souls starts here. One setting on the Co-op tab puts back the game's rules as they were on its first release, before every patch: fewer souls and almost no free humanity, tougher and more aggressive enemies (the Demon Ruins' Capra Demons and Lost Izalith's Bounding Demons as they were), 1.0's weapon and spell balance, harsher curses, thinner shops and drops, less to carry, and 1.0's bosses and events. Its bugs and data mistakes stay fixed, and a few things stay as in the final game. See [Dark Souls 1.0](#dark-souls-10).
+- **The host decides**: everyone in a host's world plays by the host's rules while there, and is told so on arrival and when the host switches. A world on the 1.0 rules takes 3.8.0 players only. The free play world always plays the final game's rules.
+- **Switch while playing**: the row applies at once for everyone in the world. Enemies already loaded keep their rules until the next load screen, and events waiting behind a rule's conditions start over under the new rules.
+- **The Co-op tab shows the world's rules first**: Dark Souls 1.0, Crimson Blossoms and Bloody Mary come right after the players in a session, then the invasion settings with covenant summons. "Friends join without the password" moved further down.
+- **Includes the DS1 FPS Unlock 3.8.0** for each game, which has the same setting on its own Game rules page for players who play without the co-op. Plays with 3.7.0, 3.6.0 and 3.5.0.
+
+The details are in the [3.8.0 release notes](release-notes/v3.8.0.md).
 
 ## What's new in 3.7.0
 
@@ -592,6 +603,28 @@ Each game leaves a few words with Steam for its own Steam friends (that it runs 
 
 [docs/PREPARE-TO-COOP.md](docs/PREPARE-TO-COOP.md) describes what changes in a session in detail, how it works and how it differs from the Remastered mod.
 
+## Dark Souls 1.0
+
+The true Dark Souls starts here. "Dark Souls 1.0" on the Co-op tab (`DarkSouls10`, 3.8.0, off by default) puts back the game's rules as they were on its first release, the 1.00 disc, before every patch. They were worked out from the first release's own data and code, not from the patch notes, and both editions get the same rules. Nothing from the disc is shipped: the mod carries its own tables of the values that differ and applies them in memory.
+
+What comes back:
+
+- **Fewer souls and almost no free humanity.** About 140 kinds of enemy pay less, typically 60% of the final game's, and the Catacombs' skeletons, ghosts and slimes pay nothing. Bosses pay smaller bonuses (the Bell Gargoyles 1,500 souls instead of 10,000) and give no Humanity, Twin Humanities or Homeward Bone. The humanity counted from kills comes far more rarely.
+- **Tougher, more aggressive enemies.** More HP on 42 kinds and more poise on 66. 26 kinds of enemy, every Hollow among them, walk toward you when they notice you. The Capra Demons by the Demon Ruins bonfire and the Bounding Demons of the Lost Izalith lava field start fighting from much farther away, the Bounding Demons all attack at once, and the demons the patch moved away stand where they stood.
+- **1.0's weapons and spells.** Elemental weapons are stronger, the stat-scaling infusions and most boss weapons weaker. Force breaks guards; Iron Flesh, Magic Shield, the soul spears and Tranquil Walk are stronger, Firestorm and the Lightning Spears weaker. 1.0's upgrade paths are back, Grant hits for 125, and two-handed greatswords and great axes recover from their R1 sooner.
+- **Harsher rules.** Each new curse halves your maximum HP again, down to about 6%. Absolution costs 2,000 souls a level, and the Warriors of Sunlight ask for 50.
+- **Thinner shops and drops.** No arrows, bolts or titanite shards from the merchants, Andre or the Giant Blacksmith, no shop for Vamos, and none of the items the patches added to the shops (Oswald's Indictment keeps the final game's price, 200). Drops are rarer and luck counts for more of them. The drops of crystal lizards, tails, Black Knights and Gargoyles land on the ground; in a session the co-op's guard for once-only drops still puts them in your inventory.
+- **Less to carry.** The equip load is Endurance + 34, and the roll's weight classes change at exactly 25%, 50% and 100%. The item discovery that humanity gives rises more slowly.
+- **Bosses and the world.** Gwyn turns faster and never pauses to circle, the Four Kings come every 30 seconds with a dark blast that cannot be blocked, Seath gives you 45 seconds before his capture, and the Hellkite strafes the Undead Burg bridge from the start. Firelink Shrine's bonfire is fully kindled once the Lord Souls are placed, without Anastacia's prayer. Six bonfires cannot be warped to, leaving the Painted World puts you in front of its painting, the Chaos Servant's door opens only to its covenant from either side, the Painted World's undead dragon stays awake once woken, and the Sen's Fortress firebomb giant aims at its target.
+
+What stays as in the final game: 1.0's bugs and data mistakes, and Homing Soulmass, walking while casting, the guard (the parry while blocking and the rest), the parry's timing, the Mimic's grab, Frampt's and Kaathe's 100 souls an item, Shiva's group, hollow invasions, the Gravelord phantoms' timer, a covenant leader's kill giving sin, and the host's share of a boss's souls with the Cracked Red Eye Orb. Level-up costs are the same in both games: 1.0 runs the same formula. [docs/DARK-SOULS-1.0.md](docs/DARK-SOULS-1.0.md) has the whole comparison, area by area, with what was kept or restored and why.
+
+**The host decides.** Everyone in a host's world plays by the host's rules while there: co-op guests, invaders, blades of the Darkmoon and Forest Hunters. At home, or alone, your own setting applies again. A player arriving in a world on the 1.0 rules is told so, a player whose own setting is 1.0 is told when a world plays the final game's rules, and everyone in a world is told when the host switches. Matchmaking never sorts worlds by their rules, and the activity page counts the worlds and players on each. The free play world always plays the final game's rules.
+
+**Switch while playing.** The row applies at once, for everyone in the world within about a second. Enemies already loaded keep their rules until the next load screen. An event that already waits behind one of the rules' conditions (the Chaos Servant's door, the Hellkite, Firelink's bonfire) starts over under the new rules, without the game counting it as done. A shop shows its new list the next time you talk to its keeper, and what you bought stays bought.
+
+**Older versions.** A world on the 1.0 rules takes 3.8.0 players only: an older co-op guest is told to update, and an older invader, blade or Forest Hunter is turned away and tries another world. A host who turns 1.0 on while a player of an older version is in their world plays the final game's rules until that player leaves, and is told so. An older host's world plays the final game's rules for everyone.
+
 ## Settings
 
 In `PTDE-Coop-FPS-Unlock.ini` (Remastered: `DSR-Coop-FPS-Unlock.ini`, with the same keys; see [On Remastered](#on-remastered) below), which also holds the FPS Unlock's settings (see [its README](https://github.com/zofrea1/DS1-FPS-Unlock-PTDE-Remastered#readme)). The file starts with the settings you are likely to change (the password, your world's rules and difficulty, the network rate, the frame rate and display); the rest follow below a line (`[PrepareToCoopDetails]` and the FPS Unlock's fixes and speed-ups). Every setting is read wherever it stands.
@@ -613,6 +646,7 @@ In `PTDE-Coop-FPS-Unlock.ini` (Remastered: `DSR-Coop-FPS-Unlock.ini`, with the s
 | `SealBossFogsDuringInvasions` | `false` | `true`: while an invader is in your world, boss fog stays shut for you and your guests, so a fight with an invader cannot be ended by walking into a boss. `false`: the fogs work as in the unmodded game: you can go in, the invader cannot follow, and your entry sends the invader home. The host's setting decides for its world. |
 | `DeathDebuffs` | `true` | Each death in a session adds a Crimson Blossom (up to five; none when the team defeats a boss while you are down), each lowering maximum HP by 10% until anyone in the session rests at a bonfire (the health they took comes back), the whole team falls or the session ends. On by default since 1.1.0 (1.0.0's INI has it off). The Death Knell's price may give a Blossom either way. |
 | `BloodyMary` | `true` | Each co-op player's death in a session gives everyone a Bloody Mary (up to five): the enemies gain a third of `EnemyHealthScaling` in health each, the bosses an eighth of `BossHealthScaling`, until anyone rests or the whole team falls. Either, both or neither of this and `DeathDebuffs`. The host's setting decides. The Death Knell's price may give one either way. |
+| `DarkSouls10` | `false` | 3.8.0: the game's rules as they were on its first release, before every patch; its bugs and data mistakes stay fixed (see [Dark Souls 1.0](#dark-souls-10)). The host's setting decides: everyone in your world plays by it while there. Also on the settings page's Co-op tab ("Dark Souls 1.0"), where it applies at once: enemies already loaded keep theirs until the next load screen. |
 | `GuestWorldEvents` | `true` | Guests run the world's scripted events in their own game, as the host does (bosses, lifts, cutscenes, the Hellkite). |
 | `BonfireAnimations` | `true` | The others see you sit, rest and stand at a bonfire. |
 | `MessagesPtdeSpeed` | `true` | Remastered only: each showing of a message at the bottom of the screen lasts 2.2 seconds, as on Prepare to Die Edition (Remastered's own: 1.7). |

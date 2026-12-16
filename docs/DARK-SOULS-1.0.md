@@ -464,13 +464,14 @@ Suggested phases, from most effect for the least risk:
 
 ## Status
 
-**Phase 1 (numbers)** is built and was tested in both games. The table is now 3270 values: the 12-15 answers, the
-29 upgrade paths, the sword's attack, the shops.
+**Phase 1 (numbers)** is built and was tested in both games. The table is now 3273 values: the 12-15 answers, the
+29 upgrade paths, the sword's attack, the shops, the firebomb giant's three throws (phase 3).
 
 **Phase 2 (map events)**, built 2026-12-16 (FPS Unlock 9c1ca93 onwards, Prepare to Co-op eb25104 onwards):
-- **Event rules:** 66 instructions of the map scripts, named by their content (event, bank, id, arguments) in a
-  table generated from both games' files. Under the 1.0 rules each one is swapped for its own dispatch: the running
-  event points at our copy of the instruction and our arguments, then back. Nothing in the script is written.
+- **Event rules:** 66 instructions of the map scripts (76 with phase 3's ten for the firebomb giant), named by their
+  content (event, bank, id, arguments) in a table generated from both games' files. Under the 1.0 rules each one is
+  swapped for its own dispatch: the running event points at our copy of the instruction and our arguments, then
+  back. Nothing in the script is written.
   - The Hellkite strafes the bridge from the start.
   - Firelink's bonfire kindles to 30 with the Lordvessel; the Firelink Altar stays at 10.
   - The Painted World exit respawns you in front of the painting; its undead dragon stays awake once woken.
@@ -486,8 +487,13 @@ Suggested phases, from most effect for the least risk:
 - **Shops:** the game lists a shop row while its purchase count (eight event flags from `eventFlag`) is below
   `sellQuantity`, and always when `eventFlag` is -1 (PTDE 0xC52D52). The rows final added are given
   `sellQuantity` 0 and a flag to count, which hides them. The Giant Blacksmith's 6204-6208 take 1.0's lineup back.
-- **Not yet built:** the moved demons, the Four Kings' 30 s and the Crystal Cave hints (map data, being located in
-  both games).
+- **The maps' layout** (rules version 3): the MSB loader's one call (PTDE 0xD257A3, Remastered 0x51DA3C) goes
+  through ours, which writes 1.0's values into the file's bytes before the game copies them, so a map takes them at
+  its next load (a rest keeps them; a switch applies at the next load of that map). A value is written only where
+  the file holds final's; one holding neither is another mod's and is left (and named in the log).
+  - The Lost Izalith and Demon Ruins demons back in their 1.0 places (14 parts in m14_01, 6 of them with their
+    collision), the Burg bridge's five soldiers (m10_01), the Four Kings every 30 s (m16_00's generator), the two
+    Crystal Cave hints hidden again (m17_00).
 
 **Tested 2026-12-16** on three PCs (this PC PTDE host, 6700k PTDE, 5600x3d Remastered):
 - The event rules ran in both games: on load the Firelink and Hellkite rules, in Darkroot the Forest Hunters.
@@ -500,4 +506,36 @@ Suggested phases, from most effect for the least risk:
 - Found and fixed: the host's own game applied 1.0 for one upkeep pass (about 80 ms) when switched on with an
   older guest in.
 
-**Phase 3 (scripts)** and **phase 4 (the player's actions)**: not built yet.
+- Ground drops (12-16): the Burg's Black Knight, killed alone, left its lot on the ground (picked up); killed in a
+  session, the host got it in the inventory and the guest's own game rolled it 12 s later, as for any drop.
+- The maps' layout: the Lost Izalith demons stood at their 1.0 places (read from the game), and the Burg's bridge
+  soldiers moved on PTDE alone, as a PTDE guest and as a Remastered guest (both with their own setting off).
+
+**Phase 3 (scripts)**, built 2026-12-16 (rules version 4; FPS Unlock d858274 onwards, Prepare to Co-op d692da4
+onwards):
+- **AI scripts:** Gwyn (45 instruction words), the Four Kings (18), Seath's first encounter (1) and the Sen's
+  Fortress firebomb giant (80). A hook at luaL_loadbuffer's entry (PTDE 0x65CB30, Remastered 0xDCAEA0) hands the
+  game a patched copy of each of these chunks; the game's own bytes are never written, and an area's AI takes them
+  at its next load. Every final word is checked first. The first time, the game's own loader loads our copy once on
+  the Lua state at hand and the result is taken off its stack again: a copy it refused would never be handed over
+  (the final script would run). A one-time self-test does the same with the first chunk of the game's that comes
+  by, so the log shows the hook works in that game before a script of ours is needed.
+- **The firebomb giant** aims at its target again: its 1.0 script, its animations' own bombs (BehaviorParam
+  228600200/210/220) and the ten lane events of m15_00's event 0 left out. The three follow the script the game last
+  loaded, so a switch inside Sen's Fortress never throws twice (or never).
+- **Talk scripts:** Oswald's absolution 2000 souls a level, Solaire and the Sunlight Altar asking for more than 50
+  Sunlight Medals, Vamos without Purchase Item (his menu list loses that command and counts 7). The talk script
+  register's call (PTDE 0xFB829E, Remastered 0x5AA175) goes through ours, which writes the 1.0 bytes in the resident
+  project (or the final ones back) after the game has made it; a map's talk takes them at its next load.
+
+**Tested 2026-12-16:**
+- PTDE alone: all four AI scripts were taken by the game's loader (Sen's Fortress, New Londo, the Duke's Archives,
+  the Kiln); the giant's script loaded before event 0, which then left out all ten lane events. The three talk
+  scripts loaded with the Burg; Vamos's with the Catacombs (his list matched and counts 7; his menu itself was not
+  opened in the test).
+- In a session in Sen's Fortress (PTDE host, PTDE and Remastered guests, their own setting off): both guests took
+  the rules and wrote the three talk scripts' 1.0 bytes. Remastered's hook self-test: the game's goal_list (22794
+  bytes) came through and the test load was taken. (The guests arrive at the host's last bonfire, the Burg's, so
+  their games did not load the giant's script there.)
+
+**Phase 4 (the player's actions)**: not built yet.

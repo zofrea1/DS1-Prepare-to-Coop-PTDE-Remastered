@@ -340,14 +340,16 @@ mostly data, and that data matches.
 
 ## Your calls
 
-The items marked "Your call" above, gathered here:
+The items marked "Your call" above, gathered here. The first three were decided on 2026-12-15.
 
 1. **Ground drops:** drops from crystal lizards, tails, Black Knights and Gargoyles land on the ground in 1.0 and can
-   be lost; final hands them to you.
+   be lost; final hands them to you. **Decided: on the ground** (phase 2). In a Prepare to Co-op session the
+   co-op's own guard picks such items up and puts them in the inventory; with FPS Unlock alone, or outside a
+   session, they stay on the ground.
 2. **Magic Shield, Strong Magic Shield, Tranquil Walk, Ring of Fog:** FromSoftware called these "defects" before the
-   1.04 patch, but the 1.0 values are ordinary numbers.
+   1.04 patch, but the 1.0 values are ordinary numbers. **Decided: 1.0 behaviour.**
 3. **The Sen's Fortress firebomb giant:** 1.0 aims at its target; restoring it is a large job and works against
-   co-op sync.
+   co-op sync. **Decided: it aims at its target** (phase 3).
 4. **The slope rule** for landings and rolls.
 5. **Small rats' hitbox** and the Mimic's grab reach.
 6. **The flat 100-soul feeding value** for Frampt and Kaathe.
@@ -355,25 +357,28 @@ The items marked "Your call" above, gathered here:
 8. **Shiva's wandering phantom flag** and the leader-kill sin.
 9. **The Homing Soulmass bullet values**, after a test in game.
 
-## Where it should live
+## Where it lives
 
-**Recommendation: in Prepare to Co-op, as a world rule the host chooses. Not in standalone FPS Unlock, and not as a
-separate mod.**
+**Decided 2026-12-15:** in both mods. People who play without Prepare to Co-op get it too.
 
-- **Every machine in a session has to agree.**
-  - Almost every change is gameplay data: enemy HP, poise and AI, damage, drops, event scripts, equip load.
-  - In a co-op session each player's game simulates part of that world: its own attacks, its copies of the enemies,
-    the event scripts.
-  - A 1.0 host with a final-patch guest would disagree on enemy HP, on who an AI attacks and on rewards.
-  - Prepare to Co-op already has the session handshake, its own online and the lobby. The rule can travel with the
-    world: the host's choice applies to everyone, and the activity page and lobby can show it.
-- **Standalone FPS Unlock goes online on FromSoftware's servers.**
-  - There, 1.0 values would mix with final-patch players: summons and invaders would see different enemy HP, AI and
-    damage. Remastered's server also watches for modified game data (see the ban tests of 2026-12-14).
-  - FPS Unlock is the performance and graphics mod; a gameplay ruleset is outside what it is for.
-  - If you later want it for offline-only FPS Unlock players, the same code can be enabled there for offline play.
-- **A separate mod would duplicate everything.** It would need its own param, event and script hooks, which would
-  collide with Prepare to Co-op's, and co-op players would need it plus a way to sync it anyway.
+- **FPS Unlock** (alone): the `DarkSouls10` setting, on its own "Game rules" page of FPS Unlock Settings. It can be
+  switched while playing and applies at once. On Remastered it keeps the game offline while it is on (StartOffline
+  is forced on, and the title menu's Log In stays offline), so 1.0 values never meet FromSoftware's servers there.
+  Beside PvP Overhaul the game's own launch setting decides, and the rules wait for a run that starts offline.
+- **Prepare to Co-op:** the same setting, as a row of the Co-op page (the FPS Unlock's "Game rules" page is not
+  shown). **The host decides for its world:**
+  - Everyone in a host's world plays by the host's rules while there: a co-op guest, an invader, a blade of the
+    Darkmoon, a Forest Hunter. The welcome carries them (WelcomeMore3), then the host's state every second
+    (StateMore8). At home, or alone, each player's own setting applies again.
+  - A knock says whether the game can play by them, with the table's version (HelloMore5).
+  - While a world plays by the 1.0 rules, a game that cannot (an older Prepare to Co-op) is turned away. A co-op
+    guest is told to update (kVersion); an invader, blade or Forest Hunter is refused and tries another world.
+  - A host who turns 1.0 on while such a player is already in its world plays the final game's rules until they
+    leave, and is told so.
+  - An older host sends none of this: its world plays the final game's rules, for everyone in it.
+  - The free play world always plays the final game's rules, between worlds too: it has no single host.
+- **Mixed versions keep working.** The additions sit behind the last part of each message, so older games read
+  only what they know. Players with 1.0 off and players with it on share worlds by the host's choice.
 
 ## How it would be built
 
@@ -427,5 +432,7 @@ Suggested phases, from most effect for the least risk:
 - Whether the PTDE-era "no early cancel" flag on spells closes the exploit FromSoftware described (infinite casts by
   swapping spells).
 - The meaning of the "slope" test in the player's state machine.
-- Remastered's addresses for the code values.
-- Nothing here has been run in the game. Phase 1 needs a test pass in both games before anyone plays it.
+- Phase 1 is built (FPS Unlock 80d8242, Prepare to Co-op a5f5306) and was run in both games on one PC: the table
+  and the code values apply at start-up and switch live both ways, and the settings rows write the INI. Not yet
+  run: a session between two PCs (a guest taking the host's rules, a host switching mid-session, an older game
+  turned away).

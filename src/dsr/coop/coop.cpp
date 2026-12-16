@@ -896,10 +896,6 @@ const SettingsMenuRow kMenuRows[] = {
      L"bonfire.", kMenuOnOff, _countof(kMenuOnOff), menu_blossoms, false, kMenuHost},
     {"BloodyMary", L"Bloody Mary", L"Each co-op death makes the world's enemies hardier until someone rests at a "
      L"bonfire.", kMenuOnOff, _countof(kMenuOnOff), menu_bloody, false, kMenuHost},
-    {"VicinityScaling", L"Enemies scaled by nearby players", L"Each enemy is scaled for the co-op players near it "
-     L"rather than for the whole session.", kMenuOnOff, _countof(kMenuOnOff), menu_vicinity, false, kMenuHost},
-    {"ShareDroppedItems", L"Shared drops", L"An item a co-op player drops lies on everyone's floor; the first to pick it "
-     L"up has it.", kMenuOnOff, _countof(kMenuOnOff), menu_share, false, kMenuHost},
     {"AllowInvaders", L"Invaders", L"Others may invade your session as evil spirits.", kMenuOnOff, _countof(kMenuOnOff),
      menu_invaders, false, kMenuHost},
     {"InvasionDiscoveryBonus", L"Invasion bonus", L"While your world is open to invaders, you and your co-op players "
@@ -919,6 +915,10 @@ const SettingsMenuRow kMenuRows[] = {
     {"SealBossFogsDuringInvasions", L"Boss fogs shut during invasions", L"While an invader is in your world, boss "
      L"fog stays shut for you and your guests, so a fight with an invader cannot be ended by walking into a boss.",
      kMenuOffOn, _countof(kMenuOffOn), menu_seal_fogs, false, kMenuHost},
+    {"VicinityScaling", L"Enemies scaled by nearby players", L"Each enemy is scaled for the co-op players near it "
+     L"rather than for the whole session.", kMenuOnOff, _countof(kMenuOnOff), menu_vicinity, false, kMenuHost},
+    {"ShareDroppedItems", L"Shared drops", L"An item a co-op player drops lies on everyone's floor; the first to pick it "
+     L"up has it.", kMenuOnOff, _countof(kMenuOnOff), menu_share, false, kMenuHost},
     {"FriendsJoin", L"Friends join without the password", L"As host: your Steam friends, and the Steam "
      L"friends of the players in your world, join from the Steam friends lines of their Co-op settings, without the "
      L"password. Off: friends need the password too. Players you invite come in either way.", kMenuOnOff, _countof(kMenuOnOff), menu_friends_join, false,

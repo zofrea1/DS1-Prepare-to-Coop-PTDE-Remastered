@@ -884,12 +884,22 @@ const SettingsMenuRow kMenuRows[] = {
      false, kMenuFree, nullptr, nullptr, nullptr, nullptr, true},
     {"Password", L"Password", L"Optional. Players with the same password find each other, Steam friends or not. Leave it "
      L"empty for a world of your Steam friends alone. Press A or Enter, type it, then Enter. Avoid #.", nullptr, 0, menu_password, true, kMenuNext},
-    {"FriendsJoin", L"Friends join without the password", L"As host: your Steam friends, and the Steam "
-     L"friends of the players in your world, join from the Steam friends lines of their Co-op settings, without the "
-     L"password. Off: friends need the password too. Players you invite come in either way.", kMenuOnOff, _countof(kMenuOnOff), menu_friends_join, false,
-     TR(L"As host; applies at once")},
     {"MaxPlayers", L"Players in a session", L"How many players your world holds as host: you, your guests and invaders "
      L"together.", kMenuPlayers, _countof(kMenuPlayers), menu_max_players, false, kMenuHost},
+    {"DarkSouls10", L"Dark Souls 1.0", L"The true Dark Souls starts here. The game's rules as they were on its first "
+     L"release: enemy souls, toughness and AI, weapon, armour and spell balance, drops and prices, equip load. Its "
+     L"bugs and data mistakes stay fixed. As host, your world plays by your choice; in another player's world, by "
+     L"theirs.", kMenuOffOn,
+     _countof(kMenuOffOn), menu_v100, false,
+     TR(L"Applies at once; enemies already loaded keep theirs until the next load screen")},
+    {"DeathDebuffs", L"Crimson Blossoms", L"Each death in a session lowers your maximum HP until someone rests at a "
+     L"bonfire.", kMenuOnOff, _countof(kMenuOnOff), menu_blossoms, false, kMenuHost},
+    {"BloodyMary", L"Bloody Mary", L"Each co-op death makes the world's enemies hardier until someone rests at a "
+     L"bonfire.", kMenuOnOff, _countof(kMenuOnOff), menu_bloody, false, kMenuHost},
+    {"VicinityScaling", L"Enemies scaled by nearby players", L"Each enemy is scaled for the co-op players near it "
+     L"rather than for the whole session.", kMenuOnOff, _countof(kMenuOnOff), menu_vicinity, false, kMenuHost},
+    {"ShareDroppedItems", L"Shared drops", L"An item a co-op player drops lies on everyone's floor; the first to pick it "
+     L"up has it.", kMenuOnOff, _countof(kMenuOnOff), menu_share, false, kMenuHost},
     {"AllowInvaders", L"Invaders", L"Others may invade your session as evil spirits.", kMenuOnOff, _countof(kMenuOnOff),
      menu_invaders, false, kMenuHost},
     {"InvasionDiscoveryBonus", L"Invasion bonus", L"While your world is open to invaders, you and your co-op players "
@@ -909,6 +919,10 @@ const SettingsMenuRow kMenuRows[] = {
     {"SealBossFogsDuringInvasions", L"Boss fogs shut during invasions", L"While an invader is in your world, boss "
      L"fog stays shut for you and your guests, so a fight with an invader cannot be ended by walking into a boss.",
      kMenuOffOn, _countof(kMenuOffOn), menu_seal_fogs, false, kMenuHost},
+    {"FriendsJoin", L"Friends join without the password", L"As host: your Steam friends, and the Steam "
+     L"friends of the players in your world, join from the Steam friends lines of their Co-op settings, without the "
+     L"password. Off: friends need the password too. Players you invite come in either way.", kMenuOnOff, _countof(kMenuOnOff), menu_friends_join, false,
+     TR(L"As host; applies at once")},
     {"OverheadPlayerDisplay", L"Health bars over players", L"What the floating health bar over another co-op player "
      L"shows besides the name.", kMenuOverhead, _countof(kMenuOverhead), menu_overhead, false, L"Applies at once"},
     {"FootIkPlayers", L"Players' feet on the ground", L"The other players' characters place their feet on stairs and "
@@ -918,22 +932,8 @@ const SettingsMenuRow kMenuRows[] = {
      L"Applies at once"},
     {"PhantomLights", L"Phantoms' light", L"The same light on another player drawn as a phantom: white, gold, blue, red "
      L"or black.", kMenuOnOff, _countof(kMenuOnOff), menu_phantom_lights, false, L"Applies at once"},
-    {"DeathDebuffs", L"Crimson Blossoms", L"Each death in a session lowers your maximum HP until someone rests at a "
-     L"bonfire.", kMenuOnOff, _countof(kMenuOnOff), menu_blossoms, false, kMenuHost},
-    {"BloodyMary", L"Bloody Mary", L"Each co-op death makes the world's enemies hardier until someone rests at a "
-     L"bonfire.", kMenuOnOff, _countof(kMenuOnOff), menu_bloody, false, kMenuHost},
-    {"DarkSouls10", L"Dark Souls 1.0", L"The game's rules as they were on its first release, before any patch: enemy "
-     L"souls, toughness and AI, weapon, armour and spell balance, drops and prices, equip load. Its bugs and data "
-     L"mistakes stay fixed. "
-     L"As host, your world plays by your choice; in another player's world, by theirs.", kMenuOffOn,
-     _countof(kMenuOffOn), menu_v100, false,
-     TR(L"Applies at once; enemies already loaded keep theirs until the next load screen")},
-    {"VicinityScaling", L"Enemies scaled by nearby players", L"Each enemy is scaled for the co-op players near it "
-     L"rather than for the whole session.", kMenuOnOff, _countof(kMenuOnOff), menu_vicinity, false, kMenuHost},
     {"NetworkTickRate", L"Network updates", L"How often your session's games send where their players are. Lower it "
      L"if someone's upload is slow.", kMenuRate, _countof(kMenuRate), menu_rate, false, kMenuHost},
-    {"ShareDroppedItems", L"Shared drops", L"An item a co-op player drops lies on everyone's floor; the first to pick it "
-     L"up has it.", kMenuOnOff, _countof(kMenuOnOff), menu_share, false, kMenuHost},
     {"CovenantSummons", TR(L"Covenant summons"), TR(L"As a Forest Hunter or a Blade of the Darkmoon, alone in your own world "
      L"(closed, or open with nobody in it), you are summoned when a world calls for your covenant, as wearing the "
      L"covenant's ring did. Off: as with the ring taken off."), kMenuOnOff, _countof(kMenuOnOff),

@@ -721,6 +721,10 @@ constexpr const char* kLobbyKeyBorn = "ptdesc_born";
 // (Steam keeps a lobby, with its data, for as long as a player is in it).
 constexpr const char* kLobbyKeyBeat = "ptdesc_beat";
 constexpr const char* kFreePlayDomain = "prepare-to-coop/free-play/1";
+// 3.8.0, Dark Souls 1.0 (docs/DARK-SOULS-1.0.md): "1" while the world plays by the 1.0 rules (host_v100), "0" while it
+// plays by the final game's. Never searched on: any player may join any world and is told the rules on arrival. The
+// activity census counts it (worlds and play time on each rules).
+constexpr const char* kLobbyKeyV100 = "ptdesc_v100";
 
 // Message types, after kLizardsBack (62). D49: cross assumed 63 for GameFrame.
 constexpr uint8_t kGameFrame = 63;  // GameFrameMsg: one frame of the game's own session, on our channel (D1)

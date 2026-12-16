@@ -3055,14 +3055,14 @@ void v100_tick() {
         }
         g_v100_held = unable;
     }
-    // A player whose own setting is not what the world plays by is told so, once in each world (and when it changes).
+    // On arrival a player is told when the world plays by the 1.0 rules or not by its own setting; and every change.
     const bool here = (visiting && g_step == Step::InWorld) || (g_free.member && !visiting);
     if (!here) {
         g_v100_told = -1;
     } else {
         const int rules = want < 0 ? (v100::own() ? 1 : 0) : want;
         if (g_v100_told != rules) {
-            if (g_v100_told >= 0 || rules != (v100::own() ? 1 : 0)) {
+            if (g_v100_told >= 0 || rules == 1 || rules != (v100::own() ? 1 : 0)) {
                 say(rules ? tr(L"This world plays by the Dark Souls 1.0 rules")
                           : tr(L"This world plays by the final game's rules, not Dark Souls 1.0"));
             }
@@ -5477,6 +5477,18 @@ void host_invasions_open() {
             lobby = g_lobby;
             said = lets;
             steam::set_lobby_data(g_lobby, kLobbyKeyFriends, lets ? "1" : "0");
+        }
+    }
+    {
+        // 3.8.0: the rules our world plays by (host_v100), for the activity census; it changes live (the host's
+        // setting, a player with an older game coming or going).
+        static uint64_t lobby = 0;
+        static int said = -1;
+        const int rules = host_v100();
+        if (lobby != g_lobby || said != rules) {
+            lobby = g_lobby;
+            said = rules;
+            steam::set_lobby_data(g_lobby, kLobbyKeyV100, rules ? "1" : "0");
         }
     }
     const bool fight = boss_fight_in_world();

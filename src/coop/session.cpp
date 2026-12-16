@@ -3009,6 +3009,7 @@ bool free_on() {
 int g_host_v100 = 0;       // guest: the rules of the host's world, 1 the 1.0 rules (0 from an older host)
 uint64_t g_v100_held = 0;  // host: the player whose game holds our world to the final rules (told when it changes)
 int g_v100_told = -1;      // guest: the rules last told to the player in this world (-1 none)
+int g_v100_hosted = -1;    // host: the rules its world played by at the last tick while hosting (-1 not hosting)
 
 // A player we let in whose game cannot play by the 1.0 rules, 0 none.
 uint64_t v100_unable() {
@@ -3046,6 +3047,7 @@ void v100_tick() {
         why = "a player whose game cannot play by the 1.0 rules is in our world";
     }
     const uint64_t held = v100::own() ? unable : 0;
+    const bool held_told = held != g_v100_held && (held || (hosting && v100::own()));
     if (held != g_v100_held) {
         if (held) {
             LOG_INFO("[coop] Dark Souls 1.0: %s's game cannot play by the 1.0 rules (an older Prepare to Co-op), so "
@@ -3071,6 +3073,19 @@ void v100_tick() {
             }
             g_v100_told = rules;
         }
+    }
+    // The host is told when its world's rules change while it hosts, with the line its players get (the user,
+    // 2026-12-16: its own switch is confirmed too). Not as it opens its world, and not for a change the notices of a
+    // player held back by an older game already tell.
+    if (!hosting) {
+        g_v100_hosted = -1;
+    } else {
+        const int rules = want < 0 ? (v100::own() ? 1 : 0) : want;
+        if (g_v100_hosted >= 0 && rules != g_v100_hosted && !held_told) {
+            say(rules ? tr(L"This world plays by the Dark Souls 1.0 rules")
+                      : tr(L"This world plays by the final game's rules, not Dark Souls 1.0"));
+        }
+        g_v100_hosted = rules;
     }
     v100::set_bundled(want, why);
 }

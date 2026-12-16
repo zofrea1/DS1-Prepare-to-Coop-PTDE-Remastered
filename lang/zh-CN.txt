@@ -1765,3 +1765,30 @@
 > Invited {}
 = 已邀请 {}
 
+> Applies at once; enemies already loaded keep theirs until the next load screen
+= 立即生效；已载入的敌人保持原有规则，直到下一个读取画面
+
+> Dark Souls 1.0
+= Dark Souls 1.0
+
+> The true Dark Souls starts here. The game's rules as they were on its first release: enemy souls, toughness and AI, weapon, armour and spell balance, drops and prices, equip load. Its bugs and data mistakes stay fixed. As host, your world plays by your choice; in another player's world, by theirs.
+= 真正的 Dark Souls 从这里开始。首次发售时的规则：敌人的灵魂、韧性与 AI，武器、防具与法术平衡，掉落、价格与装备重量。错误与数据谬误仍保持修正。由世界主人决定。
+
+> Dark Souls 1.0 waits until\s
+= Dark Souls 1.0 将等到\s
+
+> \sleaves: their Prepare to Co-op is older
+= \s离开后才生效（较旧版的 Prepare to Co-op）
+
+> Your world plays by the Dark Souls 1.0 rules again
+= 您的世界再次按 Dark Souls 1.0 规则进行
+
+> This world plays by the Dark Souls 1.0 rules
+= 这个世界按 Dark Souls 1.0 规则进行
+
+> This world plays by the final game's rules, not Dark Souls 1.0
+= 这个世界按最终版的规则进行，而非 Dark Souls 1.0
+
+> A player with an older Prepare to Co-op can't join a Dark Souls 1.0 world
+= 使用较旧版 Prepare to Co-op 的玩家无法加入 Dark Souls 1.0 世界
+

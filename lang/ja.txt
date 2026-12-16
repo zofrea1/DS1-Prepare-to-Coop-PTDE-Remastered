@@ -1765,3 +1765,30 @@
 > Invited {}
 = {} を招待しました
 
+> Applies at once; enemies already loaded keep theirs until the next load screen
+= すぐに反映されます。読み込み済みの敵は次のロード画面まで以前のルールのままです
+
+> Dark Souls 1.0
+= Dark Souls 1.0
+
+> The true Dark Souls starts here. The game's rules as they were on its first release: enemy souls, toughness and AI, weapon, armour and spell balance, drops and prices, equip load. Its bugs and data mistakes stay fixed. As host, your world plays by your choice; in another player's world, by theirs.
+= 本当の Dark Souls はここから始まる。発売当初のルール：敵のソウル・強靭度・AI、武器・防具・魔法の調整、ドロップ、価格、装備重量。バグは修正済みのままです。世界の主が決めます。
+
+> Dark Souls 1.0 waits until\s
+= Dark Souls 1.0 は\s
+
+> \sleaves: their Prepare to Co-op is older
+= \sが去るまで保留されます（より古い Prepare to Co-op）
+
+> Your world plays by the Dark Souls 1.0 rules again
+= あなたの世界は再び Dark Souls 1.0 のルールでプレイされます
+
+> This world plays by the Dark Souls 1.0 rules
+= この世界は Dark Souls 1.0 のルールでプレイされます
+
+> This world plays by the final game's rules, not Dark Souls 1.0
+= この世界は Dark Souls 1.0 ではなく、最終版のルールでプレイされます
+
+> A player with an older Prepare to Co-op can't join a Dark Souls 1.0 world
+= より古い Prepare to Co-op のプレイヤーは Dark Souls 1.0 の世界に参加できません
+

@@ -1765,3 +1765,30 @@
 > Invited {}
 = Приглашение отправлено: {}
 
+> Applies at once; enemies already loaded keep theirs until the next load screen
+= Действует сразу; уже загруженные враги сохраняют свои правила до следующей загрузки
+
+> Dark Souls 1.0
+= Dark Souls 1.0
+
+> The true Dark Souls starts here. The game's rules as they were on its first release: enemy souls, toughness and AI, weapon, armour and spell balance, drops and prices, equip load. Its bugs and data mistakes stay fixed. As host, your world plays by your choice; in another player's world, by theirs.
+= Настоящий Dark Souls начинается здесь. Правила игры, какими они были на её выходе: души, стойкость и ИИ врагов, баланс оружия, брони и заклинаний, добыча и цены, вес снаряжения. Ошибки игры и её данных остаются исправленными. Решает хозяин мира.
+
+> Dark Souls 1.0 waits until\s
+= Dark Souls 1.0 ждёт, пока\s
+
+> \sleaves: their Prepare to Co-op is older
+= \sне уйдёт (Prepare to Co-op более старой версии)
+
+> Your world plays by the Dark Souls 1.0 rules again
+= Ваш мир снова живёт по правилам Dark Souls 1.0
+
+> This world plays by the Dark Souls 1.0 rules
+= Этот мир живёт по правилам Dark Souls 1.0
+
+> This world plays by the final game's rules, not Dark Souls 1.0
+= Этот мир живёт по правилам финальной версии игры, а не Dark Souls 1.0
+
+> A player with an older Prepare to Co-op can't join a Dark Souls 1.0 world
+= Игрок с Prepare to Co-op более старой версии не может войти в мир Dark Souls 1.0
+

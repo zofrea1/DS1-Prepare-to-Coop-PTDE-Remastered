@@ -25,6 +25,8 @@ if (-not $head.Contains('@FPS_MAIN@') -or -not $head.Contains('@FPS_REST@')) {
     throw "PrepareToCoop.ini needs both @FPS_MAIN@ and @FPS_REST@"
 }
 $main = $tail.Substring($first.Index, $line.Index - $first.Index).TrimEnd() + "`n"
+# The FPS Unlock's [GameRules] (DarkSouls10 when it runs alone) is left out: the co-op's own DarkSouls10 is the one here.
+$main = [regex]::Replace($main, '(?ms)^\[GameRules\]\n.*?(?=^\[|\z)', '').TrimEnd() + "`n"
 $rest = $tail.Substring($line.Index + $line.Length).TrimStart("`n")
 $text = $head.Replace("@FPS_MAIN@`n", $main + "`n").Replace("@FPS_MAIN@", $main).Replace('@FPS_REST@', $rest.TrimEnd() + "`n")
 $text = $text.TrimEnd() + "`n"

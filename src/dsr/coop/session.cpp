@@ -36,6 +36,7 @@
 #include "text.h"
 #include "world.h"
 #include "version.h"
+#include "v100.h"
 #include "../title.h"
 #include "../../shared/protocol.h"
 #include "../../shared/levelcap.h"
@@ -3054,6 +3055,79 @@ bool free_on() {
     return g_free_on && (g_free.own_kept ? g_free.own.password : g_cfg.password).empty() && freeplay::available();
 }
 
+// ---------------------------------------------------------------- Dark Souls 1.0
+// The rules a world plays by (the FPS Unlock's v100.h; docs/DARK-SOULS-1.0.md): its host decides for everyone in it.
+// The host's own setting (DarkSouls10, on the Co-op page) while every player it let in can play by them; the final
+// game's in the free play world, which is everyone's, and while a player whose game cannot (an older Prepare to Co-op)
+// is in the world, until they leave. While its world plays by them a host turns such a game away at the knock. A co-op
+// guest, an invader or a blade plays by the host's word (WelcomeMore3, then StateMore8 every second) from its welcome
+// until it leaves for home; at home, and alone, by its own setting.
+int g_host_v100 = 0;       // guest: the rules of the host's world, 1 the 1.0 rules (0 from an older host)
+uint64_t g_v100_held = 0;  // host: the player whose game holds our world to the final rules (told when it changes)
+int g_v100_told = -1;      // guest: the rules last told to the player in this world (-1 none)
+
+// A player we let in whose game cannot play by the 1.0 rules, 0 none.
+uint64_t v100_unable() {
+    for (const uint64_t id : g_admitted) {
+        const auto it = std::find_if(g_peers.begin(), g_peers.end(), [id](const PeerInfo& q) { return q.id == id; });
+        if (it != g_peers.end() && it->v100 == 0) return id;  // (its knock said it cannot, or said nothing)
+    }
+    return 0;
+}
+
+// Host: the rules of our world (WelcomeMore3, StateMore8), 1 the 1.0 rules.
+int host_v100() { return v100::own() && !g_free.world && !v100_unable() ? 1 : 0; }
+
+// Every tick: who decides the rules for our game now (v100::set_bundled), and what the player is told.
+void v100_tick() {
+    int want = -1;  // our own setting
+    const char* why = "our own world";
+    const bool visiting =
+        g_role == Role::Guest && (g_step == Step::Joining || g_step == Step::Loading || g_step == Step::InWorld);
+    if (visiting) {
+        want = g_host_v100;
+        why = "the rules of the host's world";
+    } else if (g_free.member) {
+        // In free play, its world or between two of them: its worlds play by the final game's rules.
+        want = 0;
+        why = "free play plays by the final game's rules";
+    }
+    // Host: our world waits for a player whose game cannot play by the 1.0 rules to leave.
+    const bool hosting = g_role == Role::Host && !visiting && !g_free.member && v100::own();
+    const uint64_t unable = hosting ? v100_unable() : 0;
+    if (unable) {
+        want = 0;
+        why = "a player whose game cannot play by the 1.0 rules is in our world";
+    }
+    if (unable != g_v100_held) {
+        if (unable) {
+            LOG_INFO("[coop] Dark Souls 1.0: %s's game cannot play by the 1.0 rules (an older Prepare to Co-op), so "
+                     "our world plays by the final game's until they leave",
+                     steam::persona(unable).c_str());
+            say(tr(L"Dark Souls 1.0 waits until ") + text::widen(steam::persona(unable)) +
+                tr(L" leaves: their Prepare to Co-op is older"));
+        } else if (hosting) {
+            say(tr(L"Your world plays by the Dark Souls 1.0 rules again"));
+        }
+        g_v100_held = unable;
+    }
+    // A player whose own setting is not what the world plays by is told so, once in each world (and when it changes).
+    const bool here = (visiting && g_step == Step::InWorld) || (g_free.member && !visiting);
+    if (!here) {
+        g_v100_told = -1;
+    } else {
+        const int rules = want < 0 ? (v100::own() ? 1 : 0) : want;
+        if (g_v100_told != rules) {
+            if (g_v100_told >= 0 || rules != (v100::own() ? 1 : 0)) {
+                say(rules ? tr(L"This world plays by the Dark Souls 1.0 rules")
+                          : tr(L"This world plays by the final game's rules, not Dark Souls 1.0"));
+            }
+            g_v100_told = rules;
+        }
+    }
+    v100::set_bundled(want, why);
+}
+
 // ---------------------------------------------------------------- the invasion bonus, and the rest that ends an invasion
 // 3.1.0. InvasionDiscoveryBonus (the host's, on by default): while its world is open to invaders, the host and its
 // co-op players have +50 item discovery, what one soft Humanity gives and nothing else of it (rules.cpp adds it to
@@ -4682,7 +4756,8 @@ void host_answer(const Pending& p) {
         group_coming(p.from);
         prune_group_holds();
     }
-    WelcomeMore2 more2{};
+    WelcomeMore3 more3{};
+    WelcomeMore2& more2 = more3.more2;
     WelcomeMore& more = more2.more;
     more.w = w;
     more.wait_s = w.status == kLevelTooHigh ? level_cap : wait;
@@ -4696,7 +4771,9 @@ void host_answer(const Pending& p) {
         more2.join_flag = static_cast<uint8_t>(flag);
         std::memcpy(&more2.game_lobby, inv.data() + 8, 8);
     }
-    send_to(p.from, more2);
+    more3.v100 = w.status == kOk ? static_cast<uint8_t>(host_v100()) : 0;  // Dark Souls 1.0: our world's rules
+    more3.v100_version = static_cast<uint8_t>(v100::kRulesVersion);
+    send_to(p.from, more3);
     // The world's state and its map flags go with the welcome, so the guest's game runs our world's events on them
     // from its first frame here (and again on arrival, for what changed during the load). Until 1.4.0 the map flags
     // came on arrival only, and a guest's game ran our world's events through the load on its copy of our maps as
@@ -5825,7 +5902,8 @@ void host_tick() {
     if (now() - g_last_state > 1.0) {
         g_last_state = now();
         const auto& st = rules::state();
-        StateMore7 more7{};
+        StateMore8 more8{};
+        StateMore7& more7 = more8.more7;
         StateMore6& more6 = more7.more6;
         StateMore5& more5 = more6.more5;
         StateMore4& more4 = more5.more4;
@@ -5879,14 +5957,18 @@ void host_tick() {
         more7.rest = here >= kRestOpenAfter ? kRestOpen : here >= kRestSoonAfter ? kRestSoon : kRestClosed;
         more7.bonus = static_cast<uint8_t>(host_bonus());
         set_rest_state(more7.rest);
+        // Dark Souls 1.0: the rules of our world.
+        more8.v100 = static_cast<uint8_t>(host_v100());
+        more8.v100_version = static_cast<uint8_t>(v100::kRulesVersion);
         host_tell_open(false);
-        broadcast(more7);
+        broadcast(more8);
     }
 }
 
 // ---------------------------------------------------------------- guest
 void guest_send_hello() {
-    HelloMore4 more4{};
+    HelloMore5 more5{};
+    HelloMore4& more4 = more5.more4;
     HelloMore3& more3 = more4.more3;
     HelloMore2& more2 = more3.more2;
     more2.game = kGameRemastered;
@@ -5915,7 +5997,10 @@ void guest_send_hello() {
     steam::accept(g_host);
     // 3.2.0: the proof that we have the host's password (a co-op join's; the host reads no one else's).
     joinproof::make(g_key_password, g_host, steam::self(), more4.proof);
-    send_to(g_host, more4);
+    // Dark Souls 1.0: our game can play by the rules, at this table's version.
+    more5.v100 = kV100Has;
+    more5.v100_version = static_cast<uint8_t>(v100::kRulesVersion);
+    send_to(g_host, more5);
     ++g_hello_tries;
     set_step(Step::Hello);
 }
@@ -11848,6 +11933,40 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
                     }
                 }
             }
+            // Dark Souls 1.0: a game that can play by the rules says so (HelloMore5). While our world plays by them, one
+            // that cannot is turned away: a co-op guest told kVersion (it must update), an invader, a blade or a
+            // Forest Hunter kRefused (it tries another world).
+            int v100_can = 0;
+            if (size >= sizeof(HelloMore5)) {
+                HelloMore5 m5{};
+                std::memcpy(&m5, data, sizeof(m5));
+                v100_can = (m5.v100 & kV100Has) && m5.v100_version == v100::kRulesVersion ? 1 : 0;
+            }
+            if (!v100_can && host_v100()) {
+                bool visitor = m.invade != 0;
+                if (size >= sizeof(HelloMore)) {
+                    HelloMore hm{};
+                    std::memcpy(&hm, data, sizeof(hm));
+                    visitor = visitor || hm.protector != 0 || hm.forest != 0;
+                }
+                Welcome w{};
+                fill_header(&w, kWelcome);
+                w.status = visitor ? kRefused : kVersion;
+                send_to(from, w);
+                set_admitted(from, false);
+                static std::map<uint64_t, double> told;
+                if (now() - told[from] >= 60.0) {
+                    told[from] = now();
+                    LOG_INFO("[coop] %s knocked with a game that cannot play by the Dark Souls 1.0 rules (Prepare to "
+                             "Co-op %s): turned away while our world plays by them",
+                             steam::persona(from).c_str(), version_text(them).c_str());
+                    if (!visitor) {
+                        flash(tr(L"A player with an older Prepare to Co-op can't join a Dark Souls 1.0 world"),
+                              text::widen(steam::persona(from)) + tr(L" needs to update"));
+                    }
+                }
+                return;
+            }
             crossplay::peer_game(from, game);
             g_peer_game[from] = game;
             if (game != kGameRemastered) {
@@ -11858,6 +11977,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             unmark_lost(from);  // asking again
             PeerInfo* p = peer(from);
             p->game = game;
+            p->v100 = v100_can;
             m.name[sizeof(m.name) - 1] = 0;
             // From 1.1.0 on the hello names the character (PeerInfo.name keeps the Steam name); 1.0.0's names the
             // Steam account.
@@ -11913,6 +12033,11 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             const uint8_t host_game = as(&m2) ? m2.game : static_cast<uint8_t>(kGamePtde);
             const uint8_t arrival = as(&m2) ? m2.arrival : kArrivalPoint;
             const uint8_t hunt = as(&m2) ? m2.hunt : 0;
+            {
+                // Dark Souls 1.0: the rules of the host's world, from the load into it (v100_tick).
+                WelcomeMore3 m3{};
+                g_host_v100 = as(&m3) && m3.v100 == 1 && m3.v100_version == v100::kRulesVersion ? 1 : 0;
+            }
             // The translator's host (a PTDE host's number is 1 before its type 6 says so; the empty type 68 after its
             // type 5). Never set until 2026-12-02: every PTDE host's own-player SpEffects (type 34) before its first
             // type 6 were dropped, 73 in xplay7's three joins, one in xplay8's.
@@ -11962,6 +12087,8 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
                 StateMore7 more7{};
                 const bool has = as(&more7);
                 g_host_bonus = has ? more7.bonus : kBonusOff;
+                StateMore8 more8{};
+                g_host_v100 = as(&more8) && more8.v100 == 1 && more8.v100_version == v100::kRulesVersion ? 1 : 0;
                 set_rest_state(has && m.invader_present ? more7.rest : kRestClosed);
                 guest_tell_open(m.allow_invaders != 0);
             }
@@ -14663,6 +14790,7 @@ void title_tick() {
 
 void tick() {
     title_tick();
+    v100_tick();
     {
         std::vector<std::wstring> lines;
         {

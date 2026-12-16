@@ -121,6 +121,8 @@ $template = Replace-Once $template (
     "# mod. In a co-op session, a bell rung or a boss defeated in another player's game unlocks its`n" +
     "# achievement for everyone in the session.`n")
 $fpsIni = (Get-Content -Raw 'fps-unlock\DSR-FPS-Unlock.ini').Replace("`r`n", "`n")
+# The FPS Unlock's [GameRules] (DarkSouls10 when it runs alone) is left out: the co-op's own DarkSouls10 is the one here.
+$fpsIni = [regex]::Replace($fpsIni, '(?ms)^\[GameRules\]\n.*?(?=^\[)', '')
 
 $coopStart = [regex]::Match($template, '(?m)^\[PrepareToCoop\]')
 $main = $template.IndexOf('@FPS_MAIN@')

@@ -57,6 +57,7 @@
 #include "footik.h"  // the Remastered FPS Unlock's (fps-unlock/src/dsr/footik.h): FootIkPlayers
 #include "fpsu_buildcfg.h"  // FPSU_DIAGNOSTICS: the hidden test key TestRefusal
 #include "settingsmenu.h"
+#include "v100.h"
 
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
@@ -797,6 +798,9 @@ void menu_bloody(const char* v) {
     g_menu_cfg.bloody_mary = on(v);
     menu_apply();
 }
+// Dark Souls 1.0 (the FPS Unlock's v100.h): the setting is the FPS Unlock's own (DarkSouls10); the session decides who
+// plays by it (session.cpp v100_tick).
+void menu_v100(const char* v) { v100::set_own(on(v)); }
 void menu_vicinity(const char* v) {
     g_menu_cfg.vicinity_scaling = on(v);
     menu_apply();
@@ -918,6 +922,12 @@ const SettingsMenuRow kMenuRows[] = {
      L"bonfire.", kMenuOnOff, _countof(kMenuOnOff), menu_blossoms, false, kMenuHost},
     {"BloodyMary", L"Bloody Mary", L"Each co-op death makes the world's enemies hardier until someone rests at a "
      L"bonfire.", kMenuOnOff, _countof(kMenuOnOff), menu_bloody, false, kMenuHost},
+    {"DarkSouls10", L"Dark Souls 1.0", L"The game's rules as they were on its first release, before any patch: enemy "
+     L"souls, toughness and AI, weapon, armour and spell balance, drops and prices, equip load. Its bugs and data "
+     L"mistakes stay fixed. "
+     L"As host, your world plays by your choice; in another player's world, by theirs.", kMenuOffOn,
+     _countof(kMenuOffOn), menu_v100, false,
+     TR(L"Applies at once; enemies already loaded keep theirs until the next load screen")},
     {"VicinityScaling", L"Enemies scaled by nearby players", L"Each enemy is scaled for the co-op players near it "
      L"rather than for the whole session.", kMenuOnOff, _countof(kMenuOnOff), menu_vicinity, false, kMenuHost},
     {"NetworkTickRate", L"Network updates", L"How often your session's games send where their players are. Lower it "

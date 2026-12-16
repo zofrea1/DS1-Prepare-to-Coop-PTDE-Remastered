@@ -283,6 +283,15 @@ struct StateMore7 {
     uint8_t bonus;
     uint8_t spare[2];
 };
+// Dark Souls 1.0 (the FPS Unlock's v100.h; docs/DARK-SOULS-1.0.md), behind StateMore7: the rules the host's world plays
+// by, which everyone in it plays by while there. `v100` 1: the 1.0 rules, 0 the final game's; `v100_version` the
+// table's version (v100::kRulesVersion) they are of. An older host sends none: its world plays the final game's.
+struct StateMore8 {
+    StateMore7 more7;
+    uint8_t v100;
+    uint8_t v100_version;
+    uint8_t spare[2];
+};
 struct Info {
     Header h;
     int32_t soul_level;
@@ -827,6 +836,16 @@ struct HelloMore4 {
     HelloMore3 more3;
     uint8_t proof[32];  // joinproof::make(the joiner's password, the host's Steam id, the joiner's)
 };
+// Behind HelloMore4, from the Dark Souls 1.0 rules on: the joiner's game can play by them (kV100Has) at this table
+// version. While a host's world plays by them it lets in only a game that can (a hello without it: an older game, told
+// kVersion, an invader or a blade kRefused); when it does not, every game plays the final game's rules in it.
+constexpr uint8_t kV100Has = 1;
+struct HelloMore5 {
+    HelloMore4 more4;
+    uint8_t v100;          // kV100Has
+    uint8_t v100_version;  // v100::kRulesVersion
+    uint8_t spare[2];
+};
 // Welcome from protocol 10, behind WelcomeMore (D3). After 2.8.0 a PTDE host sends it to PTDE joiners too, for
 // `arrival` (a 2.8.0 joiner reads the WelcomeMore part).
 // Where the joiner stands: kArrivalPoint, on the welcome's point (map, pos, angle); kArrivalBonfire, where its game
@@ -848,6 +867,14 @@ struct WelcomeMore2 {
     uint64_t game_lobby;  // the host's game-lobby Steam id: a Remastered host's session lobby, or for a Remastered
                           // guest of a PTDE host the PTDE game lobby used as the synthetic lobby id (session-design
                           // 13.6; Welcome.invitation stays PTDE's blob for PTDE guests)
+};
+// Behind WelcomeMore2, from the Dark Souls 1.0 rules on: the rules of the world the joiner comes into (as StateMore8
+// says them every second after), so its game plays by them from the load into the world. An older host sends none.
+struct WelcomeMore3 {
+    WelcomeMore2 more2;
+    uint8_t v100;
+    uint8_t v100_version;
+    uint8_t spare[2];
 };
 // kGroupAsk from 2.9.0, behind GroupAskMsg (an older host reads the part it knows): the group's editions, so the asked
 // host answers as host_answer would each of its players' hellos (group_on_ask). `ask.protocol` is the one the asked
@@ -894,6 +921,9 @@ static_assert(sizeof(WelcomeMore2) == 573, "WelcomeMore2");
 static_assert(sizeof(StateMsg) == 20, "StateMsg");
 static_assert(sizeof(StateMore6) == 37, "StateMore6");
 static_assert(sizeof(StateMore7) == 41, "StateMore7");
+static_assert(sizeof(StateMore8) == 45, "StateMore8");
+static_assert(sizeof(HelloMore5) == sizeof(HelloMore4) + 4, "HelloMore5");
+static_assert(sizeof(WelcomeMore3) == 577, "WelcomeMore3");
 static_assert(sizeof(Info) == 141, "Info");
 static_assert(sizeof(InfoMore) == 149, "InfoMore");
 static_assert(sizeof(InfoMore2) == 153, "InfoMore2");

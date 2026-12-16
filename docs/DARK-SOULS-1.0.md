@@ -171,7 +171,7 @@ folder.
 | Host receives only part of the boss souls in co-op (official 1.04 note) | code, not located | Open |
 | Level-up cost | code | No difference |
 | Feeding Frampt/Kaathe: every good is worth 100 souls (final grades them: Humanity 1000, boss souls 4000-40000) | EquipParamGoods.sellValue | Your call (may be a placeholder; harmless) |
-| Firelink bonfire kindled to 30 when the Lordvessel is placed (final: after Anastacia's prayer); the Firelink Altar bonfire kindled to 10 (final: 30, when the sealed gate opens) | event scripts | Restore |
+| Firelink bonfire kindled to 30 once Lord Souls are placed in the Lordvessel, as Anastacia's event 11020558 ends (final: after her prayer, which that event's state brings when the player comes near); the Firelink Altar bonfire kindled to 10 (final: 30, when the sealed gate opens) | event scripts | Restore |
 
 ### Enemies
 
@@ -494,7 +494,8 @@ at 200).
   swapped for its own dispatch: the running event points at our copy of the instruction and our arguments, then
   back. Nothing in the script is written.
   - The Hellkite strafes the bridge from the start.
-  - Firelink's bonfire kindles to 30 with the Lordvessel; the Firelink Altar stays at 10.
+  - Firelink's bonfire kindles to 30 once Lord Souls are placed (as Anastacia's event 11020558 ends), without
+    waiting for her prayer; placing the Lordvessel itself does not kindle it. The Firelink Altar stays at 10.
   - The Painted World exit respawns you in front of the painting; its undead dragon stays awake once woken.
   - The Chaos Servant door needs the covenant from both sides, and from rules version 6 its "won't open" message
     shows from both sides (five instructions of event 11410341: the client branch's buttons for both sides answer).
@@ -637,7 +638,7 @@ Remastered).** The aim was the map scripts where the two games differ, and the r
   load of its map. The guests had loaded Lost Izalith under final; after the host switched to 1.0, the Remastered
   guest's waiting door event still opened the door from the near side, and the door's flag reached the host's
   world. The rules on such waiting lines: the Chaos Servant door's two events, the Hellkite's two and Firelink's
-  bonfire (its wait for the Lordvessel). Rules on a line an event runs as it starts take a switch at the map's next
+  bonfire (its wait for Anastacia's prayer, under 1.0 for her event 11020558). Rules on a line an event runs as it starts take a switch at the map's next
   load in any case: event 0's (the giant's lanes, the Forest Hunters, the two bonfires' load lines) and the Painted
   World dragon's first line. The Painted World exit's rule is on the line run at the exit, so it takes the rules of
   that moment.

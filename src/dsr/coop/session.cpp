@@ -3092,24 +3092,27 @@ void v100_tick() {
         want = 0;
         why = "free play plays by the final game's rules";
     }
-    // Host: our world waits for a player whose game cannot play by the 1.0 rules to leave.
-    const bool hosting = g_role == Role::Host && !visiting && !g_free.member && v100::own();
+    // Host: our world waits for a player whose game cannot play by the 1.0 rules to leave. Held whatever our own
+    // setting, so that switching it on while they are in never applies the 1.0 rules for a moment (the upkeep thread
+    // reads the setting before this tick could hold it back); told only while the setting asks for them.
+    const bool hosting = g_role == Role::Host && !visiting && !g_free.member;
     const uint64_t unable = hosting ? v100_unable() : 0;
     if (unable) {
         want = 0;
         why = "a player whose game cannot play by the 1.0 rules is in our world";
     }
-    if (unable != g_v100_held) {
-        if (unable) {
+    const uint64_t held = v100::own() ? unable : 0;
+    if (held != g_v100_held) {
+        if (held) {
             LOG_INFO("[coop] Dark Souls 1.0: %s's game cannot play by the 1.0 rules (an older Prepare to Co-op), so "
                      "our world plays by the final game's until they leave",
                      steam::persona(unable).c_str());
             say(tr(L"Dark Souls 1.0 waits until ") + text::widen(steam::persona(unable)) +
                 tr(L" leaves: their Prepare to Co-op is older"));
-        } else if (hosting) {
+        } else if (hosting && v100::own()) {
             say(tr(L"Your world plays by the Dark Souls 1.0 rules again"));
         }
-        g_v100_held = unable;
+        g_v100_held = held;
     }
     // On arrival a player is told when the world plays by the 1.0 rules or not by its own setting; and every change.
     const bool here = (visiting && g_step == Step::InWorld) || (g_free.member && !visiting);

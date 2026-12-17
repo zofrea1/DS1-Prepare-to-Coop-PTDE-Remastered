@@ -251,7 +251,7 @@ folder.
 | Guard is stricter: no parry while the guard is up (official 1.06 note: "You can now parry while blocking"); no buffered rolls, attacks, magic or items while guarding; no deflect straight from raising the guard; final also added cancel windows to idle and guard animations | c0000.esd + TAE (must go together) | Keep final (decided 12-16, call 17) |
 | Spells and three item uses can be cancelled from frame 0; final added a "no early cancel" flag to 91 casts | TAE | Keep final (looks like the official "infinite use of magic" exploit fix) |
 | A short throw immunity after knockdowns and after being backstabbed or riposted does not exist; final added it | TAE + SpEffect 39 | Keep final (the backstab-lock fix) |
-| Landing on a "slope" surface takes no landing animation; final lands normally but forbids rolling out of hits and landings on slopes | c0000.esd | Your call (the user tests it in game) |
+| Landing on a "slope" takes no landing animation: the fall goes on down the slope and lands on flatter ground (the fall's height counted from where it began, so a long slide can reach the 20 m fall death). Final lands where the slope is touched, but forbids rolling out of hits, landings and other recoveries there. "Slope" (IsSlope) is the body's slide speed: ground steeper than 35 degrees, and about a third of a second after leaving it | c0000.esd | Keep final (decided 12-16: too niche) |
 | Plunging attack possible with a two-handed bow | c0000.esd | Keep final |
 | Special stay animation can loop forever | c0000.esd, enemycommon.esd | Keep final |
 | Bonfire warp: a pending sit-down can override the warp | c0000.esd | Keep final |
@@ -350,7 +350,8 @@ The items marked "Your call" above, gathered here, with the decisions of 2026-12
    1.04 patch, but the 1.0 values are ordinary numbers. **Decided: 1.0 behaviour.**
 3. **The Sen's Fortress firebomb giant:** 1.0 aims at its target; restoring it is a large job and works against
    co-op sync. **Decided: it aims at its target** (phase 3).
-4. **The slope rule** for landings and rolls. The user tests it in game and compares.
+4. **The slope rule** for landings and rolls, on ground steeper than 35 degrees. **Decided 12-16: keep final**
+   (too niche). Read from the scripts and the game's code, not built or tried.
 5. **Small rats' hitbox:** **restore** (1.21 m). **The Mimic's grab reach:** keep final.
 6. **The flat 100-soul feeding value** for Frampt and Kaathe: keep final.
 7. **The six bonfires** that only 1.06 made warpable (Depths, Undead Parish, Painted World, Tomb of the Giants,
@@ -476,7 +477,6 @@ Suggested phases, from most effect for the least risk:
 
 ## Open
 
-- The "slope" rule for landings and rolls: the user tests it in game.
 - The Four Kings every 30 s: in the map's data (read back from the game), not yet seen in a fight.
 - A live switch and an event already waiting: **decided 12-16: restart it while it waits, where that is safe**
   (rules version 8, below).

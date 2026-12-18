@@ -7000,6 +7000,7 @@ bool home_stand_pending() {
 
 void warp_home() {
     g_home_warp_sent = true;
+    world::stand_up_for_trip_home();  // down in the host's world: home standing, not to die again there
     const uintptr_t gm = game::game_man();
     if (g_home_stand.valid) {
         // An invader: where we stood when the invasion was accepted (1.9.0); our last bonfire stays our respawn.

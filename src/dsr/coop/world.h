@@ -184,6 +184,11 @@ long take_lights_given();
 // when that call could not be hooked (`fn` is never asked).
 bool set_homeward_state_handler(bool (*fn)());
 
+// The trip home starts while we are down in another player's world (the host left or closed it during our death):
+// our character goes home standing, at full health, as the game's own way home brings a fallen phantom. True when
+// it was down and is stood up.
+bool stand_up_for_trip_home();
+
 // Warps that must not wait in limbo (going home, following the host).
 void warp_now(int map, int point);
 void bypass_limbo(bool on);

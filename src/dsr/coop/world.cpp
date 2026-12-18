@@ -4119,6 +4119,35 @@ void trip_release() {
     release_limbo("the host's trip home");
 }
 
+// The game's own way home for a fallen phantom is its death's kick (WarpNextStageKick, at the death's end), and it
+// brings the player home standing. The mod's trip home (the host left the lobby or closed the world, the connection
+// was lost) is a plain map load: started during our death, it brought the character home at 0 HP, and the game ran
+// the death again there as a death in our own world, with a bloodstain of all our souls and humanity at the spot we
+// came home to (2026-12-15: a held death in a group invasion, the host closed its world; 2026-12-18: 2.9 s into an
+// invader's death, the host left the lobby). The health goes back to full in the character and in its
+// PlayerGameData (the next load makes the character from it) just before that load.
+bool stand_up_for_trip_home() {
+    const uintptr_t me = game::player();
+    const uintptr_t pgd = game::player_game_data();
+    if (!me || !pgd || hp(me) > 0 || game::own_world()) return false;
+    uint32_t pgd_max = 0;
+    const int chr_max = max_hp(me);
+    if (!read32(pgd + 0x18, &pgd_max) || static_cast<int>(pgd_max) <= 0 || chr_max <= 0) return false;
+    bool done = false;
+    __try {
+        *ptr<int32_t>(me + 0x3E8) = chr_max;
+        *ptr<int32_t>(pgd + 0x14) = static_cast<int32_t>(pgd_max);
+        done = true;
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        done = false;
+    }
+    if (done) {
+        LOG_INFO("[coop] The trip home starts while we are down in another world: we go home standing, at full "
+                 "health (%d), as the game's own way home brings a fallen phantom", static_cast<int>(pgd_max));
+    }
+    return done;
+}
+
 void warp_now(int map, int point) {
     // This warp replaces a respawn that waits for the team (the trip home): it must not go as well.
     if (g_team_hold) LOG_INFO("[coop] Team wipe: our respawn no longer waits (another warp goes instead)");

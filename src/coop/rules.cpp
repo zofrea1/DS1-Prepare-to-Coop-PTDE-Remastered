@@ -4827,6 +4827,15 @@ bool chr_in_region(int entity, int area) {
 // Animation), and the calling game's flag for the new trip is usually here before our copy restarts: it would put the
 // lift at the far end for the moment before the held trip starts. While a call is held, that look reads the flag the
 // held trip starts from (from_on: the call groups whose trip starts with the flag on); the trip sets it again.
+// A call that comes while our copy makes the same trip is no next trip (2026-12-18, three PCs on Firelink's lift, a
+// player on each cage): each game's own player stood in its own call area (1022000 below, 1022003 above, the flag
+// off), so both games called the trip up at once, and each copy was already on its way when the other's call came.
+// Held, that call ran the same trip again once ours ended: the cages went back to where they started and up again
+// in one game, while the other's stayed where the trip left them (its held call dropped by the time its player
+// stepped out), and the lift stood at opposite ends in the two games with each rider drawn on the wrong cage. So a
+// call whose trip starts from the end our copy's trip started from (from_on, the groups our copy passed: the event's
+// own word keeps them until it restarts) is let go as the game lets it go; a call from the end our trip goes to is
+// held as before. A lift with no from_on (Sen's Fortress's cage: its first trip is a third start) has no such test.
 // From the maps' event scripts (wait = the line after the call's MAIN condition; the Demon Ruins' 11410400 has its
 // own rule, below): Firelink's and Sen's Fortress's cage restart without placing (flag 0).
 struct CallLift {
@@ -4836,7 +4845,7 @@ struct CallLift {
     uint16_t from_on;  // the call groups whose trip starts with the flag on
 };
 constexpr CallLift kCallLifts[] = {
-    {11020301, 17, 0, 0},               // Firelink Shrine - Undead Parish
+    {11020301, 17, 0, 0x0006},          // Firelink Shrine - Undead Parish (from on: AND_02, AND_03)
     {11500100, 20, 0, 0},               // Sen's Fortress, the cage
     {11600200, 21, 11600201, 0x0006},   // New Londo - Firelink Shrine
     {11600210, 21, 11600211, 0x000A},   // New Londo's other three
@@ -4904,6 +4913,17 @@ void hold_call_run(uint32_t e, uint32_t conn, uint32_t type, uint32_t data, uint
         if (++lines <= 30) {
             LOG_INFO("[coop] Lift %d: a run from wait %u (groups %04X) came while our copy is at wait %u: not a call (its "
                      "wait for one is %u), left to the game", lift->event, wait, word & 0xFFFF, mine, lift->wait);
+        }
+        return;
+    }
+    uint32_t ours_at = 0, ours = 0;
+    if (lift->from_on && read32(e + 0x20, &ours_at) && ours_at && read32(ours_at, &ours) && (ours & 0xFFFF) &&
+        !((ours ^ word) & lift->from_on)) {
+        static int same = 0;
+        if (++same <= 30) {
+            LOG_INFO("[coop] Lift %d: a call (groups %04X) came while our copy is at wait %u, on the same trip (ours "
+                     "passed groups %04X, from the same end): not held, left to the game", lift->event, word & 0xFFFF,
+                     mine, ours & 0xFFFF);
         }
         return;
     }

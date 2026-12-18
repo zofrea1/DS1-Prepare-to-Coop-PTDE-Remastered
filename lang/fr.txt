@@ -1792,3 +1792,18 @@
 > A player with an older Prepare to Co-op can't join a Dark Souls 1.0 world
 = Un joueur avec un Prepare to Co-op plus ancien ne peut pas rejoindre un monde Dark Souls 1.0
 
+> One-time drops
+= Butins uniques
+
+> With others in your world: what enemies that never come back drop, bosses' rewards, NPCs' gifts. Inventory: in at once, and any your game missed are given. Floor: you pick them up, as in the game; missed ones are still given. Off: only your game's own.
+= Avec d'autres dans votre monde : le butin des ennemis qui ne reviennent jamais, les récompenses des boss, les cadeaux des PNJ. Inventaire : aussitôt, et ce que votre jeu a manqué vous est donné. Sol : à ramasser comme dans le jeu ; le manqué reste donné. Désactivé : seulement ce que donne votre jeu.
+
+> Into your inventory
+= Dans votre inventaire
+
+> On the floor; missed ones given
+= Au sol ; le manqué donné
+
+> Off: only your game's own
+= Désactivé : votre jeu seul
+

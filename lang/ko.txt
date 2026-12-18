@@ -1792,3 +1792,18 @@
 > A player with an older Prepare to Co-op can't join a Dark Souls 1.0 world
 = 더 오래된 버전의 Prepare to Co-op을 쓰는 플레이어는 Dark Souls 1.0 세계에 참가할 수 없습니다
 
+> One-time drops
+= 일회성 드롭
+
+> With others in your world: what enemies that never come back drop, bosses' rewards, NPCs' gifts. Inventory: in at once, and any your game missed are given. Floor: you pick them up, as in the game; missed ones are still given. Off: only your game's own.
+= 다른 플레이어가 있는 세계에서: 다시 나타나지 않는 적의 드롭, 보스 보상, NPC 선물. 소지품: 즉시 들어오며 놓친 것도 받습니다. 바닥: 게임처럼 줍습니다(놓친 것은 받음). 꺼짐: 내 게임의 것만.
+
+> Into your inventory
+= 소지품으로
+
+> On the floor; missed ones given
+= 바닥에 (놓친 것은 받음)
+
+> Off: only your game's own
+= 꺼짐: 내 게임의 것만
+

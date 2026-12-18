@@ -1792,3 +1792,18 @@
 > A player with an older Prepare to Co-op can't join a Dark Souls 1.0 world
 = より古い Prepare to Co-op のプレイヤーは Dark Souls 1.0 の世界に参加できません
 
+> One-time drops
+= 一度きりのドロップ
+
+> With others in your world: what enemies that never come back drop, bosses' rewards, NPCs' gifts. Inventory: in at once, and any your game missed are given. Floor: you pick them up, as in the game; missed ones are still given. Off: only your game's own.
+= 他のプレイヤーがいる世界での、二度と現れない敵のドロップ、エリアの主の報酬、NPCの贈り物。所持品：すぐ入り、逃した分も届きます。地面：ゲーム通り拾います（逃した分は届きます）。OFF：自分のゲームの分だけ。
+
+> Into your inventory
+= 所持品に入れる
+
+> On the floor; missed ones given
+= 地面に落とす（逃した分は届く）
+
+> Off: only your game's own
+= OFF：自分のゲームの分だけ
+

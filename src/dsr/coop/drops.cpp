@@ -19,6 +19,8 @@
 #include <windows.h>
 
 #include <algorithm>
+#include <atomic>
+#include <cctype>
 #include <cstdio>
 #include <cstring>
 #include <map>
@@ -108,6 +110,13 @@ double now() { return GetTickCount64() / 1000.0; }
 
 // Our part of a session: the host or a co-op guest. An invader's game keeps the vanilla drops.
 bool active() { return g_installed && session::in_session() && !session::invader(); }
+
+// OneTimeDrops (drops.h): the setting (any thread: the settings page's), and the mode the tick last acted on.
+std::atomic<int> g_mode{static_cast<int>(Mode::Inventory)};
+int g_tick_mode = -1;
+Mode mode() { return static_cast<Mode>(g_mode.load()); }
+// The mod rolls what our game missed (Inventory and Floor; never with Off).
+bool catches() { return mode() != Mode::Off; }
 
 // Under the Dark Souls 1.0 rules (the FPS Unlock's v100.h) the enemies whose drop fell on the ground in 1.00 (crystal
 // lizards, tails, Black Knights, Gargoyles, the Blighttown snipers) have it back as their own NpcParam drop, and their
@@ -440,6 +449,7 @@ void claim(State* s, const Row& r, uint8_t missing, double t, const char* when) 
 // floor drop came while we were down never drops again: 0xE80670 returns without its "dropped" bit then), or, for a
 // boss's rewards, a load cut event 970 short. A living enemy stays armed: its death here pays as the game does.
 void settle_session_end(double t, bool loading) {
+    if (!catches()) return;
     for (auto& [i, s] : g_rows) {
         const Row& r = kRows[i];
         const uint8_t missing = needs(r) & ~s.got;
@@ -453,6 +463,7 @@ void settle_session_end(double t, bool loading) {
 // on without a drop (Force Character Death without souls, 0xD66600) and cuts event 970 short, so whatever is still
 // armed and missing is ours.
 void settle_load(double t) {
+    if (!catches()) return;
     for (auto& [i, s] : g_rows) {
         const Row& r = kRows[i];
         const uint8_t missing = needs(r) & ~s.got;
@@ -480,7 +491,8 @@ int row_of_entity(uintptr_t chr) {
 // 0xE80670 (esi = the character) drops a dead enemy's NpcParam lot once (chr+0x1FF bit 0x40, set by its caller
 // after this call) when the local player is alive: 0xDC9410 (eax = the NpcParam row, stdcall(ItemMan, handle))
 // -> 0xDC80A0, the items on the floor at the corpse. A one-time enemy's drop goes into the inventory instead
-// while we are in a session, as its scripted award would. Hosting with nobody else in our world, it falls on the
+// while we are in a session, as its scripted award would (OneTimeDrops = inventory; floor and off leave it on the
+// floor, still noted as ours so that nothing rolls it twice). Hosting with nobody else in our world, it falls on the
 // floor as the game drops it (the Dark Souls 1.0 rules' ground drops, the user's call 2026-12-17): no other game
 // rolls it then, and it is ours, noted so that the mod does not roll it again when its flag turns on.
 // Remastered: 0x32F870 (rcx = the character, kept in rsi) calls 0x3FC8E0 (rcx ItemMan, edx handle chr+8, r8 the
@@ -554,9 +566,14 @@ int floor_drop_here(uintptr_t chr) {
         return 0;
     }
     s.got |= kFloorBit;
-    if (session::alone_in_open_world()) {
-        LOG_INFO("[coop] One-time drop: enemy %d died here; its lot %d falls on the floor (nobody else in our world)",
-                 kRows[row].entity, floor_lot(kRows[row]));
+    // OneTimeDrops = floor or off: on the floor as the game drops it (picked up as in the game, or lost to a load).
+    const Mode m = mode();
+    if (m != Mode::Inventory || session::alone_in_open_world()) {
+        const char* why = m == Mode::Floor ? "OneTimeDrops = floor"
+                          : m == Mode::Off   ? "OneTimeDrops = off"
+                                             : "nobody else in our world";
+        LOG_INFO("[coop] One-time drop: enemy %d died here; its lot %d falls on the floor (%s)", kRows[row].entity,
+                 floor_lot(kRows[row]), why);
         return 1;
     }
     s.ours |= kFloorBit;
@@ -603,14 +620,14 @@ void flag_changed(int flag, bool on) {
             // A gift that may come again: its flag goes off right after the award. Still armed without our game's
             // award, the flag was on and off before our game saw it on (or while it was loading).
             const uint8_t missing = needs(r) & ~s.got;
-            if (gift(r) && active() && s.armed_at > 0 && missing) {
+            if (gift(r) && active() && catches() && s.armed_at > 0 && missing) {
                 claim(&s, r, missing, now(), "its flag went off before our game saw it on; ");
             }
             forget(&s);
         }
         return;
     }
-    if (!active() || !game::player_game_data()) return;
+    if (!active() || !catches() || !game::player_game_data()) return;
     const double t = now();
     for (int i = 0; i < kRowCount; ++i) {
         if (kRows[i].flag != flag) continue;
@@ -749,6 +766,18 @@ std::vector<std::wstring> award_lot(int lot) {
 
 void tick() {
     if (!g_installed) return;
+    const int m = g_mode.load();
+    if (m != g_tick_mode) {
+        if (g_tick_mode >= 0) {
+            LOG_INFO("[coop] One-time drops (OneTimeDrops): now %s", mode_name(static_cast<Mode>(m)));
+        }
+        g_tick_mode = m;
+        // Off: what waits for our game's own roll is not rolled by the mod. What the mod rolled already (still to
+        // give, or owed for want of room) still comes.
+        if (!catches()) {
+            for (auto& [i, s] : g_rows) s.armed_at = 0;
+        }
+    }
     poll_flags(now(), active() && game::player_game_data() != 0, game::loading());
     if (!game::player_game_data()) {
         // No character. What was taken off the floor or chosen for us is still owed: kept for this character.
@@ -792,7 +821,7 @@ void tick() {
     for (auto it = g_rows.begin(); it != g_rows.end();) {
         const Row& r = kRows[it->first];
         State& s = it->second;
-        if (act && s.armed_at > 0) {
+        if (act && catches() && s.armed_at > 0) {
             const uint8_t missing = needs(r) & ~s.got;
             const double waited = t - s.armed_at;
             if (missing && (waited >= kWait || (waited >= kNotLoadedWait && r.entity && !chr_by_entity(r.entity)))) {
@@ -839,5 +868,20 @@ void tick() {
     }
     if (!full.empty()) text::show(tr(L"No room in your inventory for ") + join(full) + tr(L"; it comes once there is room"));
 }
+
+Mode mode_from(const char* ini_value) {
+    std::string w;
+    for (const char* p = ini_value ? ini_value : ""; *p; ++p) {
+        const unsigned char c = static_cast<unsigned char>(*p);
+        if (!std::isspace(c)) w += static_cast<char>(std::tolower(c));
+    }
+    if (w == "floor") return Mode::Floor;
+    if (w == "off" || w == "false" || w == "0") return Mode::Off;
+    return Mode::Inventory;
+}
+
+const char* mode_name(Mode m) { return m == Mode::Floor ? "floor" : m == Mode::Off ? "off" : "inventory"; }
+
+void set_mode(Mode m) { g_mode.store(static_cast<int>(m)); }
 
 }  // namespace coop::drops

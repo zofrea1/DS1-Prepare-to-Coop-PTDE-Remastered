@@ -80,6 +80,8 @@ struct CoopConfig {
     // An item a co-op player drops lies on every co-op player's floor; the first to pick it up has it (itemshare.cpp).
     // The host's decides for its session.
     bool share_items = true;
+    // OneTimeDrops (3.8.0, each player's own; drops.h Mode): 0 inventory, 1 floor, 2 off.
+    int one_time_drops = 0;
     // The other players' characters (co-operators, invaders) place their feet on stairs and slopes as yours does
     // (the FPS Unlock's foot placement for other characters, footik.h; FootIkNpcs does the NPCs). Each game's own
     // choice, for what it draws.

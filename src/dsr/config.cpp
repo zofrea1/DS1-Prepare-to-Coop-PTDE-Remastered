@@ -64,6 +64,15 @@ CoopConfig coop_config_load(const wchar_t* dll_path) {
             c.knell_soul_level = settings_parse_bool(val);
         } else if (key == "sharedroppeditems") {
             c.share_items = settings_parse_bool(val);
+        } else if (key == "onetimedrops") {
+            // inventory (the default, and anything unknown), floor, off (drops.h Mode).
+            std::string w;
+            for (char ch : val) {
+                if (!std::isspace(static_cast<unsigned char>(ch))) {
+                    w += static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+                }
+            }
+            c.one_time_drops = w == "floor" ? 1 : (w == "off" || w == "false" || w == "0") ? 2 : 0;
         } else if (key == "footikplayers") {
             c.foot_ik_players = settings_parse_bool(val);
         } else if (key == "playerlights") {

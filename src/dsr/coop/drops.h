@@ -24,6 +24,18 @@
 
 namespace coop::drops {
 
+// OneTimeDrops (3.8.0), each player's own: what the mod does for these drops in a session with others in the world.
+// Inventory (the default, as before): an enemy's floor drop goes into the inventory as it dies, and a drop our game
+// missed is rolled and given. Floor: the floor drop falls where the enemy dies, as the game drops it, to be picked
+// up (a load before then takes it, as in the game); a drop our game missed is still given. Off: the mod gives
+// nothing, not even a missed enemy's drop, a boss's rewards or an NPC's gift; our game's own drops only. In every
+// mode an enemy that died before drops nothing again (the game's own rule: a one-time drop comes once).
+enum class Mode { Inventory = 0, Floor = 1, Off = 2 };
+Mode mode_from(const char* ini_value);  // "inventory" (and anything unknown), "floor", "off" (or "false")
+const char* mode_name(Mode m);         // the INI's word
+// Any thread (the settings page's); the game thread takes it at its next tick.
+void set_mode(Mode m);
+
 // The floor drop hook (0xE806BD). False when this build does not match.
 bool install();
 // A flag that marks a one-time drop's enemy gone (or a boss's rewards due).

@@ -1792,3 +1792,18 @@
 > A player with an older Prepare to Co-op can't join a Dark Souls 1.0 world
 = 使用較舊版 Prepare to Co-op 的玩家無法加入 Dark Souls 1.0 世界
 
+> One-time drops
+= 一次性掉落物
+
+> With others in your world: what enemies that never come back drop, bosses' rewards, NPCs' gifts. Inventory: in at once, and any your game missed are given. Floor: you pick them up, as in the game; missed ones are still given. Off: only your game's own.
+= 世界中有其他玩家時：不會再出現的敵人掉落物、頭目報酬、NPC 贈禮。道具列表：立即放入，錯過的也會給您。地上：照遊戲撿起，錯過的仍會給您。關閉：只有您遊戲自身的。
+
+> Into your inventory
+= 放入道具列表
+
+> On the floor; missed ones given
+= 掉在地上（錯過的仍給予）
+
+> Off: only your game's own
+= 關閉：只有您遊戲自身的
+

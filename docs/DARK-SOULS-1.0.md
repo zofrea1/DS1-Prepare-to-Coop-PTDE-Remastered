@@ -345,7 +345,8 @@ The items marked "Your call" above, gathered here, with the decisions of 2026-12
 1. **Ground drops:** drops from crystal lizards, tails, Black Knights and Gargoyles land on the ground in 1.0 and can
    be lost; final hands them to you. **Decided: on the ground** (phase 2). In a Prepare to Co-op session with
    other players in it, the co-op's own guard puts such items in the inventory; with FPS Unlock alone, outside a
-   session, or hosting with nobody else in the world (decided 12-17), they stay on the ground.
+   session, hosting with nobody else in the world (decided 12-17), or with the player's `OneTimeDrops` at `floor`
+   or `off` (12-18), they stay on the ground.
 2. **Magic Shield, Strong Magic Shield, Tranquil Walk, Ring of Fog:** FromSoftware called these "defects" before the
    1.04 patch, but the 1.0 values are ordinary numbers. **Decided: 1.0 behaviour.**
 3. **The Sen's Fortress firebomb giant:** 1.0 aims at its target; restoring it is a large job and works against

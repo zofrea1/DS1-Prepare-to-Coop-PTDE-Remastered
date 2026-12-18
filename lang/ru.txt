@@ -1792,3 +1792,18 @@
 > A player with an older Prepare to Co-op can't join a Dark Souls 1.0 world
 = Игрок с Prepare to Co-op более старой версии не может войти в мир Dark Souls 1.0
 
+> One-time drops
+= Одноразовые трофеи
+
+> With others in your world: what enemies that never come back drop, bosses' rewards, NPCs' gifts. Inventory: in at once, and any your game missed are given. Floor: you pick them up, as in the game; missed ones are still given. Off: only your game's own.
+= С другими в вашем мире: трофеи врагов, которые не возвращаются, награды за боссов, подарки NPC. Инвентарь: сразу, и пропущенное вашей игрой выдается. Земля: подбирать, как в игре; пропущенное все равно выдается. Выкл.: только то, что дает ваша игра.
+
+> Into your inventory
+= В инвентарь
+
+> On the floor; missed ones given
+= На землю; пропущенное выдается
+
+> Off: only your game's own
+= Выкл.: только ваша игра
+

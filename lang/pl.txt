@@ -1792,3 +1792,18 @@
 > A player with an older Prepare to Co-op can't join a Dark Souls 1.0 world
 = Gracz mający starsze Prepare to Co-op nie może dołączyć do świata Dark Souls 1.0
 
+> One-time drops
+= Jednorazowe łupy
+
+> With others in your world: what enemies that never come back drop, bosses' rewards, NPCs' gifts. Inventory: in at once, and any your game missed are given. Floor: you pick them up, as in the game; missed ones are still given. Off: only your game's own.
+= Z innymi w twoim świecie: łupy wrogów, którzy nigdy nie wracają, nagrody za bossów, podarunki od NPC. Ekwipunek: od razu, a to, co twoja gra pominęła, i tak dostajesz. Ziemia: podnosisz jak w grze; pominięte i tak przychodzą. WYŁ.: tylko to, co daje twoja gra.
+
+> Into your inventory
+= Do ekwipunku
+
+> On the floor; missed ones given
+= Na ziemię; pominięte przychodzą
+
+> Off: only your game's own
+= WYŁ.: tylko twoja gra
+

@@ -812,6 +812,8 @@ void menu_rate(const char* v) {
 void menu_foot_ik(const char* v) { footik_set_players(on(v)); }
 void menu_player_lights(const char* v) { coop::world::set_player_lights(on(v)); }
 void menu_phantom_lights(const char* v) { coop::world::set_phantom_lights(on(v)); }
+// OneTimeDrops (3.8.0, the user's ask of 2026-12-18): each player's own, at once (drops.cpp takes it at its tick).
+void menu_one_time_drops(const char* v) { coop::drops::set_mode(coop::drops::mode_from(v)); }
 void menu_share(const char* v) {
     g_menu_cfg.share_items = on(v);
     menu_apply();
@@ -835,6 +837,9 @@ const SettingsMenuChoice kMenuLevelGap[] = {{"20", L"10% + 20 levels"}, {"30", L
                                             {"40", L"10% + 40 levels"}, {"60", L"10% + 60 levels"},
                                             {"100", L"10% + 100 levels"}, {"off", L"No limit"}};
 const SettingsMenuChoice kMenuOffOn[] = {{"false", L"Off"}, {"true", L"On"}};
+const SettingsMenuChoice kMenuOneTimeDrops[] = {{"inventory", L"Into your inventory"},
+                                                {"floor", L"On the floor; missed ones given"},
+                                                {"off", L"Off: only your game's own"}};
 const SettingsMenuChoice kMenuExtraInvaders[] = {{"1", L"Co-op players + 1"}, {"2", L"Co-op players + 2"},
                                                  {"3", L"Co-op players + 3"}, {"4", L"Co-op players + 4"},
                                                  {"8", L"Co-op players + 8"}, {"64", L"As many as fit"}};
@@ -923,6 +928,10 @@ const SettingsMenuRow kMenuRows[] = {
      L"rather than for the whole session.", kMenuOnOff, _countof(kMenuOnOff), menu_vicinity, false, kMenuHost},
     {"ShareDroppedItems", L"Shared drops", L"An item a co-op player drops lies on everyone's floor; the first to pick it "
      L"up has it.", kMenuOnOff, _countof(kMenuOnOff), menu_share, false, kMenuHost},
+    {"OneTimeDrops", L"One-time drops", L"With others in your world: what enemies that never come back drop, "
+     L"bosses' rewards, NPCs' gifts. Inventory: in at once, and any your game missed are given. Floor: you pick "
+     L"them up, as in the game; missed ones are still given. Off: only your game's own.", kMenuOneTimeDrops,
+     _countof(kMenuOneTimeDrops), menu_one_time_drops, false, L"Applies at once"},
     {"FriendsJoin", L"Friends join without the password", L"As host: your Steam friends, and the Steam "
      L"friends of the players in your world, join from the Steam friends lines of their Co-op settings, without the "
      L"password. Off: friends need the password too. Players you invite come in either way.", kMenuOnOff, _countof(kMenuOnOff), menu_friends_join, false,
@@ -1037,6 +1046,11 @@ std::string coop_install(const CoopConfig& config) {
     coop::spectate::install();
     coop::visible::install();
     coop::deathtext::install();
+    coop::drops::set_mode(static_cast<coop::drops::Mode>(g_cfg.one_time_drops));
+    LOG_INFO("[coop] One-time drops with others in the world (OneTimeDrops): %s",
+             g_cfg.one_time_drops == 1   ? "floor (on the floor as the game drops them; missed ones given)"
+             : g_cfg.one_time_drops == 2 ? "off (only the game's own; nothing missed is given)"
+                                         : "inventory (into the inventory; missed ones given)");
     coop::drops::install();
     coop::talk::install();
     if (coop::itemshare::install()) {

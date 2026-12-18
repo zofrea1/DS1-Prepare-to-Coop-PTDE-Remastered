@@ -1384,7 +1384,12 @@ from `0xDC9FC0`, entries already taken skipped by their one-time flag; 0x50-byte
 does) and puts in the inventory (`0xC0B700`, as the co-op items) with the game's item-get window (see Items),
 setting the entries' flags as the award (`0xDC9170`) does, once the player stands in the world alive; the action box
 adds "From a kill you missed". In a session a one-time enemy's floor drop goes into the inventory at once, so no
-load can take it off the floor before it is picked up. A drop the mod gave is never given twice: our game's late
+load can take it off the floor before it is picked up. `OneTimeDrops` (3.8.0, each player's own, live through
+`drops::set_mode`, taken at the tick): `inventory` is all of the above; `floor` leaves the floor drop to the game
+(still recorded as received, so nothing rolls it twice) and keeps the rolls of what our game missed; `off` also
+arms no row, so nothing is rolled (rows armed when it is chosen are disarmed; what was rolled already still
+comes). The checks that a dead enemy drops nothing again run in every mode. Hosting with nobody else in our world
+(`session::alone_in_open_world`), the floor drop is the game's in every mode. A drop the mod gave is never given twice: our game's late
 award or floor drop of it is skipped while its flag is on (a flag found off means a new playthrough), also after the
 session. The rules above hold while the session runs, when the hooks tell our game's own rolls from the mod's. When
 it ends, a drop still waiting is ours if its enemy is not loaded or dead in our game (a corpse whose floor drop came

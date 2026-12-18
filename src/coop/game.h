@@ -52,6 +52,8 @@ constexpr uint32_t kGmUseBonfire = 0xB02;    // byte: spawn at the last bonfire
 constexpr uint32_t kGmOwnWorld = 0xB4F;      // byte: 1 own world, 0 someone else's
 constexpr uint32_t kGmNextStage = 0x11;     // byte: a map load is asked for (WarpNextStageKick sets it),
                                                // cleared as the in-game step's fade ends and the load begins
+constexpr uint32_t kGmComeBackMap = 0xAD0;   // int: the map to come back to, set as a join begins (PTDE
+                                               // 0xEFA56E), at the start and from a save; an away save writes it
 constexpr uint32_t kGmJoinType = 0xBE4;      // summon type (-1 white, -2 black ...)
 constexpr uint32_t kGmJoinFlag = 0xBE8;
 constexpr uint32_t kGmParty = 0xBEC;         // PartyMemberInfo*

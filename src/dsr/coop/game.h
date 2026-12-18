@@ -53,6 +53,8 @@ constexpr uintptr_t kGmUseBonfire = 0xB32;    // PTDE 0xB02 byte: spawn at the l
 constexpr uintptr_t kGmOwnWorld = 0xB7F;      // PTDE 0xB4F byte: 1 own world, 0 someone else's (getter 0x2CB180)
 constexpr uintptr_t kGmNextStage = 0x19;     // PTDE 0x11 byte: a map load is asked for (WarpNextStageKick's setter
                                                // 0x2C8B90), cleared as the in-game step's fade ends (0x251D3D)
+constexpr uintptr_t kGmComeBackMap = 0xB00;   // PTDE 0xAD0 int: the map to come back to, set as a join begins (PTDE
+                                               // 0xEFA56E), at the start and from a save; an away save writes it
 constexpr uintptr_t kGmParty = 0xCC8;         // PTDE 0xBEC PartyMemberInfo* (getter 0x2C9C90)
 constexpr uintptr_t kGmJoinType = 0xCC0;      // PTDE 0xBE4 summon type, -1 white, -2 black (setter 0x2CAD10, getter 0x2CAD30)
 constexpr uintptr_t kGmJoinFlag = 0xCC4;      // PTDE 0xBE8 byte (setter 0x2CAD70, getter 0x2CAD90)

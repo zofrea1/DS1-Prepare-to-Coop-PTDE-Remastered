@@ -53,6 +53,7 @@ It is inspired by Yui's **Seamless Co-op** for Dark Souls Remastered. Nothing of
 - **The Co-op tab shows the world's rules first**: Dark Souls 1.0, Crimson Blossoms and Bloody Mary come right after the players in a session, then the invasion settings with covenant summons. "Friends join without the password" moved further down.
 - **One-time drops your way** (`OneTimeDrops`, "One-time drops" on the Co-op tab): into your inventory as before, on the floor for you to pick up as in the game while a drop your game missed is still given, or off, with nothing missed given. Each player's own. Hosting alone, they fall on the floor as with the world closed.
 - **Fixed**: a trip home that began while you were down (the host left or closed their world during your death) brought you home at 0 HP, and you died again in your own world, with a bloodstain of your souls and humanity. You now come home standing.
+- **Fixed**: a freeze of the game just as an invader was sent home could end at the title screen and load the save in the host's map, in your own world. The trip home now waits for the game's own load.
 - **Includes the DS1 FPS Unlock 3.8.0** for each game, which has the same setting on its own Game rules page for players who play without the co-op. Plays with 3.7.0, 3.6.0 and 3.5.0.
 
 The details are in the [3.8.0 release notes](release-notes/v3.8.0.md).

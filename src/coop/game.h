@@ -50,6 +50,8 @@ constexpr uint32_t kGmWarpPoint = 0x18;      // warp point entity id, -1 = map d
 constexpr uint32_t kGmLastBonfire = 0xB04;   // bonfire entity id of the last rest (-1 none)
 constexpr uint32_t kGmUseBonfire = 0xB02;    // byte: spawn at the last bonfire
 constexpr uint32_t kGmOwnWorld = 0xB4F;      // byte: 1 own world, 0 someone else's
+constexpr uint32_t kGmNextStage = 0x11;     // byte: a map load is asked for (WarpNextStageKick sets it),
+                                               // cleared as the in-game step's fade ends and the load begins
 constexpr uint32_t kGmJoinType = 0xBE4;      // summon type (-1 white, -2 black ...)
 constexpr uint32_t kGmJoinFlag = 0xBE8;
 constexpr uint32_t kGmParty = 0xBEC;         // PartyMemberInfo*
@@ -74,6 +76,10 @@ int member_count();            // session members including us
 // (0xD2DAD1 -> 0xD2D2F0: Lua OnIrregularLeaveSession, then 0xD2B460).
 uint32_t pending_send_bytes();
 bool own_world();
+// The game has a map load asked for that has not begun (GameMan's next-stage request: WarpNextStageKick, the game's
+// own trip home, a death's respawn, our warps). Another warp then only aims that same load; asked for after the load
+// began, it is one more load on top of it (the title screen, open48 and 2026-12-18).
+bool next_stage_pending();
 // A ring worn now (either finger): PlayerGameData +0x280 and +0x284 hold the two rings' ids (-1: none).
 bool ring_equipped(int id);
 // Diagnostics: writes the first ring slot's id (-1: none); the ring is not taken from or added to the inventory.

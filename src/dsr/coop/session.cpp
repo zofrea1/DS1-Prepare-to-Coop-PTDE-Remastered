@@ -480,6 +480,14 @@ constexpr double kVouchWait = 2.0;    // a knock waits this long for a guest's y
 constexpr double kVouchAgain = 10.0;  // after a wait with no yes, the guests are not asked about that player again
 constexpr double kVouchFor = 30.0;    // a yes stands this long (the knock comes again within kHelloWait)
 double g_step_since = 0;
+double g_step_ran_since = 0;  // run_clock() when the step began
+// The trip home (Step::GoingHome) as it began: from another player's world, and the loads placed until then. Until
+// a load places us again our character still stands in that world (trip_home_unplaced).
+struct Trip {
+    bool from_away = false;
+    int loads_at = 0;
+};
+Trip g_trip;
 double g_last_create = -100;
 double g_last_state = 0;
 double g_last_info = 0;
@@ -730,9 +738,9 @@ struct Stand {
     float angle = 0;
     bool armed = false;     // the way home's load is aimed here (logged once)
     int loads_at = 0;       // rules::placements() when the way home began
-    double trip_at = 0;     // when it began
+    double trip_at = 0;     // when it began (run_clock)
     bool second = false;    // one more load was made to get here
-    double second_at = 0;
+    double second_at = 0;   // run_clock
 };
 // The game takes a finished invader out of the session a moment before its own load home starts, and the world counts
 // as ours again at once: the way home waits for a load to reach its placement, up to this long without one. One more
@@ -1082,6 +1090,19 @@ constexpr const char* kCrossPlayVersion = "2.9.0";
 
 double now() { return GetTickCount64() / 1000.0; }
 
+// The time this game has run (2026-12-18): the wall clock less the game thread's stalls (a gap between two of our
+// ticks counts as 0.25 s at most). The trip home's waits count in it. The game froze for 8 s (a build on the same PC)
+// just as its own trip home for a fallen invader began; at the first frame back the 2.5 s "the game did not send us
+// home" and the 8 s "no load home" had both run out, and our two warps went on top of the game's own load: the
+// title screen, as in open48.
+double g_run_clock = 0, g_run_clock_tick = 0;
+void run_clock_tick() {
+    const double t = now();
+    if (g_run_clock_tick > 0 && t > g_run_clock_tick) g_run_clock += std::min(t - g_run_clock_tick, 0.25);
+    g_run_clock_tick = t;
+}
+double run_clock() { return g_run_clock; }
+
 bool carry_holds() {
     return g_carry.since > 0 || (g_carry.settled > 0 && now() - g_carry.settled < kCarrySettle);
 }
@@ -1157,8 +1178,19 @@ constexpr double kCopyFallback = 10.0;
 std::vector<std::pair<int, bool>> g_world_ours;
 
 void set_step(Step s) {
+    if (s == Step::GoingHome && g_step != Step::GoingHome) {
+        g_trip.from_away = game::in_game() && !game::own_world();
+        g_trip.loads_at = rules::placements();
+    }
     g_step = s;
     g_step_since = now();
+    g_step_ran_since = run_clock();
+}
+
+// On the way home from another player's world, before any load has placed us: our character still stands in their
+// map, though the world can count as ours already (the session's end, the start of the load home).
+bool trip_home_unplaced() {
+    return g_step == Step::GoingHome && g_trip.from_away && rules::placements() == g_trip.loads_at;
 }
 
 std::string hex64(uint64_t v) {
@@ -6956,7 +6988,7 @@ void arm_home_stand(const char* why) {
     if (!g_home_stand.armed) {
         g_home_stand.armed = true;
         g_home_stand.loads_at = rules::placements();
-        g_home_stand.trip_at = now();
+        g_home_stand.trip_at = run_clock();
         LOG_INFO("[coop] The way home goes to where we stood (%s)", why);
     }
 }
@@ -6967,10 +6999,14 @@ bool home_stand_pending() {
     Stand& s = g_home_stand;
     if (!s.valid) return false;
     if (!s.armed) arm_home_stand("home");
-    if (s.second && (game::loading() || now() - s.second_at < 3.0)) return true;  // that load is on its way
-    // The way home's own load first (see kHomeLoadWait): no look at where we are before one has placed us.
+    if (s.second && (game::loading() || run_clock() - s.second_at < 3.0)) return true;  // that load is on its way
+    // A load asked for and not begun (the game's own trip home, or ours) comes first: a warp now would be one more
+    // load on top of it once it began.
+    if (game::next_stage_pending()) return true;
+    // The way home's own load first (see kHomeLoadWait): no look at where we are before one has placed us. The wait
+    // counts the time the game ran (run_clock): a stall is no time without a load.
     if (!s.second && rules::placements() == s.loads_at) {
-        if (now() - s.trip_at < kHomeLoadWait) return true;
+        if (run_clock() - s.trip_at < kHomeLoadWait) return true;
         LOG_INFO("[coop] No load home in %.0f s since the way home began", kHomeLoadWait);
     }
     game::Vec3 at{};
@@ -6990,7 +7026,7 @@ bool home_stand_pending() {
         return false;
     }
     s.second = true;
-    s.second_at = now();
+    s.second_at = run_clock();
     LOG_INFO("[coop] Home in map %08X, %.1f m from where we stood in map %08X: one more load there",
              static_cast<uint32_t>(map), away, static_cast<uint32_t>(s.map));
     arm_home_stand("one more load");
@@ -7037,8 +7073,22 @@ constexpr uintptr_t kSaveWorld = 0x2C61C0;      // PTDE 0xEBA1F0
 using SaveWorldFn = uint8_t (*)(uintptr_t, void*, uint32_t);
 uintptr_t g_save_world = 0;
 
+// On the way home from another player's world before any load has placed us (trip_home_unplaced, 2026-12-18), the
+// world can count as ours already while our character still stands in their map: the save then took that map (the
+// one we stand in) for our own. After the game's freeze and the title screen of 2026-12-18 the save loaded into the
+// host's Anor Londo, in our own world. Such a save is made as the game makes every save in someone else's world
+// (the own-world byte 0 for its call): the map to come back to and the summon's way back, as all of the invasion's.
 uint8_t hk_save_world(uintptr_t game_man, void* buffer, uint32_t size) {
     const uintptr_t gm = game::game_man();
+    const bool unplaced = gm && game::own_world() && trip_home_unplaced();
+    if (unplaced) {
+        *ptr<uint8_t>(gm + game::kGmOwnWorld) = 0;
+        static int lines = 0;
+        if (++lines <= 10) {
+            LOG_INFO("[coop] A save on the way home, before a load has placed us (map %08X): made as in the other "
+                     "world, with the map to come back to", static_cast<uint32_t>(game::map_id()));
+        }
+    }
     const bool away = gm && g_role == Role::Guest && !g_invade && g_home_bonfire >= 0 && !game::own_world();
     const int held = away ? *ptr<int>(gm + game::kGmLastBonfire) : -1;
     const bool ours = away && held != g_home_bonfire;
@@ -7056,6 +7106,7 @@ uint8_t hk_save_world(uintptr_t game_man, void* buffer, uint32_t size) {
     const uint8_t saved = reinterpret_cast<SaveWorldFn>(g_save_world)(game_man, buffer, size);
     if (guest_away) world::bonfires_for_save(false);
     if (ours && *ptr<int>(gm + game::kGmLastBonfire) == g_home_bonfire) *ptr<int>(gm + game::kGmLastBonfire) = held;
+    if (unplaced) *ptr<uint8_t>(gm + game::kGmOwnWorld) = 1;
     return saved;
 }
 
@@ -7567,6 +7618,7 @@ void guest_travel_tick() {
 
 void guest_tick() {
     const double in_step = now() - g_step_since;
+    const double ran_in_step = run_clock() - g_step_ran_since;  // the time the game ran in this step
     say_arrival_lines();
     // A player who falls in their own world while joining (before the game's move into the host's world) never gets
     // there: the death's reload replaces that move. Aimed at the host's bonfire as a guest's death is, it stood them
@@ -7760,7 +7812,9 @@ void guest_tick() {
             guest_travel_tick();
             break;
         case Step::GoingHome:
-            if (g_invade && in_step > kInvaderHomeWait && game::in_game() && !game::own_world() && !game::loading()) {
+            // The game's own trip home asked for and not begun (its fade first) is no trip home missing: waited out.
+            if (g_invade && ran_in_step > kInvaderHomeWait && !game::next_stage_pending() && game::in_game() &&
+                !game::own_world() && !game::loading()) {
                 g_invade = false;  // the game did not send us home: do it ourselves
                 guest_go_home(L"", "the invasion ended");
                 break;
@@ -14774,6 +14828,24 @@ void test_say(const std::string& utf8) {
     g_test_say.push_back(text::widen(utf8));
 }
 
+// Diagnostics (2026-12-18): the game's own asks for its return to the title screen ([[0x1C74DF8]] 2, PTDE
+// [[0x13784A4]]: ReturnMapSelect, a quit, the in-game step's check; on PTDE a file job's error mark is one reason).
+void title_request_tick() {
+    static uint32_t was_state = 0;
+    uintptr_t p = 0;
+    uint32_t state = 0;
+    if (read_ptr(va(0x1C74DF8), &p) && p) read32(p, &state);
+    if (state != 0 && state != was_state) {
+        static int lines = 0;
+        if (++lines <= 20) {
+            LOG_INFO("[coop] The game's return state %u%s (step %d, map %08X, %s)", state,
+                     state == 2 ? ": back to the title screen" : "", static_cast<int>(g_step),
+                     static_cast<uint32_t>(game::map_id()), game::loading() ? "loading" : "not loading");
+        }
+    }
+    was_state = state;
+}
+
 void protect_tick();           // below (2.8.0, blades of the Darkmoon)
 void curse_knock_tick();       // below (2.8.0, the Eye of Death)
 void covenant_summons_tick();  // below (2.8.0, Forest Hunters and blades of the Darkmoon)
@@ -14820,6 +14892,8 @@ void title_tick() {
 }
 
 void tick() {
+    run_clock_tick();
+    title_request_tick();
     title_tick();
     v100_tick();
     {

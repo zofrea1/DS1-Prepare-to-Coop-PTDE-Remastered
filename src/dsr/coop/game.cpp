@@ -114,6 +114,7 @@ int member_count() {
 uint32_t pending_send_bytes() { return field<uint32_t>(sess_man(), 0x188, 0); }
 
 bool own_world() { return field<uint8_t>(game_man(), kGmOwnWorld, 1) != 0; }
+bool next_stage_pending() { return field<uint8_t>(game_man(), kGmNextStage, 0) != 0; }
 int chr_type() { return field<int>(player(), kChrType, -1); }
 // PTDE PlayerIns+0x444. Found in the running game (2026-12-01): the player's +0x5D0 held 0x12010000 in the Asylum and
 // 0x0E000000 after a warp to Blighttown (m14_00), nothing else in the first 0x1000 bytes did.

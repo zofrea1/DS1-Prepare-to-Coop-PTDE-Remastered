@@ -104,6 +104,7 @@ uint32_t pending_send_bytes() {
 }
 
 bool own_world() { return field<uint8_t>(game_man(), kGmOwnWorld, 1) != 0; }
+bool next_stage_pending() { return field<uint8_t>(game_man(), kGmNextStage, 0) != 0; }
 int chr_type() { return field<int>(player(), 0x70, -1); }
 int map_id() { return field<int>(player(), 0x444, -1); }
 

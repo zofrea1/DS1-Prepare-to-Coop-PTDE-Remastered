@@ -485,7 +485,9 @@ int row_of_entity(uint32_t chr) {
 // 0xE80670 (esi = the character) drops a dead enemy's NpcParam lot once (chr+0x1FF bit 0x40, set by its caller
 // after this call) when the local player is alive: 0xDC9410 (eax = the NpcParam row, stdcall(ItemMan, handle))
 // -> 0xDC80A0, the items on the floor at the corpse. A one-time enemy's drop goes into the inventory instead
-// while we are in a session, as its scripted award would.
+// while we are in a session, as its scripted award would. Hosting with nobody else in our world, it falls on the
+// floor as the game drops it (the Dark Souls 1.0 rules' ground drops, the user's call 2026-12-17): no other game
+// rolls it then, and it is ours, noted so that the mod does not roll it again when its flag turns on.
 constexpr uint32_t kFloorDropSite = 0x00E806BD;
 constexpr uint32_t kFloorDrop = 0x00DC9410;
 
@@ -552,6 +554,11 @@ int __stdcall floor_drop_here(uint32_t chr) {
         return 0;
     }
     s.got |= kFloorBit;
+    if (session::alone_in_open_world()) {
+        LOG_INFO("[coop] One-time drop: enemy %d died here; its lot %d falls on the floor (nobody else in our world)",
+                 kRows[row].entity, floor_lot(kRows[row]));
+        return 1;
+    }
     s.ours |= kFloorBit;
     s.give |= kFloorBit;
     LOG_INFO("[coop] One-time drop: enemy %d died here; its lot %d goes into the inventory (put at 0 by %08X)",

@@ -137,6 +137,7 @@ enum MsgType : uint8_t {
                          // send that map index's enemy states again (ShowBlockMsg; netrate::resend_block_states)
     kLobbyMoved = 68,    // 3.7.0, host -> the players with it not in its lobby: our world goes on in this new lobby
                          // (LobbyMovedMsg; the lobby carryover, host_lobby_watch and carry_start)
+    kRide = 69,          // 3.8.0, a player -> all: the map object their character stands on (RideMsg; ride.cpp)
 };
 // Older games ignore message types they do not know: a 1.1.0 host never answers a travel request (the guest is
 // told after kTravelWait), and a 1.1.0 guest neither gets the host's keys nor asks to travel.
@@ -640,6 +641,15 @@ struct LoopPhaseMsg {
         float time;
         float duration;
     } e[8];
+};
+// kRide (3.8.0): the entity id of the map object the sender's character stands on (a lift, a turning bridge), 0 when
+// it stands on none any more, and the collision part of it (the game's own index, PlayerIns+0x6A0). The game's own
+// position updates already carry where on that part the character stands; this names the object, which the game
+// leaves to the receiving character's own contact (ride.cpp).
+struct RideMsg {
+    Header h;
+    int32_t entity;
+    int32_t part;
 };
 // kLiftLever (2.8.0): the ObjAct id of the lever (rules.cpp kInvaderLevers).
 struct LiftLeverMsg {

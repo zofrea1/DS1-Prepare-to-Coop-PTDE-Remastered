@@ -10613,8 +10613,8 @@ const InvaderLift* invader_lifts(size_t* n) {
 // may change these in a host's world; the temporary flags beside them (x5xxx) are each game's own.
 bool lift_place_flag(int id) {
     static constexpr int kFlags[] = {11020302, 11210101, 11210111, 11210121, 11210131, 11210141, 11410401,
-                                     11500100, 11500101, 11510302, 11510303, 11510304, 11510305, 11600201,
-                                     11600211, 11600221, 11600231};
+                                     11500100, 11500101, 11510301, 11510302, 11510303, 11510304, 11510305,
+                                     11600201, 11600211, 11600221, 11600231};
     for (int f : kFlags) {
         if (f == id) return true;
     }

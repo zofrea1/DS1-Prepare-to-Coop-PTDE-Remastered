@@ -5,6 +5,7 @@
 #include "game.h"
 #include "hook.h"
 #include "log.h"
+#include "ride.h"
 #include "rules.h"
 
 #include <windows.h>
@@ -692,8 +693,23 @@ void __stdcall note_taken(uint32_t sample) {
     ++t->count;
 }
 
-// esi = the sample; al = an update was taken. With g_drain, every waiting update is taken and the last one stays.
-// The pop needs esi only; note_taken keeps esi, edi, ebx and ebp.
+// The update taken for a player's character, before the game decodes it: a rider's is placed on our copy of the
+// object they stand on (ride.cpp), with the time the character takes to reach it (this copy's last cover, else the
+// game's: the gap so far, +0x2BC, x 1.2).
+void __stdcall ride_taken(uint32_t sample, uint32_t manip) {
+    const Track* t = track(manip, false);
+    double cover = t && !t->enemy && t->cover > 0 ? t->cover : 0.0;
+    if (cover <= 0) {
+        uint32_t bits = 0;
+        float gap = 0;
+        if (read32(manip + 0x2BC, &bits)) std::memcpy(&gap, &bits, sizeof(gap));
+        cover = gap > 0 && gap < 2.0f ? 1.2 * gap : 0.0;
+    }
+    ride::on_update(sample, manip, cover);
+}
+
+// esi = the sample, edi = the manipulator (0xE1F950); al = an update was taken. With g_drain, every waiting update is
+// taken and the last one stays. The pop needs esi only; note_taken and ride_taken keep esi, edi, ebx and ebp.
 __declspec(naked) void pop_newest() {
     __asm {
         push ebx
@@ -708,6 +724,12 @@ __declspec(naked) void pop_newest() {
         cmp byte ptr [g_drain], 0
         jne again
     done:
+        test bl, bl
+        jz finish
+        push edi
+        push esi
+        call ride_taken
+    finish:
         mov al, bl
         pop ebx
         ret

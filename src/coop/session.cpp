@@ -25,6 +25,7 @@
 #include "party.h"
 #include "partylist.h"
 #include "pulldb.h"
+#include "ride.h"
 #include "rules.h"
 #include "spectate.h"
 #include "steam.h"
@@ -12826,6 +12827,13 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             }
             break;
         }
+        case kRide: {
+            RideMsg m{};
+            if (!as(&m)) return;
+            const PeerInfo* by = find_peer(from);
+            ride::heard(from, m.entity, m.part, (by ? by->name : steam::persona(from)).c_str());
+            break;
+        }
         case kLiftLever: {
             LiftLeverMsg m{};
             if (!as(&m) || g_invade || !peer_is_invader(from)) return;
@@ -13783,6 +13791,49 @@ void loop_phase_tick() {
     }
 }
 
+bool ride_peer_present(uint64_t id) { return find_peer(id) != nullptr; }
+
+// Moving objects (ride.cpp): the object our character stands on goes to everyone on a change (reliably) and every 2 s
+// while we stay on it (a player who came meanwhile); the riders' characters here go to the ride module.
+void ride_tick() {
+    static int32_t sent_entity = 0, sent_part = -1;
+    static double sent_at = 0;
+    static int lines = 0;
+    const bool on = g_role != Role::None && (g_step == Step::Hosting || g_step == Step::InWorld) && !g_peers.empty();
+    int32_t entity = 0, part = -1;
+    if (on && !ride::own(&entity, &part)) {
+        entity = 0;
+        part = -1;
+    }
+    if (!on) {
+        sent_entity = 0;
+        sent_part = -1;
+    } else if (entity != sent_entity || part != sent_part || (entity != 0 && now() - sent_at >= 2.0)) {
+        const bool change = entity != sent_entity || part != sent_part;
+        RideMsg m{};
+        fill_header(&m, kRide);
+        m.entity = entity;
+        m.part = part;
+        broadcast(m, change);
+        if (change && ++lines <= 40) {
+            if (entity != 0) {
+                LOG_INFO("[coop] We stand on object %d (part %d): told the others", static_cast<int>(entity),
+                         static_cast<int>(part));
+            } else {
+                LOG_INFO("[coop] We are off object %d: told the others", static_cast<int>(sent_entity));
+            }
+        }
+        sent_entity = entity;
+        sent_part = part;
+        sent_at = now();
+    }
+    ride::keep(&ride_peer_present);
+    for (const auto& p : g_peers) {
+        if (ride::wants(p.id)) ride::set_character(p.id, chr_of_peer(p.id));
+    }
+    ride::tick();
+}
+
 void lift_driver_tick() {
     static double last = 0;
     if (now() - last < 0.25) return;
@@ -14623,6 +14674,7 @@ void tick() {
     }
     lift_driver_tick();
     loop_phase_tick();
+    ride_tick();
     looks_tick();
     free_notice_tick();
     home_line_tick();

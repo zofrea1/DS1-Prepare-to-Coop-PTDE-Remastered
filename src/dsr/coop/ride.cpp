@@ -18,8 +18,14 @@
 // collision part of a moving object their character stands and which part, but never the object; the receiving game
 // moves its copy of the character on its own ride, in the frame of the object the copy itself stands on here. A copy
 // not on it gets the world position alone, and on Firelink's lift, one object with both cages as its parts, a rider
-// on the other cage was drawn on ours, 34 m off on average. So each game names the object (kRide), the receiving game
-// places every update on its own copy of the part the update names, and keeps the game's own ride off for that copy.
+// on the other cage was drawn on ours in PTDE, 34 m off on average. So each game names the object (kRide), the
+// receiving game places every update on its own copy of the part the update names, and keeps the game's own ride off
+// for that copy.
+//
+// Remastered's own ride did not draw the wrong cage (Firelink's lift, this PC and the 5600x3d, 2026-12-18, RideSync
+// off on one game: the rider on the other cage drawn 0.06 m from their spot at most, riding up and riding down); with
+// RideSync on, 0.01 m. Here it is kept for the same behaviour in both editions and for riders while the two copies of
+// the object stand apart (kApart), which the game's own ride would draw on our copy.
 //
 // Remastered's code is the same, with its own offsets (decomp of the receiver 0x3953F0 / decode 0x395950, PTDE
 // 0xE1F950 / 0xE1EDC0, and of the ride 0x32DE80, PTDE 0xE73893's function, 2026-12-18):

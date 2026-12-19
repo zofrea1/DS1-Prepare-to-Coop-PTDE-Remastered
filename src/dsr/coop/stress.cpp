@@ -817,6 +817,14 @@ bool remote(const char* line, char* reply, size_t size) {
         ride::describe(n, reply, size);
         return true;
     }
+    if (std::strcmp(cmd, "ridesync") == 0) {
+        // ridesync 0|1: RideSync off or on for this run (tests of riders on moving objects; the INI's at the start).
+        int on = 1;
+        sscanf_s(line, "%*s %d", &on);
+        ride::set_enabled(on != 0);
+        std::snprintf(reply, size, "ridesync %d", ride::enabled() ? 1 : 0);
+        return true;
+    }
     if (std::strcmp(cmd, "look") == 0) {
         // look N: our own character drawn with look N (0 game, 1 blue, 2 white, 3 dark; -1 back to the role's).
         int n = -1;

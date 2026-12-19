@@ -9,6 +9,7 @@
 #include <windows.h>
 
 #include <cmath>
+#include <cstdio>
 #include <cstring>
 #include <string>
 
@@ -207,6 +208,13 @@ constexpr double kHeardFor = 5.0;     // a ride named this long ago without a wo
 constexpr double kRidingFor = 0.5;    // an update on the object this recently: still riding
 constexpr double kLinePeriod = 10.0;  // a rider's line while it rides
 constexpr double kMaxLead = 0.5;
+// Their own position this far from their spot on our copy: our copy of the object and theirs stand apart (one game
+// ran a trip the other did not, or late; Firelink's lift in Remastered 2026-12-18, a host who had not yet taken its
+// first ride down from the Undead Parish and a guest who had, 73 m). The copy is then drawn where they are, the
+// game's own ride kept off as well (it would draw them on our copy too), and placed on our copy again once within
+// kTogether.
+constexpr double kApart = 4.0;
+constexpr double kTogether = 2.0;
 
 struct Rider {
     uint64_t id = 0;
@@ -220,10 +228,11 @@ struct Rider {
     float local[3] = {};
     int sample_part = -1;
     double update_at = 0;
+    bool apart = false;  // our copy of the object stands apart from theirs (kApart)
     // For the line.
     double since = 0;  // the ride's start, or the last line
     int32_t line_entity = 0;
-    int updates = 0, placed = 0;
+    int updates = 0, placed = 0, left = 0;
     double their_sum = 0, their_max = 0;  // their own position from their spot on our copy, at each update
     int frames = 0, on_ours = 0, native = 0;
     double drawn_sum = 0, drawn_max = 0;  // the character here from their spot on our copy, each frame
@@ -250,20 +259,25 @@ Rider* find(uint64_t id, bool make) {
 void line(Rider& r, double now, bool ended) {
     if (r.updates > 0 || r.frames > 0) {
         if (++g_lines <= 80) {
+            char left[96] = "";
+            if (r.left > 0) {
+                std::snprintf(left, sizeof(left), ", %d left at their own position (our copy apart from theirs)",
+                              r.left);
+            }
             LOG_INFO("[coop] %s on object %d here, last %.0f s%s: drawn %.2f m from their spot on our copy of it on "
                      "average (at most %.2f m) in %d frames, on our copy %d%% of them and in the game's own ride %d%%; "
                      "their own position was %.2f m from that spot on average (at most %.2f m), %d of %d updates "
-                     "placed on our copy%s",
+                     "placed on our copy%s%s",
                      r.name.c_str(), static_cast<int>(r.line_entity), now - r.since, ended ? " (off it now)" : "",
                      r.frames ? r.drawn_sum / r.frames : 0.0, r.drawn_max, r.frames,
                      r.frames ? 100 * r.on_ours / r.frames : 0, r.frames ? 100 * r.native / r.frames : 0,
-                     r.updates ? r.their_sum / r.updates : 0.0, r.their_max, r.placed, r.updates,
+                     r.updates ? r.their_sum / r.updates : 0.0, r.their_max, r.placed, r.updates, left,
                      !g_enabled ? " (RideSync off: measured only)"
                                 : (!r.place ? " (the other edition's game: measured only)" : ""));
         }
     }
     r.since = now;
-    r.updates = r.placed = r.frames = r.on_ours = r.native = 0;
+    r.updates = r.placed = r.left = r.frames = r.on_ours = r.native = 0;
     r.their_sum = r.their_max = r.drawn_sum = r.drawn_max = 0;
 }
 
@@ -300,6 +314,7 @@ void heard(uint64_t from, int32_t entity, int32_t part, const char* name, bool p
         if (r->entity != 0) line(*r, now, entity == 0);
         r->since = now;
         r->line_entity = entity;
+        r->apart = false;
     }
     r->entity = entity;
     r->part = part;
@@ -367,6 +382,31 @@ void on_update(uint32_t sample, uint32_t manip, double cover) {
     r->their_sum += off;
     if (off > r->their_max) r->their_max = off;
     if (!g_enabled || !r->place) return;
+    const bool apart = r->apart ? off > kTogether : off > kApart;
+    if (apart != r->apart) {
+        r->apart = apart;
+        static int told = 0;
+        if (++told <= 40) {
+            if (apart) {
+                LOG_INFO("[coop] %s on object %d: their own position is %.1f m from their spot on our copy of it, "
+                         "our copy stands apart from theirs: drawn where they are until within %.0f m",
+                         r->name.c_str(), static_cast<int>(r->entity), off, kTogether);
+            } else {
+                LOG_INFO("[coop] %s on object %d: within %.1f m of their spot on our copy of it again: placed on it",
+                         r->name.c_str(), static_cast<int>(r->entity), off);
+            }
+        }
+    }
+    if (apart) {
+        __try {
+            *ptr<uint8_t>(sample + kSampleRiding) = 0;
+            *ptr<uint8_t>(manip + kManipRode) = 0;
+        } __except (EXCEPTION_EXECUTE_HANDLER) {
+            return;
+        }
+        ++r->left;
+        return;
+    }
     // The part's motion at that spot (its velocity plus the turn about its centre of mass) over the time the
     // character takes to reach the update.
     const double lead = cover > 0 ? (cover < kMaxLead ? cover : kMaxLead) : 0.0;

@@ -213,6 +213,7 @@ struct Rider {
     std::string name;
     int32_t entity = 0;
     int32_t part = -1;
+    bool place = true;
     double heard_at = 0;
     uint32_t chr = 0;
     // The last update on the object.
@@ -257,7 +258,8 @@ void line(Rider& r, double now, bool ended) {
                      r.frames ? r.drawn_sum / r.frames : 0.0, r.drawn_max, r.frames,
                      r.frames ? 100 * r.on_ours / r.frames : 0, r.frames ? 100 * r.native / r.frames : 0,
                      r.updates ? r.their_sum / r.updates : 0.0, r.their_max, r.placed, r.updates,
-                     g_enabled ? "" : " (RideSync off: measured only)");
+                     !g_enabled ? " (RideSync off: measured only)"
+                                : (!r.place ? " (the other edition's game: measured only)" : ""));
         }
     }
     r.since = now;
@@ -289,7 +291,7 @@ bool own(int32_t* entity, int32_t* part) {
     return true;
 }
 
-void heard(uint64_t from, int32_t entity, int32_t part, const char* name) {
+void heard(uint64_t from, int32_t entity, int32_t part, const char* name, bool place) {
     Rider* r = find(from, entity != 0);
     if (!r) return;
     const double now = clock_s();
@@ -301,6 +303,7 @@ void heard(uint64_t from, int32_t entity, int32_t part, const char* name) {
     }
     r->entity = entity;
     r->part = part;
+    r->place = place;
     r->heard_at = now;
 }
 
@@ -363,7 +366,7 @@ void on_update(uint32_t sample, uint32_t manip, double cover) {
     const double off = dist(theirs, spot);
     r->their_sum += off;
     if (off > r->their_max) r->their_max = off;
-    if (!g_enabled) return;
+    if (!g_enabled || !r->place) return;
     // The part's motion at that spot (its velocity plus the turn about its centre of mass) over the time the
     // character takes to reach the update.
     const double lead = cover > 0 ? (cover < kMaxLead ? cover : kMaxLead) : 0.0;

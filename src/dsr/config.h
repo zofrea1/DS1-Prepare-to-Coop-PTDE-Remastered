@@ -68,6 +68,9 @@ struct CoopConfig {
     bool jolly_cooperation = true;
     // Hidden test key JollyTest: Beckon counts as Praise the Sun and as a teammate's too (one game, no session).
     bool jolly_test = false;
+    // Hidden test key RideSync (3.8.0, on): another player standing on a moving object is shown on our copy of it
+    // (ride.cpp). Off only measures how far off they are drawn.
+    bool ride_sync = true;
     // 1.5.0: spectating a teammate (after our death, or with the Death Knell) loads their map when our game has not, and
     // draws the world and the characters around them as if we stood there.
     bool spectate_streaming = true;

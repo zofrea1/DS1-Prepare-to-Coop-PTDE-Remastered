@@ -5,6 +5,7 @@
 #include "game.h"
 #include "hook.h"
 #include "log.h"
+#include "ride.h"
 #include "rules.h"
 #include "netsample.h"  // the FPS Unlock's (fps-unlock/src/dsr/netsample.h): the send reload's one writer (D6)
 #include "state.h"  // the Remastered FPS Unlock's (fps-unlock/src/dsr/state.h): the frame step it hands the game
@@ -573,8 +574,21 @@ void note_taken(uintptr_t sample) {
     ++t->count;
 }
 
+// The time a player's character takes to reach the update just taken, for a rider's placing (ride.cpp): this copy's
+// last cover, else the game's (the gap so far, +0x2DC, x 1.2). PTDE ride_taken.
+double ride_cover(uintptr_t manip) {
+    const Track* t = track(manip, false);
+    double cover = t && !t->enemy && t->cover > 0 ? t->cover : 0.0;
+    if (cover <= 0) {
+        float gap = 0;
+        if (read(manip + 0x2DC, &gap, sizeof(gap))) cover = gap > 0 && gap < 2.0f ? 1.2 * gap : 0.0;
+    }
+    return cover;
+}
+
 // The sample (rcx) takes an update; true when one was taken. With g_drain, every waiting update is taken and the last
-// one stays (PTDE pop_newest).
+// one stays (PTDE pop_newest). The update taken, before the game decodes it: a rider's is placed on our copy of the
+// object they stand on (ride.cpp).
 bool pop_newest(uintptr_t sample) {
     bool any = false;
     while (g_pop(sample)) {
@@ -582,6 +596,7 @@ bool pop_newest(uintptr_t sample) {
         note_taken(sample);
         if (!g_drain) break;
     }
+    if (any) ride::on_update(sample, &ride_cover);
     return any;
 }
 

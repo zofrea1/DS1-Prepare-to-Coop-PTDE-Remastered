@@ -22,6 +22,7 @@
 #include "items.h"
 #include "indict.h"
 #include "jolly.h"
+#include "ride.h"
 #include "knell.h"
 #include "log.h"
 #include "motion.h"
@@ -1068,6 +1069,8 @@ std::string coop_install(const CoopConfig& config) {
     LOG_INFO("[coop] Bonfire animations are shown to the other players: %s", g_cfg.bonfire_animations ? "yes" : "no");
     coop::jolly::set_enabled(g_cfg.jolly_cooperation);
     coop::jolly::set_test(g_cfg.jolly_test);
+    coop::ride::set_enabled(g_cfg.ride_sync);
+    if (!g_cfg.ride_sync) LOG_INFO("[coop] RideSync off: riders on moving objects are measured, not placed");
     LOG_INFO("[coop] Jolly cooperation (Praise the Sun together): %s%s", g_cfg.jolly_cooperation ? "on" : "off",
              g_cfg.jolly_test ? " (JollyTest: Beckon alone counts)" : "");
     g_items = coop::items::install();

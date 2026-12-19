@@ -13,8 +13,10 @@ namespace coop::ride {
 // false when it stands on none (or on one without an entity id).
 bool own(int32_t* entity, int32_t* part);
 
-// A player said which object their character stands on (kRide; entity 0: none any more).
-void heard(uint64_t from, int32_t entity, int32_t part, const char* name);
+// A player said which object their character stands on (kRide; entity 0: none any more). `place`: their updates are
+// placed on our copy of it; false only measures (a player of the other edition, whose game may number the object's
+// parts otherwise).
+void heard(uint64_t from, int32_t entity, int32_t part, const char* name, bool place);
 // That player is gone from the session.
 void forget(uint64_t from);
 // Forgets every player for whom `present` answers false.

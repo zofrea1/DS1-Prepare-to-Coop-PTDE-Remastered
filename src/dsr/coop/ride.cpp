@@ -1,0 +1,430 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 zofrea1. Prepare to Co-op Edition; see LICENSE and NOTICE.md.
+#include "ride.h"
+
+#include "game.h"
+#include "hook.h"
+#include "log.h"
+
+#include <windows.h>
+
+#include <cmath>
+#include <cstring>
+#include <string>
+
+// Remastered's twin of PTDE's src/coop/ride.cpp, which tells the whole story (read in PTDE games on Anor Londo's lift
+// by the first bonfire and on Firelink's two-cage lift, 2026-12-18). In short: a player's update carries where on a
+// collision part of a moving object their character stands and which part, but never the object; the receiving game
+// moves its copy of the character on its own ride, in the frame of the object the copy itself stands on here. A copy
+// not on it gets the world position alone, and on Firelink's lift, one object with both cages as its parts, a rider
+// on the other cage was drawn on ours, 34 m off on average. So each game names the object (kRide), the receiving game
+// places every update on its own copy of the part the update names, and keeps the game's own ride off for that copy.
+//
+// Remastered's code is the same, with its own offsets (decomp of the receiver 0x3953F0 / decode 0x395950, PTDE
+// 0xE1F950 / 0xE1EDC0, and of the ride 0x32DE80, PTDE 0xE73893's function, 2026-12-18):
+// * The update (0x28 bytes; crossplay-design.md 3.1): world position +0; the on-part position in three 13-bit fields
+//   of +0x1C/+0x20 (decoded by 0x5048B0, PTDE 0xD2F390); the part +0x24 (a byte, getter 0x5048A0; PTDE +0x20); the
+//   riding flag +0x19 (PTDE +0x24). The sender (0x3976E0) fills them from PlayerIns +0x94C (the part, vtable +0x4D0)
+//   and +0x950 (the position on it, vtable +0x4E0); PTDE +0x6A0 and +0x6B0.
+// * The NetworkManipulator (vtable 0x132ECB0) keeps its sample at +0x270 (PTDE +0x254), the ride mode it gave the
+//   copy at +0x2E8 (+0x2C8) and "rode on the last update" at +0x2EC (+0x2CC); the copy's ride mode is chr+0x4A4
+//   (+0x37C), the first ride frame's position on the part chr+0x480 (+0x360).
+// * A character's ground: [[chr+0x68]+0x28]+0x1E8 (PTDE [[chr+0x28]+0x1C]+0x1C8), its position +0x10 of the same.
+// * A map object's collision is +0xB8 (PTDE +0x94); its parts [[col+0x28]+0x10][part], [[col+0x28]+0x18] of them
+//   (0x2AC980, PTDE 0xECDAB0: [[col+0x14]+8], +0xC), each an hkpRigidBody (vtable 0x145BA88) with its world
+//   transform at +0x170 (PTDE +0xF0) and the rest of the motion after it as on PTDE: the centre of mass +0x1C0, the
+//   linear velocity +0x230, the angular velocity +0x240.
+// * The world object manager [0x1C75DD8]: blocks +0x28 (count) and +0x30 (0x160 bytes each), each with its objects
+//   (+0x48 count, +0x50 array of 0x120-byte ObjIns) and its table sorted by entity id (+0x78 count, +0x80 {entity,
+//   handle}); a handle is block << 20 | index (0x30C290 / 0x305C50).
+
+namespace coop::ride {
+
+namespace {
+
+constexpr uintptr_t kWorldObjManVar = 0x1C75DD8;
+constexpr uintptr_t kObjHandleOf = 0x30C1B0;  // (WorldObjMan, entity) -> handle
+constexpr uintptr_t kObjOfHandle = 0x30C290;  // (WorldObjMan, handle) -> object or 0
+constexpr uintptr_t kDecodeLocal = 0x5048B0;  // (sample, out) -> out: the on-part position (PTDE 0xD2F390)
+constexpr uintptr_t kRigidBodyVt = 0x145BA88;
+constexpr uintptr_t kNetManipVt = 0x132ECB0;
+constexpr uintptr_t kRidePart = 0x94C;       // PlayerIns: the part of the object it stands on, -1 none (PTDE 0x6A0)
+constexpr uintptr_t kChrRideMode = 0x4A4;    // the game's own ride of a copy: 0 off, 1 or 2 on (PTDE 0x37C)
+constexpr uintptr_t kManipSample = 0x270;    // the network manipulator's sample (PTDE 0x254)
+constexpr uintptr_t kManipRode = 0x2EC;      // its copy rode on the last update (a byte; PTDE 0x2CC)
+constexpr uintptr_t kSampleRiding = 0x19;    // an update's "on a part" flag (a byte; PTDE 0x24)
+constexpr uintptr_t kSamplePart = 0x24;      // the part (a signed byte; PTDE 0x20)
+constexpr uintptr_t kChrCtrl = 0x68, kCtrlBody = 0x28, kBodyGround = 0x1E8;  // PTDE 0x28, 0x1C, 0x1C8
+constexpr uintptr_t kObjCollision = 0xB8;    // PTDE 0x94
+constexpr uintptr_t kColParts = 0x28, kPartsArray = 0x10, kPartsCount = 0x18;  // PTDE 0x14, 8, 0xC
+constexpr uintptr_t kBodyTransform = 0x170, kBodyCom = 0x1C0, kBodyVel = 0x230, kBodyAngVel = 0x240;
+constexpr uintptr_t kBlocksCount = 0x28, kBlocksArray = 0x30, kBlockSize = 0x160;
+constexpr uintptr_t kObjsCount = 0x48, kObjsArray = 0x50, kObjSize = 0x120;
+constexpr uintptr_t kIdsCount = 0x78, kIdsArray = 0x80;
+
+using ObjHandleFn = uint32_t (*)(uintptr_t wom, int entity);
+using ObjOfFn = uintptr_t (*)(uintptr_t wom, uint32_t handle);
+using DecodeLocalFn = float* (*)(uintptr_t sample, float* out);
+
+bool g_enabled = true;
+
+struct Pose {
+    float axis[3][4];  // the part's axes in the world (columns)
+    float t[4];
+    float com[4];
+    float v[4];
+    float w[4];
+};
+
+bool read_pose(uintptr_t body, Pose* out) {
+    if (!body) return false;
+    __try {
+        if (*ptr<uintptr_t>(body) != va(kRigidBodyVt)) return false;
+        std::memcpy(out->axis, ptr<void>(body + kBodyTransform), sizeof(out->axis));
+        std::memcpy(out->t, ptr<void>(body + kBodyTransform + 0x30), sizeof(out->t));
+        std::memcpy(out->com, ptr<void>(body + kBodyCom), sizeof(out->com));
+        std::memcpy(out->v, ptr<void>(body + kBodyVel), sizeof(out->v));
+        std::memcpy(out->w, ptr<void>(body + kBodyAngVel), sizeof(out->w));
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        return false;
+    }
+    for (int i = 0; i < 3; ++i) {
+        if (!std::isfinite(out->t[i]) || !std::isfinite(out->com[i]) || !std::isfinite(out->v[i]) ||
+            !std::isfinite(out->w[i]) || std::fabs(out->v[i]) > 200.0f || std::fabs(out->w[i]) > 50.0f) {
+            return false;
+        }
+    }
+    return true;
+}
+
+uintptr_t object_of(int32_t entity) {
+    uintptr_t wom = 0;
+    if (entity <= 0 || !read_ptr(va(kWorldObjManVar), &wom) || !wom) return 0;
+    __try {
+        const uint32_t handle = reinterpret_cast<ObjHandleFn>(va(kObjHandleOf))(wom, entity);
+        return reinterpret_cast<ObjOfFn>(va(kObjOfHandle))(wom, handle);
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        return 0;
+    }
+}
+
+// The rigid body of part `part` of a map object, 0 none.
+uintptr_t part_body(uintptr_t obj, int part) {
+    uintptr_t col = 0, list = 0, arr = 0, body = 0;
+    uint32_t n = 0;
+    if (!obj || part < 0 || !read_ptr(obj + kObjCollision, &col) || !col || !read_ptr(col + kColParts, &list) ||
+        !list || !read_ptr(list + kPartsArray, &arr) || !arr || !read32(list + kPartsCount, &n) ||
+        static_cast<uint32_t>(part) >= n || n > 4096 || !read_ptr(arr + 8u * static_cast<uint32_t>(part), &body)) {
+        return 0;
+    }
+    return body;
+}
+
+// The entity id of a map object, 0 when it is not one with an id.
+int32_t entity_of(uintptr_t obj) {
+    uintptr_t wom = 0, blocks = 0;
+    uint32_t nb = 0;
+    if (!obj || !read_ptr(va(kWorldObjManVar), &wom) || !wom || !read32(wom + kBlocksCount, &nb) ||
+        !read_ptr(wom + kBlocksArray, &blocks) || !blocks || nb > 256) {
+        return 0;
+    }
+    for (uint32_t b = 0; b < nb; ++b) {
+        const uintptr_t blk = blocks + b * kBlockSize;
+        uintptr_t arr = 0;
+        uint32_t n = 0;
+        if (!read32(blk + kObjsCount, &n) || !read_ptr(blk + kObjsArray, &arr) || !arr || obj < arr ||
+            obj >= arr + n * kObjSize) {
+            continue;
+        }
+        if ((obj - arr) % kObjSize) return 0;
+        const uint32_t handle = b << 20 | static_cast<uint32_t>((obj - arr) / kObjSize);
+        uintptr_t tab = 0;
+        uint32_t tn = 0;
+        if (!read32(blk + kIdsCount, &tn) || !read_ptr(blk + kIdsArray, &tab) || !tab || tn > 65536) return 0;
+        for (uint32_t i = 0; i < tn; ++i) {
+            uint32_t id = 0, h = 0;
+            if (!read32(tab + 8 * i, &id) || !read32(tab + 8 * i + 4, &h)) return 0;
+            if ((h & 0x0FFFFFFFu) == handle) return static_cast<int32_t>(id);
+        }
+        return 0;
+    }
+    return 0;
+}
+
+bool decode_local(uintptr_t sample, float out[4]) {
+    alignas(16) float buf[4] = {};
+    __try {
+        reinterpret_cast<DecodeLocalFn>(va(kDecodeLocal))(sample, buf);
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        return false;
+    }
+    for (int i = 0; i < 3; ++i) {
+        if (!std::isfinite(buf[i]) || std::fabs(buf[i]) > 1000.0f) return false;
+        out[i] = buf[i];
+    }
+    out[3] = 0;
+    return true;
+}
+
+void to_world(const Pose& p, const float local[3], float out[3]) {
+    for (int r = 0; r < 3; ++r) {
+        out[r] = p.t[r] + p.axis[0][r] * local[0] + p.axis[1][r] * local[1] + p.axis[2][r] * local[2];
+    }
+}
+
+double dist(const float a[3], const float b[3]) {
+    const double dx = a[0] - b[0], dy = a[1] - b[1], dz = a[2] - b[2];
+    return std::sqrt(dx * dx + dy * dy + dz * dz);
+}
+
+uintptr_t chr_body(uintptr_t chr) {
+    uintptr_t ctrl = 0, body = 0;
+    if (!chr || !read_ptr(chr + kChrCtrl, &ctrl) || !ctrl || !read_ptr(ctrl + kCtrlBody, &body)) return 0;
+    return body;
+}
+
+bool chr_pos(uintptr_t chr, float out[3]) {
+    const uintptr_t body = chr_body(chr);
+    if (!body) return false;
+    __try {
+        std::memcpy(out, ptr<void>(body + 0x10), 3 * sizeof(float));
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        return false;
+    }
+    return std::isfinite(out[0]) && std::isfinite(out[1]) && std::isfinite(out[2]);
+}
+
+uintptr_t chr_ground(uintptr_t chr) {
+    const uintptr_t body = chr_body(chr);
+    uintptr_t ground = 0;
+    if (!body || !read_ptr(body + kBodyGround, &ground)) return 0;
+    return ground;
+}
+
+double clock_s() {
+    static LARGE_INTEGER freq{};
+    if (!freq.QuadPart) QueryPerformanceFrequency(&freq);
+    LARGE_INTEGER t;
+    QueryPerformanceCounter(&t);
+    return static_cast<double>(t.QuadPart) / static_cast<double>(freq.QuadPart);
+}
+
+constexpr double kHeardFor = 5.0;     // a ride named this long ago without a word since is no longer believed
+constexpr double kRidingFor = 0.5;    // an update on the object this recently: still riding
+constexpr double kLinePeriod = 10.0;  // a rider's line while it rides
+constexpr double kMaxLead = 0.5;
+
+struct Rider {
+    uint64_t id = 0;
+    std::string name;
+    int32_t entity = 0;
+    int32_t part = -1;
+    bool place = true;
+    double heard_at = 0;
+    uintptr_t chr = 0;
+    // The last update on the object.
+    float local[3] = {};
+    int sample_part = -1;
+    double update_at = 0;
+    // For the line.
+    double since = 0;  // the ride's start, or the last line
+    int32_t line_entity = 0;
+    int updates = 0, placed = 0;
+    double their_sum = 0, their_max = 0;  // their own position from their spot on our copy, at each update
+    int frames = 0, on_ours = 0, native = 0;
+    double drawn_sum = 0, drawn_max = 0;  // the character here from their spot on our copy, each frame
+};
+constexpr int kRiders = 8;
+Rider g_riders[kRiders];
+int g_lines = 0;
+
+Rider* find(uint64_t id, bool make) {
+    for (Rider& r : g_riders) {
+        if (r.id == id) return &r;
+    }
+    if (!make) return nullptr;
+    for (Rider& r : g_riders) {
+        if (r.id == 0) {
+            r = Rider{};
+            r.id = id;
+            return &r;
+        }
+    }
+    return nullptr;
+}
+
+void line(Rider& r, double now, bool ended) {
+    if (r.updates > 0 || r.frames > 0) {
+        if (++g_lines <= 80) {
+            LOG_INFO("[coop] %s on object %d here, last %.0f s%s: drawn %.2f m from their spot on our copy of it on "
+                     "average (at most %.2f m) in %d frames, on our copy %d%% of them and in the game's own ride %d%%; "
+                     "their own position was %.2f m from that spot on average (at most %.2f m), %d of %d updates "
+                     "placed on our copy%s",
+                     r.name.c_str(), static_cast<int>(r.line_entity), now - r.since, ended ? " (off it now)" : "",
+                     r.frames ? r.drawn_sum / r.frames : 0.0, r.drawn_max, r.frames,
+                     r.frames ? 100 * r.on_ours / r.frames : 0, r.frames ? 100 * r.native / r.frames : 0,
+                     r.updates ? r.their_sum / r.updates : 0.0, r.their_max, r.placed, r.updates,
+                     !g_enabled ? " (RideSync off: measured only)"
+                                : (!r.place ? " (the other edition's game: measured only)" : ""));
+        }
+    }
+    r.since = now;
+    r.updates = r.placed = r.frames = r.on_ours = r.native = 0;
+    r.their_sum = r.their_max = r.drawn_sum = r.drawn_max = 0;
+}
+
+}  // namespace
+
+bool own(int32_t* entity, int32_t* part) {
+    static uintptr_t last_ground = 0;
+    static int32_t last_entity = 0;
+    const uintptr_t chr = game::player();
+    uint32_t idx = 0xFFFFFFFFu;
+    if (!chr || game::loading()) {
+        last_ground = 0;  // a load frees the objects: the same address may hold another one after it
+        return false;
+    }
+    if (!read32(chr + kRidePart, &idx) || static_cast<int32_t>(idx) < 0) return false;
+    const uintptr_t ground = chr_ground(chr);
+    if (!ground) return false;
+    if (ground != last_ground) {
+        last_ground = ground;
+        last_entity = entity_of(ground);
+    }
+    if (last_entity <= 0) return false;
+    *entity = last_entity;
+    *part = static_cast<int32_t>(idx);
+    return true;
+}
+
+void heard(uint64_t from, int32_t entity, int32_t part, const char* name, bool place) {
+    Rider* r = find(from, entity != 0);
+    if (!r) return;
+    const double now = clock_s();
+    if (name) r->name = name;
+    if (entity != r->entity) {
+        if (r->entity != 0) line(*r, now, entity == 0);
+        r->since = now;
+        r->line_entity = entity;
+    }
+    r->entity = entity;
+    r->part = part;
+    r->place = place;
+    r->heard_at = now;
+}
+
+void forget(uint64_t from) {
+    Rider* r = find(from, false);
+    if (!r) return;
+    if (r->entity != 0) line(*r, clock_s(), true);
+    *r = Rider{};
+}
+
+void keep(bool (*present)(uint64_t id)) {
+    for (Rider& r : g_riders) {
+        if (r.id && !present(r.id)) forget(r.id);
+    }
+}
+
+bool wants(uint64_t from) {
+    const Rider* r = find(from, false);
+    return r && r->entity != 0;
+}
+
+void set_character(uint64_t from, uintptr_t chr) {
+    Rider* r = find(from, false);
+    if (r) r->chr = chr;
+}
+
+void on_update(uintptr_t sample, double (*cover_of)(uintptr_t manip)) {
+    if (!sample) return;
+    Rider* r = nullptr;
+    uintptr_t manip = 0;
+    for (Rider& c : g_riders) {
+        if (!c.id || c.entity <= 0 || !c.chr) continue;
+        const uintptr_t m = game::manipulator(c.chr);
+        uintptr_t vt = 0, s = 0;
+        if (m && read_ptr(m, &vt) && vt == va(kNetManipVt) && read_ptr(m + kManipSample, &s) && s == sample) {
+            r = &c;
+            manip = m;
+            break;
+        }
+    }
+    if (!r) return;
+    const double now = clock_s();
+    if (now - r->heard_at > kHeardFor) return;
+    uint8_t riding = 0, part8 = 0xFF;
+    if (!read8(sample + kSampleRiding, &riding) || !riding || !read8(sample + kSamplePart, &part8)) return;
+    const int part = static_cast<int8_t>(part8);
+    float local[4];
+    if (part < 0 || !decode_local(sample, local)) return;
+    Pose p{};
+    if (!read_pose(part_body(object_of(r->entity), part), &p)) return;
+    float spot[3];
+    to_world(p, local, spot);
+    float theirs[3];
+    __try {
+        std::memcpy(theirs, ptr<void>(sample), sizeof(theirs));
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        return;
+    }
+    std::memcpy(r->local, local, sizeof(r->local));
+    r->sample_part = part;
+    r->update_at = now;
+    ++r->updates;
+    const double off = dist(theirs, spot);
+    r->their_sum += off;
+    if (off > r->their_max) r->their_max = off;
+    if (!g_enabled || !r->place) return;
+    // The part's motion at that spot (its velocity plus the turn about its centre of mass) over the time the
+    // character takes to reach the update.
+    const double cover = cover_of ? cover_of(manip) : 0.0;
+    const double lead = cover > 0 ? (cover < kMaxLead ? cover : kMaxLead) : 0.0;
+    const float arm[3] = {spot[0] - p.com[0], spot[1] - p.com[1], spot[2] - p.com[2]};
+    const float vel[3] = {p.v[0] + p.w[1] * arm[2] - p.w[2] * arm[1], p.v[1] + p.w[2] * arm[0] - p.w[0] * arm[2],
+                          p.v[2] + p.w[0] * arm[1] - p.w[1] * arm[0]};
+    float to[3];
+    for (int i = 0; i < 3; ++i) {
+        to[i] = static_cast<float>(spot[i] + vel[i] * lead);
+        if (!std::isfinite(to[i])) return;
+    }
+    __try {
+        std::memcpy(ptr<void>(sample), to, sizeof(to));
+        // The game's own ride would move the copy in the frame of what it stands on here (the header): kept off.
+        *ptr<uint8_t>(sample + kSampleRiding) = 0;
+        *ptr<uint8_t>(manip + kManipRode) = 0;
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        return;
+    }
+    ++r->placed;
+}
+
+void tick() {
+    const double now = clock_s();
+    for (Rider& r : g_riders) {
+        if (!r.id || r.entity <= 0) continue;
+        const bool riding = r.update_at > 0 && now - r.update_at < kRidingFor && r.sample_part >= 0;
+        if (riding && r.chr && !game::loading()) {
+            const uintptr_t obj = object_of(r.entity);
+            Pose p{};
+            float here[3];
+            if (obj && read_pose(part_body(obj, r.sample_part), &p) && chr_pos(r.chr, here)) {
+                float spot[3];
+                to_world(p, r.local, spot);
+                const double d = dist(here, spot);
+                ++r.frames;
+                r.drawn_sum += d;
+                if (d > r.drawn_max) r.drawn_max = d;
+                if (chr_ground(r.chr) == obj) ++r.on_ours;
+                uint32_t mode = 0;
+                if (read32(r.chr + kChrRideMode, &mode) && mode != 0) ++r.native;
+            }
+        }
+        if (now - r.since >= kLinePeriod && (r.updates > 0 || r.frames > 0)) line(r, now, false);
+    }
+}
+
+void set_enabled(bool on) { g_enabled = on; }
+bool enabled() { return g_enabled; }
+
+}  // namespace coop::ride

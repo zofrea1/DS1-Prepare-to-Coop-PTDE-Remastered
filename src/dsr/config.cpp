@@ -56,6 +56,8 @@ CoopConfig coop_config_load(const wchar_t* dll_path) {
             c.jolly_cooperation = settings_parse_bool(val);
         } else if (key == "jollytest") {
             c.jolly_test = settings_parse_bool(val);
+        } else if (key == "ridesync") {
+            c.ride_sync = settings_parse_bool(val);
         } else if (key == "spectatestreaming") {
             c.spectate_streaming = settings_parse_bool(val);
         } else if (key == "enemiesnearotherplayers") {

@@ -38,6 +38,7 @@
 #include "talk.h"
 #include "world.h"
 #include "remote.h"
+#include "ride.h"
 
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -807,6 +808,13 @@ bool remote(const char* line, char* reply, size_t size) {
     }
     if (std::strcmp(cmd, "talkstate") == 0) {
         talk::test_state(reply, static_cast<int>(size));
+        return true;
+    }
+    if (std::strcmp(cmd, "rideparts") == 0) {
+        // rideparts ENTITY: that map object's collision parts here (ride.cpp; tests of riders on moving objects).
+        int n = 0;
+        sscanf_s(line, "%*s %d", &n);
+        ride::describe(n, reply, size);
         return true;
     }
     if (std::strcmp(cmd, "look") == 0) {

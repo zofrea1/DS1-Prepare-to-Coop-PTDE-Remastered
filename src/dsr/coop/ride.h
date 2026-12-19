@@ -33,6 +33,9 @@ void on_update(uintptr_t sample, double (*cover)(uintptr_t manip));
 // Each frame (game thread): the lines on how far each rider's character is drawn from their spot.
 void tick();
 
+// Test command rideparts ENTITY: that map object's collision parts here (their place, motion and centre of mass).
+void describe(int32_t entity, char* reply, size_t size);
+
 // RideSync (hidden test key, on by default): off leaves the updates as the game sent them and only measures.
 void set_enabled(bool on);
 bool enabled();

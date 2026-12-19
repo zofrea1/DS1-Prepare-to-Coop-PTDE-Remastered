@@ -9,6 +9,7 @@
 #include <windows.h>
 
 #include <cmath>
+#include <cstdio>
 #include <cstring>
 #include <string>
 
@@ -421,6 +422,39 @@ void tick() {
             }
         }
         if (now - r.since >= kLinePeriod && (r.updates > 0 || r.frames > 0)) line(r, now, false);
+    }
+}
+
+void describe(int32_t entity, char* reply, size_t size) {
+    const uintptr_t obj = object_of(entity);
+    uintptr_t col = 0, list = 0;
+    uint32_t n = 0;
+    if (!obj || !read_ptr(obj + kObjCollision, &col) || !col || !read_ptr(col + kColParts, &list) || !list ||
+        !read32(list + kPartsCount, &n)) {
+        std::snprintf(reply, size, "rideparts %d: object %llX, no collision here", static_cast<int>(entity),
+                      static_cast<unsigned long long>(obj));
+        return;
+    }
+    int at = std::snprintf(reply, size, "rideparts %d: object %llX, %u part(s)", static_cast<int>(entity),
+                           static_cast<unsigned long long>(obj), n);
+    for (uint32_t i = 0; i < n && i < 16; ++i) {
+        const uintptr_t body = part_body(obj, static_cast<int>(i));
+        Pose p{};
+        if (!read_pose(body, &p)) {
+            LOG_INFO("[coop] rideparts %d part %u: body %llX not a rigid body here", static_cast<int>(entity), i,
+                     static_cast<unsigned long long>(body));
+            continue;
+        }
+        LOG_INFO("[coop] rideparts %d part %u: body %llX at %.3f %.3f %.3f, axes (%.3f %.3f %.3f) (%.3f %.3f %.3f) "
+                 "(%.3f %.3f %.3f), centre of mass %.3f %.3f %.3f, velocity %.3f %.3f %.3f, turn %.4f %.4f %.4f",
+                 static_cast<int>(entity), i, static_cast<unsigned long long>(body), p.t[0], p.t[1], p.t[2],
+                 p.axis[0][0], p.axis[0][1], p.axis[0][2], p.axis[1][0], p.axis[1][1], p.axis[1][2], p.axis[2][0],
+                 p.axis[2][1], p.axis[2][2], p.com[0], p.com[1], p.com[2], p.v[0], p.v[1], p.v[2], p.w[0], p.w[1],
+                 p.w[2]);
+        if (at > 0 && static_cast<size_t>(at) < size) {
+            at += std::snprintf(reply + at, size - at, " | %u: %.2f %.2f %.2f v %.2f %.2f %.2f", i, p.t[0], p.t[1],
+                                p.t[2], p.v[0], p.v[1], p.v[2]);
+        }
     }
 }
 

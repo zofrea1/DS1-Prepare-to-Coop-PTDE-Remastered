@@ -32,8 +32,16 @@
 //
 // Here each game names it (kRide, on change and every 2 s), and the receiving game turns each update's on-part
 // position into a world position on its own copy of that part, led by the part's own motion over the time the
-// character takes to reach it. The copy then reaches the object where it is here, stands on it, and the game's own
-// ride takes over.
+// character takes to reach it.
+//
+// The game's own ride does not follow the part an update names. 0xE1EDC0 tests only that the copy's ground has
+// that part (0xECF0E0: [[obj+0x94]+0x14]+8, the same list); the ride itself (0xE73893, ride mode 1) moves the copy
+// in the frame of the part its own contact here reports ([chr+0x28]+0x244, or +0x54, vtable +0x8C). On Firelink's
+// lift (2026-12-18, three PCs, both games' cages in step to 0.1 m) a player riding one cage down was drawn on the
+// other cage going up in both other games, 34 m off on average and 73 m at most, the game's own ride on in every
+// frame of it; the two players on the other cage were drawn right. So while an update is placed on our copy here,
+// the game's own ride is kept off for that copy (the update's flag +0x24 and the manipulator's +0x2CC cleared): the
+// copy goes to the world positions placed here, which follow the part each update names.
 
 namespace coop::ride {
 
@@ -46,6 +54,8 @@ constexpr uint32_t kRigidBody = 0x011214D0;    // hkpRigidBody's vtable
 constexpr uint32_t kRidePart = 0x6A0;          // PlayerIns: the part of the object it stands on, -1 none
 constexpr uint32_t kChrMover = 0x2C;           // a character's manipulator now (another player's: its network one)
 constexpr uint32_t kChrRideMode = 0x37C;       // the game's own ride of a copy: 0 off, 1 or 2 on
+constexpr uint32_t kSampleRiding = 0x24;       // an update's "on a part" flag (a byte)
+constexpr uint32_t kManipRode = 0x2CC;         // the network manipulator: its copy rode on the last update (a byte)
 // The manager's blocks (+0x1C count, +0x20 array of 0xEC-byte records): each with its objects (+0x3C count, +0x40
 // array of 0xC0-byte ObjIns) and a table sorted by entity id (+0x54 count, +0x58 {entity, handle}); a handle is
 // block << 20 | index, with type bits above.
@@ -331,7 +341,7 @@ void on_update(uint32_t sample, uint32_t manip, double cover) {
     const double now = clock_s();
     if (now - r->heard_at > kHeardFor) return;
     uint8_t riding = 0, part8 = 0xFF;
-    if (!read8(sample + 0x24, &riding) || !riding || !read8(sample + 0x20, &part8)) return;
+    if (!read8(sample + kSampleRiding, &riding) || !riding || !read8(sample + 0x20, &part8)) return;
     const int part = static_cast<int8_t>(part8);
     float local[4];
     if (part < 0 || !decode_local(sample, local)) return;
@@ -367,6 +377,9 @@ void on_update(uint32_t sample, uint32_t manip, double cover) {
     }
     __try {
         std::memcpy(ptr<void>(sample), to, sizeof(to));
+        // The game's own ride would move the copy on the part its contact here names (the header): kept off.
+        *ptr<uint8_t>(sample + kSampleRiding) = 0;
+        *ptr<uint8_t>(manip + kManipRode) = 0;
     } __except (EXCEPTION_EXECUTE_HANDLER) {
         return;
     }

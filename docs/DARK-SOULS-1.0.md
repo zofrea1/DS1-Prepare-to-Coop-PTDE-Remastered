@@ -420,6 +420,8 @@ The items marked "Your call" above, gathered here, with the decisions of 2026-12
   - A knock says whether the game can play by them, with the table's version (HelloMore5).
   - While a world plays by the 1.0 rules, a game that cannot (an older Prepare to Co-op) is turned away. A co-op
     guest is told to update (kVersion); an invader, blade or Forest Hunter is refused and tries another world.
+    A group invasion says it for the whole group in its ask (GroupAskMore4), and is refused there, before the group
+    leaves its own world.
   - A host who turns 1.0 on while such a player is already in its world plays the final game's rules until they
     leave, and is told so.
   - An older host sends none of this: its world plays the final game's rules, for everyone in it.
@@ -508,6 +510,9 @@ at 200).
   Remastered: their flag reads answer "not set" to the menu alone).
 - **Ground drops in a session:** Prepare to Co-op's one-time drop guard knows these lots, so a session still hands
   them out on the enemy's death, into the inventory.
+  The floor drop and the script's award count as one drop: a switch after the kill, or a guest's trip home from a 1.0
+  world, does not hand it out again. The enemies' own drops are 1.0's only while the event dispatcher's hook is in
+  (without it their scripts still award them).
 - **Shops:** the game lists a shop row while its purchase count (eight event flags from `eventFlag`) is below
   `sellQuantity`, and always when `eventFlag` is -1 (PTDE 0xC52D52). The rows final added are given
   `sellQuantity` 0 and a flag to count, which hides them. The Giant Blacksmith's 6204-6208 take 1.0's lineup back.

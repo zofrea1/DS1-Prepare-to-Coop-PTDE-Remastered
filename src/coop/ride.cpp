@@ -237,7 +237,7 @@ struct Rider {
     int frames = 0, on_ours = 0, native = 0;
     double drawn_sum = 0, drawn_max = 0;  // the character here from their spot on our copy, each frame
 };
-constexpr int kRiders = 8;
+constexpr int kRiders = 64;  // every other player of the largest session (a place is kept until its player leaves)
 Rider g_riders[kRiders];
 int g_lines = 0;
 

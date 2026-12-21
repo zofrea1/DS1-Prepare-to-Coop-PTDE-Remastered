@@ -9486,7 +9486,8 @@ void group_ask_next() {
         g_group.asked_at = now();
         // 2.9.0: the group's editions behind the ask (GroupAskMore), so a PTDE host answers it as each of our hellos.
         // Up to 2.9.0's test builds it took our protocol 10 for another version (answer 4).
-        GroupAskMore3 more3{};
+        GroupAskMore4 more4{};
+        GroupAskMore3& more3 = more4.more3;
         // 3.6.0: an ask to the free play world says FreePlay on whatever ours says, as a lone invader's knock does.
         more3.free_play = g_free_on || free_lobby(lobby) ? 1 : 0;
         GroupAskMore2& more2 = more3.more2;
@@ -9517,8 +9518,16 @@ void group_ask_next() {
             more2.levels[i] = static_cast<uint16_t>(std::max(0, std::min(0xFFFF, sl)));
             if (vow == covenant::kDarkmoon) more2.darkmoon |= static_cast<uint8_t>(1u << i);
         }
+        // Dark Souls 1.0: whether every game of the group can play by the rules (theirs from their hello to us).
+        more4.v100 = kV100Has;
+        more4.v100_version = static_cast<uint8_t>(v100::kRulesVersion);
+        for (int i = 0; i < m.count; ++i) {
+            const uint64_t id = g_group.members[i];
+            const PeerInfo* p = id == steam::self() ? nullptr : find_peer(id);
+            if (id != steam::self() && (!p || p->v100 != 1)) more4.v100 = 0;
+        }
         steam::accept(g_group.asking_host);
-        send_to(g_group.asking_host, more3);
+        send_to(g_group.asking_host, more4);
         LOG_INFO("[coop] Group invasion: asked %s for %u invader place(s)", steam::persona(g_group.asking_host).c_str(),
                  m.count);
     });
@@ -9689,7 +9698,8 @@ uint32_t group_level_cap(const GroupAskMore2& m, int* over) {
     return 0;
 }
 
-void group_on_ask(uint64_t from, const GroupAskMore3& more3) {
+void group_on_ask(uint64_t from, const GroupAskMore4& more4) {
+    const GroupAskMore3& more3 = more4.more3;
     const GroupAskMore2& more2 = more3.more2;
     const GroupAskMore& more = more2.more;
     if (g_role != Role::Host || g_step != Step::Hosting) return;
@@ -9709,12 +9719,19 @@ void group_on_ask(uint64_t from, const GroupAskMore3& more3) {
     // The level limit (levelcap.h): a player of the group above what our world takes turns the whole group away.
     int level_over = 0;
     const uint32_t level_cap = group_level_cap(more2, &level_over);
+    const bool v100_can = (more4.v100 & kV100Has) && more4.v100_version == v100::kRulesVersion;
     if (!same_version(them) || compare_versions(them.mod, kGroupVersion) < 0) {
         a.status = kVersion;
     } else if (editions != kOk) {
         a.status = editions;
     } else if (!invaders_allowed()) {
         a.status = kRefused;
+    } else if (!v100_can && host_v100()) {
+        // Dark Souls 1.0: each hello of a game that cannot play by our world's rules is turned away (kHello), so the
+        // group hears it now and asks another world, before it leaves its own.
+        a.status = kRefused;
+        LOG_INFO("[coop] %s's group has a game that cannot play by the Dark Souls 1.0 rules (Prepare to Co-op %s asks): "
+                 "refused while our world plays by them", steam::persona(from).c_str(), v);
     } else if (g_free.world && m.max_players < g_cfg.max_players) {
         // The free play world: no places for a group with a game that has no room for everyone here, as host_answer
         // tells each of their hellos (3.6.0: whatever the asker's FreePlay says, as a lone invader's).
@@ -13274,9 +13291,10 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
         case kGroupAsk: {
             // From 2.9.0 GroupAskMore. An older ask with our protocol came from a test build of ours: Remastered only.
             // Behind it GroupAskMore2 (the level limit); an ask from before it names no levels (level_rule 0). Behind
-            // that GroupAskMore3 (3.1.0: the asker's FreePlay; 0 from an older ask).
-            GroupAskMore3 m2{};
-            GroupAskMore& m = m2.more2.more;
+            // that GroupAskMore3 (3.1.0: the asker's FreePlay; 0 from an older ask). Behind that GroupAskMore4 (the
+            // Dark Souls 1.0 rules; an older ask's group cannot play by them).
+            GroupAskMore4 m2{};
+            GroupAskMore& m = m2.more3.more2.more;
             if (size < sizeof(m.ask)) return;
             std::memcpy(&m2, data, size < sizeof(m2) ? size : sizeof(m2));
             if (size < sizeof(m)) {

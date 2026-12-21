@@ -917,6 +917,15 @@ struct GroupAskMore3 {
     uint8_t free_play;  // 1: the asker's FreePlay is on
     uint8_t spare[3];
 };
+// Behind GroupAskMore3, from the Dark Souls 1.0 rules on: every game of the group can play by them (kV100Has) at this
+// table version, as HelloMore5 says of one. A host whose world plays by them gives no places to a group that does not
+// say so (an older asker, or an older game in its group): each of its hellos would be turned away.
+struct GroupAskMore4 {
+    GroupAskMore3 more3;
+    uint8_t v100;          // kV100Has
+    uint8_t v100_version;  // v100::kRulesVersion
+    uint8_t spare[2];
+};
 #pragma pack(pop)
 
 // ---------------------------------------------------------------- sizes (the wire must never change by accident)
@@ -928,6 +937,7 @@ static_assert(sizeof(HelloMore2) == 105, "HelloMore2");
 static_assert(sizeof(GroupAskMore) == 94, "GroupAskMore");
 static_assert(sizeof(HelloMore3) == 109, "HelloMore3");
 static_assert(sizeof(GroupAskMore3) == 116, "GroupAskMore3");
+static_assert(sizeof(GroupAskMore4) == 120, "GroupAskMore4");
 static_assert(sizeof(GroupAskMore2) == 112, "GroupAskMore2");
 static_assert(sizeof(Welcome) == 553, "Welcome");
 static_assert(sizeof(WelcomeMore) == 557, "WelcomeMore");

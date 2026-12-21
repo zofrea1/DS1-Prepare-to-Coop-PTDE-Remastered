@@ -4937,7 +4937,9 @@ bool chr_in_region(int entity, int area) {
 // stepped out), and the lift stood at opposite ends in the two games with each rider drawn on the wrong cage. So a
 // call whose trip starts from the end our copy's trip started from (from_on, the groups our copy passed: the event's
 // own word keeps them until it restarts) is let go as the game lets it go; a call from the end our trip goes to is
-// held as before. A lift with no from_on (Sen's Fortress's cage: its first trip is a third start) has no such test.
+// held as before. The ends are compared, not the groups: each end has two call areas, so the same trip can be called
+// through two groups (Firelink's from on: AND_02 in 1022001, AND_03 in 1022002). A lift with no from_on (Sen's
+// Fortress's cage: its first trip is a third start) has no such test.
 // From the maps' event scripts (wait = the line after the call's MAIN condition; the Demon Ruins' 11410400 has its
 // own rule, below): Firelink's and Sen's Fortress's cage restart without placing (flag 0).
 struct CallLift {
@@ -5020,7 +5022,8 @@ void hold_call_run(uintptr_t e, uintptr_t conn, uint32_t type, uintptr_t data, u
     }
     const uintptr_t ours_at = run_word(e);
     uint32_t ours = 0;
-    if (lift->from_on && ours_at && read32(ours_at, &ours) && (ours & 0xFFFF) && !((ours ^ word) & lift->from_on)) {
+    if (lift->from_on && ours_at && read32(ours_at, &ours) && (ours & 0xFFFF) &&
+        ((ours & lift->from_on) != 0) == ((word & lift->from_on) != 0)) {
         static int same = 0;
         if (++same <= 30) {
             LOG_INFO("[coop] Lift %d: a call (groups %04X) came while our copy is at wait %u, on the same trip (ours "

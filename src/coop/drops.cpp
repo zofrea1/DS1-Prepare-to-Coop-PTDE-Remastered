@@ -90,6 +90,7 @@ struct State {
     uint8_t got = 0;      // what our game has: its own roll, or ours
     uint8_t ours = 0;     // ... of which the mod rolls (the game's own late roll of these is skipped)
     uint8_t give = 0;     // still to roll, once the player can take it
+    int32_t lots[4] = {};  // ... and the lot of each such bit, by the rules it was owed under (owe)
     bool missed = false;  // the mod rolls a drop our game missed (the line says so)
     std::vector<Owed> owed;  // rolled for us, not in the inventory yet (it did not fit)
     double retry_at = 0;
@@ -138,6 +139,16 @@ uint8_t needs(const Row& r) {
 }
 
 int lot_of(const Row& r, int bit) { return bit == 3 ? floor_lot(r) : script_lot(r, bit); }
+
+// What floor_lot and script_lot move is one drop: on the floor under the 1.0 rules, by the script under the final
+// ones. A record keeps both its bits (got, ours), whichever way it was paid. The rules can change between the kill and
+// a later look at the record (a guest back from a 1.0 host's world, a host's switch while hosting): with one bit
+// alone the drop looked missing under the other rules and was rolled a second time (review, 2026-12-21).
+uint8_t same_drop(const Row& r, uint8_t bits) {
+    constexpr uint8_t kBoth = kFloorBit | 1u;
+    if (!r.entity || r.floor > 0 || !v100::ground_lot(r.lots[0])) return bits;
+    return static_cast<uint8_t>(bits & kBoth ? bits | kBoth : bits);
+}
 
 bool gift(const Row& r) { return r.event == 911 || r.event == 890 || r.event == 910; }
 
@@ -441,11 +452,20 @@ State& in_this_world(State& s) {
     return s;
 }
 
+// Ours to roll, once the player can take it: the lots are those of the rules in force now, which may have changed by
+// then (a trip home from a 1.0 host's world).
+void owe(State* s, const Row& r, uint8_t bits) {
+    s->got |= same_drop(r, bits);
+    s->ours |= same_drop(r, bits);
+    s->give |= bits;
+    for (int bit = 0; bit < 4; ++bit) {
+        if (bits & (1u << bit)) s->lots[bit] = lot_of(r, bit);
+    }
+}
+
 // Drops our game did not roll: ours to roll.
 void claim(State* s, const Row& r, uint8_t missing, double t, const char* when) {
-    s->got |= missing;
-    s->ours |= missing;
-    s->give |= missing;
+    owe(s, r, missing);
     s->missed = true;
     s->touched = t;
     LOG_INFO("[coop] One-time drop: %sour game did not roll %s (flag %d); we roll it", when, what(r).c_str(), r.flag);
@@ -519,7 +539,7 @@ int __stdcall floor_drop_here(uint32_t chr) {
                          r.entity);
                 return 0;
             }
-            if (s.armed_at > 0) s.got |= kFloorBit;
+            if (s.armed_at > 0) s.got |= same_drop(r, kFloorBit);
             return 1;
         }
         return 1;
@@ -565,7 +585,7 @@ int __stdcall floor_drop_here(uint32_t chr) {
         }
         return 0;
     }
-    s.got |= kFloorBit;
+    s.got |= same_drop(kRows[row], kFloorBit);
     // OneTimeDrops = floor or off: on the floor as the game drops it (picked up as in the game, or lost to a load).
     const Mode m = mode();
     if (m != Mode::Inventory || session::alone_in_open_world()) {
@@ -576,8 +596,7 @@ int __stdcall floor_drop_here(uint32_t chr) {
                  floor_lot(kRows[row]), why);
         return 1;
     }
-    s.ours |= kFloorBit;
-    s.give |= kFloorBit;
+    owe(&s, kRows[row], kFloorBit);
     LOG_INFO("[coop] One-time drop: enemy %d died here; its lot %d goes into the inventory (put at 0 by %08X)",
              kRows[row].entity, floor_lot(kRows[row]), rules::zeroed_by(chr));
     return 0;
@@ -696,7 +715,7 @@ bool allow_award(int lot, int event, int slot) {
             LOG_INFO("[coop] One-time drop: our scripts award lot %d after it was given; skipped", lot);
             return false;
         }
-        if (s.armed_at > 0) s.got |= b;
+        if (s.armed_at > 0) s.got |= same_drop(kRows[row], b);
         return true;
     }
     State& s = in_this_world(g_rows[row]);
@@ -706,7 +725,7 @@ bool allow_award(int lot, int event, int slot) {
         LOG_INFO("[coop] One-time drop: our scripts award lot %d after it was given; skipped", lot);
         return false;
     }
-    s.got |= b;
+    s.got |= same_drop(kRows[row], b);
     return true;
 }
 
@@ -840,7 +859,7 @@ void tick() {
         }
         if ((s.give || !s.owed.empty()) && take && t >= s.retry_at) {
             for (int bit = 0; bit < 4; ++bit) {
-                if (s.give & (1u << bit)) roll_lot(lot_of(r, bit), &s);
+                if (s.give & (1u << bit)) roll_lot(s.lots[bit], &s);
             }
             s.give = 0;
             std::vector<std::wstring> no_room;

@@ -5375,6 +5375,11 @@ void rider_lift_test(uint8_t* cond, uint8_t* event) {
     for (const CrossLift& l : kCrossLifts) lift = lift || l.event == id;
     if (!lift) return;
     note_unseen_trip(id, *reinterpret_cast<int32_t*>(cond + kRegionArea));
+    // A call held for our copy (hold_call_run): the caller's game saw everyone off and runs the next trip. The caller
+    // stands on the cage by now, and waiting for them to be off kept our copy from ever taking their call: it was
+    // dropped after kHeldRunMs and the lift stood at opposite ends (a rider who left the 1.2 m spot for a moment and
+    // came back, 2026-12-21). Only our own player still holds it.
+    if (const CallLift* held = call_lift(id); held && g_calls[held - kCallLifts].at) return;
     const int area = *reinterpret_cast<int32_t*>(cond + kRegionArea);
     for (const RemotePlayer& r : g_remote) {
         if (!r.known || !r.chr) continue;

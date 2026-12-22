@@ -8,6 +8,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 
+#include <algorithm>
 #include <cmath>
 #include <cstring>
 
@@ -500,6 +501,41 @@ int bonfire_map(int bonfire) {
     const int block = (bonfire / 10000) % 10;
     if (area == 99) return -1;
     return (area << 24) | (block << 16);
+}
+
+namespace {
+// m10_00 .. m18_01. (The Remastered's m99 are its makers' test maps.)
+constexpr int kMaps[] = {0x0A000000, 0x0A010000, 0x0A020000, 0x0B000000, 0x0C000000, 0x0C010000,
+                         0x0D000000, 0x0D010000, 0x0D020000, 0x0E000000, 0x0E010000, 0x0F000000,
+                         0x0F010000, 0x10000000, 0x11000000, 0x12000000, 0x12010000};
+constexpr int kDarkrootSecond = 0x0C000001;  // m12_00_00_01
+
+// Every SpawnPoint event of the 17 maps' MSBs in Prepare to Die Edition, in order (2026-12-21, read from the game's
+// files; the seven respawns the event scripts set are among them), and Remastered's 1302962, which has a stand-in here
+// (crossplay::own_bonfire). Remastered has 12182xx instead of 121814x.
+constexpr int kRespawns[] = {
+    1002950, 1002960, 1002961, 1012950, 1012960, 1012961, 1012962, 1012963, 1012964, 1012965, 1012966, 1022960, 1102511,
+    1102950, 1102960, 1202950, 1202961, 1212950, 1212961, 1212962, 1212963, 1212964, 1218140, 1218141, 1218142, 1218143,
+    1218144, 1218145, 1218146, 1302950, 1302960, 1302961, 1302962, 1312950, 1312960, 1312961, 1322960, 1322961, 1322962,
+    1402950, 1402960, 1402961, 1402962, 1412950, 1412960, 1412961, 1412962, 1412963, 1412964, 1502950, 1502960, 1502961,
+    1512501, 1512950, 1512960, 1512961, 1512962, 1602950, 1602960, 1602961, 1702900, 1702950, 1702960, 1702961, 1702962,
+    1802130, 1802960, 1812900, 1812960, 1812961};
+}  // namespace
+
+bool has_map(int map) {
+    return map == kDarkrootSecond || std::find(std::begin(kMaps), std::end(kMaps), map) != std::end(kMaps);
+}
+
+bool has_respawn(int id) { return std::binary_search(std::begin(kRespawns), std::end(kRespawns), id); }
+
+int known_respawn(int id) {
+    const int map = bonfire_map(id);
+    if (!has_map(map)) return -1;
+    if (has_respawn(id)) return id;
+    for (const int r : kRespawns) {
+        if (bonfire_map(r) == map && r % 1000 >= 960) return r;
+    }
+    return -1;
 }
 
 void warp(int map, int point) {

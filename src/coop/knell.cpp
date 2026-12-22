@@ -1044,8 +1044,7 @@ const char* area_name(int map) {
 }
 
 bool valid_map(int map) {
-    const int area = (static_cast<uint32_t>(map) >> 24) & 0xFF;
-    return map != -1 && area >= 10 && area <= 18;
+    return game::has_map(static_cast<int>(static_cast<uint32_t>(map) & 0xFFFF0000u));
 }
 
 // Still one of WorldChrMan's player characters (slots 1 on).

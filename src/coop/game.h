@@ -159,6 +159,15 @@ void set_own_world_flag(int id, bool on);  // store of the player's own world, e
 void warp(int map, int point);
 // Map id of a bonfire entity id (e.g. 1012961 -> m10_01).
 int bonfire_map(int bonfire);
+// The game has this map (its 17; an id's low half is 0, or 1 in the Darkroot's second set of files). bonfire_map reckons
+// the map from the bonfire's own digits, so an invented bonfire that another player's game names agrees with an invented
+// map, and our game would load it: every map or trip from another game is asked here first.
+bool has_map(int map);
+// A respawn point of the game's files (the maps' SpawnPoint events, both editions': the bonfires, and the points that
+// events set as the respawn: the painting, the crow, the prison, the Asylum).
+bool has_respawn(int id);
+// `id` when it is one, else the first bonfire of the map it names; -1 when the game has no such map.
+int known_respawn(int id);
 
 // Runs a global function of the game's event script by name (like the game's own OnIrregularLeaveSession).
 bool call_lua(const char* name);

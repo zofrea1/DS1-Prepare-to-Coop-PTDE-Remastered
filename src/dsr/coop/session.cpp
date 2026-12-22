@@ -6894,6 +6894,14 @@ void guest_on_welcome(const Welcome& w, uint32_t wait_s, uint8_t arrival, uint8_
         finish(kMsgConnectTimeout);
         return;
     }
+    // Where the host puts us goes into the join as it is: into a map the game has, at a place that is numbers.
+    if (!game::has_map(w.map) || !std::isfinite(w.pos[0]) || !std::isfinite(w.pos[1]) || !std::isfinite(w.pos[2]) ||
+        !std::isfinite(w.angle)) {
+        LOG_ERROR("[coop] The host's welcome names a place that does not exist (map %08X); not joining", w.map);
+        finish(kMsgConnectTimeout);
+        return;
+    }
+    const int host_bonfire = w.bonfire >= 0 && game::has_map(game::bonfire_map(w.bonfire)) ? w.bonfire : -1;
     if (!game::in_game() || !game::own_world() || game::loading()) {
         finish(kMsgConnectTimeout);
         return;
@@ -6940,9 +6948,9 @@ void guest_on_welcome(const Welcome& w, uint32_t wait_s, uint8_t arrival, uint8_
     }
     g_host_map = w.map;
     st.host_map = w.map;
-    g_host_bonfire = w.bonfire;
+    g_host_bonfire = host_bonfire;
     // Until the guest rests, a death uses the host's bonfire. Set before the join: the reload can run inside it.
-    if (w.bonfire >= 0 && !g_invade) g_guest_bonfire = w.bonfire;
+    if (host_bonfire >= 0 && !g_invade) g_guest_bonfire = host_bonfire;
     game::Vec3 pos{w.pos[0], w.pos[1], w.pos[2]};
     int join_map = w.map;
     float join_angle = w.angle;
@@ -6951,10 +6959,10 @@ void guest_on_welcome(const Welcome& w, uint32_t wait_s, uint8_t arrival, uint8_
     // black invasion point, unless the host had none near it and said kArrivalBonfire: then they stand at that
     // bonfire too.
     const bool at_bonfire = (!g_invade && !g_protect) || arrival == kArrivalBonfire;
-    int join_bonfire = at_bonfire && w.bonfire >= 0 &&
-                               static_cast<uint32_t>(game::bonfire_map(w.bonfire)) ==
+    int join_bonfire = at_bonfire && host_bonfire >= 0 &&
+                               static_cast<uint32_t>(game::bonfire_map(host_bonfire)) ==
                                    (static_cast<uint32_t>(w.map) & 0xFFFF0000u)
-                           ? w.bonfire
+                           ? host_bonfire
                            : -1;
     if (!g_invade && g_group_stand.valid && g_group.phase == GroupPhase::Rejoining && g_host == g_group.leader) {
         // A group invasion's guest coming back: where we stood in this world when the group went, not the host's
@@ -8948,6 +8956,11 @@ void on_sign(uint64_t from, const SignMsg& m, int floor_map, int floor_index) {
     const std::string who = steam::persona(m.owner);
     if (!m.active) {
         if (g_signs.erase(m.owner)) LOG_INFO("[coop] %s's summon sign is gone", who.c_str());
+        return;
+    }
+    // The Death Knell can load us there: a place that exists.
+    if (!game::has_map(static_cast<int>(static_cast<uint32_t>(m.map) & 0xFFFF0000u)) || !std::isfinite(m.pos[0]) ||
+        !std::isfinite(m.pos[1]) || !std::isfinite(m.pos[2]) || !std::isfinite(m.angle)) {
         return;
     }
     SignInfo& s = g_signs[m.owner];
@@ -11847,6 +11860,18 @@ void note_fellow_game(uint64_t from, uint8_t game) {
 
 void relay_flags(const FlagsMsg& m, int n, uint64_t from);  // below
 
+// A trip that another player's game names goes to a map the game has (game::has_map). A bonfire we do not know in a
+// map we do is let through: a modded game can have bonfires of its own, and a guest's save is safe from it.
+bool real_trip(uint64_t from, int bonfire, const char* what) {
+    if (game::has_map(game::bonfire_map(bonfire))) return true;
+    static int lines = 0;
+    if (++lines <= 20) {
+        LOG_INFO("[coop] %s names bonfire %d for %s, in a map the game does not have: not followed",
+                 steam::persona(from).c_str(), bonfire, what);
+    }
+    return false;
+}
+
 void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
     if (size < sizeof(Header)) return;
     Header h;
@@ -12784,6 +12809,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
         case kBonfireWarp: {
             BonfireMsg m;
             if (from != g_host || !as(&m) || g_step != Step::InWorld || g_invade || m.bonfire < 0) return;
+            if (!real_trip(from, m.bonfire, "its warp")) return;
             g_travel_asked = 0;
             g_homeward_asked = 0;   // the host's warp goes instead of any Homeward trip of ours
             g_follow_bonfire = -1;  // the host's latest trip is the one followed
@@ -12867,6 +12893,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             if (size < sizeof(BonfireMsg)) return;
             std::memcpy(&m, data, std::min<size_t>(size, sizeof(m)));
             if (from != g_host || g_step != Step::InWorld || g_invade || m.bonfire < 0) return;
+            if (!real_trip(from, m.bonfire, "its trip home")) return;
             const bool miracle = size >= sizeof(HomewardMsg) && !m.darksign && !m.bone;
             if (m.darksign) {
                 LOG_INFO("[coop] The host's Darksign: %d souls and %d humanity lost", game::souls(), game::humanity());
@@ -13004,6 +13031,15 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
         case kCutFollow: {
             CutFollowMsg m;
             if (!as(&m) || peer(from)->invader) return;
+            // From any co-op player, and the host passes it on and follows it too: an invented map stops here.
+            if (!game::has_map(m.map)) {
+                static int lines = 0;
+                if (++lines <= 20) {
+                    LOG_INFO("[coop] %s says a cutscene took it to map %08X, which the game does not have: nobody "
+                             "follows", steam::persona(from).c_str(), m.map);
+                }
+                return;
+            }
             if (g_role == Role::Host) {
                 broadcast(m, true, from);
             } else if (from != g_host) {
@@ -14503,7 +14539,14 @@ void on_cutscene(int map, int point) {
 // put the host at its first block's default start, outside the loaded map, and the host fell through the world
 // (2026-10-13 15:45 test). Returns false when the bonfire is not in that map.
 bool cutscene_warp(int map, int bonfire, const char* why) {
-    if (bonfire < 0 || game::bonfire_map(bonfire) != map) return false;
+    if (bonfire < 0 || game::bonfire_map(bonfire) != map || !game::has_map(map)) return false;
+    // The host's own save keeps this bonfire as its last one, and a respawn the game cannot find stands the player
+    // outside the map, at every death: one that a guest named and the game's files lack becomes the map's first.
+    if (g_role == Role::Host && bonfire != game::last_bonfire() && !game::has_respawn(bonfire)) {
+        const int known = game::known_respawn(bonfire);
+        LOG_INFO("[coop] %s: bonfire %d is none of the game's; we take %d", why, bonfire, known);
+        bonfire = known;
+    }
     LOG_INFO("[coop] %s: to bonfire %d (map %08X)", why, bonfire, map);
     if (g_role == Role::Guest) note_guest_respawn(bonfire);
     *ptr<int>(game::game_man() + game::kGmLastBonfire) = bonfire;

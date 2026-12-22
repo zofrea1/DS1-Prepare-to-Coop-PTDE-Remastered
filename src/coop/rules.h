@@ -80,6 +80,9 @@ uint32_t take_held_runs();
 void note_world_reset();
 // A cutscene is about to move our player into another map (map id, the cutscene's point entity).
 void set_cutscene_listener(void (*fn)(int map, int point));
+// A trip of our own into another map began at home while our join is under way (once): the join is to be called off.
+bool take_trip_first();
+void test_trip_first(int ms);  // `tripjoin` (diagnostics): the next join meets such a trip, ms after the Welcome
 // Our copy of such a cutscene could not take us there, not even after loading its map here: the map and point,
 // once. The session then takes us there itself.
 bool take_failed_cutscene(int* map, int* point);
@@ -230,6 +233,8 @@ int view_map(int map);
 bool view_only_floor(uint32_t chr);
 // The same for a floor collision: a summon sign's.
 bool view_only_hit(uint32_t hit);
+// The same of a map (area << 24 | block << 16).
+bool view_only_map(int map);
 // The view's own blocks forgotten (the session ended, or the trip home began: the loads that follow are ours).
 void view_loaded_clear();
 // A collision (HitIns) loaded enough to stand on, as the game asks of the floor after a load (0xDE3000).

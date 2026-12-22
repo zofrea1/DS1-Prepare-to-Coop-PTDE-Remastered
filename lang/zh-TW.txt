@@ -1099,6 +1099,9 @@
 > You fell before reaching the other world: the join is called off
 = 您在抵達另一個世界前倒下了：已取消加入
 
+> Your own journey goes first: the join is called off
+= 您自己的旅程優先：已取消加入
+
 > Looking for a world your group of {} can invade...
 = 正在搜尋您 {} 人的隊伍可侵入的世界……
 

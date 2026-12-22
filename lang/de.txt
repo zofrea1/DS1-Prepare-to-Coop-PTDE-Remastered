@@ -1102,6 +1102,9 @@
 > You fell before reaching the other world: the join is called off
 = Du bist gefallen, ehe du die andere Welt erreicht hast: Der Beitritt ist abgebrochen
 
+> Your own journey goes first: the join is called off
+= Deine eigene Reise geht vor: Der Beitritt ist abgebrochen
+
 > Looking for a world your group of {} can invade...
 = Suche eine Welt, in die deine Gruppe von {} eindringen kann ...
 

@@ -1102,6 +1102,9 @@
 > You fell before reaching the other world: the join is called off
 = Has caído antes de llegar al otro mundo: la unión queda cancelada
 
+> Your own journey goes first: the join is called off
+= Tu propio viaje va primero: la unión queda cancelada
+
 > Looking for a world your group of {} can invade...
 = Buscando un mundo que tu grupo de {} pueda invadir...
 

@@ -1099,6 +1099,9 @@
 > You fell before reaching the other world: the join is called off
 = 別世界に着く前に倒れたため、参加を取りやめました
 
+> Your own journey goes first: the join is called off
+= 自分の旅を優先するため、参加を取りやめました
+
 > Looking for a world your group of {} can invade...
 = {} 人のグループで侵入できる世界を探しています
 

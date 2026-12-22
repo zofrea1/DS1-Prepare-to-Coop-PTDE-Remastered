@@ -1099,6 +1099,9 @@
 > You fell before reaching the other world: the join is called off
 = Sei caduto prima di raggiungere l'altro mondo: l'ingresso è annullato
 
+> Your own journey goes first: the join is called off
+= Il tuo viaggio ha la precedenza: l'ingresso è annullato
+
 > Looking for a world your group of {} can invade...
 = Ricerca di un mondo che il tuo gruppo di {} possa invadere...
 

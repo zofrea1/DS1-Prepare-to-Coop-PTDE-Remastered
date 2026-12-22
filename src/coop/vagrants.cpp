@@ -326,6 +326,7 @@ LRESULT CALLBACK window_proc(HWND window, UINT message, WPARAM wp, LPARAM lp) {
         close_now();
         return 0;
     }
+    if (message == WM_CLOSE && !g_close_waits) session::game_closing();  // it goes through now
     return CallWindowProcW(g_prev, window, message, wp, lp);
 }
 
@@ -350,10 +351,11 @@ BOOL CALLBACK find_window(HWND window, LPARAM parameter) {
     return TRUE;
 }
 
-// The game's window, once a character is loaded (made long before): its closes come to window_proc first.
+// The game's window, once a character is loaded (made long before): its closes come to window_proc first, for the
+// hand-off and for the session's goodbye (session::game_closing).
 void watch_window() {
     static bool tried = false;
-    if (tried || !g_s.pass_on_at_quit || !game::player()) return;
+    if (tried || !game::player()) return;
     tried = true;
     WindowSearch s{GetCurrentProcessId(), nullptr, 0};
     EnumWindows(find_window, reinterpret_cast<LPARAM>(&s));

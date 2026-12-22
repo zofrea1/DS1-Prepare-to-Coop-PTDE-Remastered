@@ -6147,12 +6147,8 @@ WorldResUpdateFn g_world_res_update = nullptr;
 // it, as a block being loaded is not in use yet, so no block the view loaded counted as the view's).
 uint64_t g_view_loaded = 0;   // bit per block index
 uint64_t g_view_arrived = 0;  // of those, the blocks seen in use since
-// A load the view began is finished before the block is let go (2026-12-08, twice on a Steam Deck: the Death Knell's
-// view went from one far teammate to another within 2-4 s, the first one's map was let go while it still loaded
-// (it goes back to "not loaded" on the first update it is not asked for), the next load began, and the game
-// crashed 0.2 s later on a loader thread, at 0x4AD45C and at 0xBA4DCA). Every earlier let-go was of a map in use,
-// which is what the game itself does when a player walks away from one. A block that does not arrive in
-// kViewFinishLoad is let go as before.
+// A load the view began is finished before the block is let go: it goes back to "not loaded" on the first update it is
+// not asked for. A block that does not arrive in kViewFinishLoad is let go as before.
 double g_view_started[64] = {};  // when the view first asked for the block
 constexpr double kViewFinishLoad = 30.0;
 void view_mark(int block) {
@@ -6160,6 +6156,14 @@ void view_mark(int block) {
     if (!((g_view_loaded >> block) & 1)) g_view_started[block] = seconds();
     g_view_loaded |= 1ull << block;
 }
+// A map the view leaves stays kViewLinger longer (3.8.0). It used to be let go in the frame the view left it, with its
+// effects still in the picture being drawn: the unload frees an effect's data at once and only queues the end of its
+// drawings for the render thread (PTDE's FfxResCap destructor, 0xFCA7E0), and the next map's effects take its place in
+// the same memory. That fits the two crashes of 2026-12-08 on a Steam Deck, 0.2 s after the Death Knell's view went from
+// one far teammate to another (PTDE 0x4AD45C and 0xBA4DCA, both in the effects' drawing); neither could be made to happen
+// again. The game itself lets a map go only once a player has walked out of its sight.
+double g_view_wanted_at[64] = {};  // when the view last asked for the block
+constexpr double kViewLinger = 1.0;
 void view_loaded_tick(uintptr_t wr);
 struct ViewWant {
     int map = -1;
@@ -6178,12 +6182,15 @@ void before_world_res_update(uintptr_t wr) {
             g_view_want = ViewWant{};
         } else {
             want_block(wr, g_view_want.block);
+            if (g_view_want.block < 64) g_view_wanted_at[g_view_want.block] = seconds();
         }
     }
     // The loads the view began and no longer waits for: asked for until they are in use (view_loaded_tick lets go).
-    if (const uint64_t loading = g_view_loaded & ~g_view_arrived) {
+    // Those that are in use stay kViewLinger longer.
+    if (g_view_loaded) {
         for (int b = 0; b < 64; ++b) {
-            if (((loading >> b) & 1) && b != g_view_want.block) want_block(wr, b);
+            if (!((g_view_loaded >> b) & 1) || b == g_view_want.block) continue;
+            if (!((g_view_arrived >> b) & 1) || seconds() - g_view_wanted_at[b] < kViewLinger) want_block(wr, b);
         }
     }
     view_loaded_tick(wr);
@@ -6308,12 +6315,39 @@ uintptr_t hk_point_lookup(uintptr_t fa, int point, uintptr_t r8, uintptr_t r9) {
     return region;
 }
 
+// A trip of our own into another map that begins at home while our join or invasion is under way: from the host's Welcome,
+// which makes us a guest or an invader, to the join's load we still stand in our own world, two to five seconds. A guest's
+// trip and its join were two loads into each other then, and an invader's own trip was skipped while its event went on as
+// if it had gone (the serpent's flags and its place at the Firelink Altar, the first flight from the Asylum with its
+// respawn point and save). The trip goes, as in single player, and the join is called off (session.cpp guest_tick, 3.8.0).
+// Not once the game has asked for the join's own reload (step 4): that one comes first in any case.
+constexpr int kStepJoinReload = 4;
+bool g_trip_first = false;
+bool trip_goes_first(uintptr_t ev) {
+    if (!ev || !g_state.active || !g_state.guest || g_state.leaving || !game::own_world() ||
+        game::join_step() == kStepJoinReload) {
+        return false;
+    }
+    uint32_t id = 0, by = 0;
+    if (!read32(ev + kEventId, &id) || !read32(ev + kEventPlayer, &by) || !in_list(kCrossMapWarps, static_cast<int>(id)) ||
+        remote_run_player(static_cast<int>(by))) {
+        return false;
+    }
+    if (!g_trip_first) {
+        LOG_INFO("[coop] Event %d takes us into another map while our %s is under way: that goes first", static_cast<int>(id),
+                 g_state.invader ? "invasion" : "join");
+    }
+    g_trip_first = true;
+    return true;
+}
+
 int cut_warp_target(int entity, int area, int block, int point, int method, int cutscene, uintptr_t ev) {
     const bool invading = g_state.active && g_state.invader && !g_state.leaving;
     if (!seamless_rules() && !invading) return entity;
     const int dest = (area << 24) | (block << 16);
     const int here = here_map();
     if (here == -1 || (static_cast<uint32_t>(here) & 0xFFFF0000u) == static_cast<uint32_t>(dest)) return entity;
+    if (trip_goes_first(ev)) return entity;
     if (entity != kLocalPlayerEntity && !remote_run_player(entity)) {
         LOG_INFO("[coop] Cutscene into map %08X for entity %d is left to the game", dest, entity);
         return entity;
@@ -6381,7 +6415,7 @@ constexpr uintptr_t kCutPlaySite = 0x7D2B03, kCutPlayAfter = 0x7D2A27;  // mov [
 constexpr uintptr_t kCutWarpCallSite = 0x7D2B89, kCutWarpAfter = 0x7D2B9A;  // lea r9,[rsp+0B0h] ; mov [rsp+20h],esi
 
 bool cut_skipped(uintptr_t ev, bool warp) {
-    if (!ev || !g_state.active) return false;
+    if (!ev || !g_state.active || trip_goes_first(ev)) return false;
     uint32_t id = 0, by = 0;
     if (!read32(ev + kEventId, &id) || !read32(ev + kEventPlayer, &by)) return false;
     const int eid = static_cast<int>(id), who = static_cast<int>(by);
@@ -7106,6 +7140,12 @@ uint32_t block_map_id(int index) {
     return id;
 }
 
+static bool view_only_block(int b) {
+    if (b < 0) return false;
+    if (g_view_want.ours && b == g_view_want.block) return true;
+    return b < 64 && ((g_view_loaded >> b) & 1) != 0;
+}
+
 bool view_only_floor(uintptr_t chr) {
     uintptr_t hit = 0;
     return read_ptr(chr + kChrFloor, &hit) && view_only_hit(hit);
@@ -7114,11 +7154,10 @@ bool view_only_floor(uintptr_t chr) {
 bool view_only_hit(uintptr_t hit) {
     uint8_t block = 0xFF;
     if (!hit || !read8(hit + kHitBlock, &block)) return false;
-    const int b = static_cast<int8_t>(block);
-    if (b < 0) return false;
-    if (g_view_want.ours && b == g_view_want.block) return true;
-    return b < 64 && ((g_view_loaded >> b) & 1) != 0;
+    return view_only_block(static_cast<int8_t>(block));
 }
+
+bool view_only_map(int map) { return view_only_block(map_index(map)); }
 
 // The game's own test of a floor to stand on after a load (0xDE3000): its collision in the physics world (+0x50 state
 // 6), and its high one too unless it has none (+0x78 bit 3, else +0x68 state 6). A block in use can hold collisions
@@ -7301,6 +7340,26 @@ uint32_t take_held_runs() {
     return n;
 }
 void set_cutscene_listener(void (*fn)(int map, int point)) { g_cutscene_fn = fn; }
+
+volatile long g_trip_test = -1;  // ms into the join, -1 off
+double g_trip_test_from = 0;
+void test_trip_first(int ms) {
+    g_trip_test_from = 0;
+    g_trip_test = ms;
+}
+
+bool take_trip_first() {
+    if (g_trip_test >= 0 && g_state.active && g_state.guest && !g_state.leaving && game::own_world()) {
+        if (g_trip_test_from == 0) g_trip_test_from = seconds();
+        if ((seconds() - g_trip_test_from) * 1000.0 >= g_trip_test) {
+            g_trip_test = -1;
+            g_trip_first = true;
+        }
+    }
+    const bool was = g_trip_first;
+    g_trip_first = false;
+    return was;
+}
 bool take_failed_cutscene(int* map, int* point) {
     if (!g_cut_failed.pending) return false;
     g_cut_failed.pending = false;

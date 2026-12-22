@@ -875,6 +875,13 @@ bool remote(const char* line, char* reply, size_t size) {
         std::snprintf(reply, size, "hitlog %s", rules::hit_log(on));
         return true;
     }
+    if (std::strcmp(cmd, "tripjoin") == 0) {
+        int ms = 0;
+        sscanf_s(line, "%*s %d", &ms);
+        rules::test_trip_first(ms);
+        std::snprintf(reply, size, "tripjoin: our next join meets a trip of our own, %d ms in", ms);
+        return true;
+    }
     if (std::strcmp(cmd, "knellprice") == 0) {
         // knellprice SIGN BLADE: the Death Knell's price now, as if we had gone to a summon sign (SIGN 1) or to a
         // co-operator (0), as a blade of the Darkmoon (BLADE 1) or not; no stagger (2.8.0 tests).

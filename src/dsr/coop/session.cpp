@@ -345,6 +345,7 @@ constexpr const wchar_t* kMsgTripBusy = TR(L"No travel right now");
 constexpr const wchar_t* kMsgTravelTimedOut = TR(L"The host did not close the menu: no travel");
 constexpr const wchar_t* kMsgTravelOld = TR(L"The host's game cannot travel for guests (Prepare to Co-op 1.2.0 can)");
 constexpr const wchar_t* kMsgFellJoining = TR(L"You fell before reaching the other world: the join is called off");
+constexpr const wchar_t* kMsgTripJoining = TR(L"Your own journey goes first: the join is called off");
 // 1.6.0, group invasions.
 constexpr const wchar_t* kMsgGroupSearch = TR(L"Looking for a world your group of {} can invade...");
 constexpr const wchar_t* kMsgGroupSearchSolo = TR(L"Looking for a world to invade. Your world stays open");
@@ -506,7 +507,14 @@ constexpr double kFloorReportGap = 0.25;
 double g_info_again_at = 0;
 double g_last_ping = 0;
 int g_hello_tries = 0;
+// Guest: since when our first knock on this world waits for its lobby's data (guest_knock), 0 when it does not.
+double g_knock_waits = 0;
 int g_search_waves = 0;
+// A join called off while the game was still connecting to the host (its session state 4, 0.3 s here, longer on a slow
+// line) leaves the game's session on its way out until that attempt runs out: 30 s. The game takes no new join before
+// that, so every search until then found the world, was welcomed and ended in "Failed to connect". It waits now (3.8.0).
+bool g_search_waits = false;
+constexpr double kOldSessionGone = 35.0;
 int g_search_gen = 0;
 // Guest: the other worlds the search found, tried in turn when the one picked cannot take us (try_next_world).
 std::vector<uint64_t> g_worlds;
@@ -1368,6 +1376,7 @@ const Importance kImportance[] = {
     {kMsgGravelordSlain, 2},
     {kMsgPenaltyServed, 2},
     {kMsgFellJoining, 2},
+    {kMsgTripJoining, 2},
     {kMsgGroupSearchMate, 2},
     {kMsgGroupNoneMate, 2},
     {kMsgGroupGoMember, 2},
@@ -3381,6 +3390,21 @@ bool free_curse() { return g_free.world && g_role == Role::Host; }
 // A free play world's lobby (ours, one we knock on, one a search found).
 bool free_lobby(uint64_t lobby) { return lobby && steam::lobby_data(lobby, kLobbyKeyFree) == "1"; }
 
+// ... and we are in one from here on as a co-op player: nothing is saved until the title screen. False when the save
+// could not be protected: then the join ends.
+bool free_enter(const char* why) {
+    if (!freeplay::arm(why)) return false;
+    free_debts_aside();
+    g_free.member = true;
+    g_free.world = true;
+    g_free.search = false;  // the search is over: what ends from here on is the world's session, with its lines
+    g_free.quiet = false;
+    g_free.retry_until = 0;
+    g_free.offer_until = 0;
+    items::set_free_confirm(false);
+    return true;
+}
+
 uint32_t lobby_born(uint64_t lobby) {
     return static_cast<uint32_t>(std::strtoul(steam::lobby_data(lobby, kLobbyKeyBorn).c_str(), nullptr, 10));
 }
@@ -4070,6 +4094,7 @@ void finish(const std::wstring& why) {
     g_lost.clear();
     g_p2p_failed.clear();
     g_host_heard = 0;
+    g_knock_waits = 0;
     g_seen_rules = g_seen_infection = g_seen_taunt = -1;
     g_homeward_at = 0;
     g_homeward_by = 0;
@@ -6145,6 +6170,7 @@ void host_tick() {
 
 // ---------------------------------------------------------------- guest
 void guest_send_hello() {
+    g_knock_waits = 0;
     HelloMore5 more5{};
     HelloMore4& more4 = more5.more4;
     HelloMore3& more3 = more4.more3;
@@ -6547,11 +6573,33 @@ bool try_next_world(const char* why) {
     return true;
 }
 
+// A lobby's data has reached us: every world lobby of ours carries its version keys from 1.0.0 on ("ptdesc_ver", later
+// "ptdesc_proto" too). Steam sends the keys an owner sets in one batch a moment after the last of them, so a lobby
+// made a moment ago can be entered before they come; a search's lobbies come with theirs.
+bool lobby_data_in(uint64_t lobby) {
+    return !steam::lobby_data(lobby, "ptdesc_proto").empty() || !steam::lobby_data(lobby, "ptdesc_ver").empty();
+}
+
+// Knocks on the world whose lobby we just entered once its data has reached us, at most kHelloWait after (3.8.0, as PTDE
+// since 2.9.0). Our hello speaks protocol 10 to every host whatever the lobby says, but the lobby also says whether its
+// world is the free play world, and guest_on_welcome keeps our save out of it by that.
+void guest_knock() {
+    if (lobby_data_in(g_lobby)) {
+        guest_send_hello();
+        return;
+    }
+    LOG_INFO("[coop] %s's lobby has not given us its data yet (made a moment ago): our knock waits for it",
+             steam::persona(g_host).c_str());
+    set_step(Step::Hello);
+    g_knock_waits = now();
+}
+
 // Enters a world's lobby and knocks (the hello). The world leaves the list of the others to try.
 void join_world(uint64_t pick) {
     g_worlds.erase(std::remove(g_worlds.begin(), g_worlds.end(), pick), g_worlds.end());
     ++g_world_tries;
     g_join_retried = false;
+    g_knock_waits = 0;
     const int gen = ++g_join_gen;
     set_step(Step::LobbyJoin);
     steam::join_lobby(pick, [gen](bool ok, uint64_t lobby) {
@@ -6583,10 +6631,7 @@ void join_world(uint64_t pick) {
         }
         g_hello_tries = 0;
         g_last_busy = false;
-        // At once, also into a lobby made a moment ago whose data has not reached us (a group invasion's way back):
-        // our hello names our game and speaks protocol 10 to every host, and the host's Welcome names its game. PTDE's
-        // hello takes its protocol from the lobby's data, so its knock waits for it there (guest_knock, xc F4).
-        guest_send_hello();
+        guest_knock();
     });
 }
 
@@ -6878,6 +6923,12 @@ void guest_search() {
         finish(g_protect_quiet || g_forest_quiet ? L"" : kMsgTestNoHosts);
         return;
     }
+    g_search_waits = game::session_state() != 0;
+    if (g_search_waits) {
+        LOG_INFO("[coop] The game has not left our last session yet (state %d): the search waits for that",
+                 game::session_state());
+        return;
+    }
     issue_search();
 }
 
@@ -6912,7 +6963,7 @@ void apply_host_rules(int world_rules, bool infection, bool taunt) {
 
 // `arrival`: WelcomeMore2.arrival (kArrivalPoint from a host that sends none).
 void guest_on_welcome(const Welcome& w, uint32_t wait_s, uint8_t arrival, uint8_t hunt = 0) {
-    if (g_step != Step::Hello) return;
+    if (g_step != Step::Hello || g_knock_waits > 0) return;  // (our knock has not gone yet: no answer of this join's)
     if (w.status == kBusy && g_hello_tries < knock_limit(true)) {
         g_last_busy = true;
         set_step(Step::Hello);
@@ -7000,18 +7051,10 @@ void guest_on_welcome(const Welcome& w, uint32_t wait_s, uint8_t arrival, uint8_
     // (3.8.0; until then such a visit was saved).
     if (g_free.search || (!g_invade && !g_protect && free_lobby(g_lobby))) {
         // 3.1.0: the free play world takes us. Nothing is saved from here on, whatever becomes of this join.
-        if (!freeplay::arm("the free play world welcomed us")) {
+        if (!free_enter("the free play world welcomed us")) {
             finish(kMsgFreeNoVault);
             return;
         }
-        free_debts_aside();
-        g_free.member = true;
-        g_free.world = true;
-        g_free.search = false;  // the search is over: what ends from here on is the world's session, with its lines
-        g_free.quiet = false;
-        g_free.retry_until = 0;
-        g_free.offer_until = 0;
-        items::set_free_confirm(false);
     }
     auto& st = rules::state();
     st.active = true;
@@ -7814,6 +7857,13 @@ void guest_tick() {
         guest_go_home(kMsgFellJoining, "we fell before reaching the other world");
         return;
     }
+    // A trip of our own into another map began in the same moment (rules.cpp trip_goes_first): it goes on, and its
+    // arrival is ours alone. Our last bonfire is left to it (the flight from the Asylum sets Firelink's).
+    if (rules::take_trip_first() && (g_step == Step::Joining || g_step == Step::Loading)) {
+        g_home_bonfire = -1;
+        guest_go_home(kMsgTripJoining, "our own trip into another map began before the join's load");
+        return;
+    }
     // Where we go back to, while the join has not taken us yet: the game's own last bonfire, which nothing of the
     // session's is in before guest_arrived. A rest at home meanwhile is the one we come back to.
     if ((g_step == Step::Joining || g_step == Step::Loading) && game::in_game() && !game::loading() &&
@@ -7823,6 +7873,17 @@ void guest_tick() {
     }
     switch (g_step) {
         case Step::Searching:
+            if (g_search_waits) {
+                if (game::session_state() == 0) {
+                    LOG_INFO("[coop] Our last session is over: searching (%.1f s later)", in_step);
+                    g_search_waits = false;
+                    set_step(Step::Searching);  // the search's own time starts here
+                    issue_search();
+                } else if (in_step > kOldSessionGone) {
+                    finish(g_protect_quiet ? L"" : g_invade ? kMsgBreakInTimeout : kMsgJoinTimeout);
+                }
+                break;
+            }
             // A lobby list that has not come is asked for once more without restarting the wait (steam.cpp
             // sends the search again if it has been out 2 s; one the game's own search cancelled goes again
             // by itself); an empty answer still finishes as "No sessions found".
@@ -7841,6 +7902,20 @@ void guest_tick() {
             }
             break;
         case Step::Hello:
+            if (g_knock_waits > 0) {
+                // Our first knock waits for the lobby's data (guest_knock).
+                const bool in = lobby_data_in(g_lobby);
+                if (!in && in_step <= kHelloWait) break;
+                if (in) {
+                    LOG_INFO("[coop] %s's lobby data came %.2f s after we entered: our knock goes",
+                             steam::persona(g_host).c_str(), now() - g_knock_waits);
+                } else {
+                    LOG_INFO("[coop] %s's lobby data has not come in %.0f s: we knock without it",
+                             steam::persona(g_host).c_str(), kHelloWait);
+                }
+                guest_send_hello();
+                break;
+            }
             if (in_step > kHelloWait && g_mismatch.active) {
                 end_mismatch(g_mismatch.host);
             } else if (in_step > kHelloWait) {
@@ -12401,6 +12476,18 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
                 StateMore7 more7{};
                 const bool has = as(&more7);
                 g_host_bonus = has ? more7.bonus : kBonusOff;
+                // The host's own word, should its lobby's not have been there for the welcome (guest_knock waits for it,
+                // not for ever). Only once we are let in (state().guest): a host's state comes before its welcome too,
+                // and a knock it refuses is no free play. It comes within a second of the welcome, before we stand there.
+                if (g_host_bonus == kBonusFree && !g_free.member && rules::state().guest && !rules::state().leaving &&
+                    !g_invade && !g_protect) {
+                    if (!free_enter("the host says that its world is the free play world")) {
+                        say(kMsgFreeNoVault);
+                        leave();
+                        return;
+                    }
+                    if (g_step == Step::InWorld) say(kMsgFreeArrived);
+                }
                 StateMore8 more8{};
                 g_host_v100 = as(&more8) && more8.v100 == 1 && more8.v100_version == v100::kRulesVersion ? 1 : 0;
                 set_rest_state(has && m.invader_present ? more7.rest : kRestClosed);
@@ -15219,6 +15306,22 @@ void title_tick() {
     rules::state().leaving = true;
     if (game::session_state() != 0) game::leave_session();
     finish(L"");
+}
+
+// The game's window closes (vagrants.cpp window_proc, the game thread): the others hear it now. Up to 3.7.0 a host that
+// closed the game said nothing, and its guests stood in an empty world until Steam gave the connection up, 8 s later
+// (3.8.0's tests). A moment for the network thread and Steam to send it: the game is gone right after.
+void game_closing() {
+    static bool said = false;
+    if (said || g_role == Role::None || g_step == Step::Closing || !session_on()) return;
+    said = true;
+    const size_t others = session_members().size();
+    Simple bye{};
+    fill_header(&bye, kBye);
+    broadcast(bye);
+    LOG_INFO("[coop] The game closes: the session is told (%s, %d in it)", g_role == Role::Host ? "we host" : "a guest",
+             static_cast<int>(others));
+    if (others > 1) Sleep(250);
 }
 
 void tick() {

@@ -1763,6 +1763,7 @@ volatile LONG g_hide_req = 0;     // `kneelhide on|off`: 1 our model given no gr
 volatile LONG g_flip_a = 0, g_flip_b = 0, g_flip_ms = 0;
 ULONGLONG g_flip_until = 0, g_flip_from = 0;
 volatile LONG g_flip_secs = 0;
+volatile LONG g_flip_floor = -1;  // map A's collision to draw the world from while it is the view's (kneeltest on)
 
 bool remote_ext(const char* line, char* reply, size_t size) {
     if (stress::remote(line, reply, size)) return true;  // `npcs`, `perf`
@@ -1771,8 +1772,9 @@ bool remote_ext(const char* line, char* reply, size_t size) {
     if (sscanf_s(line, "%31s", cmd, static_cast<unsigned>(sizeof(cmd))) != 1) return false;
     if (std::strcmp(cmd, "viewflip") == 0) {
         unsigned ma = 0, mb = 0;
-        int ms = 3000, secs = 60;
-        sscanf_s(line, "%*s %x %x %d %d", &ma, &mb, &ms, &secs);
+        int ms = 3000, secs = 60, coll = -1;
+        sscanf_s(line, "%*s %x %x %d %d %d", &ma, &mb, &ms, &secs, &coll);
+        InterlockedExchange(&g_flip_floor, coll);
         InterlockedExchange(&g_flip_a, static_cast<LONG>(ma));
         InterlockedExchange(&g_flip_b, static_cast<LONG>(mb));
         InterlockedExchange(&g_flip_ms, ms > 50 ? ms : 50);
@@ -1853,6 +1855,7 @@ void test_tick() {
     }
     int m = -1, i = -1;
     if (g_test_hit && !rules::floor_id(g_test_hit, &m, &i)) g_test_hit = 0;
+    if (!g_test_hit && g_flip_until && g_flip_floor >= 0) g_test_hit = rules::floor_by_id(static_cast<int>(g_flip_a), g_flip_floor);
     if (!g_test_hit && now() - g_test_cast_at >= 1.0) {
         g_test_cast_at = now();
         g_test_hit = rules::floor_at(g_test_pos);

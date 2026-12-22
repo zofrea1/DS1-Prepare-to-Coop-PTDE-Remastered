@@ -1099,6 +1099,9 @@
 > You fell before reaching the other world: the join is called off
 = Вы пали, не достигнув другого мира: вход отменен
 
+> Your own journey goes first: the join is called off
+= Ваше путешествие важнее: вход отменен
+
 > Looking for a world your group of {} can invade...
 = Поиск мира для вторжения вашей группы (игроков: {})...
 

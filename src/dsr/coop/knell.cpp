@@ -1231,8 +1231,9 @@ bool do_warp(uintptr_t me, uintptr_t fn, const float* pp, const float* pr, uintp
     return true;
 }
 
-// In our world: warped onto them and stood on their floor, as "Warp Character and Copy Floor" does.
-bool warp_here(uintptr_t target) {
+// In our world: warped onto them and stood on their floor, as "Warp Character and Copy Floor" does. `map`: the one their
+// own game has them in.
+bool warp_here(uintptr_t target, int map) {
     const uintptr_t me = game::player();
     game::Vec3 q{};
     float angle = 0;
@@ -1248,6 +1249,14 @@ bool warp_here(uintptr_t target) {
     if (rules::view_only_floor(target)) {
         LOG_INFO("[coop] Death Knell: %s stands in a map loaded only for the view: going by a load",
                  narrow(g_dest.name).c_str());
+        return false;
+    }
+    // The floor their character has here can be the last one it had in a map of ours, while their game has them in a map
+    // that is not here, or not for us (3.8.0): it says nothing of the place we go to.
+    if (valid_map(map) && (!rules::map_in_use(map) || rules::view_only_map(map))) {
+        LOG_INFO("[coop] Death Knell: %s is in map %08X by their own game, %s here: going by a load",
+                 narrow(g_dest.name).c_str(), static_cast<uint32_t>(map),
+                 rules::map_in_use(map) ? "loaded only for the view" : "not loaded");
         return false;
     }
     // Nor onto a floor whose collision is not loaded here (we would fall through it): a load places us properly.
@@ -1506,7 +1515,8 @@ void going_tick() {
         g_state = State::Idle;
         return;
     }
-    if (t->chr && remote_character(t->chr) && warp_here(t->chr)) {
+    if (t->chr && remote_character(t->chr) &&
+        warp_here(t->chr, valid_map(t->floor_map) ? t->floor_map : t->map)) {
         close_view("arrived");  // the camera comes back to us, beside them
         arrive();
         return;

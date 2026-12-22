@@ -4982,13 +4982,15 @@ void hand_call_run(uint32_t ev) {
 
 // How long a trip of Firelink's lift takes (3.8.0): the cages' animation, 22.0 s both for the first ride and for every
 // later one. A game's copy waits for that animation, but only while the lift's object is loaded in that game: from
-// Firelink's bonfire on (90 m) the wait passed at once, the rider was not on either end yet, and the copy was ready for
+// Firelink's bonfire on (90 m) the wait passes at once, the rider is not on either end yet, and the copy is ready for
 // the next call within a second, with the rider still going down. A friend who then came and stepped on beside the
 // rider went up without them (two PCs, 2026-12-21): after the first ride the rider's game had no event yet to take
 // that call, after a later one it held the call for a rider who stood still and dropped it (kHeldRunMs), and the lift
-// stood at opposite ends in the two games. So after a call every copy's "off the cages" test waits out the trip, as it
-// does where the lift is seen moving, and then for every rider to be off (rider_lift_test). The clock runs from the
-// last look of the copy's own wait for a call.
+// stood at opposite ends in the two games. So after a trip our copy did not see, our own game makes no call until the
+// trip's time is over and everyone, our player too, has been off its two ends once: what a copy near the lift waits
+// for by itself. The copy is not held at its "off the cages" test instead: only after that test does the script put
+// the cages at rest (animation 21 or 22), and a friend who came near before it found the cage at the wrong end and
+// fell through its place. Another player's call is taken as ever: their game was ready for it.
 struct LiftTrip {
     int event;
     uint32_t wait;  // its wait for a call
@@ -4996,7 +4998,12 @@ struct LiftTrip {
 };
 constexpr LiftTrip kLiftTrips[] = {{kFirstRide, 6, 22000}, {11020301, 17, 22000}};
 constexpr size_t kLiftTripCount = sizeof(kLiftTrips) / sizeof(kLiftTrips[0]);
-ULONGLONG g_trip_waited[kLiftTripCount] = {};
+ULONGLONG g_trip_waited[kLiftTripCount] = {};  // the last look of the copy's own wait for a call
+struct UnseenTrip {
+    ULONGLONG until = 0;  // 0: none
+    int areas[2] = {};    // the ends the script waits for to be empty
+};
+UnseenTrip g_unseen_trip;  // both events are the same lift's
 
 void note_trip_wait(uint32_t ev) {
     uint32_t id = 0, wait = 0;
@@ -5008,13 +5015,62 @@ void note_trip_wait(uint32_t ev) {
     }
 }
 
-bool trip_goes_on(int id) {
+// An "off the cages" test our player passes: one that comes before the trip can be over is a copy's that did not see it.
+void note_unseen_trip(int id, int area) {
     for (size_t i = 0; i < kLiftTripCount; ++i) {
-        if (kLiftTrips[i].event == id) {
-            return g_trip_waited[i] && GetTickCount64() - g_trip_waited[i] < kLiftTrips[i].ms;
+        if (kLiftTrips[i].event != id) continue;
+        const ULONGLONG until = g_trip_waited[i] + kLiftTrips[i].ms;
+        if (!g_trip_waited[i] || GetTickCount64() >= until) {
+            g_unseen_trip = UnseenTrip{};
+            return;
+        }
+        if (g_unseen_trip.until != until) {
+            g_unseen_trip = UnseenTrip{until, {area, 0}};
+            LOG_INFO("[coop] Lift %d: another player's trip, not seen here: our game calls the lift again once it is over "
+                     "and everyone is off", id);
+        } else if (g_unseen_trip.areas[0] != area) {
+            g_unseen_trip.areas[1] = area;
+        }
+        return;
+    }
+}
+
+bool unseen_trip_over() {
+    if (GetTickCount64() < g_unseen_trip.until) return false;
+    for (const int area : g_unseen_trip.areas) {
+        if (!area) continue;
+        if (chr_in_region(10000, area)) return false;
+        for (const RemotePlayer& r : g_remote) {
+            if (!r.known || !r.chr) continue;
+            uint32_t hp = 0;
+            if (!read32(r.chr + 0x2D4, &hp) || static_cast<int>(hp) <= 0) continue;
+            const int pe = player_entity(r.chr);
+            if (pe && chr_in_region(pe, area)) return false;
         }
     }
-    return false;
+    return true;
+}
+
+// The lift's wait for a call, for our own player's step into a call area.
+void unseen_trip_test(uint8_t* cond, uint8_t* event) {
+    if (!g_unseen_trip.until) return;
+    if (cond[0x18] != 0 || cond[0x19] != 1 || *reinterpret_cast<int32_t*>(cond + 0x1C) != 10000) return;
+    uint32_t id = 0;
+    if (!read32(reinterpret_cast<uint32_t>(event) + kEventId, &id) || static_cast<int>(id) != 11020301) return;
+    if (g_remote.empty() || !seamless_rules() || unseen_trip_over()) {
+        LOG_INFO("[coop] Lift 11020301: the trip not seen here is over: our game calls the lift again");
+        g_unseen_trip = UnseenTrip{};
+        return;
+    }
+    if (!(cond[8] & 1)) return;
+    cond[8] &= 0xFE;
+    static ULONGLONG last = 0;
+    const ULONGLONG t = GetTickCount64();
+    if (t - last > 10000) {
+        last = t;
+        LOG_INFO("[coop] Lift 11020301: our player stands in call area %d, but the last trip is not over for everyone: "
+                 "not called yet", *reinterpret_cast<int32_t*>(cond + 0x20));
+    }
 }
 
 // The first ride of Firelink's lift, missed (3.8.0). The ride's own flag (11020300) is shared, and so reaches a game
@@ -5216,10 +5272,7 @@ void rider_lift_test(uint8_t* cond, uint8_t* event) {
     bool lift = false;
     for (const CrossLift& l : kCrossLifts) lift = lift || l.event == id;
     if (!lift) return;
-    if (trip_goes_on(id)) {
-        cond[8] &= 0xFE;  // the riders are on their way (kLiftTrips)
-        return;
-    }
+    note_unseen_trip(id, *reinterpret_cast<int32_t*>(cond + 0x20));
     const int area = *reinterpret_cast<int32_t*>(cond + 0x20);
     for (const RemotePlayer& r : g_remote) {
         if (!r.known || !r.chr) continue;
@@ -5247,6 +5300,7 @@ void __fastcall hk_region_side_test(uint8_t* cond, void* edx, float dt, uint8_t*
     if (event) first_ride_missed(reinterpret_cast<uint32_t>(event));
     if (cond && event && lift_rules()) invader_lift_test(cond, event);
     if (cond && event && lift_rules()) rider_lift_test(cond, event);
+    if (cond && event && lift_rules()) unseen_trip_test(cond, event);
     if (!g_lift_someone || !cond || !event || !lift_rules()) return;
     if (cond[0x18] != 0 || cond[0x19] != 1 || *reinterpret_cast<int32_t*>(cond + 0x1C) != 10000) return;
     const uint32_t ev = reinterpret_cast<uint32_t>(event);

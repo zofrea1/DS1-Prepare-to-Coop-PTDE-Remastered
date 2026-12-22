@@ -303,7 +303,7 @@ constexpr const wchar_t* kMsgHostClosed = TR(L"The host closed their world. Retu
 // To an invader or a blade of the Darkmoon as the co-op players' ending starts (the user, 2026-12-09).
 constexpr const wchar_t* kMsgEndingHome = TR(L"This world's journey has ended. Returning to your world...");
 constexpr const wchar_t* kMsgWorldClosed = TR(L"Your world is closed. Guests return to their worlds");
-// Our own close with nobody else in our world (the Abyssal Eye Orb: the user, 2026-12-12, no word was said).
+// Our own close with nobody else in our world (the Vesper Bell: the user, 2026-12-12, no word was said).
 constexpr const wchar_t* kMsgWorldClosedAlone = TR(L"Your world is closed");
 // What our world is open to, and the item discovery bonus for taking invaders (InvasionDiscoveryBonus, 3.1.0).
 constexpr const wchar_t* kMsgOpenBonus =
@@ -316,7 +316,8 @@ constexpr const wchar_t* kMsgGuestBonus = TR(L"This world is open to invaders: y
 constexpr const wchar_t* kMsgGuestInvaders = TR(L"This world is open to invaders");
 constexpr const wchar_t* kMsgGuestOffer = TR(L"This world is closed to invaders: no item discovery bonus here");
 constexpr const wchar_t* kMsgGuestCoop = TR(L"This world is closed to invaders");
-constexpr const wchar_t* kMsgFreeBonus = TR(L"Free play: this world is cursed, and everyone here has +300 item discovery");
+constexpr const wchar_t* kMsgFreeBonus =
+    TR(L"Free play: this world is cursed, and everyone here has +300 item discovery");
 constexpr const wchar_t* kMsgFreeInvaded =
     TR(L"This is the free play world: anyone may walk in, and nothing its players do here is saved");
 // The rest that ends an invasion (3.1.0, set_rest_state).
@@ -349,7 +350,7 @@ constexpr const wchar_t* kMsgGroupNoneWhy = TR(L"No world can take your group ri
 constexpr const wchar_t* kMsgGroupNoneSolo = TR(L"No world can take an invader right now");
 constexpr const wchar_t* kMsgGroupNoneSoloWhy = TR(L"No world can take an invader right now: {}");
 constexpr const wchar_t* kMsgGroupCalledOff = TR(L"The search for a world to invade is called off");
-constexpr const wchar_t* kMsgGroupSteam = TR(L"The connection to Steam dropped: the search is called off. Use the orb again");
+constexpr const wchar_t* kMsgGroupSteam = TR(L"The connection to Steam dropped: the search is called off. Ring the Baleful Tocsin again");
 constexpr const wchar_t* kMsgGroupNotNow = TR(L"You cannot invade from your world right now");
 constexpr const wchar_t* kMsgGroupInvader = TR(L"Not while an invader is in your world");
 constexpr const wchar_t* kMsgGroupBoss = TR(L"Not during a boss fight");
@@ -435,7 +436,7 @@ std::string g_forest_map = "0C00";  // the host's map that calls (m12_00; diagno
 std::string g_forest_host;          // diagnostics: only a world whose host's name holds this
 int g_test_invader = 0;           // diagnostics: the host counts this many invaders that are not there (fakeinvader N)
 std::string g_test_target;        // diagnostics: our next invasion or join: only a world whose host's name holds this
-// A test machine's search that test_search_held keeps from being made (no orb or eye is used up).
+// A test machine's search that test_search_held keeps from being made (no eye is used up).
 constexpr const wchar_t* kMsgTestNoHosts = TR(L"A test machine: no test host is named (testhosts HOST), so no world is "
                                            L"searched");
 uint64_t g_lobby = 0;
@@ -914,7 +915,8 @@ std::wstring g_curse_by_name;       // ... and their name (for the line after a 
 // 2.8.0, what a covenant deed costs at home. A Gravelord Servant whose Eye of Death cursed a world, and an invader who
 // was indicted, keep their own world open, to invaders too whatever AllowInvaders says, for kForcedOpen: it cannot be
 // closed or left to join another world (a blade's summon included), and it opens again by itself (after a load, a
-// restart). Invading stays open to them (the orbs, a Forest Hunter's summon; the search runs with the world open, as a
+// restart). Invading stays open to them (the tocsin, the game's orbs, a Forest Hunter's summon;
+// the search runs with the world open, as a
 // group invasion's does): while they are away the time waits, and the world opens again once they are back. Meanwhile
 // it takes invaders without the invader limit (MaxPlayers still holds) and without InvasionCooldown. Like a curse
 // laid on the world, the time runs only while the character stands in their own world, and both are kept per
@@ -941,7 +943,7 @@ bool g_gravelording = false;  // the forced opening is our own Eye of Death's (2
 bool g_hunt = false;
 bool g_dragon = false;        // our invasion is a Dragon Spirit's (the Dragon Eye, 2.8.0): drawn dark
 bool g_dragon_asked = false;
-double g_invader_since = 0;   // since when an invader has been in the world (0: none; the Abyssal Eye Orb's wait)
+double g_invader_since = 0;   // since when an invader has been in the world (0: none; the Vesper Bell's wait)
 int g_test_look = -1;         // the look forced on our own character (test command "look"), -1 none
 bool g_leave_to_invade = false;     // our close is the way out to an invasion: a forced opening lets it through
 // The worlds our Eye of Death cursed (their hosts' Steam ids) and until when one of them invading us comes for
@@ -958,7 +960,7 @@ bool g_reopen_said = false;   // ... and the summon took us to another world: th
 // effect again when our world next opens (host_open_lobby). The user, 2026-12-12: one who goes invading looks for
 // PvP, and the fingers had ended with the close. A close of our own ends them as before, and so does an opening of
 // our own (host()): a way home that never reopened our world (the game's return did not come and ours went
-// another way, a create that failed) left them for the next Blessed Eye Orb, which taunted invaders with no Dried
+// another way, a create that failed) left them for the next Hearth Bell, which taunted invaders with no Dried
 // Fingers used (review 3.5.1-3).
 bool g_fingers_kept = false;
 bool g_fingers_reopen = false;  // host() is the covenant summon's reopen (covenant_summons_tick), which keeps them
@@ -2946,7 +2948,7 @@ void note_invasion_over();  // below
 void test_forget(uint64_t id);  // below (infohold)
 
 // ---------------------------------------------------------------- free play (3.1.0, docs/FREE-PLAY.md)
-// The one world without a password. With FreePlay on and no Password, the Blessed Eye Orb and the Crystal Eye Orb look
+// The one world without a password. With FreePlay on and no Password, the Hearth Bell and the Pilgrim's Chime look
 // for it (free_entry): its lobby is a world lobby like any other, so invaders and blades of the Darkmoon find it as
 // they find every world, with free play's own key in "ptdesc_key" (free_key: no password's), kLobbyKeyFree and its
 // birth time (kLobbyKeyBorn). The oldest one with room is joined; with none, the player may open it (free_open), and
@@ -2956,7 +2958,7 @@ void test_forget(uint64_t id);  // below (infohold)
 // and put away only at the title screen (free_at_title), because the game's memory holds the free play character and
 // world from then on and only a load of the save brings the real ones back. So a player is "in free play"
 // (g_free.member) from that moment until the title screen, in the world or between two worlds, and every way out of
-// it is the title screen: the Abyssal Eye Orb leaves the session and then asks the game for it (free_exit_tick).
+// it is the title screen: the Vesper Bell leaves the session and then asks the game for it (free_exit_tick).
 //
 // The world outlives its host by succession. When it closes under its guests (the host left, quit or was lost), each
 // goes home as from any session and is between worlds: still in free play, searching every few seconds
@@ -2967,7 +2969,7 @@ void test_forget(uint64_t id);  // below (infohold)
 // In the world every player travels on their own (rules.cpp hk_bonfire_warp, free_homeward), and the Ominous Tome is
 // each co-op player's duel switch (free_duel_toggle, kCapDuel). Outside invaders, groups and blades are visitors: not
 // in free play, their games save as in any invasion.
-constexpr double kFreeOffer = 60.0;         // "use the orb again to open one" stands this long
+constexpr double kFreeOffer = 60.0;         // "Ring again to open one" stands this long
 constexpr double kFreeRetryFor = 90.0;      // a first join that found the world busy is tried again for this long
 constexpr double kFreeRetryEvery = 6.0;     // that often
 constexpr double kFreeRejoinAfter = 4.0;    // between worlds: the first search this long after the session ended
@@ -2983,15 +2985,16 @@ constexpr double kFreeRemindEvery = 900.0;  // "nothing is saved", this often
 constexpr double kFreeTitleWait = 25.0;     // the title screen should have come this long after it was asked for
 
 constexpr const wchar_t* kMsgFreeSearch = TR(L"Looking for the free play world");
-constexpr const wchar_t* kMsgFreeNone = TR(L"No free play world is open. Use the orb again to open one");
-constexpr const wchar_t* kMsgFreeFull = TR(L"The free play world is full. Use the orb again to open another");
+constexpr const wchar_t* kMsgFreeNone = TR(L"No free play world is open. Ring again to open one");
+constexpr const wchar_t* kMsgFreeFull = TR(L"The free play world is full. Ring again to open another");
 constexpr const wchar_t* kMsgFreeOpened = TR(L"The free play world is open. Nothing done here is saved");
-constexpr const wchar_t* kMsgFreeArrived = TR(L"Free play: nothing done here is saved. The Abyssal Eye Orb leaves");
+constexpr const wchar_t* kMsgFreeArrived = TR(L"Free play: nothing done here is saved. The Vesper Bell leaves");
 constexpr const wchar_t* kMsgFreeBetween = TR(L"The free play world closed. Looking for the next one");
 constexpr const wchar_t* kMsgFreeHeir = TR(L"The free play world is yours now. The others are on their way");
 constexpr const wchar_t* kMsgFreeLeave = TR(L"Leaving free play for the title screen. Nothing was saved");
 constexpr const wchar_t* kMsgFreeQuit = TR(L"Choose Quit Game to finish leaving free play. Nothing is saved");
-constexpr const wchar_t* kMsgFreeRemind = TR(L"Free play: nothing is saved. The Abyssal Eye Orb leaves for the title screen");
+constexpr const wchar_t* kMsgFreeRemind =
+    TR(L"Free play: nothing is saved. The Vesper Bell leaves for the title screen");
 constexpr const wchar_t* kMsgFreeMerge = TR(L"An older free play world has room. Everyone moves there");
 constexpr const wchar_t* kMsgFreeNot = TR(L"Not in free play");
 constexpr const wchar_t* kMsgFreeNoVault = TR(L"Free play is not available: the save file could not be protected");
@@ -3007,7 +3010,7 @@ struct Free {
     bool world = false;      // the session we host or have joined (welcomed) is the free play world
     bool search = false;     // the join now running looks for the free play world
     bool quiet = false;      // and says nothing of how it went (a search between worlds, a retry)
-    bool exit = false;       // the Abyssal Eye Orb: out of the world, then to the title screen
+    bool exit = false;       // the Vesper Bell: out of the world, then to the title screen
     bool yielding = false;   // host: we close our world for an older one (free_merge_tick), and stay in free play
     bool open_now = false;   // between worlds: our search found no world and it is our turn: open one (next tick)
     bool duel = false;       // our duel switch (the Ominous Tome)
@@ -3018,7 +3021,7 @@ struct Free {
     int rank_seen = -1;      // that count as taken when our trip home from the world began (-1: not taken)
     uint32_t born = 0;       // host: our world's birth, as its lobby says
     double opened_at = 0;    // host: when we opened it (our clock)
-    double offer_until = 0;  // the offer to open the world stands until then (the orbs ask yes or no meanwhile)
+    double offer_until = 0;  // the offer to open the world stands until then (the bells ask yes or no meanwhile)
     double retry_until = 0;  // a first join is tried again until then
     double next_try = 0;     // the next search of ours (a retry, or between worlds)
     double create_at = 0;    // between worlds: our turn to open the next world (0: not home since the world closed)
@@ -3061,7 +3064,7 @@ std::string free_key() {
     return hex64(h);
 }
 
-// The orbs mean free play: FreePlay is on, no password is set (the player's own, while free play's rules are in
+// The bells mean free play: FreePlay is on, no password is set (the player's own, while free play's rules are in
 // g_cfg), and the save file can be kept out of the game's reach.
 bool free_on() {
     return g_free_on && (g_free.own_kept ? g_free.own.password : g_cfg.password).empty() && freeplay::available();
@@ -3557,7 +3560,7 @@ void free_at_title() {
     g_free_disarm_at = now() + kFreeDisarmAfter;
 }
 
-// The Abyssal Eye Orb was used in free play: once the session has ended and we stand at home, the game is asked for
+// The Vesper Bell was used in free play: once the session has ended and we stand at home, the game is asked for
 // its return to the title screen, where free play ends (free_at_title). Should it not come, the player is told to
 // choose Quit Game, which does the same; nothing is saved meanwhile either way.
 void free_exit_tick() {
@@ -3585,20 +3588,23 @@ void free_exit_tick() {
 // A player who has just come into the game is told what is open to everyone, whatever its own "Who can join" says
 // (the user, 2026-12-10; from 3.1.0 only the free play world was told of, and only with FreePlay on): first the open
 // worlds (no password, progress saved), then the free play world, each with the way there from this game's settings:
-// the orb, or "Who can join" on the settings page. Once for each time the game is entered from the title screen,
+// the item, or "Who can join" on the settings page. Once for each time the game is entered from the title screen,
 // three seconds after the character stands, while no session runs. The open worlds' count is every one of our version
 // with its players; free play's is its fullest world's.
 constexpr const wchar_t* kMsgOpenHere =
-    TR(L"Open worlds (progress saved): {} open, {} playing. Use the Crystal Eye Orb to join");
+    TR(L"Open worlds (progress saved): {} open, {} playing. Use the Pilgrim's Chime to join");
 constexpr const wchar_t* kMsgOpenHereSet =
     TR(L"Open worlds (progress saved): {} open, {} playing. To join, set \"Who can join\" to Open world");
 constexpr const wchar_t* kMsgOpenNone =
-    TR(L"Open worlds (progress saved): none is open. Use the Blessed Eye Orb to open yours");
+    TR(L"Open worlds (progress saved): none is open. Use the Hearth Bell to open yours");
 constexpr const wchar_t* kMsgOpenNoneSet =
     TR(L"Open worlds (progress saved): none is open. To open yours, set \"Who can join\" to Open world");
-constexpr const wchar_t* kMsgFreeHere = TR(L"Free play: {} players are in the free play world. Use the Crystal Eye Orb to join");
-constexpr const wchar_t* kMsgFreeHereOne = TR(L"Free play: 1 player is in the free play world. Use the Crystal Eye Orb to join");
-constexpr const wchar_t* kMsgFreeEmpty = TR(L"Free play: no free play world is open. Use the Crystal Eye Orb to open one");
+constexpr const wchar_t* kMsgFreeHere =
+    TR(L"Free play: {} players are in the free play world. Use the Pilgrim's Chime to join");
+constexpr const wchar_t* kMsgFreeHereOne =
+    TR(L"Free play: 1 player is in the free play world. Use the Pilgrim's Chime to join");
+constexpr const wchar_t* kMsgFreeEmpty =
+    TR(L"Free play: no free play world is open. Use the Pilgrim's Chime to open one");
 constexpr const wchar_t* kMsgFreeHereSet =
     TR(L"Free play: {} players are in the free play world. To join, set \"Who can join\" to Free play");
 constexpr const wchar_t* kMsgFreeHereOneSet =
@@ -3816,7 +3822,7 @@ void free_merge_tick() {
 void free_tick() {
     freeplay::tick();
     const double t = now();
-    // The open world: no Password and no free play. Before the Blessed Eye Orb opens the player's world to everyone
+    // The open world: no Password and no free play. Before the Hearth Bell opens the player's world to everyone
     // without a password, it asks, as it does for the free play world.
     items::set_open_confirm(g_role == Role::None && !g_free.member && g_cfg.password.empty() && !free_on());
     if (g_free_disarm_at > 0 && t >= g_free_disarm_at) {
@@ -3827,7 +3833,7 @@ void free_tick() {
         g_free.offer_until = 0;
         items::set_free_confirm(false);
     }
-    // A Password set (or FreePlay turned off) on the settings page while the offer stands: the orbs are the player's
+    // A Password set (or FreePlay turned off) on the settings page while the offer stands: the bells are the player's
     // own again at once, without the question (user report, 2026-12-07: the question stayed for the offer's minute).
     if (g_free.offer_until > 0 && !g_free.member && !free_on()) {
         g_free.offer_until = 0;
@@ -4480,7 +4486,7 @@ bool guests_know_free_for_all();
 // A group invasion (1.6.0) is on its way in: its first player's knock was just let in (host_answer), before any of
 // them has arrived. The world is warned, the host and its co-op guests (1.7.0, the user's wish: they are about to be
 // invaded by a band, so some shock to it), with the number of invaders the group holds places for. Once per group,
-// and only for two or more (a host alone who invades with the orb is a group of one).
+// and only for two or more (a host alone who invades with the tocsin is a group of one).
 void group_coming(uint64_t id) {
     for (auto& g : g_group_holds) {
         if (g.announced || std::find(g.ids.begin(), g.ids.end(), id) == g.ids.end()) continue;
@@ -5380,7 +5386,7 @@ void host_lobby_watch() {
     if (!why) return;
     LOG_INFO("[coop] Our session's lobby may be gone (%s): a new one is made", why);
     // The same world goes on in a new lobby: not announced as a world just opened. A search for a world to invade
-    // ends with the old lobby, and the player is told so (user test, 2026-12-07: the orb seemed to do nothing, and
+    // ends with the old lobby, and the player is told so (user test, 2026-12-07: the item seemed to do nothing, and
     // "Your world is open" came again, when Steam dropped the connection twice in a minute).
     g_open_quiet = true;
     if (g_group.lead && g_group.phase == GroupPhase::Searching) say(kMsgGroupSteam);
@@ -6435,7 +6441,7 @@ void finish_search(const wchar_t* fallback) {
                  "level %d)", r.cooldown, wait, r.boss, r.full, r.busy, r.refused, r.level, r.level_cap);
     }
     if (worlds + r.older + r.newer == 0) {
-        // 3.5.0, the Crystal Eye Orb with a password: no world of the password, so a friend's world if one is open
+        // 3.5.0, the Pilgrim's Chime with a password: no world of the password, so a friend's world if one is open
         // to us (friends::tick takes it from here, once this search is over).
         if (friends_instead()) return;
         finish(fallback);
@@ -9404,7 +9410,7 @@ void knell_anim_came(uint64_t from, int anim, uint8_t loop) {
 }
 
 // ---------------------------------------------------------------- group invasions (1.6.0)
-// The user's design: a host with its world open, with co-op guests or alone, uses the Chaos Eye Orb (Ctrl+F4) and the
+// The user's design: a host with its world open, with co-op guests or alone, uses the Baleful Tocsin (Ctrl+F4) and the
 // whole party invades another world together. The world stays open while the search runs, to co-op players and
 // invaders alike (the user's design: a search is no shelter from invasion), and an invasion of it comes first: an
 // invader let in, or another group on its way in (places our world holds for it), calls the search off, and keeps a
@@ -9612,7 +9618,7 @@ void group_list() {
         const uint32_t t = steam::server_time();
         std::vector<uint64_t> open;
         int closed = 0;
-        // A test machine's group invasion (an orb, or coopinvade HOST while hosting) asks the named hosts' worlds
+        // A test machine's group invasion (the item, or coopinvade HOST while hosting) asks the named hosts' worlds
         // only, as its own invasion: never a stranger's (test_worlds).
         test_worlds(&found, "Group invasion");
         for (uint64_t l : found) {
@@ -9748,10 +9754,10 @@ void group_ask_next() {
     });
 }
 
-// Host: the Chaos Eye Orb (Ctrl+F4) while our world is open.
+// Host: the Baleful Tocsin (Ctrl+F4) while our world is open.
 void group_invade() {
     if (g_group.lead && g_group.phase == GroupPhase::Searching) {
-        group_search_over(kMsgGroupCalledOff, "the Chaos Eye Orb again");
+        group_search_over(kMsgGroupCalledOff, "the Baleful Tocsin again");
         return;
     }
     if (g_group.phase != GroupPhase::None || !hosting()) {
@@ -9779,9 +9785,9 @@ void group_invade() {
     g_group.members.push_back(steam::self());
     g_group.members.insert(g_group.members.end(), guests.begin(), guests.end());
     // The Dragon Eye goes this way too, as in PTDE 2.8.0: its user goes as a Dragon Spirit (g_dragon outlasts this
-    // world's finish while the group goes; own_look), the group's others as they would with the orb.
+    // world's finish while the group goes; own_look), the group's others as they would with the tocsin.
     set_group_phase(GroupPhase::Searching, g_dragon ? "the Dragon Eye while hosting: we go as a Dragon Spirit"
-                                                    : "the Chaos Eye Orb while hosting");
+                                                    : "the Baleful Tocsin while hosting");
     const int size = static_cast<int>(g_group.members.size());
     say(size > 1 ? fmt(kMsgGroupSearch, std::to_wstring(size)) : std::wstring(kMsgGroupSearchSolo));
     GroupSearchMsg m{};
@@ -14391,11 +14397,11 @@ bool free_entry() {
         return true;
     }
     if (g_role != Role::None) {
-        LOG_INFO("[coop] Free play: the orb is ignored (already in a session)");
+        LOG_INFO("[coop] Free play: the item is ignored (already in a session)");
         return true;
     }
     if (!game::in_game() || !game::own_world()) {
-        LOG_INFO("[coop] Free play: the orb is ignored (not in our own world)");
+        LOG_INFO("[coop] Free play: the item is ignored (not in our own world)");
         return true;
     }
     if (g_free.member) {
@@ -15340,7 +15346,7 @@ void join() {
     guest_search();
 }
 
-// The Dragon Eye invades as the Chaos Eye Orb does, as a Dragon Spirit (2.8.0): drawn dark in every game (own_look).
+// The Dragon Eye invades as the Baleful Tocsin does, as a Dragon Spirit (2.8.0): drawn dark in every game (own_look).
 void invade_dragon() {
     g_dragon_asked = true;
     invade();
@@ -15356,7 +15362,7 @@ void invade() {
     g_dragon = g_dragon_asked;
     // A world that must stay open (2.8.0) may still invade: the search runs with the world open (group_invade), and
     // the time waits while we are away (penalties_tick).
-    // Hosting (1.6.0): the whole party invades another world together, or the orb calls our search off.
+    // Hosting (1.6.0): the whole party invades another world together, or the tocsin calls our search off.
     if (g_role == Role::Host) {
         group_invade();
         return;
@@ -15406,7 +15412,7 @@ void leave() {
     fill_header(&bye, kBye);
     broadcast(bye);
     if (g_role == Role::Host) {
-        // Our own close (the Abyssal Eye Orb, its key, the Black Separation Crystal) is said here. A close to go out
+        // Our own close (the Vesper Bell, its key, the Black Separation Crystal) is said here. A close to go out
         // for a fight (an invasion, a covenant's summon) or free play's own is not: each says its own.
         if (!g_leave_to_invade && !g_reopen_world && !g_free.world && !g_free.member) {
             g_fingers_kept = false;
@@ -15500,14 +15506,14 @@ bool knock_active() {
 
 // Tests (2.9.0): a machine whose remote control is on (test_eye_guard, from stress.cpp; never in a release build, whose
 // remote control is a stub or off) takes from a search only the worlds of the hosts a test named, and makes none while
-// none is named: every invasion (the Chaos Eye Orb's, the Red Eye Orbs', the Dragon Eye's, alone or a host's group
+// none is named: every invasion (the Baleful Tocsin's, the Red Eye Orbs', the Dragon Eye's, alone or a host's group
 // invasion), every blade of the Darkmoon's and Forest Hunter's search (the Blue Eye Orb, the covenant summons), the
-// Eye of Death's knocks, and every co-op join (the Crystal Eye Orb, coopjoin). None of the others has a password, and a
+// Eye of Death's knocks, and every co-op join (the Pilgrim's Chime, coopjoin). None of the others has a password, and a
 // join's is empty unless set, so a test machine could invade, ask, curse or join any world: a stranger's (a 2.9.0 PTDE
-// build speaks protocol 9 with 2.8.0's worlds; xplay21: a menu orb's group search counted strangers' worlds with room)
+// build speaks protocol 9 with 2.8.0's worlds; xplay21: a menu item's group search counted strangers' worlds with room)
 // or the user's Deck when it hosts. A join still needs our password too. The hosts: `testhosts HOST[,HOST]` (or
 // `eyehosts`, `eye HOST`, test_eye_hosts), kept until named again; `coopinvade HOST` / `coopjoin HOST` take that host
-// alone, for that invasion or join (g_test_target). Nothing is used up by a search held: the orbs never are, the Eye of
+// alone, for that invasion or join (g_test_target). Nothing is used up by a search held: our items never are, the Eye of
 // Death is taken after.
 namespace {
 bool g_test_eye_guard = false;
@@ -16138,7 +16144,7 @@ bool can_join_friend() {
 // not the open world, which asks before it opens, nor free play.
 bool can_open_for_friend() { return can_join_friend() && !g_cfg.password.empty() && !forced_open(); }
 
-// Which world the Blessed Eye Orb would open, as a number to compare: it changes with "Who can join" and the password.
+// Which world the Hearth Bell would open, as a number to compare: it changes with "Who can join" and the password.
 size_t friend_stamp() { return std::hash<std::string>{}(g_cfg.password); }
 
 bool friends_may_search() {

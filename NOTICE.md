@@ -56,12 +56,16 @@ works.
   together from the letters of the game's own YOU DIED and other text effects, © Bandai Namco Entertainment
   Inc. and FromSoftware, Inc. Not covered by the GNU GPL or the MIT License; included only so the mod can show
   it in the game after a team wipe.
-- **Vigil Soapstone icon** (`assets/VigilSoapstone.png`, and its part of `src/coop/icon_art.inc`): the game's own
+- **The Vigil Soapstone's icon up to 3.7.0** (`assets/VigilSoapstone.png`, no longer in the mod): the game's own
   White Sign Soapstone icon, recoloured and with feathers added, © Bandai Namco Entertainment Inc. and FromSoftware,
   Inc. Not covered by the GNU GPL or the MIT License; included only so the mod can show the item in the game.
-- **Remastered's title logo, YOUR TEAM DIED lettering and item icons** (`src/dsr/title_logo.inc`, with the title movie's
+- **The co-op items' icons since 3.8.0** (`assets/icons`, `src/coop/icon_art.inc` and `src/dsr/coop/icon_art.inc`): this
+  project's own pictures, rendered by `tools/item_icons`, under the license above. At the smallest sizes a few blocks of
+  Remastered's patch are shared with the game's neighbouring icons, © Bandai Namco Entertainment Inc. and FromSoftware,
+  Inc.
+- **Remastered's title logo, YOUR TEAM DIED lettering and item icons up to 3.7.0** (`src/dsr/title_logo.inc`, with the title movie's
   edition line, `src/dsr/coop/team_died_art.inc`, `assets/DeathKnell-2x.png`,
-  `assets/VigilSoapstone-2x.png` and `src/dsr/coop/icon_art.inc`): made in the same way from Dark Souls:
+  and `assets/VigilSoapstone-2x.png`): made in the same way from Dark Souls:
   Remastered's own title logo, letters and icons, © Bandai Namco Entertainment Inc. and FromSoftware, Inc. Not
   covered by the GNU GPL or the MIT License; included only so the mod can show them in the game.
 

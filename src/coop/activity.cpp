@@ -326,7 +326,7 @@ void row_free(wchar_t* out, int size) { group_value(out, size, numbers().free); 
 void help_open(wchar_t* out, int size) {
     const Numbers n = numbers();
     std::wstring text = tr(L"Worlds with no password under the usual rules: anyone may join, and your progress is saved. "
-                        L"Set \"Who can join\" to Open world, and your orbs open and join them.");
+                        L"Set \"Who can join\" to Open world: the Hearth Bell opens one, the Pilgrim's Chime joins one.");
     if (n.have && !n.open.areas.empty()) text += tr(L" Players now: ") + wide(n.open.areas) + L".";
     put(out, size, text);
 }
@@ -334,7 +334,7 @@ void help_open(wchar_t* out, int size) {
 void help_free(wchar_t* out, int size) {
     const Numbers n = numbers();
     std::wstring text = tr(L"The one world with no password and fixed rules, with room for 64: anyone may join, and "
-                        L"nothing you do there is saved. Set \"Who can join\" to Free play, and your orbs take you there.");
+                        L"nothing you do there is saved. Set \"Who can join\" to Free play, and the Pilgrim's Chime takes you there.");
     if (n.have && !n.free.areas.empty()) text += tr(L" Players now: ") + wide(n.free.areas) + L".";
     put(out, size, text);
 }

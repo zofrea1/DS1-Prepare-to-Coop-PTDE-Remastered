@@ -42,7 +42,7 @@ struct Config {
     // level, ping and the smoothing their character is drawn with.
     int overhead_display = 5;
     int max_players = 4;  // MaxPlayers (2 .. kMaxSessionPlayers), no more than the game holds (players.cpp)
-    // 3.1.0 (docs/FREE-PLAY.md): with no password, the orbs mean free play (FreePlay).
+    // 3.1.0 (docs/FREE-PLAY.md): with no password, the bells mean free play (FreePlay).
     bool free_play = false;
     // Hidden test key FreePlayRealm: a free play of this realm's own, apart from the players' (session.cpp free_key).
     std::string free_realm;
@@ -131,7 +131,7 @@ void protect();
 // We are in another world as a blade of the Darkmoon.
 bool protecting();
 // 2.8.0: the Dragon Eye's invasion (a Dragon Spirit); how long an invader has been in the world (s, 0 none; the host's
-// Abyssal Eye Orb waits kHostLeaveWait); the look forced on our own character (test), -1 none.
+// Vesper Bell waits kHostLeaveWait); the look forced on our own character (test), -1 none.
 void invade_dragon();
 double invader_present_for();
 constexpr double kHostLeaveWait = 180.0;
@@ -152,7 +152,7 @@ void test_invader(int n);
 void test_nan_copy();  // diagnostics: an other player's character here put at (nan, nan, nan)
 
 // 3.5.0, Steam friends (friends.h). friend_world: what our friends may read of where we play (false: in no world a
-// friend could come to; protocol and key are filled in either way). join_friend: the Crystal Eye Orb's join, straight
+// friend could come to; protocol and key are filled in either way). join_friend: the Pilgrim's Chime's join, straight
 // to a friend's lobby with no search; the host lets a friend in without the password (FriendsJoin) or because it
 // invited us. invite_friend: a host's invitation, by Steam; the invited player is let in while the world is open.
 struct FriendWorld {
@@ -180,8 +180,8 @@ struct FriendLobby {
     std::string key;           // its password's key
 };
 bool friend_lobby(uint64_t lobby, FriendLobby* out);
-bool can_open_for_friend();  // the Blessed Eye Orb would open a world a friend can be invited to
-size_t friend_stamp();  // changes when the world the orb would open does (the password, "Who can join")
+bool can_open_for_friend();  // the Hearth Bell would open a world a friend can be invited to
+size_t friend_stamp();  // changes when the world the bell would open does (the password, "Who can join")
 bool friends_may_search();  // no search or join of the player's own is under way
 // True when the join began; false when it was refused (said on screen), and nothing changed.
 bool join_friend(uint64_t lobby, uint64_t who);
@@ -217,17 +217,17 @@ void test_arrive(int drop, int nohost);
 void test_lobby(int drop, int tell);
 
 // Requests (items, hotkeys). Each does nothing (and says why in the log) when it does not apply.
-void host();         // Blessed Eye Orb
-void join();         // Crystal Eye Orb
-void invade();       // Chaos Eye Orb; while hosting (1.6.0), the whole party invades together (again: calls it off)
-// The Chaos Eye Orb can lead our party into another world now: we host, and no invader is in our world (1.6.0; one who
+void host();         // Hearth Bell
+void join();         // Pilgrim's Chime
+void invade();       // Baleful Tocsin; while hosting (1.6.0), the whole party invades together (again: calls it off)
+// The Baleful Tocsin can lead our party into another world now: we host, and no invader is in our world (1.6.0; one who
 // comes in calls our search off). Why not when it cannot go is said on use (a guest of an older version, a boss fight,
 // a teammate down, ...).
 bool group_invade_open();
-void leave();        // Abyssal Eye Orb
+void leave();        // Vesper Bell
 // ---- free play (3.1.0, docs/FREE-PLAY.md)
-// The Blessed Eye Orb or the Crystal Eye Orb with no password and FreePlay on: looks for the free play world and joins
-// it, offers to open it when there is none, and opens it when used again while that offer stands. False when the orb
+// The Hearth Bell or the Pilgrim's Chime with no password and FreePlay on: looks for the free play world and joins
+// it, offers to open it when there is none, and opens it when used again while that offer stands. False when the item
 // is not free play's (a password is set, FreePlay is off, or the save vault is not available): the caller goes on to
 // host() or join().
 bool free_entry();

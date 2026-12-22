@@ -1830,9 +1830,10 @@ void loading_tick() {
 
 // ---------------------------------------------------------------- the icons
 // The atlas the icons' sprites read (Icon21: menu/menu_4.tpf, 1024 x 512 DXT5, 11 levels), as the game hands it to
-// D3DX. EquIcon_2159's and EquIcon_2160's cells are empty in it; the Death Knell's bell and the Vigil Soapstone are laid
-// over their cells' blocks level by level, one after the other (the patches are built by tools/build_icons.py, see
-// icon_art.inc; at the smaller levels the two share a block, each laid over what is there).
+// D3DX. The cells of EquIcon_2159 to EquIcon_2167 are empty in it; our nine items' icons are laid over their cells' blocks
+// level by level, one after the other (the patches are built by tools/build_icons.py, see icon_art.inc; at the smaller
+// levels neighbours share a block, each laid over what is there). With all of them in, the items' rows name them
+// (items::own_icons_ready); until then, and with an atlas that is not the game's, they have the game's own icons.
 constexpr unsigned kAtlasSize = 699216;
 constexpr uint32_t kAtlasHash = 0xB4985C7C;  // FNV-1a
 constexpr DWORD kFilterNone = 1;            // D3DX_FILTER_NONE
@@ -2170,6 +2171,7 @@ void render() {
         const HMODULE d3dx = GetModuleHandleW(L"d3dx9_43.dll");
         load = d3dx ? reinterpret_cast<LoadFromMemoryFn>(GetProcAddress(d3dx, "D3DXLoadSurfaceFromMemory")) : nullptr;
     }
+    bool all = true;
     for (const IconArt& icon : kIcons) {
         int painted = 0;
         if (load) {
@@ -2180,12 +2182,16 @@ void render() {
         }
         if (painted == icon.count) {
             LOG_INFO("[coop] %s: its icon is painted into the menu atlas (%d levels)", icon.name, painted);
-        } else if (!g_icon_failed) {
+            continue;
+        }
+        all = false;
+        if (!g_icon_failed) {
             g_icon_failed = true;
             LOG_ERROR("[coop] %s: its icon could not be painted (%d level(s) done%s)", icon.name, painted,
                       load ? "" : "; no D3DXLoadSurfaceFromMemory");
         }
     }
+    if (all) items::own_icons_ready();
     t->Release();
 }
 

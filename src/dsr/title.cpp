@@ -17,7 +17,7 @@
 // FILL runs (tools/bc3patch.py, which also writes the .inc files from the game's own textures):
 //   Title (menu/<language>/menu_local, the same picture in every language; menu/menu_0's NETWORK TEST VER. variant):
 //     "PREPARE TO CO-OP EDITION" in place of "REMASTERED" (D20, D73; tools/build_title_dsr.py, title_logo.inc);
-//   Icon21 (menu/menu_3): the cells of EquIcon_2159 and 2160, the Death Knell and the Vigil Soapstone, replaced whole
+//   Icon21 (menu/menu_3): the cells of EquIcon_2159 to 2167, our nine items' icons, replaced whole
 //     (D22; tools/build_icons_dsr.py, coop/icon_art.inc);
 //   Menu14 (menu/ENGLISH/menu_local): the death text's band, "YOUR TEAM DIED" (D22; tools/build_team_died_dsr.py,
 //     coop/team_died_art.inc). This one switches at run time (deathtext.cpp asks, title_death_band): the atlas is
@@ -37,6 +37,7 @@
 // imports, the movie's size or frame count, the frame buffers' layout) leaves the movie as it is, logged.
 #include "title.h"
 
+#include "coop/items.h"
 #include "coop/startlog.h"
 #include "log.h"
 
@@ -427,6 +428,7 @@ HRESULT STDMETHODCALLTYPE hk_create_texture(ID3D11Device* dev, const D3D11_TEXTU
     const HRESULT hr = g_create_texture(dev, desc, patched.data.data(), out);
     if (SUCCEEDED(hr)) {
         if (g_patched.fetch_add(1) < 16) coop::startlog::info("[coop] Textures: %s has the co-op's art", p->name);
+        if (p == &kIcon21) coop::items::own_icons_ready();  // the items' rows name them from here on
         return hr;
     }
     coop::startlog::error("[coop] Textures: %s could not be made with the co-op's art (0x%08lX); the game's own is used",

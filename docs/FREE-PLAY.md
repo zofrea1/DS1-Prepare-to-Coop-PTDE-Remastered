@@ -72,11 +72,11 @@ meeting place and a PvP ground, and you never quite know what you will find in i
 
 ### Getting in
 
-- `FreePlay = true` in `[PrepareToCoop]` (default) and an empty `Password`: the Crystal Eye Orb and the Blessed Eye
-  Orb (and Ctrl+F1 / Ctrl+F2) both mean "free play". With a password set they work as before. With
+- `FreePlay = true` in `[PrepareToCoop]` (default) and an empty `Password`: the Pilgrim's Chime and the Hearth Bell
+  (and Ctrl+F1 / Ctrl+F2) both mean "free play". With a password set they work as before. With
   `FreePlay = false` an empty password works as it did up to 3.0.0.
-- The orb searches for the free play world and joins the oldest one with room.
-- None open (or all full): "No free play world is open. Use the orb again to open one." The next use within 60
+- Either of them searches for the free play world and joins the oldest one with room.
+- None open (or all full): "No free play world is open. Ring again to open one." The next use within 60
   seconds asks yes or no, and yes opens the world.
 - The world is busy (boss fight, host between maps): the join is tried again every few seconds for up to 90
   seconds.
@@ -108,7 +108,7 @@ change the world's rules.
 - A rest resets the world for everyone, as in any session.
 - The Ominous Tome is each co-op player's duel switch. Two players who both switched it on can hurt and lock on to
   each other. Everyone sees a line when a player raises or lowers their hand.
-- The Cursed Pendant, the Dried Fingers, the Chaos Eye Orb (the host's group invasion included), the Eye of Death
+- The Cursed Pendant, the Dried Fingers, the Baleful Tocsin (the host's group invasion included), the Eye of Death
   and the covenants' orbs and summons are not available to the players in free play. (The Eye of Death's curse and
   its price, a world that must stay open, are kept outside the save file and would outlast free play.)
 - The map events whose cutscene moves the party to another map (the Asylum's crow and the like) still move
@@ -119,12 +119,12 @@ change the world's rules.
 
 ### Getting out
 
-- The Abyssal Eye Orb (or Ctrl+F3) leaves free play: out of the world, then to the title screen. Quit Game does
+- The Vesper Bell (or Ctrl+F3) leaves free play: out of the world, then to the title screen. Quit Game does
   the same in one step. At the title screen the vault is put away and Continue loads the real save.
 - The host leaving does not end the world for the others: they are sent home for a moment and gather in the next
   world (succession, below). The host does not have to wait three minutes for an invader to go.
 - A player whose world closed under them is "between worlds": still in free play, nothing saved, looking for the
-  next world. The Abyssal Eye Orb takes them to the title screen from there too.
+  next world. The Vesper Bell takes them to the title screen from there too.
 
 ### Succession
 
@@ -144,7 +144,7 @@ row found the same older world with its host alive in between.
 **A world's lobby outlives its host.** Steam keeps a lobby, with everything it says, for as long as one player is
 in it, and hands it to one of them. Three things keep a dead world from being taken for a live one:
 
-- A host who leaves (the orb, Quit Game, a merge) takes the free play marks off the lobby first, so no search
+- A host who leaves (the Vesper Bell, Quit Game, a merge) takes the free play marks off the lobby first, so no search
   finds it.
 - A host whose game crashed cannot. A player who enters such a lobby sees that its owner is not the host it names,
   passes it over from then on, and counts it as no world (so the next one can be opened).
@@ -179,7 +179,7 @@ every real player away at its door while their searches kept finding it.
 | Host quits, crashes or loses the connection | Succession. The dead world's lobby is hidden by a host who quits, and recognised by its owner when the host crashed. |
 | The host's lobby is lost and made anew (Steam reconnect) | The world keeps its birth time, so it stays the oldest. |
 | Only a free play world of another protocol version is open | It is not ours: the search counts it as none, and our version opens its own. |
-| A join is called off (Abyssal Eye Orb during the search) | Not tried again. |
+| A join is called off (Vesper Bell during the search) | Not tried again. |
 | The world we opened as successor fails to open | Tried again after 30 seconds, searching meanwhile. |
 | Two players create at the same moment | Both worlds exist for up to half a minute; the younger closes. |
 | The world is full | The search treats it as absent: the player may open a second one, which merges back when there is room. |
@@ -187,7 +187,7 @@ every real player away at its door while their searches kept finding it.
 | An older invader caps the room | Not possible: the free play world refuses any game without room for 64. |
 | The player sets a password on the settings page while in free play | Takes effect after the title screen, like every setting changed during a session. |
 | A join is accepted and then fails | The vault is armed already, so the player is between worlds and the join is tried again. |
-| The title screen does not come after the Abyssal Eye Orb | After 25 seconds a line asks the player to choose Quit Game. Nothing is saved meanwhile. |
+| The title screen does not come after the Vesper Bell | After 25 seconds a line asks the player to choose Quit Game. Nothing is saved meanwhile. |
 | The load menu shows free play numbers for the character at the title screen | Possible (the game keeps its slot summary in memory). Loading the character shows the real ones; the next save corrects the summary. To be checked in testing. |
 | The save file changed while the vault was armed | Set aside and the copy put back (see the vault). |
 | Death in free play | As in any session: each player respawns at their own bonfire there. |

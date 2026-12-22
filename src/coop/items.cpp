@@ -15,6 +15,7 @@
 #include <windows.h>
 
 #include <algorithm>
+#include <atomic>
 #include <cstdio>
 #include <cstring>
 #include <vector>
@@ -71,7 +72,8 @@ constexpr int kCount = kLast - kFirst + 1;
 constexpr int kRowSize = 0x5C;  // EQUIP_PARAM_GOODS_ST
 
 uint8_t g_rows[kCount][kRowSize];
-bool g_rows_ready = false;
+std::atomic<bool> g_rows_ready{false};
+std::atomic<bool> g_own_icons{false};
 void* g_goods_orig = nullptr;
 void* g_can_use_orig = nullptr;
 uint32_t g_use_orig = 0;
@@ -83,66 +85,73 @@ const wchar_t* (*g_dialog_fn)() = nullptr;
 // the flag bytes are translated to PTDE's layout: isEquip 0x44 bit 6, isOnlyOne 0x45 bit 2,
 // disableMultiDropShare 0x46 bit 3). enable_* and the covenant bits stay 0: the game's item check is answered
 // for these ids by the co-op rules instead (see hk_can_use).
+// Our items' own icons (3.8.0; icons 2159-2167, tools/build_icons.py) are painted into cells of the game's icon atlas that
+// no item of the game shows. Until they are known to be there (own_icons_ready) a row has the game's own icon, so an atlas
+// of another mod (an icon pack), whose cells there are empty or hold Remastered's "C1" to "C9", still shows something.
 struct Def {
     int32_t ref_id;
     int32_t sfx;
-    uint16_t icon;
+    uint16_t icon;  // the game's
+    uint16_t own;   // ours (the same as `icon` for an item without one)
     const wchar_t* name;
     const wchar_t* info;
     const wchar_t* caption;
 };
 
 const Def kDefs[kCount] = {
-    {-100, 40, 2008, TR(L"Blessed Eye Orb"), TR(L"Create a co-operative session"),
-     TR(L"A small, pale eye orb, warm in the hand.\n\nUse it to create a co-operative session. Players\n"
+    {-100, 40, 2008, 2161, TR(L"Hearth Bell"), TR(L"Create a co-operative session"),
+     TR(L"A bronze bell that never quite grows cold. It once\nhung above a bonfire, that the lost might find its\n"
+     L"warmth. The ember in it still burns.\n\nRing it to create a co-operative session. Players\n"
      L"who share your password may then join your world at any\ntime, wherever you are.")},
-    {-99, 80, 2010, TR(L"Crystal Eye Orb"), TR(L"Join a co-operative session"),
-     TR(L"A small blue eye orb of clouded crystal that hums faintly.\n\nUse it to join the world of a player who "
-     L"shares your\npassword. You travel in your own body and keep all\nthat you gain.")},
-    {-98, 81, 2002, TR(L"Chaos Eye Orb"), TR(L"Invade a co-operative session"),
-     TR(L"A small eye orb, red with heat and spite.\n\nUse it to invade, as an evil spirit, a\n"
-     L"co-operative session that welcomes invaders.\n\nA host who uses it leads the whole party into\n"
-     L"another world, and returns with them after.")},
-    {-97, 0, 2132, TR(L"Abyssal Eye Orb"), TR(L"Leave or disband a co-operative session"),
-     TR(L"A small black eye orb whose gaze never wavers.\n\nA guest or an invader uses it to return home. A host\n"
-     L"uses it to disband the session, but not before an\ninvader has been in the world for three minutes.")},
-    {-96, 0, 2007, TR(L"Ominous Tome"), TR(L"Change the world rules"),
+    {-99, 80, 2010, 2162, TR(L"Pilgrim's Chime"), TR(L"Join a co-operative session"),
+     TR(L"Slender silver chimes beneath a scallop shell, the\nbadge of pilgrims who walk alone. They stir when a\n"
+     L"Hearth Bell rings, however far away.\n\nRing it to join the world of a player who shares your\n"
+     L"password. You travel in your own body and keep all\nthat you gain.")},
+    // "Evil spirit": what our messages call an invader (session.cpp, kMsgInvaded).
+    {-98, 81, 2002, 2163, TR(L"Baleful Tocsin"), TR(L"Invade a co-operative session"),
+     TR(L"An iron bell, cast to warn of evil spirits. It was rung\nuntil it cracked, and what it warned of answered.\n\n"
+     L"Ring it to invade, as an evil spirit, a co-operative\nsession that welcomes invaders.\n\n"
+     L"A host who rings it leads the whole party into\nanother world, and returns with them after.")},
+    {-97, 0, 2132, 2164, TR(L"Vesper Bell"), TR(L"Leave or disband a co-operative session"),
+     TR(L"A dark silver bell, muffled in linen. Its low note\nmarks the end of the day, when travellers part and\n"
+     L"turn for home.\n\nA guest or an invader rings it to return home. A host\n"
+     L"rings it to disband the session, but not before an\ninvader has been in the world for three minutes.")},
+    {-96, 0, 2007, 2165, TR(L"Ominous Tome"), TR(L"Change the world rules"),
      TR(L"Loose pages of faded writing that describe a rite to\nlay bare one's true nature before one's allies.\n\n"
      L"The host changes the rules of the world with each use.")},
-    {-95, 0, 2129, TR(L"Dried Fingers"), TR(L"Taunt invaders into joining"),
+    {-95, 0, 2129, 2129, TR(L"Dried Fingers"), TR(L"Taunt invaders into joining"),
      TR(L"Withered fingers.\n\nThe host uses them to taunt invaders into joining,\nand again to stop.\n\n"
      L"Invaders find the world more often, and may come\nagain at once after an invasion, until the world\n"
      L"is closed or the taunt is stopped.")},
-    {-94, 0, 2037, TR(L"Cursed Pendant"), TR(L"Cause disasters in one's own world"),
+    {-94, 0, 2037, 2037, TR(L"Cursed Pendant"), TR(L"Cause disasters in one's own world"),
      TR(L"An old pendant, scratched and dull. Some say it was\ntaken from the tomb of the Gravelord.\n\n"
      L"Use it in one's own world to bring disaster upon it,\nalone or as host, and again to lift the curse.\n\n"
      L"In a cursed world the dark spirits come for the\nhollow as well as for the living.")},
-    {0, 0, 2033, TR(L"Crimson Blossom"), TR(L"Accrues curse"),
+    {0, 0, 2033, 2166, TR(L"Crimson Blossom"), TR(L"Accrues curse"),
      TR(L"A blood-red flower rooted in the Darksign, feeding\non its bearer.\n\nOne blooms with each death and saps "
      L"the bearer's\nmaximum HP. They wither when anyone rests at a\nbonfire, or when the whole party has fallen.")},
     // Retired (1.8.0): no longer given or usable, and taken out of the carried inventory (retired_tick). The row stays so
     // that one kept in the Bottomless Box or an old save is still an item the game knows.
-    {-93, 0, 2067, TR(L"Parchment of Deliverance"), TR(L"No longer used"),
+    {-93, 0, 2067, 2067, TR(L"Parchment of Deliverance"), TR(L"No longer used"),
      TR(L"A parchment that once called back certain allies of\nthe world who had fallen.\n\nIts words have faded. It "
      L"crumbles to dust once\ncarried.")},
-    // Prepare to Co-op's own (1.5.0): the Blessed Eye Orb's animation and effect (sfx 40); icon 2159, a cell of the atlas
+    // Prepare to Co-op's own (1.5.0): the Hearth Bell's animation and effect (sfx 40); icon 2159, a cell of the atlas
     // Icon21 that the game leaves empty, painted at run time (knell.cpp).
-    {-92, 40, 2159, TR(L"Death Knell"), TR(L"Summon yourself to a co-operator"),
+    {-92, 40, 2159, 2159, TR(L"Death Knell"), TR(L"Summon yourself to a co-operator"),
      TR(L"The Death Knell tolls for those who have gone\nhollow. The faint ringing of this bell brings comfort\n"
      L"and closeness to those we most yearn for. The bell\nlongs to answer your wish, but not without a price.\n\n"
      L"Use in a co-operative session to summon yourself\nto one's position, or to the summon sign they left.\n"
      L"But did it have to be this way?\n\n"
      L"Yet its toll carries far, and not every ear that\nhears it belongs to a friend.")},
-    // 1.5.0: the Crimson Blossom's icon, a key item as it is.
-    {0, 0, 2033, TR(L"Bloody Mary"), TR(L"Strengthens the world's enemies"),
+    // 1.5.0: a key item, as the Crimson Blossom is.
+    {0, 0, 2033, 2167, TR(L"Bloody Mary"), TR(L"Strengthens the world's enemies"),
      TR(L"A blood-red flower that drinks from every death in the\nworld it grows in.\n\nOne blooms for everyone in the "
      L"session with each\ndeath, and the world's enemies grow hardier. They\nwither when anyone rests at a bonfire, "
      L"or when the\nwhole party has fallen.")},
     // 1.5.0: the summon signs the Death Knell goes to (session.cpp), in place of the White Sign Soapstone, which stays
     // the game's own. The soapstone's effect (sfx 80) and its animation (6, as these items'); icon 2160, the next empty
-    // cell of Icon21 after the Death Knell's: the soapstone's own icon in the Death Knell's cord and feathers
-    // (tools/paint_vigil_soapstone.py), painted in at run time as the bell is (knell.cpp).
-    {-91, 80, 2160, TR(L"Vigil Soapstone"), TR(L"Leave a sign for the Death Knell"),
+    // cell of Icon21 after the Death Knell's: a soapstone in the Death Knell's cord and feathers.
+    {-91, 80, 2160, 2160, TR(L"Vigil Soapstone"), TR(L"Leave a sign for the Death Knell"),
      TR(L"Pale soapstone bound in the Death Knell's cord and\nhung with feathers of the bell's tail.\n\n"
      L"Use in a co-operative session to leave a sign\nwhere you stand. An ally who rings the Death Knell\n"
      L"may come to it, at the same cost as to your side.\nOne sign is kept; a new one replaces the last.\n\n"
@@ -151,6 +160,10 @@ const Def kDefs[kCount] = {
 
 void put32(uint8_t* r, int off, int32_t v) { std::memcpy(r + off, &v, 4); }
 void put16(uint8_t* r, int off, int16_t v) { std::memcpy(r + off, &v, 2); }
+
+void set_own_icons() {
+    for (int i = 0; i < kCount; ++i) put16(g_rows[i], 0x2C, static_cast<int16_t>(kDefs[i].own));
+}
 
 void build_rows() {
     for (int i = 0; i < kCount; ++i) {
@@ -176,7 +189,7 @@ void build_rows() {
             continue;
         }
         r[0x3B] = 2;                // refCategory
-        r[0x3E] = 6;                // goodsUseAnim: the eye orb animation
+        r[0x3E] = 6;                // goodsUseAnim: the game's eye orbs' animation
         r[0x44] = 0x40;             // isEquip
         r[0x45] = 0x04;             // isOnlyOne
         if (kFirst + i == kParchment) {
@@ -185,6 +198,7 @@ void build_rows() {
         }
     }
     g_rows_ready = true;
+    if (g_own_icons) set_own_icons();
     LOG_INFO("[coop] Co-op item rows ready");
 }
 
@@ -385,6 +399,11 @@ char __fastcall hk_use_goods(void* chr, void*, int32_t goods, int32_t p2) {
 }
 
 }  // namespace
+
+void own_icons_ready() {
+    if (g_own_icons.exchange(true)) return;
+    if (g_rows_ready) set_own_icons();  // else build_rows does it
+}
 
 bool install() {
     // xor eax,eax ; push ebx ; mov ebx,[esp+8]
@@ -1015,7 +1034,7 @@ int test_can_use(int32_t goods_id) {
 }
 void set_dialog_text(const wchar_t* (*fn)()) { g_dialog_fn = fn; }
 
-// The orbs' questions: free play's on both orbs, the open world's on the Blessed Eye Orb alone.
+// The bells' questions: free play's on the Hearth Bell and the Pilgrim's Chime, the open world's on the Hearth Bell alone.
 bool g_confirm_free = false, g_confirm_open = false;
 void apply_confirm() {
     if (!g_rows_ready) build_rows();

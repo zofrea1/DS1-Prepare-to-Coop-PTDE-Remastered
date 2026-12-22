@@ -19,14 +19,14 @@
 > Players with Prepare to Co-op running now: %d in Prepare to Die Edition, %d in Remastered. %d of them share %d world%s: %d open, %d free play, %d with a password. Invaders: %d. Boss fights: %d. Read at %02d:%02d.
 = 現在 Prepare to Co-op を起動中のプレイヤー：Prepare to Die Edition %d 人、Remastered %d 人。うち %d 人が %d%.0s の世界を共有：公開 %d、フリープレイ %d、合言葉あり %d。侵入者：%d。エリアの主との戦い：%d。取得時刻 %02d:%02d。
 
-> Worlds with no password under the usual rules: anyone may join, and your progress is saved. Set "Who can join" to Open world, and your orbs open and join them.
-= 通常のルールで合言葉のない世界です。誰でも参加でき、進行は保存されます。「参加できる相手」を公開世界にすると、オーブで公開世界を開いたり、参加したりできます。
+> Worlds with no password under the usual rules: anyone may join, and your progress is saved. Set "Who can join" to Open world: the Hearth Bell opens one, the Pilgrim's Chime joins one.
+= 通常のルールで合言葉のない世界です。誰でも参加でき、進行は保存されます。「参加できる相手」を公開世界にすると、炉辺の鐘で公開世界を開き、巡礼の風鈴で参加できます。
 
 > \sPlayers now:\s
 = \s現在のプレイヤー：
 
-> The one world with no password and fixed rules, with room for 64: anyone may join, and nothing you do there is saved. Set "Who can join" to Free play, and your orbs take you there.
-= 合言葉がなくルールが固定された、64人まで入れる唯一の世界です。誰でも参加でき、そこでの行動は一切保存されません。「参加できる相手」をフリープレイにすると、オーブでそこへ行けます。
+> The one world with no password and fixed rules, with room for 64: anyone may join, and nothing you do there is saved. Set "Who can join" to Free play, and the Pilgrim's Chime takes you there.
+= 合言葉がなくルールが固定された、64人まで入れる唯一の世界です。誰でも参加でき、そこでの行動は一切保存されません。「参加できる相手」をフリープレイにすると、巡礼の風鈴でそこへ行けます。
 
 > zors.dev/ptc in a browser
 = ブラウザで zors.dev/ptc
@@ -415,41 +415,41 @@
 > You were indicted
 = あなたは告罪されました
 
-> Blessed Eye Orb
-= 祝福の瞳のオーブ
+> Hearth Bell
+= 炉辺の鐘
 
 > Create a co-operative session
 = 協力セッションを作る
 
-> A small, pale eye orb, warm in the hand.\n\nUse it to create a co-operative session. Players\nwho share your password may then join your world at any\ntime, wherever you are.
-= 温かな手触りの、小さく淡い瞳のオーブ\n\n使用すると、協力セッションを作る\n合言葉を同じくする者たちは、その後\nあなたがどこにいても、いつでも\nその世界に入ることができる
+> A bronze bell that never quite grows cold. It once\nhung above a bonfire, that the lost might find its\nwarmth. The ember in it still burns.\n\nRing it to create a co-operative session. Players\nwho share your password may then join your world at any\ntime, wherever you are.
+= 決して冷えきることのない、青銅の鐘\nかつては篝火の上に吊るされ、迷い人を\nその温もりへと導いた。火種は今も残る\n\n鳴らすと、協力セッションを作る\n合言葉を同じくする者たちは、その後\nあなたがどこにいても、いつでも\nその世界に入ることができる
 
-> Crystal Eye Orb
-= 結晶の瞳のオーブ
+> Pilgrim's Chime
+= 巡礼の風鈴
 
 > Join a co-operative session
 = 協力セッションに参加する
 
-> A small blue eye orb of clouded crystal that hums faintly.\n\nUse it to join the world of a player who shares your\npassword. You travel in your own body and keep all\nthat you gain.
-= かすかに鳴り響く、曇った結晶の\n小さく青い瞳のオーブ\n\n使用すると、合言葉を同じくする者の\n世界に入る。自らの体のままで渡り\n得たものは全て自分のものとなる
+> Slender silver chimes beneath a scallop shell, the\nbadge of pilgrims who walk alone. They stir when a\nHearth Bell rings, however far away.\n\nRing it to join the world of a player who shares your\npassword. You travel in your own body and keep all\nthat you gain.
+= 帆立の貝殻に下がる、細い銀の風鈴\n独り歩む巡礼者の証。どれほど遠くとも\n炉辺の鐘が鳴れば、かすかに震える\n\n鳴らすと、合言葉を同じくする者の\n世界に入る。自らの体のままで渡り\n得たものは全て自分のものとなる
 
-> Chaos Eye Orb
-= 混沌の瞳のオーブ
+> Baleful Tocsin
+= 禍々しい警鐘
 
 > Invade a co-operative session
 = 協力セッションに侵入する
 
-> A small eye orb, red with heat and spite.\n\nUse it to invade, as an evil spirit, a\nco-operative session that welcomes invaders.\n\nA host who uses it leads the whole party into\nanother world, and returns with them after.
-= 熱と悪意で赤く染まった、小さな瞳のオーブ\n\n使用すると、悪霊となり\n侵入者を受け入れる協力セッションに侵入する\n\n世界の主が使用すれば、一行を率いて\n別世界に侵入し、その後共に帰還する
+> An iron bell, cast to warn of evil spirits. It was rung\nuntil it cracked, and what it warned of answered.\n\nRing it to invade, as an evil spirit, a co-operative\nsession that welcomes invaders.\n\nA host who rings it leads the whole party into\nanother world, and returns with them after.
+= 悪霊の到来を告げるために鋳られた、鉄の鐘\n割れるまで打ち鳴らされ、そして悪霊が応えた\n\n鳴らすと、悪霊となり\n侵入者を受け入れる協力セッションに侵入する\n\n世界の主が鳴らせば、一行を率いて\n別世界に侵入し、その後共に帰還する
 
-> Abyssal Eye Orb
-= 深淵の瞳のオーブ
+> Vesper Bell
+= 晩鐘
 
 > Leave or disband a co-operative session
 = 協力セッションを離れる／解散する
 
-> A small black eye orb whose gaze never wavers.\n\nA guest or an invader uses it to return home. A host\nuses it to disband the session, but not before an\ninvader has been in the world for three minutes.
-= 決して視線の揺らがない、小さく黒い瞳のオーブ\n\nゲストや侵入者が使用すると、元の世界に戻る\n世界の主が使用すると、セッションを解散する\nただし、侵入者が世界に入ってから\n三分が過ぎるまでは解散できない
+> A dark silver bell, muffled in linen. Its low note\nmarks the end of the day, when travellers part and\nturn for home.\n\nA guest or an invader rings it to return home. A host\nrings it to disband the session, but not before an\ninvader has been in the world for three minutes.
+= 亜麻布に包まれた、暗い銀の鐘\nその低い音は一日の終わりを告げ\n旅人たちは別れ、家路につく\n\nゲストや侵入者が鳴らすと、元の世界に戻る\n世界の主が鳴らすと、セッションを解散する\nただし、侵入者が世界に入ってから\n三分が過ぎるまでは解散できない
 
 > Ominous Tome
 = 不吉な書
@@ -1123,8 +1123,8 @@
 > The search for a world to invade is called off
 = 侵入する世界の探索を取りやめました
 
-> The connection to Steam dropped: the search is called off. Use the orb again
-= Steamとの接続が切れたため、探索を取りやめました。もう一度オーブを使ってください
+> The connection to Steam dropped: the search is called off. Ring the Baleful Tocsin again
+= Steamとの接続が切れ、探索を取りやめました。もう一度、禍々しい警鐘を鳴らしてください
 
 > You cannot invade from your world right now
 = 今はあなたの世界から侵入できません
@@ -1261,17 +1261,17 @@
 > Looking for the free play world
 = フリープレイの世界を探しています
 
-> No free play world is open. Use the orb again to open one
-= 開いているフリープレイの世界はありません。もう一度オーブを使うと開きます
+> No free play world is open. Ring again to open one
+= 開いているフリープレイの世界はありません。もう一度鳴らすと開きます
 
-> The free play world is full. Use the orb again to open another
-= フリープレイの世界は満員です。もう一度オーブを使うと、別の世界を開きます
+> The free play world is full. Ring again to open another
+= フリープレイの世界は満員です。もう一度鳴らすと、別の世界を開きます
 
 > The free play world is open. Nothing done here is saved
 = フリープレイの世界を開きました。ここでの行動は一切保存されません
 
-> Free play: nothing done here is saved. The Abyssal Eye Orb leaves
-= フリープレイ：ここでの行動は一切保存されません。深淵の瞳のオーブで退出します
+> Free play: nothing done here is saved. The Vesper Bell leaves
+= フリープレイ：ここでの行動は一切保存されません。晩鐘で退出します
 
 > The free play world closed. Looking for the next one
 = フリープレイの世界が閉じました。次の世界を探しています
@@ -1285,8 +1285,8 @@
 > Choose Quit Game to finish leaving free play. Nothing is saved
 = 「ゲームの終了」を選ぶと、フリープレイからの退出が完了します。何も保存されません
 
-> Free play: nothing is saved. The Abyssal Eye Orb leaves for the title screen
-= フリープレイ：何も保存されません。深淵の瞳のオーブでタイトル画面に戻ります
+> Free play: nothing is saved. The Vesper Bell leaves for the title screen
+= フリープレイ：何も保存されません。晩鐘でタイトル画面に戻ります
 
 > An older free play world has room. Everyone moves there
 = 先に開いたフリープレイの世界に空きがあります。全員でそこへ移動します
@@ -1315,26 +1315,26 @@
 > A test machine: free play needs a FreePlayRealm of its own in the INI
 = テスト機：フリープレイには、INI に専用の FreePlayRealm が必要です
 
-> Open worlds (progress saved): {} open, {} playing. Use the Crystal Eye Orb to join
-= 公開世界 (進行は保存)：{} 個、{} 人がプレイ中。結晶の瞳のオーブで参加できます
+> Open worlds (progress saved): {} open, {} playing. Use the Pilgrim's Chime to join
+= 公開世界 (進行は保存)：{} 個、{} 人がプレイ中。巡礼の風鈴で参加できます
 
 > Open worlds (progress saved): {} open, {} playing. To join, set "Who can join" to Open world
 = 公開世界 (進行は保存)：{} 個、{} 人がプレイ中。「参加できる相手」を公開世界にして参加
 
-> Open worlds (progress saved): none is open. Use the Blessed Eye Orb to open yours
-= 公開世界 (進行は保存)：開いていません。祝福の瞳のオーブで自分の世界を開けます
+> Open worlds (progress saved): none is open. Use the Hearth Bell to open yours
+= 公開世界 (進行は保存)：開いていません。炉辺の鐘で自分の世界を開けます
 
 > Open worlds (progress saved): none is open. To open yours, set "Who can join" to Open world
 = 公開世界 (進行は保存)：開いていません。「参加できる相手」を公開世界にすると開けます
 
-> Free play: {} players are in the free play world. Use the Crystal Eye Orb to join
-= フリープレイ：世界に {} 人のプレイヤーがいます。結晶の瞳のオーブで参加できます
+> Free play: {} players are in the free play world. Use the Pilgrim's Chime to join
+= フリープレイ：世界に {} 人のプレイヤーがいます。巡礼の風鈴で参加できます
 
-> Free play: 1 player is in the free play world. Use the Crystal Eye Orb to join
-= フリープレイ：世界に 1 人のプレイヤーがいます。結晶の瞳のオーブで参加できます
+> Free play: 1 player is in the free play world. Use the Pilgrim's Chime to join
+= フリープレイ：世界に 1 人のプレイヤーがいます。巡礼の風鈴で参加できます
 
-> Free play: no free play world is open. Use the Crystal Eye Orb to open one
-= フリープレイ：開いている世界はありません。結晶の瞳のオーブで開けます
+> Free play: no free play world is open. Use the Pilgrim's Chime to open one
+= フリープレイ：開いている世界はありません。巡礼の風鈴で開けます
 
 > Free play: {} players are in the free play world. To join, set "Who can join" to Free play
 = フリープレイ：世界に {} 人います。「参加できる相手」をフリープレイにして参加
@@ -1576,11 +1576,11 @@
 > . Download the new version from NexusMods or GitHub:
 = \sです。新しいバージョンは NexusMods か GitHub で入手できます：
 
-> Vanilla summons are off: use the Blessed or Crystal Eye Orb
-= 通常の召喚は無効です。祝福の瞳のオーブか結晶の瞳のオーブを使ってください
+> Vanilla summons are off: use the Hearth Bell or the Pilgrim's Chime
+= 通常の召喚は無効です。炉辺の鐘か巡礼の風鈴を使ってください
 
-> Vanilla invasions are off: use the Chaos Eye Orb
-= 通常の侵入は無効です。混沌の瞳のオーブを使ってください
+> Vanilla invasions are off: use the Baleful Tocsin
+= 通常の侵入は無効です。禍々しい警鐘を使ってください
 
 > Another player rested at a bonfire: the enemies are back
 = 他のプレイヤーが篝火で休息しました。敵が復活しました
@@ -1705,20 +1705,20 @@
 > playing, in no world
 = プレイ中、世界には不在
 
-> This friend invited you to their world. A or Enter joins it now, as the Crystal Eye Orb does: you arrive at the host's last bonfire, in your own body. No password is needed.
-= このフレンドがあなたを自分の世界に招待しました。A か Enter で、結晶の瞳のオーブと同じように今すぐ参加します。自分の体のまま、世界の主が最後に休息した篝火に着きます。合言葉は不要です。
+> This friend invited you to their world. A or Enter joins it now, as the Pilgrim's Chime does: you arrive at the host's last bonfire, in your own body. No password is needed.
+= このフレンドがあなたを自分の世界に招待しました。A か Enter で、巡礼の風鈴と同じように今すぐ参加します。自分の体のまま、世界の主が最後に休息した篝火に着きます。合言葉は不要です。
 
 > This friend is in {}'s world.\s
 = このフレンドは {} の世界にいます。
 
-> A or Enter joins this world now, as the Crystal Eye Orb does: you arrive at the host's last bonfire, in your own body. No password is needed.
-= A か Enter で、結晶の瞳のオーブと同じように今すぐこの世界に参加します。自分の体のまま、世界の主が最後に休息した篝火に着きます。合言葉は不要です。
+> A or Enter joins this world now, as the Pilgrim's Chime does: you arrive at the host's last bonfire, in your own body. No password is needed.
+= A か Enter で、巡礼の風鈴と同じように今すぐこの世界に参加します。自分の体のまま、世界の主が最後に休息した篝火に着きます。合言葉は不要です。
 
 > Its host lets in players with its password only. Ask for the password, or ask the host to invite you or to turn on "Friends join without the password".
 = この世界の主は、合言葉を持つプレイヤーだけを受け入れます。合言葉を聞くか、世界の主に招待してもらうか、「フレンドは合言葉なしで参加」をオンにしてもらってください。
 
-> This friend is in the free play world, where nothing is saved. To go there too, set "Who can join" to Free play and use the Crystal Eye Orb.
-= このフレンドは、何も保存されないフリープレイの世界にいます。そこへ行くには、「参加できる相手」をフリープレイにして、結晶の瞳のオーブを使ってください。
+> This friend is in the free play world, where nothing is saved. To go there too, set "Who can join" to Free play and use the Pilgrim's Chime.
+= このフレンドは、何も保存されないフリープレイの世界にいます。そこへ行くには、「参加できる相手」をフリープレイにして、巡礼の風鈴を使ってください。
 
 > This friend's Prepare to Co-op speaks another version of the co-op: update both games to play together.
 = このフレンドの Prepare to Co-op は、協力プレイのバージョンが異なります。一緒に遊ぶには、両方のゲームを更新してください。
@@ -1729,8 +1729,8 @@
 > A or Enter invites this friend to your world. Their game tells them at once, and they join from their own Co-op settings without the password.
 = A か Enter で、このフレンドをあなたの世界に招待します。相手のゲームにすぐ通知され、相手は自分の協力プレイの設定から合言葉なしで参加します。
 
-> A or Enter opens your world, as the Blessed Eye Orb does, and invites this friend to it. Their game tells them at once, and they join from their own Co-op settings without the password.
-= A か Enter で、祝福の瞳のオーブと同じようにあなたの世界を開き、このフレンドを招待します。相手のゲームにすぐ通知され、相手は自分の協力プレイの設定から合言葉なしで参加します。
+> A or Enter opens your world, as the Hearth Bell does, and invites this friend to it. Their game tells them at once, and they join from their own Co-op settings without the password.
+= A か Enter で、炉辺の鐘と同じようにあなたの世界を開き、このフレンドを招待します。相手のゲームにすぐ通知され、相手は自分の協力プレイの設定から合言葉なしで参加します。
 
 > You invited this friend. They join from their own Co-op settings; the invitation stands while your world is open.
 = このフレンドを招待しました。相手は自分の協力プレイの設定から参加します。招待は、あなたの世界が開いている間有効です。

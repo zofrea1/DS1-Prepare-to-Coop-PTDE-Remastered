@@ -3,7 +3,7 @@
 #pragma once
 
 // The Death Knell (goods 389009, 1.5.0): a small bell a co-op player rings to go to another co-op player. The ring
-// (the Blessed Eye Orb's animation and effect) opens the spectating view on a teammate: D-pad left / right or the
+// (the Hearth Bell's animation and effect) opens the spectating view on a teammate: D-pad left / right or the
 // arrow keys choose among every co-op player of the session and the summon signs they left; B or Esc, or a hit,
 // closes it. The view's prompt at the bottom of the screen ("Summon yourself to <name>", where that is) is ours, and A
 // or Enter confirms: the ring's animation plays on with the camera still on them, inside the ring's rings, and the
@@ -26,7 +26,7 @@ void use();
 void tick();
 // The view is open (the camera may be on a teammate).
 bool viewing();
-// Remastered (D68): the Death Knell's and the Vigil Soapstone's icons are title.cpp's (whole Icon21 cells, patched as
+// Remastered (D68): our nine items' icons are title.cpp's (whole Icon21 cells, patched as
 // the game creates the atlas); knell has no texture code.
 // The HUD line of the drain and the prompt's lines (FMG ids of ours, answered through the items' dialog text).
 constexpr uint32_t kDrainedText = 93129710;

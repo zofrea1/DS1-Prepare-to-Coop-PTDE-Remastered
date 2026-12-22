@@ -64,12 +64,12 @@ const wchar_t* item_note(int32_t goods) {
     switch (goods) {
         case 100:  // White Sign Soapstone
         case 101:  // Red Sign Soapstone
-            return tr(L"Vanilla summons are off: use the Blessed or Crystal Eye Orb");
+            return tr(L"Vanilla summons are off: use the Hearth Bell or the Pilgrim's Chime");
         case 102:  // Red Eye Orb
         case 111:  // Cracked Red Eye Orb
         case 113:  // Blue Eye Orb
         case 114:  // Dragon Eye
-            return tr(L"Vanilla invasions are off: use the Chaos Eye Orb");
+            return tr(L"Vanilla invasions are off: use the Baleful Tocsin");
         default:
             return nullptr;
     }

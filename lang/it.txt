@@ -19,14 +19,14 @@
 > Players with Prepare to Co-op running now: %d in Prepare to Die Edition, %d in Remastered. %d of them share %d world%s: %d open, %d free play, %d with a password. Invaders: %d. Boss fights: %d. Read at %02d:%02d.
 = Giocatori con Prepare to Co-op attivo ora: %d in Prepare to Die Edition, %d in Remastered. %d di loro condividono mondi: %d%.0s (aperti: %d, gioco libero: %d, con password: %d). Invasori: %d. Scontri con boss: %d. Letto alle %02d:%02d.
 
-> Worlds with no password under the usual rules: anyone may join, and your progress is saved. Set "Who can join" to Open world, and your orbs open and join them.
-= Mondi senza password con le regole consuete: chiunque può unirsi e i tuoi progressi vengono salvati. Imposta "Chi può unirsi" su Mondo aperto, e i tuoi globi li aprono e vi si uniscono.
+> Worlds with no password under the usual rules: anyone may join, and your progress is saved. Set "Who can join" to Open world: the Hearth Bell opens one, the Pilgrim's Chime joins one.
+= Mondi senza password con le regole consuete: chiunque può unirsi e i tuoi progressi vengono salvati. Imposta "Chi può unirsi" su Mondo aperto: la Campana del focolare ne apre uno, le Campanelle del pellegrino ti fanno entrare in uno.
 
 > \sPlayers now:\s
 = \sGiocatori ora:\s
 
-> The one world with no password and fixed rules, with room for 64: anyone may join, and nothing you do there is saved. Set "Who can join" to Free play, and your orbs take you there.
-= L'unico mondo senza password e con regole fisse, con posto per 64: chiunque può unirsi e nulla di ciò che vi fai viene salvato. Imposta "Chi può unirsi" su Gioco libero, e i tuoi globi ti ci portano.
+> The one world with no password and fixed rules, with room for 64: anyone may join, and nothing you do there is saved. Set "Who can join" to Free play, and the Pilgrim's Chime takes you there.
+= L'unico mondo senza password e con regole fisse, con posto per 64: chiunque può unirsi e nulla di ciò che vi fai viene salvato. Imposta "Chi può unirsi" su Gioco libero, e le Campanelle del pellegrino ti ci portano.
 
 > zors.dev/ptc in a browser
 = zors.dev/ptc in un browser
@@ -415,41 +415,41 @@
 > You were indicted
 = Sei stato accusato
 
-> Blessed Eye Orb
-= Globo dell'occhio benedetto
+> Hearth Bell
+= Campana del focolare
 
 > Create a co-operative session
 = Crea una sessione cooperativa
 
-> A small, pale eye orb, warm in the hand.\n\nUse it to create a co-operative session. Players\nwho share your password may then join your world at any\ntime, wherever you are.
-= Un piccolo globo dell'occhio, pallido e tiepido\nal tatto.\n\nUsalo per creare una sessione cooperativa.\nI giocatori che condividono la tua password potranno\nunirsi al tuo mondo in ogni momento, ovunque tu sia.
+> A bronze bell that never quite grows cold. It once\nhung above a bonfire, that the lost might find its\nwarmth. The ember in it still burns.\n\nRing it to create a co-operative session. Players\nwho share your password may then join your world at any\ntime, wherever you are.
+= Una campana di bronzo che non si raffredda mai del\ntutto. Un tempo pendeva sopra un falò, perché i\nperduti ne trovassero il calore. La brace arde ancora.\n\nSuonala per creare una sessione cooperativa.\nI giocatori che condividono la tua password potranno\nunirsi al tuo mondo in ogni momento, ovunque tu sia.
 
-> Crystal Eye Orb
-= Globo dell'occhio di cristallo
+> Pilgrim's Chime
+= Campanelle del pellegrino
 
 > Join a co-operative session
 = Unisciti a una sessione cooperativa
 
-> A small blue eye orb of clouded crystal that hums faintly.\n\nUse it to join the world of a player who shares your\npassword. You travel in your own body and keep all\nthat you gain.
-= Un piccolo globo dell'occhio blu, di cristallo opaco,\nche emette un lieve ronzio.\n\nUsalo per unirti al mondo di un giocatore che\ncondivide la tua password. Viaggi nel tuo vero corpo\ne conservi tutto ciò che ottieni.
+> Slender silver chimes beneath a scallop shell, the\nbadge of pilgrims who walk alone. They stir when a\nHearth Bell rings, however far away.\n\nRing it to join the world of a player who shares your\npassword. You travel in your own body and keep all\nthat you gain.
+= Sottili campanelle d'argento sotto una conchiglia,\nemblema dei pellegrini solitari. Fremono quando suona\nuna Campana del focolare, per quanto lontana.\n\nSuonale per unirti al mondo di un giocatore che\ncondivide la tua password. Viaggi nel tuo vero corpo\ne conservi tutto ciò che ottieni.
 
-> Chaos Eye Orb
-= Globo dell'occhio del caos
+> Baleful Tocsin
+= Campana della sventura
 
 > Invade a co-operative session
 = Invadi una sessione cooperativa
 
-> A small eye orb, red with heat and spite.\n\nUse it to invade, as an evil spirit, a\nco-operative session that welcomes invaders.\n\nA host who uses it leads the whole party into\nanother world, and returns with them after.
-= Un piccolo globo dell'occhio, rosso di calore e\ndi rancore.\n\nUsalo per invadere, come spirito malvagio, una\nsessione cooperativa che accoglie gli invasori.\n\nUn host che lo usa conduce l'intero gruppo in un\naltro mondo, e poi fa ritorno con esso.
+> An iron bell, cast to warn of evil spirits. It was rung\nuntil it cracked, and what it warned of answered.\n\nRing it to invade, as an evil spirit, a co-operative\nsession that welcomes invaders.\n\nA host who rings it leads the whole party into\nanother world, and returns with them after.
+= Una campana di ferro, fusa contro gli spiriti malvagi.\nSuonò fino a spaccarsi, ed essi risposero.\n\nSuonala per invadere, come spirito malvagio, una\nsessione cooperativa che accoglie gli invasori.\n\nUn host che la suona conduce l'intero gruppo in un\naltro mondo, e poi fa ritorno con esso.
 
-> Abyssal Eye Orb
-= Globo dell'occhio abissale
+> Vesper Bell
+= Campana del vespro
 
 > Leave or disband a co-operative session
 = Lascia o sciogli una sessione cooperativa
 
-> A small black eye orb whose gaze never wavers.\n\nA guest or an invader uses it to return home. A host\nuses it to disband the session, but not before an\ninvader has been in the world for three minutes.
-= Un piccolo globo dell'occhio nero, dallo sguardo\nche mai vacilla.\n\nUn ospite o un invasore lo usa per tornare a casa.\nUn host lo usa per sciogliere la sessione, ma non\nprima che un invasore sia rimasto nel mondo per\ntre minuti.
+> A dark silver bell, muffled in linen. Its low note\nmarks the end of the day, when travellers part and\nturn for home.\n\nA guest or an invader rings it to return home. A host\nrings it to disband the session, but not before an\ninvader has been in the world for three minutes.
+= Una campana d'argento scuro, velata di lino. La sua\nnota grave segna la fine del giorno, quando i\nviandanti si separano e tornano a casa.\n\nUn ospite o un invasore la suona per tornare a casa.\nUn host la suona per sciogliere la sessione, ma non\nprima che un invasore sia rimasto nel mondo per\ntre minuti.
 
 > Ominous Tome
 = Tomo infausto
@@ -1123,8 +1123,8 @@
 > The search for a world to invade is called off
 = La ricerca del mondo da invadere è annullata
 
-> The connection to Steam dropped: the search is called off. Use the orb again
-= La connessione a Steam si è interrotta: ricerca annullata. Usa di nuovo il globo
+> The connection to Steam dropped: the search is called off. Ring the Baleful Tocsin again
+= La connessione a Steam si è interrotta: ricerca annullata. Suona di nuovo la Campana della sventura
 
 > You cannot invade from your world right now
 = Al momento non puoi invadere dal tuo mondo
@@ -1261,17 +1261,17 @@
 > Looking for the free play world
 = Ricerca del mondo del gioco libero
 
-> No free play world is open. Use the orb again to open one
-= Nessun mondo del gioco libero è aperto. Usa di nuovo il globo per aprirne uno
+> No free play world is open. Ring again to open one
+= Nessun mondo del gioco libero è aperto. Suona di nuovo per aprirne uno
 
-> The free play world is full. Use the orb again to open another
-= Il mondo del gioco libero è al completo. Usa di nuovo il globo per aprirne un altro
+> The free play world is full. Ring again to open another
+= Il mondo del gioco libero è al completo. Suona di nuovo per aprirne un altro
 
 > The free play world is open. Nothing done here is saved
 = Il mondo del gioco libero è aperto. Qui nulla viene salvato
 
-> Free play: nothing done here is saved. The Abyssal Eye Orb leaves
-= Gioco libero: qui nulla viene salvato. Per uscire usa il Globo dell'occhio abissale
+> Free play: nothing done here is saved. The Vesper Bell leaves
+= Gioco libero: qui nulla viene salvato. Per uscire usa la Campana del vespro
 
 > The free play world closed. Looking for the next one
 = Il mondo del gioco libero si è chiuso. Ricerca del prossimo
@@ -1285,8 +1285,8 @@
 > Choose Quit Game to finish leaving free play. Nothing is saved
 = Scegli Esci dalla partita per lasciare del tutto il gioco libero. Nulla viene salvato
 
-> Free play: nothing is saved. The Abyssal Eye Orb leaves for the title screen
-= Gioco libero: nulla viene salvato. Il Globo dell'occhio abissale riporta alla schermata del titolo
+> Free play: nothing is saved. The Vesper Bell leaves for the title screen
+= Gioco libero: nulla viene salvato. La Campana del vespro riporta alla schermata del titolo
 
 > An older free play world has room. Everyone moves there
 = Un mondo del gioco libero più vecchio ha posto. Tutti si spostano lì
@@ -1315,26 +1315,26 @@
 > A test machine: free play needs a FreePlayRealm of its own in the INI
 = Macchina di prova: il gioco libero richiede un FreePlayRealm proprio nell'INI
 
-> Open worlds (progress saved): {} open, {} playing. Use the Crystal Eye Orb to join
-= Mondi aperti (progressi salvati): aperti: {}, in gioco: {}. Usa il Globo dell'occhio di cristallo per unirti
+> Open worlds (progress saved): {} open, {} playing. Use the Pilgrim's Chime to join
+= Mondi aperti (progressi salvati): aperti: {}, in gioco: {}. Usa le Campanelle del pellegrino per unirti
 
 > Open worlds (progress saved): {} open, {} playing. To join, set "Who can join" to Open world
 = Mondi aperti (progressi salvati): {} aperti, {} in gioco. Imposta "Chi può unirsi" su Mondo aperto
 
-> Open worlds (progress saved): none is open. Use the Blessed Eye Orb to open yours
-= Mondi aperti (progressi salvati): nessuno aperto. Usa il Globo dell'occhio benedetto per aprire il tuo
+> Open worlds (progress saved): none is open. Use the Hearth Bell to open yours
+= Mondi aperti (progressi salvati): nessuno aperto. Usa la Campana del focolare per aprire il tuo
 
 > Open worlds (progress saved): none is open. To open yours, set "Who can join" to Open world
 = Mondi aperti (progressi salvati): nessuno aperto. Imposta "Chi può unirsi" su Mondo aperto
 
-> Free play: {} players are in the free play world. Use the Crystal Eye Orb to join
-= Gioco libero: {} giocatori nel mondo del gioco libero. Usa il Globo dell'occhio di cristallo per unirti
+> Free play: {} players are in the free play world. Use the Pilgrim's Chime to join
+= Gioco libero: {} giocatori nel mondo del gioco libero. Usa le Campanelle del pellegrino per unirti
 
-> Free play: 1 player is in the free play world. Use the Crystal Eye Orb to join
-= Gioco libero: 1 giocatore nel mondo del gioco libero. Usa il Globo dell'occhio di cristallo per unirti
+> Free play: 1 player is in the free play world. Use the Pilgrim's Chime to join
+= Gioco libero: 1 giocatore nel mondo del gioco libero. Usa le Campanelle del pellegrino per unirti
 
-> Free play: no free play world is open. Use the Crystal Eye Orb to open one
-= Gioco libero: nessun mondo aperto. Usa il Globo dell'occhio di cristallo per aprirne uno
+> Free play: no free play world is open. Use the Pilgrim's Chime to open one
+= Gioco libero: nessun mondo aperto. Usa le Campanelle del pellegrino per aprirne uno
 
 > Free play: {} players are in the free play world. To join, set "Who can join" to Free play
 = Gioco libero: {} giocatori nel mondo. Per unirti imposta "Chi può unirsi" su Gioco libero
@@ -1576,11 +1576,11 @@
 > . Download the new version from NexusMods or GitHub:
 = . Scarica la nuova versione da NexusMods o GitHub:
 
-> Vanilla summons are off: use the Blessed or Crystal Eye Orb
-= Le evocazioni originali sono disattivate: usa il Globo dell'occhio benedetto o di cristallo
+> Vanilla summons are off: use the Hearth Bell or the Pilgrim's Chime
+= Le evocazioni originali sono disattivate: usa la Campana del focolare o le Campanelle del pellegrino
 
-> Vanilla invasions are off: use the Chaos Eye Orb
-= Le invasioni originali sono disattivate: usa il Globo dell'occhio del caos
+> Vanilla invasions are off: use the Baleful Tocsin
+= Le invasioni originali sono disattivate: usa la Campana della sventura
 
 > Another player rested at a bonfire: the enemies are back
 = Un altro giocatore ha riposato a un falò: i nemici sono tornati
@@ -1705,20 +1705,20 @@
 > playing, in no world
 = in gioco, in nessun mondo
 
-> This friend invited you to their world. A or Enter joins it now, as the Crystal Eye Orb does: you arrive at the host's last bonfire, in your own body. No password is needed.
-= Questo amico ti ha invitato nel suo mondo. A o Enter ti ci fa entrare subito, come fa il Globo dell'occhio di cristallo: arrivi all'ultimo falò dell'host, nel tuo vero corpo. Non serve alcuna password.
+> This friend invited you to their world. A or Enter joins it now, as the Pilgrim's Chime does: you arrive at the host's last bonfire, in your own body. No password is needed.
+= Questo amico ti ha invitato nel suo mondo. A o Enter ti ci fa entrare subito, come fanno le Campanelle del pellegrino: arrivi all'ultimo falò dell'host, nel tuo vero corpo. Non serve alcuna password.
 
 > This friend is in {}'s world.\s
 = Questo amico è nel mondo di {}.\s
 
-> A or Enter joins this world now, as the Crystal Eye Orb does: you arrive at the host's last bonfire, in your own body. No password is needed.
-= A o Enter ti fa entrare subito in questo mondo, come fa il Globo dell'occhio di cristallo: arrivi all'ultimo falò dell'host, nel tuo vero corpo. Non serve alcuna password.
+> A or Enter joins this world now, as the Pilgrim's Chime does: you arrive at the host's last bonfire, in your own body. No password is needed.
+= A o Enter ti fa entrare subito in questo mondo, come fanno le Campanelle del pellegrino: arrivi all'ultimo falò dell'host, nel tuo vero corpo. Non serve alcuna password.
 
 > Its host lets in players with its password only. Ask for the password, or ask the host to invite you or to turn on "Friends join without the password".
 = Il suo host fa entrare solo i giocatori che hanno la sua password. Chiedi la password, oppure chiedi all'host di invitarti o di attivare "Gli amici entrano senza password".
 
-> This friend is in the free play world, where nothing is saved. To go there too, set "Who can join" to Free play and use the Crystal Eye Orb.
-= Questo amico è nel mondo del gioco libero, dove nulla viene salvato. Per andarci anche tu, imposta "Chi può unirsi" su Gioco libero e usa il Globo dell'occhio di cristallo.
+> This friend is in the free play world, where nothing is saved. To go there too, set "Who can join" to Free play and use the Pilgrim's Chime.
+= Questo amico è nel mondo del gioco libero, dove nulla viene salvato. Per andarci anche tu, imposta "Chi può unirsi" su Gioco libero e usa le Campanelle del pellegrino.
 
 > This friend's Prepare to Co-op speaks another version of the co-op: update both games to play together.
 = Il Prepare to Co-op di questo amico usa un'altra versione del co-op: aggiornate entrambi i giochi per giocare insieme.
@@ -1729,8 +1729,8 @@
 > A or Enter invites this friend to your world. Their game tells them at once, and they join from their own Co-op settings without the password.
 = A o Enter invita questo amico nel tuo mondo. Il suo gioco lo avvisa subito, e lui si unisce dalle proprie impostazioni co-op senza la password.
 
-> A or Enter opens your world, as the Blessed Eye Orb does, and invites this friend to it. Their game tells them at once, and they join from their own Co-op settings without the password.
-= A o Enter apre il tuo mondo, come fa il Globo dell'occhio benedetto, e vi invita questo amico. Il suo gioco lo avvisa subito, e lui si unisce dalle proprie impostazioni co-op senza la password.
+> A or Enter opens your world, as the Hearth Bell does, and invites this friend to it. Their game tells them at once, and they join from their own Co-op settings without the password.
+= A o Enter apre il tuo mondo, come fa la Campana del focolare, e vi invita questo amico. Il suo gioco lo avvisa subito, e lui si unisce dalle proprie impostazioni co-op senza la password.
 
 > You invited this friend. They join from their own Co-op settings; the invitation stands while your world is open.
 = Hai invitato questo amico. Si unisce dalle proprie impostazioni co-op; l'invito resta valido finché il tuo mondo è aperto.

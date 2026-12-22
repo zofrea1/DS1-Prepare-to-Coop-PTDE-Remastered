@@ -19,14 +19,14 @@
 > Players with Prepare to Co-op running now: %d in Prepare to Die Edition, %d in Remastered. %d of them share %d world%s: %d open, %d free play, %d with a password. Invaders: %d. Boss fights: %d. Read at %02d:%02d.
 = 현재 Prepare to Co-op을 실행 중인 플레이어: Prepare to Die Edition %d명, Remastered %d명. 그중 %d명이 세계 %d개%.0s에 모여 있습니다: 열린 세계 %d, 자유 플레이 %d, 암호 %d. 침입자: %d. 보스전: %d. %02d:%02d 기준.
 
-> Worlds with no password under the usual rules: anyone may join, and your progress is saved. Set "Who can join" to Open world, and your orbs open and join them.
-= 암호 없이 일반 규칙을 따르는 세계입니다. 누구나 참가할 수 있고 진행 상황이 저장됩니다. "참가 대상"을 열린 세계로 설정하면 안구로 이런 세계를 열거나 참가합니다.
+> Worlds with no password under the usual rules: anyone may join, and your progress is saved. Set "Who can join" to Open world: the Hearth Bell opens one, the Pilgrim's Chime joins one.
+= 암호 없이 일반 규칙을 따르는 세계입니다. 누구나 참가할 수 있고 진행 상황이 저장됩니다. "참가 대상"을 열린 세계로 설정하면 화롯가의 종으로 이런 세계를 열고, 순례자의 풍령으로 참가합니다.
 
 > \sPlayers now:\s
 = \s현재 플레이어:\s
 
-> The one world with no password and fixed rules, with room for 64: anyone may join, and nothing you do there is saved. Set "Who can join" to Free play, and your orbs take you there.
-= 암호가 없고 규칙이 고정된, 64명까지 들어가는 단 하나의 세계입니다. 누구나 참가할 수 있고 그곳에서 한 일은 저장되지 않습니다. "참가 대상"을 자유 플레이로 설정하면 안구로 그곳에 갑니다.
+> The one world with no password and fixed rules, with room for 64: anyone may join, and nothing you do there is saved. Set "Who can join" to Free play, and the Pilgrim's Chime takes you there.
+= 암호가 없고 규칙이 고정된, 64명까지 들어가는 단 하나의 세계입니다. 누구나 참가할 수 있고 그곳에서 한 일은 저장되지 않습니다. "참가 대상"을 자유 플레이로 설정하면 순례자의 풍령으로 그곳에 갑니다.
 
 > zors.dev/ptc in a browser
 = 브라우저에서 zors.dev/ptc
@@ -415,41 +415,41 @@
 > You were indicted
 = 당신은 고발당했습니다
 
-> Blessed Eye Orb
-= 축복의 안구
+> Hearth Bell
+= 화롯가의 종
 
 > Create a co-operative session
 = 협력 세션을 만든다
 
-> A small, pale eye orb, warm in the hand.\n\nUse it to create a co-operative session. Players\nwho share your password may then join your world at any\ntime, wherever you are.
-= 작고 창백한 안구. 손에 쥐면 따스하다.\n\n사용하면 협력 세션을 만든다.\n같은 암호를 가진 플레이어는\n당신이 어디에 있든, 언제든\n당신의 세계에 참가할 수 있다.
+> A bronze bell that never quite grows cold. It once\nhung above a bonfire, that the lost might find its\nwarmth. The ember in it still burns.\n\nRing it to create a co-operative session. Players\nwho share your password may then join your world at any\ntime, wherever you are.
+= 결코 완전히 식지 않는 청동 종.\n한때 화톳불 위에 매달려, 길 잃은 자가\n그 온기를 찾게 했다. 불씨는 아직 타고 있다.\n\n울리면 협력 세션을 만든다.\n같은 암호를 가진 플레이어는\n당신이 어디에 있든, 언제든\n당신의 세계에 참가할 수 있다.
 
-> Crystal Eye Orb
-= 결정의 안구
+> Pilgrim's Chime
+= 순례자의 풍령
 
 > Join a co-operative session
 = 협력 세션에 참가한다
 
-> A small blue eye orb of clouded crystal that hums faintly.\n\nUse it to join the world of a player who shares your\npassword. You travel in your own body and keep all\nthat you gain.
-= 흐린 결정으로 된 작고 푸른 안구.\n희미하게 울리고 있다.\n\n사용하면 같은 암호를 가진\n플레이어의 세계에 참가한다.\n자신의 육체 그대로 건너가며\n얻은 것은 모두 간직한다.
+> Slender silver chimes beneath a scallop shell, the\nbadge of pilgrims who walk alone. They stir when a\nHearth Bell rings, however far away.\n\nRing it to join the world of a player who shares your\npassword. You travel in your own body and keep all\nthat you gain.
+= 가리비 껍데기 아래 매달린 가느다란 은빛 풍령.\n홀로 걷는 순례자의 증표. 아무리 멀어도\n화롯가의 종이 울리면 희미하게 떨린다.\n\n울리면 같은 암호를 가진\n플레이어의 세계에 참가한다.\n자신의 육체 그대로 건너가며\n얻은 것은 모두 간직한다.
 
-> Chaos Eye Orb
-= 혼돈의 안구
+> Baleful Tocsin
+= 불길한 경종
 
 > Invade a co-operative session
 = 협력 세션에 침입한다
 
-> A small eye orb, red with heat and spite.\n\nUse it to invade, as an evil spirit, a\nco-operative session that welcomes invaders.\n\nA host who uses it leads the whole party into\nanother world, and returns with them after.
-= 열기와 원한으로 붉게 물든 작은 안구.\n\n사용하면 침입자를 받아들이는\n협력 세션에 악령이 되어 침입한다.\n\n호스트가 사용하면 일행 전체를\n다른 세계로 이끌고, 끝난 뒤\n함께 돌아온다.
+> An iron bell, cast to warn of evil spirits. It was rung\nuntil it cracked, and what it warned of answered.\n\nRing it to invade, as an evil spirit, a co-operative\nsession that welcomes invaders.\n\nA host who rings it leads the whole party into\nanother world, and returns with them after.
+= 악령을 경고하기 위해 주조된 쇠 종.\n금이 갈 때까지 울렸고, 악령이 응답했다.\n\n울리면 침입자를 받아들이는\n협력 세션에 악령이 되어 침입한다.\n\n호스트가 울리면 일행 전체를\n다른 세계로 이끌고, 끝난 뒤\n함께 돌아온다.
 
-> Abyssal Eye Orb
-= 심연의 안구
+> Vesper Bell
+= 만종
 
 > Leave or disband a co-operative session
 = 협력 세션을 떠나거나 해산한다
 
-> A small black eye orb whose gaze never wavers.\n\nA guest or an invader uses it to return home. A host\nuses it to disband the session, but not before an\ninvader has been in the world for three minutes.
-= 시선이 결코 흔들리지 않는\n작고 검은 안구.\n\n게스트나 침입자가 사용하면\n원래 세계로 돌아간다.\n호스트가 사용하면 세션을 해산한다.\n단, 침입자가 세계에 들어온 지\n3분이 지나야 한다.
+> A dark silver bell, muffled in linen. Its low note\nmarks the end of the day, when travellers part and\nturn for home.\n\nA guest or an invader rings it to return home. A host\nrings it to disband the session, but not before an\ninvader has been in the world for three minutes.
+= 아마포로 감싼 어두운 은빛 종.\n그 낮은 소리는 하루의 끝을 알리고\n나그네들은 헤어져 집으로 향한다.\n\n게스트나 침입자가 울리면\n원래 세계로 돌아간다.\n호스트가 울리면 세션을 해산한다.\n단, 침입자가 세계에 들어온 지\n3분이 지나야 한다.
 
 > Ominous Tome
 = 불길한 고서
@@ -1123,8 +1123,8 @@
 > The search for a world to invade is called off
 = 침입할 세계 찾기를 취소했습니다
 
-> The connection to Steam dropped: the search is called off. Use the orb again
-= Steam과의 접속이 끊겨 찾기를 취소했습니다. 안구를 다시 사용하십시오
+> The connection to Steam dropped: the search is called off. Ring the Baleful Tocsin again
+= Steam과의 접속이 끊겨 찾기를 취소했습니다. 불길한 경종을 다시 울리십시오
 
 > You cannot invade from your world right now
 = 지금은 당신의 세계에서 침입하러 갈 수 없습니다
@@ -1261,17 +1261,17 @@
 > Looking for the free play world
 = 자유 플레이 세계를 찾고 있습니다
 
-> No free play world is open. Use the orb again to open one
-= 열린 자유 플레이 세계가 없습니다. 안구를 다시 사용하면 엽니다
+> No free play world is open. Ring again to open one
+= 열린 자유 플레이 세계가 없습니다. 다시 울리면 엽니다
 
-> The free play world is full. Use the orb again to open another
-= 자유 플레이 세계가 가득 찼습니다. 안구를 다시 사용하면 새로 엽니다
+> The free play world is full. Ring again to open another
+= 자유 플레이 세계가 가득 찼습니다. 다시 울리면 새로 엽니다
 
 > The free play world is open. Nothing done here is saved
 = 자유 플레이 세계가 열렸습니다. 이곳에서 한 일은 저장되지 않습니다
 
-> Free play: nothing done here is saved. The Abyssal Eye Orb leaves
-= 자유 플레이: 이곳에서 한 일은 저장되지 않습니다. 심연의 안구로 떠납니다
+> Free play: nothing done here is saved. The Vesper Bell leaves
+= 자유 플레이: 이곳에서 한 일은 저장되지 않습니다. 만종으로 떠납니다
 
 > The free play world closed. Looking for the next one
 = 자유 플레이 세계가 닫혔습니다. 다음 세계를 찾고 있습니다
@@ -1285,8 +1285,8 @@
 > Choose Quit Game to finish leaving free play. Nothing is saved
 = 게임 종료를 선택하면 자유 플레이를 떠납니다. 저장되는 것은 없습니다
 
-> Free play: nothing is saved. The Abyssal Eye Orb leaves for the title screen
-= 자유 플레이: 저장되지 않습니다. 심연의 안구를 쓰면 타이틀 화면으로 떠납니다
+> Free play: nothing is saved. The Vesper Bell leaves for the title screen
+= 자유 플레이: 저장되지 않습니다. 만종을 울리면 타이틀 화면으로 떠납니다
 
 > An older free play world has room. Everyone moves there
 = 먼저 열린 자유 플레이 세계에 자리가 있습니다. 모두 그곳으로 옮깁니다
@@ -1315,26 +1315,26 @@
 > A test machine: free play needs a FreePlayRealm of its own in the INI
 = 테스트 기기: 자유 플레이를 하려면 INI에 전용 FreePlayRealm이 필요합니다
 
-> Open worlds (progress saved): {} open, {} playing. Use the Crystal Eye Orb to join
-= 열린 세계(진행 저장됨): {}개 열림, {}명 플레이 중. 결정의 안구를 사용하면 참가합니다
+> Open worlds (progress saved): {} open, {} playing. Use the Pilgrim's Chime to join
+= 열린 세계(진행 저장됨): {}개 열림, {}명 플레이 중. 순례자의 풍령을 사용하면 참가합니다
 
 > Open worlds (progress saved): {} open, {} playing. To join, set "Who can join" to Open world
 = 열린 세계(진행 저장됨): {}개 열림, {}명 플레이 중. 참가: "참가 대상"을 열린 세계로 설정
 
-> Open worlds (progress saved): none is open. Use the Blessed Eye Orb to open yours
-= 열린 세계(진행 저장됨): 열린 세계가 없습니다. 축복의 안구를 사용하면 자신의 세계를 엽니다
+> Open worlds (progress saved): none is open. Use the Hearth Bell to open yours
+= 열린 세계(진행 저장됨): 열린 세계가 없습니다. 화롯가의 종을 사용하면 자신의 세계를 엽니다
 
 > Open worlds (progress saved): none is open. To open yours, set "Who can join" to Open world
 = 열린 세계(진행 저장됨): 열린 세계 없음. 열려면 "참가 대상"을 열린 세계로 설정하십시오
 
-> Free play: {} players are in the free play world. Use the Crystal Eye Orb to join
-= 자유 플레이: 자유 플레이 세계에 {}명이 있습니다. 결정의 안구를 사용하면 참가합니다
+> Free play: {} players are in the free play world. Use the Pilgrim's Chime to join
+= 자유 플레이: 자유 플레이 세계에 {}명이 있습니다. 순례자의 풍령을 사용하면 참가합니다
 
-> Free play: 1 player is in the free play world. Use the Crystal Eye Orb to join
-= 자유 플레이: 자유 플레이 세계에 1명이 있습니다. 결정의 안구를 사용하면 참가합니다
+> Free play: 1 player is in the free play world. Use the Pilgrim's Chime to join
+= 자유 플레이: 자유 플레이 세계에 1명이 있습니다. 순례자의 풍령을 사용하면 참가합니다
 
-> Free play: no free play world is open. Use the Crystal Eye Orb to open one
-= 자유 플레이: 열린 자유 플레이 세계가 없습니다. 결정의 안구를 사용하면 엽니다
+> Free play: no free play world is open. Use the Pilgrim's Chime to open one
+= 자유 플레이: 열린 자유 플레이 세계가 없습니다. 순례자의 풍령을 사용하면 엽니다
 
 > Free play: {} players are in the free play world. To join, set "Who can join" to Free play
 = 자유 플레이: 세계에 {}명이 있습니다. 참가하려면 "참가 대상"을 자유 플레이로 설정하십시오
@@ -1576,11 +1576,11 @@
 > . Download the new version from NexusMods or GitHub:
 = . NexusMods 또는 GitHub에서 새 버전을 받으십시오:
 
-> Vanilla summons are off: use the Blessed or Crystal Eye Orb
-= 기본 소환은 꺼져 있습니다. 축복의 안구나 결정의 안구를 사용하십시오
+> Vanilla summons are off: use the Hearth Bell or the Pilgrim's Chime
+= 기본 소환은 꺼져 있습니다. 화롯가의 종이나 순례자의 풍령을 사용하십시오
 
-> Vanilla invasions are off: use the Chaos Eye Orb
-= 기본 침입은 꺼져 있습니다. 혼돈의 안구를 사용하십시오
+> Vanilla invasions are off: use the Baleful Tocsin
+= 기본 침입은 꺼져 있습니다. 불길한 경종을 사용하십시오
 
 > Another player rested at a bonfire: the enemies are back
 = 다른 플레이어가 화톳불에서 휴식하여 적이 되살아났습니다
@@ -1705,20 +1705,20 @@
 > playing, in no world
 = 플레이 중, 세계에 없음
 
-> This friend invited you to their world. A or Enter joins it now, as the Crystal Eye Orb does: you arrive at the host's last bonfire, in your own body. No password is needed.
-= 이 친구가 당신을 자신의 세계로 초대했습니다. A 또는 Enter를 누르면 결정의 안구처럼 지금 참가합니다. 자신의 육체 그대로 호스트의 마지막 화톳불에 도착합니다. 암호는 필요 없습니다.
+> This friend invited you to their world. A or Enter joins it now, as the Pilgrim's Chime does: you arrive at the host's last bonfire, in your own body. No password is needed.
+= 이 친구가 당신을 자신의 세계로 초대했습니다. A 또는 Enter를 누르면 순례자의 풍령처럼 지금 참가합니다. 자신의 육체 그대로 호스트의 마지막 화톳불에 도착합니다. 암호는 필요 없습니다.
 
 > This friend is in {}'s world.\s
 = 이 친구는 {}의 세계에 있습니다.\s
 
-> A or Enter joins this world now, as the Crystal Eye Orb does: you arrive at the host's last bonfire, in your own body. No password is needed.
-= A 또는 Enter를 누르면 결정의 안구처럼 지금 이 세계에 참가합니다. 자신의 육체 그대로 호스트의 마지막 화톳불에 도착합니다. 암호는 필요 없습니다.
+> A or Enter joins this world now, as the Pilgrim's Chime does: you arrive at the host's last bonfire, in your own body. No password is needed.
+= A 또는 Enter를 누르면 순례자의 풍령처럼 지금 이 세계에 참가합니다. 자신의 육체 그대로 호스트의 마지막 화톳불에 도착합니다. 암호는 필요 없습니다.
 
 > Its host lets in players with its password only. Ask for the password, or ask the host to invite you or to turn on "Friends join without the password".
 = 이 세계의 호스트는 암호를 가진 플레이어만 받습니다. 암호를 물어보거나, 호스트에게 초대해 달라고 하거나 "친구는 암호 없이 참가"를 켜 달라고 하십시오.
 
-> This friend is in the free play world, where nothing is saved. To go there too, set "Who can join" to Free play and use the Crystal Eye Orb.
-= 이 친구는 아무것도 저장되지 않는 자유 플레이 세계에 있습니다. 그곳에 가려면 "참가 대상"을 자유 플레이로 설정하고 결정의 안구를 사용하십시오.
+> This friend is in the free play world, where nothing is saved. To go there too, set "Who can join" to Free play and use the Pilgrim's Chime.
+= 이 친구는 아무것도 저장되지 않는 자유 플레이 세계에 있습니다. 그곳에 가려면 "참가 대상"을 자유 플레이로 설정하고 순례자의 풍령을 사용하십시오.
 
 > This friend's Prepare to Co-op speaks another version of the co-op: update both games to play together.
 = 이 친구의 Prepare to Co-op은 협력 플레이 버전이 다릅니다. 함께 플레이하려면 양쪽 게임을 모두 업데이트하십시오.
@@ -1729,8 +1729,8 @@
 > A or Enter invites this friend to your world. Their game tells them at once, and they join from their own Co-op settings without the password.
 = A 또는 Enter를 누르면 이 친구를 당신의 세계로 초대합니다. 친구의 게임이 즉시 알려 주며, 친구는 자신의 협력 설정에서 암호 없이 참가합니다.
 
-> A or Enter opens your world, as the Blessed Eye Orb does, and invites this friend to it. Their game tells them at once, and they join from their own Co-op settings without the password.
-= A 또는 Enter를 누르면 축복의 안구처럼 당신의 세계를 열고 이 친구를 초대합니다. 친구의 게임이 즉시 알려 주며, 친구는 자신의 협력 설정에서 암호 없이 참가합니다.
+> A or Enter opens your world, as the Hearth Bell does, and invites this friend to it. Their game tells them at once, and they join from their own Co-op settings without the password.
+= A 또는 Enter를 누르면 화롯가의 종처럼 당신의 세계를 열고 이 친구를 초대합니다. 친구의 게임이 즉시 알려 주며, 친구는 자신의 협력 설정에서 암호 없이 참가합니다.
 
 > You invited this friend. They join from their own Co-op settings; the invitation stands while your world is open.
 = 이 친구를 초대했습니다. 친구는 자신의 협력 설정에서 참가합니다. 초대는 당신의 세계가 열려 있는 동안 유효합니다.

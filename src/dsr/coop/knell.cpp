@@ -1573,9 +1573,9 @@ void loading_tick() {
 }
 
 // ---------------------------------------------------------------- the icons
-// PTDE paints the Death Knell's bell and the Vigil Soapstone into the menu's icon atlas (Icon21: menu/menu_4.tpf, the
-// empty cells of EquIcon_2159 and EquIcon_2160) as the game hands it to D3DX (icon_art.inc, title.cpp's hook).
-// Remastered (D68): title.cpp (ui) patches the two cells as the game creates the atlas (Direct3D 11, whole cells,
+// PTDE paints our nine items' icons into the menu's icon atlas (Icon21: menu/menu_4.tpf, the empty cells of
+// EquIcon_2159 to EquIcon_2167) as the game hands it to D3DX (icon_art.inc, title.cpp's hook).
+// Remastered (D68): title.cpp (ui) patches the nine cells as the game creates the atlas (Direct3D 11, whole cells,
 // D22); this file has nothing to do for them.
 
 }  // namespace

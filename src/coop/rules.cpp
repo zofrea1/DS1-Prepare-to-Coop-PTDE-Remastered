@@ -848,7 +848,7 @@ int place_at_destination(uint32_t step) {
 // bonfire since its game started, the host's own spot, wherever that was. A guest put on a host standing by Firelink
 // Shrine's lever stood inside the lever (2026-12-02 20:54, "floor none" from the start). A co-op guest is now stood
 // where the game stands a player at the host's last bonfire, by the game's own bonfire placement (0xEFAA0C: the
-// bonfire's spawn point, 0xDE2150, else the map's default point), as Crystal Eye Orb's text says. So is an invader or
+// bonfire's spawn point, 0xDE2150, else the map's default point), as Pilgrim's Chime's text says. So is an invader or
 // a blade of the Darkmoon whose host had no black invasion point near it (session.cpp, kArrivalBonfire).
 // The bonfire goes in as the one-time point that placement reads before the last bonfire (GameMan+0xB08, put back to
 // -1 as it is read): an invader's own last bonfire stays theirs (a co-op guest's is the host's already,
@@ -3080,7 +3080,7 @@ bool __cdecl hk_have_party_member() {
 // OnBeJoinStart_White, _Black, ...; any other type runs none), and that script asks for the reload into the host's
 // world (SummonReloadStart -> SummonedMapReload, step 3). AliveMotion_End calls the reset when the rise after a load
 // (animation 6950) ends without a party: the arrival of that load is over. In vanilla no join can begin before the
-// rise has ended (a sign or an orb needs the character), so the reset never meets a join's type. A group's guest
+// rise has ended (a sign or a bell needs the character), so the reset never meets a join's type. A group's guest
 // knocks 0.4 s after its trip home, before its rise has even begun (2026-12-04 17:43, the Deck): the invaded world's
 // welcome wrote type -2 at 17:43:29.831, the rise ended a moment later and its reset took the type, step 2 then ran
 // no arrival script, and the join stood at step 2 (at home, a member of that world's session; the other players'

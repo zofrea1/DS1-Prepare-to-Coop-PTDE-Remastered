@@ -758,6 +758,10 @@ void arm_home_stand(const char* why);
 int g_home_bonfire = -1;
 int g_guest_bonfire = -1;  // respawn id while we are a guest (-1 none)
 bool g_home_warp_sent = true;  // GoingHome: the warp home was requested (or the game makes its own)
+bool g_home_from_host = false;    // GoingHome: left in the host's world (home_in_host_map)
+int g_home_session_bonfire = -1;  // the session's bonfire as we left it
+int g_home_moved = -1;         // a warp from a wrong place at home (home_in_host_map): the loads before it
+double g_home_moved_at = 0;    // when (run_clock)
 int g_home_map = -1;
 int g_host_map = -1;
 int g_host_bonfire = -1;
@@ -7075,6 +7079,46 @@ bool home_stand_pending() {
     return true;
 }
 
+void warp_home();  // below
+uint32_t map_block(int map) { return static_cast<uint32_t>(map) & 0xFFFF0000u; }
+
+// A co-op guest who left the host's world as the ending's credits ran: the load after them is the start of our own next
+// journey, always in the Undead Asylum. Neither our last bonfire nor the session's is there, nor the place we joined
+// from: then a load there is no lost trip of the session's.
+bool home_in_new_journey() {
+    constexpr uint32_t kAsylum = 0x12010000;
+    return g_home_from_host && map_block(game::map_id()) == kAsylum &&
+           map_block(game::bonfire_map(g_home_bonfire)) != kAsylum && map_block(g_home_map) != kAsylum &&
+           map_block(game::bonfire_map(g_home_session_bonfire)) != kAsylum;
+}
+
+// A co-op guest at home by the game's own load, not our warp (3.8.0): a reload in the host's world that lost its host
+// between the old map and the new one becomes a load of our own world, but still goes to the map it was asked for, the
+// host's. Standing in neither our last bonfire's map nor the one the join began in, we go to our bonfire, once. True
+// while that load is awaited. A join called off before the host's world has nothing to do with it: the player may be
+// travelling at home. Nor has a next journey (home_in_new_journey).
+bool home_in_host_map() {
+    if (g_home_moved >= 0) {
+        if (stage_load_coming()) return true;
+        if (rules::placements() == g_home_moved && run_clock() - g_home_moved_at < kHomeLoadWait) return true;
+        g_home_moved = -1;
+        return false;
+    }
+    if (!g_home_from_host || g_invade || g_home_warp_sent || g_home_bonfire < 0) return false;
+    const uint32_t here = map_block(game::map_id());
+    if (here == map_block(game::bonfire_map(g_home_bonfire)) || here == map_block(g_home_map)) return false;
+    if (home_in_new_journey()) {
+        LOG_INFO("[coop] Home in the Undead Asylum: our next journey begins, nothing of the last one is put back");
+        return false;
+    }
+    LOG_INFO("[coop] Home in map %08X, the host's, by a load that lost its host on the way: to our own bonfire",
+             static_cast<uint32_t>(game::map_id()));
+    g_home_moved = rules::placements();
+    g_home_moved_at = run_clock();
+    warp_home();
+    return true;
+}
+
 void warp_home() {
     g_home_warp_sent = true;
     world::stand_up_for_trip_home();  // down in the host's world: home standing, not to die again there
@@ -7217,6 +7261,9 @@ void guest_go_home(const std::wstring& why, const char* reason) {
         // into it still to come): the warp home is made once a character is in a map that is not ours (see
         // GoingHome), never on top of a load.
         g_home_warp_sent = false;
+        g_home_from_host = !g_invade && g_step == Step::InWorld;
+        g_home_session_bonfire = game::last_bonfire();
+        g_home_moved = -1;
         set_step(Step::GoingHome);
         if (game::in_game() && !game::loading() && !game::own_world()) warp_home();
     } else {
@@ -7877,6 +7924,7 @@ void guest_tick() {
             // At home with the game's reload into the host's world still to come (guest_go_home): that comes first.
             if (game::in_game() && game::own_world() && !game::loading() && game::join_step() != kJoinReload) {
                 if (home_stand_pending()) break;
+                if (home_in_host_map()) break;
                 if (rules::state().own_chr_type >= 0 && game::chr_type() != rules::state().own_chr_type) {
                     LOG_INFO("[coop] Home as chr type %d (was %d before joining)", game::chr_type(),
                              rules::state().own_chr_type);
@@ -7887,8 +7935,8 @@ void guest_tick() {
                     }
                 }
                 // Home by the game's own load, not our warp_home (a leave as a load began): our own last bonfire
-                // back from the session's.
-                if (!g_invade && g_home_bonfire >= 0) {
+                // back from the session's. Not into a next journey (home_in_new_journey).
+                if (!g_invade && g_home_bonfire >= 0 && !home_in_new_journey()) {
                     *ptr<int>(game::game_man() + game::kGmLastBonfire) = g_home_bonfire;
                 }
                 finish(L"");

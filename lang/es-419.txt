@@ -520,8 +520,8 @@
 > Leave a sign for the Death Knell
 = Deja una señal para la Campana fúnebre.
 
-> Pale soapstone bound in the Death Knell's cord and\nhung with feathers of the bell's tail.\n\nUse in a co-operative session to leave a sign\nwhere you stand. An ally who rings the Death Knell\nmay come to it, for less than to your side. One\nsign is kept; a new one replaces the last.\n\nThose who keep vigil are found by the bell, but a\nsign cannot choose who answers it.
-= Saponita pálida atada con el cordel de la Campana\nfúnebre y adornada con plumas de su cola.\n\nÚsala en una sesión cooperativa para dejar una\nseñal donde estás. Un aliado que toque la Campana\nfúnebre puede acudir a ella, por menos que a tu\nlado. Solo se conserva una señal; la nueva\nreemplaza a la anterior.\n\nA quienes velan los encuentra la campana, pero una\nseñal no puede elegir quién responde.
+> Pale soapstone bound in the Death Knell's cord and\nhung with feathers of the bell's tail.\n\nUse in a co-operative session to leave a sign\nwhere you stand. An ally who rings the Death Knell\nmay come to it, at the same cost as to your side.\nOne sign is kept; a new one replaces the last.\n\nThose who keep vigil are found by the bell, but a\nsign cannot choose who answers it.
+= Saponita pálida atada con el cordel de la Campana\nfúnebre y adornada con plumas de su cola.\n\nÚsala en una sesión cooperativa para dejar una\nseñal donde estás. Un aliado que toque la Campana\nfúnebre puede acudir a ella, al mismo precio que\na tu lado. Solo se conserva una señal; la nueva\nreemplaza a la anterior.\n\nA quienes velan los encuentra la campana, pero una\nseñal no puede elegir quién responde.
 
 > Open the free play world?\nNothing done there is saved.
 = ¿Abrir el mundo de juego libre?\nNada de lo que hagas allí se guarda.

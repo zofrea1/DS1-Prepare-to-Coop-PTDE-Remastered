@@ -517,8 +517,8 @@
 > Leave a sign for the Death Knell
 = 죽음의 종을 위한 사인을 남긴다
 
-> Pale soapstone bound in the Death Knell's cord and\nhung with feathers of the bell's tail.\n\nUse in a co-operative session to leave a sign\nwhere you stand. An ally who rings the Death Knell\nmay come to it, for less than to your side. One\nsign is kept; a new one replaces the last.\n\nThose who keep vigil are found by the bell, but a\nsign cannot choose who answers it.
-= 죽음의 종의 끈으로 묶고\n종의 꼬리 깃털을 매단 창백한 납석.\n\n협력 세션에서 사용하면 서 있는 곳에\n사인을 남긴다. 죽음의 종을 울린\n동료는 당신의 곁으로 올 때보다\n적은 대가로 그곳에 올 수 있다.\n사인은 하나만 유지되며,\n새 사인이 이전 것을 대신한다.\n\n불침번을 서는 자는 종이 찾아내지만,\n사인은 누가 응답할지 고를 수 없다.
+> Pale soapstone bound in the Death Knell's cord and\nhung with feathers of the bell's tail.\n\nUse in a co-operative session to leave a sign\nwhere you stand. An ally who rings the Death Knell\nmay come to it, at the same cost as to your side.\nOne sign is kept; a new one replaces the last.\n\nThose who keep vigil are found by the bell, but a\nsign cannot choose who answers it.
+= 죽음의 종의 끈으로 묶고\n종의 꼬리 깃털을 매단 창백한 납석.\n\n협력 세션에서 사용하면 서 있는 곳에\n사인을 남긴다. 죽음의 종을 울린\n동료는 당신의 곁으로 올 때와\n같은 대가로 그곳에 올 수 있다.\n사인은 하나만 유지되며,\n새 사인이 이전 것을 대신한다.\n\n불침번을 서는 자는 종이 찾아내지만,\n사인은 누가 응답할지 고를 수 없다.
 
 > Open the free play world?\nNothing done there is saved.
 = 자유 플레이 세계를 엽니까?\n그곳에서 한 일은 저장되지 않습니다

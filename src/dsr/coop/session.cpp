@@ -13368,9 +13368,9 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             RideMsg m{};
             if (!as(&m)) return;
             const PeerInfo* by = find_peer(from);
-            // A PTDE game may number the object's collision parts otherwise: their rides are measured, not placed.
-            ride::heard(from, m.entity, m.part, (by ? by->name : steam::persona(from)).c_str(),
-                        !crossplay::is_ptde_peer(from));
+            // The other edition's riders are placed as ours are (3.8.0): each of the 404 collision files of the maps'
+            // objects with an entity id holds the same parts, by name, order and place, in both editions.
+            ride::heard(from, m.entity, m.part, (by ? by->name : steam::persona(from)).c_str());
             break;
         }
         case kLiftLever: {

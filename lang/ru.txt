@@ -517,8 +517,8 @@
 > Leave a sign for the Death Knell
 = Оставить знак для Погребального колокола
 
-> Pale soapstone bound in the Death Knell's cord and\nhung with feathers of the bell's tail.\n\nUse in a co-operative session to leave a sign\nwhere you stand. An ally who rings the Death Knell\nmay come to it, for less than to your side. One\nsign is kept; a new one replaces the last.\n\nThose who keep vigil are found by the bell, but a\nsign cannot choose who answers it.
-= Бледный мелок, обвязанный шнуром Погребального\nколокола и украшенный перьями с его хвоста.\n\nПримените в сеансе совместной игры, чтобы оставить\nзнак там, где стоите. Союзник, позвонивший\nв Погребальный колокол, может явиться к знаку\nза меньшую плату, чем к вам самим. Хранится один\nзнак: новый заменяет прежний.\n\nТех, кто несет бдение, колокол находит, но знак\nне выбирает, кто на него откликнется.
+> Pale soapstone bound in the Death Knell's cord and\nhung with feathers of the bell's tail.\n\nUse in a co-operative session to leave a sign\nwhere you stand. An ally who rings the Death Knell\nmay come to it, at the same cost as to your side.\nOne sign is kept; a new one replaces the last.\n\nThose who keep vigil are found by the bell, but a\nsign cannot choose who answers it.
+= Бледный мелок, обвязанный шнуром Погребального\nколокола и украшенный перьями с его хвоста.\n\nПримените в сеансе совместной игры, чтобы оставить\nзнак там, где стоите. Союзник, позвонивший\nв Погребальный колокол, может явиться к знаку\nза ту же плату, что и к вам самим. Хранится один\nзнак: новый заменяет прежний.\n\nТех, кто несет бдение, колокол находит, но знак\nне выбирает, кто на него откликнется.
 
 > Open the free play world?\nNothing done there is saved.
 = Открыть мир свободной игры?\nНичто из сделанного там не сохраняется.

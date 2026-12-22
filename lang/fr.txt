@@ -520,8 +520,8 @@
 > Leave a sign for the Death Knell
 = Laisser une marque pour le Glas funèbre
 
-> Pale soapstone bound in the Death Knell's cord and\nhung with feathers of the bell's tail.\n\nUse in a co-operative session to leave a sign\nwhere you stand. An ally who rings the Death Knell\nmay come to it, for less than to your side. One\nsign is kept; a new one replaces the last.\n\nThose who keep vigil are found by the bell, but a\nsign cannot choose who answers it.
-= Stéatite pâle nouée dans le cordon du Glas funèbre\net ornée de plumes de la queue de la cloche.\n\nÀ utiliser en session coopérative pour laisser une\nmarque là où vous êtes. Un allié qui sonne le Glas\nfunèbre peut s'y rendre, à moindre prix qu'à vos\ncôtés. Une seule marque est gardée ; une nouvelle\nremplace la précédente.\n\nCeux qui veillent sont trouvés par la cloche, mais\nune marque ne choisit pas qui y répond.
+> Pale soapstone bound in the Death Knell's cord and\nhung with feathers of the bell's tail.\n\nUse in a co-operative session to leave a sign\nwhere you stand. An ally who rings the Death Knell\nmay come to it, at the same cost as to your side.\nOne sign is kept; a new one replaces the last.\n\nThose who keep vigil are found by the bell, but a\nsign cannot choose who answers it.
+= Stéatite pâle nouée dans le cordon du Glas funèbre\net ornée de plumes de la queue de la cloche.\n\nÀ utiliser en session coopérative pour laisser une\nmarque là où vous êtes. Un allié qui sonne le Glas\nfunèbre peut s'y rendre, au même prix qu'à vos\ncôtés. Une seule marque est gardée ; une nouvelle\nremplace la précédente.\n\nCeux qui veillent sont trouvés par la cloche, mais\nune marque ne choisit pas qui y répond.
 
 > Open the free play world?\nNothing done there is saved.
 = Ouvrir le monde de jeu libre ?\nRien de ce qui s'y fait n'est sauvegardé.

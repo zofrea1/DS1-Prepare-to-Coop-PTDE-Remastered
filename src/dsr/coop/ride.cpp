@@ -25,7 +25,10 @@
 // Remastered's own ride did not draw the wrong cage (Firelink's lift, this PC and the 5600x3d, 2026-12-18, RideSync
 // off on one game: the rider on the other cage drawn 0.06 m from their spot at most, riding up and riding down); with
 // RideSync on, 0.01 m. Here it is kept for the same behaviour in both editions and for riders while the two copies of
-// the object stand apart (kApart), which the game's own ride would draw on our copy.
+// the object stand apart (kApart), which the game's own ride would draw on our copy. A PTDE player it did draw on the
+// wrong cage (39 m off on average, 2026-12-21): the other edition's riders were only measured until then, in case its
+// objects numbered their parts otherwise. They do not: the 404 collision files of the maps' objects with an entity id
+// hold the same 3989 parts, by name, order and place, in both editions, and no id names another object there.
 //
 // Remastered's code is the same, with its own offsets (decomp of the receiver 0x3953F0 / decode 0x395950, PTDE
 // 0xE1F950 / 0xE1EDC0, and of the ride 0x32DE80, PTDE 0xE73893's function, 2026-12-18):
@@ -232,7 +235,6 @@ struct Rider {
     std::string name;
     int32_t entity = 0;
     int32_t part = -1;
-    bool place = true;
     double heard_at = 0;
     uintptr_t chr = 0;
     // The last update on the object.
@@ -283,8 +285,7 @@ void line(Rider& r, double now, bool ended) {
                      r.frames ? r.drawn_sum / r.frames : 0.0, r.drawn_max, r.frames,
                      r.frames ? 100 * r.on_ours / r.frames : 0, r.frames ? 100 * r.native / r.frames : 0,
                      r.updates ? r.their_sum / r.updates : 0.0, r.their_max, r.placed, r.updates, left,
-                     !g_enabled ? " (RideSync off: measured only)"
-                                : (!r.place ? " (the other edition's game: measured only)" : ""));
+                     g_enabled ? "" : " (RideSync off: measured only)");
         }
     }
     r.since = now;
@@ -316,7 +317,7 @@ bool own(int32_t* entity, int32_t* part) {
     return true;
 }
 
-void heard(uint64_t from, int32_t entity, int32_t part, const char* name, bool place) {
+void heard(uint64_t from, int32_t entity, int32_t part, const char* name) {
     Rider* r = find(from, entity != 0);
     if (!r) return;
     const double now = clock_s();
@@ -329,7 +330,6 @@ void heard(uint64_t from, int32_t entity, int32_t part, const char* name, bool p
     }
     r->entity = entity;
     r->part = part;
-    r->place = place;
     r->heard_at = now;
 }
 
@@ -395,7 +395,7 @@ void on_update(uintptr_t sample, double (*cover_of)(uintptr_t manip)) {
     const double off = dist(theirs, spot);
     r->their_sum += off;
     if (off > r->their_max) r->their_max = off;
-    if (!g_enabled || !r->place) return;
+    if (!g_enabled) return;
     const bool apart = r->apart ? off > kTogether : off > kApart;
     if (apart != r->apart) {
         r->apart = apart;

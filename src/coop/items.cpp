@@ -145,7 +145,7 @@ const Def kDefs[kCount] = {
     {-91, 80, 2160, TR(L"Vigil Soapstone"), TR(L"Leave a sign for the Death Knell"),
      TR(L"Pale soapstone bound in the Death Knell's cord and\nhung with feathers of the bell's tail.\n\n"
      L"Use in a co-operative session to leave a sign\nwhere you stand. An ally who rings the Death Knell\n"
-     L"may come to it, for less than to your side. One\nsign is kept; a new one replaces the last.\n\n"
+     L"may come to it, at the same cost as to your side.\nOne sign is kept; a new one replaces the last.\n\n"
      L"Those who keep vigil are found by the bell, but a\nsign cannot choose who answers it.")},
 };
 

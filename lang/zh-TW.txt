@@ -517,8 +517,8 @@
 > Leave a sign for the Death Knell
 = 書寫供喪鐘使用的記號
 
-> Pale soapstone bound in the Death Knell's cord and\nhung with feathers of the bell's tail.\n\nUse in a co-operative session to leave a sign\nwhere you stand. An ally who rings the Death Knell\nmay come to it, for less than to your side. One\nsign is kept; a new one replaces the last.\n\nThose who keep vigil are found by the bell, but a\nsign cannot choose who answers it.
-= 以喪鐘的繩索綑綁、\n掛著鐘尾羽毛的蒼白蠟石。\n\n在合作連線中使用，\n可在所站之處書寫記號。\n敲響喪鐘的同伴可前來此處，\n代價比前往您身邊更低。\n只會保留一個記號，新記號將取代舊的。\n\n守夜之人終將被鐘聲尋得，\n但記號無法選擇回應它的人。
+> Pale soapstone bound in the Death Knell's cord and\nhung with feathers of the bell's tail.\n\nUse in a co-operative session to leave a sign\nwhere you stand. An ally who rings the Death Knell\nmay come to it, at the same cost as to your side.\nOne sign is kept; a new one replaces the last.\n\nThose who keep vigil are found by the bell, but a\nsign cannot choose who answers it.
+= 以喪鐘的繩索綑綁、\n掛著鐘尾羽毛的蒼白蠟石。\n\n在合作連線中使用，\n可在所站之處書寫記號。\n敲響喪鐘的同伴可前來此處，\n代價與前往您身邊相同。\n只會保留一個記號，新記號將取代舊的。\n\n守夜之人終將被鐘聲尋得，\n但記號無法選擇回應它的人。
 
 > Open the free play world?\nNothing done there is saved.
 = 您要開啟自由遊玩世界嗎？\n在其中所做的一切都不會保存。

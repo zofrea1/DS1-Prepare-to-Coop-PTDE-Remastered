@@ -517,8 +517,8 @@
 > Leave a sign for the Death Knell
 = Deixa um sinal para o Sino fúnebre.
 
-> Pale soapstone bound in the Death Knell's cord and\nhung with feathers of the bell's tail.\n\nUse in a co-operative session to leave a sign\nwhere you stand. An ally who rings the Death Knell\nmay come to it, for less than to your side. One\nsign is kept; a new one replaces the last.\n\nThose who keep vigil are found by the bell, but a\nsign cannot choose who answers it.
-= Pedra pálida atada ao cordão do Sino fúnebre e\nenfeitada com penas da cauda do sino.\n\nUse em uma sessão cooperativa para deixar um sinal\nonde você está. Um aliado que tocar o Sino fúnebre\npode vir até ele, por menos do que até o seu lado.\nSó um sinal é mantido; um novo substitui o último.\n\nQuem mantém vigília é encontrado pelo sino, mas um\nsinal não pode escolher quem o atende.
+> Pale soapstone bound in the Death Knell's cord and\nhung with feathers of the bell's tail.\n\nUse in a co-operative session to leave a sign\nwhere you stand. An ally who rings the Death Knell\nmay come to it, at the same cost as to your side.\nOne sign is kept; a new one replaces the last.\n\nThose who keep vigil are found by the bell, but a\nsign cannot choose who answers it.
+= Pedra pálida atada ao cordão do Sino fúnebre e\nenfeitada com penas da cauda do sino.\n\nUse em uma sessão cooperativa para deixar um sinal\nonde você está. Um aliado que tocar o Sino fúnebre\npode vir até ele, pelo mesmo preço de ir até você.\nSó um sinal é mantido; um novo substitui o último.\n\nQuem mantém vigília é encontrado pelo sino, mas um\nsinal não pode escolher quem o atende.
 
 > Open the free play world?\nNothing done there is saved.
 = Abrir o mundo de jogo livre?\nNada do que for feito lá é salvo.

@@ -215,6 +215,13 @@ constexpr double kMaxLead = 0.5;
 // kTogether.
 constexpr double kApart = 4.0;
 constexpr double kTogether = 2.0;
+// Two copies on the same trip, one of them started late (a stutter as the trip began), are not apart: at the lift's
+// 7.2 m/s half a second is 4 m already, and the rider was drawn off the cage for that (a Remastered rider seen from
+// PTDE, 2026-12-21). So the limit grows with the part's speed by this much time. And two cages on different trips are
+// within kTogether for a moment as they pass each other (0.6 s at most, one of them standing): together again only
+// after kTogetherFor of it.
+constexpr double kLate = 0.5;
+constexpr double kTogetherFor = 1.0;
 
 struct Rider {
     uint64_t id = 0;
@@ -228,6 +235,7 @@ struct Rider {
     int sample_part = -1;
     double update_at = 0;
     bool apart = false;  // our copy of the object stands apart from theirs (kApart)
+    double near_at = 0;  // since when it is within kTogether again, 0: it is not
     // For the line.
     double since = 0;  // the ride's start, or the last line
     int32_t line_entity = 0;
@@ -313,6 +321,7 @@ void heard(uint64_t from, int32_t entity, int32_t part, const char* name) {
         r->since = now;
         r->line_entity = entity;
         r->apart = false;
+        r->near_at = 0;
     }
     r->entity = entity;
     r->part = part;
@@ -379,7 +388,23 @@ void on_update(uint32_t sample, uint32_t manip, double cover) {
     r->their_sum += off;
     if (off > r->their_max) r->their_max = off;
     if (!g_enabled) return;
-    const bool apart = r->apart ? off > kTogether : off > kApart;
+    // The part's motion at that spot: its velocity plus the turn about its centre of mass.
+    const float arm[3] = {spot[0] - p.com[0], spot[1] - p.com[1], spot[2] - p.com[2]};
+    const float vel[3] = {p.v[0] + p.w[1] * arm[2] - p.w[2] * arm[1], p.v[1] + p.w[2] * arm[0] - p.w[0] * arm[2],
+                          p.v[2] + p.w[0] * arm[1] - p.w[1] * arm[0]};
+    const double speed = std::sqrt(static_cast<double>(vel[0]) * vel[0] + static_cast<double>(vel[1]) * vel[1] +
+                                   static_cast<double>(vel[2]) * vel[2]);
+    bool apart = r->apart;
+    if (!apart) {
+        apart = off > kApart + speed * kLate;
+        r->near_at = 0;
+    } else if (off > kTogether) {
+        r->near_at = 0;
+    } else if (r->near_at == 0) {
+        r->near_at = now;
+    } else {
+        apart = now - r->near_at < kTogetherFor;
+    }
     if (apart != r->apart) {
         r->apart = apart;
         static int told = 0;
@@ -404,12 +429,8 @@ void on_update(uint32_t sample, uint32_t manip, double cover) {
         ++r->left;
         return;
     }
-    // The part's motion at that spot (its velocity plus the turn about its centre of mass) over the time the
-    // character takes to reach the update.
+    // That motion over the time the character takes to reach the update.
     const double lead = cover > 0 ? (cover < kMaxLead ? cover : kMaxLead) : 0.0;
-    const float arm[3] = {spot[0] - p.com[0], spot[1] - p.com[1], spot[2] - p.com[2]};
-    const float vel[3] = {p.v[0] + p.w[1] * arm[2] - p.w[2] * arm[1], p.v[1] + p.w[2] * arm[0] - p.w[0] * arm[2],
-                          p.v[2] + p.w[0] * arm[1] - p.w[1] * arm[0]};
     float to[3];
     for (int i = 0; i < 3; ++i) {
         to[i] = static_cast<float>(spot[i] + vel[i] * lead);

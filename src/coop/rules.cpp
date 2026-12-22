@@ -5940,7 +5940,10 @@ void __stdcall before_world_res_update(uint32_t wr) {
     if (g_view_loaded) {
         for (int b = 0; b < 64; ++b) {
             if (!((g_view_loaded >> b) & 1) || b == g_view_want.block) continue;
-            if (!((g_view_arrived >> b) & 1)) want_block(wr, b);
+            if (!((g_view_arrived >> b) & 1)) {
+                want_block(wr, b);
+                g_view_wanted_at[b] = seconds();  // kViewLetGo counts from the end of a slow load, not from the view's leaving
+            }
         }
     }
     view_loaded_tick(wr);

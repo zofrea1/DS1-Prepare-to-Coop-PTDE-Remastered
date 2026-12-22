@@ -44,6 +44,7 @@ src\coop\indict.cpp
 src\coop\covenant.cpp
 src\coop\netsafe.cpp
 src\coop\visible.cpp
+src\coop\floors.cpp
 src\coop\farenemies.cpp
 src\coop\stress.cpp
 src\coop\handout.cpp

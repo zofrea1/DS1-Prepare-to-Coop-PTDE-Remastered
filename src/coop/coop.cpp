@@ -46,6 +46,7 @@
 #include "visible.h"
 #include "../shared/levelcap.h"
 #include "farenemies.h"
+#include "floors.h"
 #include "world.h"
 #include "netlog.h"
 #include "vagrants.h"
@@ -980,6 +981,7 @@ void coop_install(const CoopConfig& config) {
     }
     coop::spectate::install();
     coop::visible::install();
+    coop::floors::install();
     coop::deathtext::install();
     coop::drops::set_mode(static_cast<coop::drops::Mode>(g_cfg.one_time_drops));
     LOG_INFO("[coop] One-time drops with others in the world (OneTimeDrops): %s",

@@ -52,6 +52,7 @@ src\dsr\coop\indict.cpp
 src\dsr\coop\covenant.cpp
 src\dsr\coop\netsafe.cpp
 src\dsr\coop\visible.cpp
+src\dsr\coop\floors.cpp
 src\dsr\coop\farenemies.cpp
 src\dsr\coop\stress.cpp
 src\dsr\coop\handout.cpp

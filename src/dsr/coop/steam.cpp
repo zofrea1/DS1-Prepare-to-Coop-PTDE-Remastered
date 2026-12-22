@@ -1646,13 +1646,37 @@ bool send_from_any_thread(uint64_t to, const void* data, uint32_t size, bool rel
     return true;
 }
 
+namespace {
+// A handler that faults unwinds to the co-op tick's __except (coop.cpp), past poll and with no destructor run. So a
+// message leaves the queue before its handler gets it (g_handling, a static: nothing leaks): the fault loses that one
+// message, and those behind it go first at the next poll, in their order. Kept until the whole list was through, as up
+// to 3.8.0's test builds, the same message came back at every second poll and faulted again, and what arrived behind it
+// was never handled (found by reading in the DS3 port's crash review, 2026-12-21).
+std::deque<NetIn> g_in_hand;  // taken from the network thread, not handled yet
+NetIn g_handling;             // with a handler now
+bool g_in_handler = false;
+
+// The last poll did not come back from a handler: which message it was.
+void handler_fault_told() {
+    if (!g_in_handler) return;
+    g_in_handler = false;
+    static int faults = 0;
+    if (++faults > 5 && faults % 100) return;
+    const std::vector<uint8_t>& d = g_handling.data;
+    LOG_ERROR("[coop] A message's handler faulted (%d so far): type %d, %u bytes, from %s; it is dropped, the %u behind "
+              "it go on", faults, d.size() > 4 ? d[4] : -1, static_cast<unsigned>(d.size()),
+              persona(g_handling.from).c_str(), static_cast<unsigned>(g_in_hand.size()));
+}
+}  // namespace
+
 void poll(const std::function<void(uint64_t, const uint8_t*, uint32_t)>& fn) {
     if (!g_net) return;
+    handler_fault_told();
     static std::vector<NetIn> got;
     AcquireSRWLockExclusive(&g_net_lock);
     got.swap(g_net_in);
     ReleaseSRWLockExclusive(&g_net_lock);
-    if (got.empty()) return;
+    if (got.empty() && g_in_hand.empty()) return;
     LARGE_INTEGER f;
     QueryPerformanceFrequency(&f);
     const LONGLONG now = qpc_now();
@@ -1662,13 +1686,20 @@ void poll(const std::function<void(uint64_t, const uint8_t*, uint32_t)>& fn) {
         sum += d;
         mx = d > mx ? d : mx;
     }
-    for (const NetIn& p : got) fn(p.from, p.data.data(), static_cast<uint32_t>(p.data.size()));
     AcquireSRWLockExclusive(&g_net_lock);
     g_net_stats.received += static_cast<int>(got.size());
     g_net_stats.recv_sum += sum;
     g_net_stats.recv_max = mx > g_net_stats.recv_max ? mx : g_net_stats.recv_max;
     ReleaseSRWLockExclusive(&g_net_lock);
+    for (NetIn& p : got) g_in_hand.push_back(std::move(p));
     got.clear();
+    while (!g_in_hand.empty()) {
+        g_handling = std::move(g_in_hand.front());
+        g_in_hand.pop_front();
+        g_in_handler = true;
+        fn(g_handling.from, g_handling.data.data(), static_cast<uint32_t>(g_handling.data.size()));
+        g_in_handler = false;
+    }
 }
 
 void accept(uint64_t peer) {

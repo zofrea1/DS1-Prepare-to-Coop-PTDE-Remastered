@@ -5082,6 +5082,43 @@ void hand_call_run(uintptr_t ev) {
     calls_changed();
 }
 
+// How long a trip of Firelink's lift takes (3.8.0): the cages' animation, 22.0 s both for the first ride and for every
+// later one. A game's copy waits for that animation, but only while the lift's object is loaded in that game: from
+// Firelink's bonfire on (90 m) the wait passed at once, the rider was not on either end yet, and the copy was ready for
+// the next call within a second, with the rider still going down. A friend who then came and stepped on beside the
+// rider went up without them (two PCs, 2026-12-21): after the first ride the rider's game had no event yet to take
+// that call, after a later one it held the call for a rider who stood still and dropped it (kHeldRunMs), and the lift
+// stood at opposite ends in the two games. So after a call every copy's "off the cages" test waits out the trip, as it
+// does where the lift is seen moving, and then for every rider to be off (rider_lift_test). The clock runs from the
+// last look of the copy's own wait for a call.
+struct LiftTrip {
+    int event;
+    uint32_t wait;  // its wait for a call
+    ULONGLONG ms;
+};
+constexpr LiftTrip kLiftTrips[] = {{kFirstRide, 6, 22000}, {11020301, 17, 22000}};
+constexpr size_t kLiftTripCount = sizeof(kLiftTrips) / sizeof(kLiftTrips[0]);
+ULONGLONG g_trip_waited[kLiftTripCount] = {};
+
+void note_trip_wait(uintptr_t ev) {
+    uint32_t id = 0, wait = 0;
+    if (!read32(ev + kEventId, &id)) return;
+    for (size_t i = 0; i < kLiftTripCount; ++i) {
+        if (kLiftTrips[i].event != static_cast<int>(id)) continue;
+        if (read32(ev + kEventWait, &wait) && wait == kLiftTrips[i].wait) g_trip_waited[i] = GetTickCount64();
+        return;
+    }
+}
+
+bool trip_goes_on(int id) {
+    for (size_t i = 0; i < kLiftTripCount; ++i) {
+        if (kLiftTrips[i].event == id) {
+            return g_trip_waited[i] && GetTickCount64() - g_trip_waited[i] < kLiftTrips[i].ms;
+        }
+    }
+    return false;
+}
+
 // The first ride of Firelink's lift, missed (3.8.0). The ride's own flag (11020300) is shared, and so reaches a game
 // that did not take the ride itself (one still arriving in the world as it began). That game's copy then waits for a
 // first ride that can never come (its condition wants the flag off), the lift's normal event is never started, and
@@ -5280,6 +5317,10 @@ void rider_lift_test(uint8_t* cond, uint8_t* event) {
     bool lift = false;
     for (const CrossLift& l : kCrossLifts) lift = lift || l.event == id;
     if (!lift) return;
+    if (trip_goes_on(id)) {
+        cond[kCondResult] &= 0xFE;  // the riders are on their way (kLiftTrips)
+        return;
+    }
     const int area = *reinterpret_cast<int32_t*>(cond + kRegionArea);
     for (const RemotePlayer& r : g_remote) {
         if (!r.known || !r.chr) continue;
@@ -5302,6 +5343,7 @@ void rider_lift_test(uint8_t* cond, uint8_t* event) {
 void hk_region_side_test(uint8_t* cond, float dt, uint8_t* event) {
     game_fn<CondTestFn>(kRegionSideTest)(cond, dt, event);
     if (event) hand_call_run(reinterpret_cast<uintptr_t>(event));
+    if (event) note_trip_wait(reinterpret_cast<uintptr_t>(event));
     if (event) first_ride_missed(reinterpret_cast<uintptr_t>(event));
     if (cond && event && lift_rules()) invader_lift_test(cond, event);
     if (cond && event && lift_rules()) rider_lift_test(cond, event);

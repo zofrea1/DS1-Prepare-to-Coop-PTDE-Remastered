@@ -57,6 +57,7 @@ It is inspired by Yui's **Seamless Co-op** for Dark Souls Remastered. Nothing of
 - **Fixed**: a freeze of the game just as an invader was sent home could end at the title screen and load the save in the host's map, in your own world. The trip home now waits for the game's own load.
 - **Fixed**: in Prepare to Die Edition a player riding one cage of the lift between Firelink Shrine and the Undead Parish was drawn on the other. Players on moving objects are now placed on each game's own copy of what they stand on, between 3.8.0 games of the same edition.
 - **Fixed**: a lift called from both ends at once could end up at opposite ends in two games.
+- **Fixed**: the very first ride of the lift from the Undead Parish down to Firelink Shrine often counted for its rider only: for the other players both cages stayed at the top and the lift answered no one until they loaded the map again. And a friend coming over from Firelink Shrine who stepped on beside you could ride off without you, with the lift at opposite ends in the two games.
 - **Includes the DS1 FPS Unlock 3.8.0** for each game, which has the same setting on its own Game rules page for players who play without the co-op. Plays with 3.7.0, 3.6.0 and 3.5.0.
 
 The details are in the [3.8.0 release notes](release-notes/v3.8.0.md).
@@ -722,7 +723,7 @@ Still open in 3.8.0:
 - **RivaTuner on Windows 11 26H2** (Prepare to Die Edition, a compatibility note): with `DXVK = false`, RivaTuner Statistics Server's Direct3D 9 overlay (also started by MSI Afterburner) makes the game crash at start-up, with or without mods. Keep `DXVK = true` (the default), or set RivaTuner's detection level for `DARKSOULS.exe` to None.
 - **A player's messages go from the others' games when that player loads another character**, where messages cross between Prepare to Co-op games (on Remastered, and a Remastered player's messages on Prepare to Die Edition): their game sends the list of the character now loaded, and the first character's messages are dropped. FromSoftware's servers kept them.
 - An enemy killed in the last moment of a fallen player's load can come back in that player's game.
-- The lift between Firelink Shrine and the Undead Parish: across the editions a player riding it can still be drawn on the wrong cage in Prepare to Die Edition, and it can stand at different ends for two players when the host has not yet taken its first ride down from the Undead Parish and a guest has.
+- The lift between Firelink Shrine and the Undead Parish: across the editions a player riding it can still be drawn on the wrong cage in Prepare to Die Edition.
 - Cross-play: in the Catacombs and the Artorias of the Abyss areas a few of the game's own enemy messages do not cross, and a few map events that Remastered changed run in each game by itself; mixed sessions of more than four players have had less testing (see [Playing together](#playing-together)).
 
 ## Logs and bug reports

@@ -9,6 +9,7 @@
 #include "log.h"
 #include "remote.h"
 #include "motion.h"
+#include "players.h"
 #include "rules.h"
 #include "friends.h"
 #include "stress.h"
@@ -299,7 +300,7 @@ bool player_character(uint32_t chr) {
         !arr) {
         return false;
     }
-    for (uint32_t i = 1; i < n && i < 8; ++i) {
+    for (uint32_t i = 1; i < n && i < static_cast<uint32_t>(players::kMaxPlayers); ++i) {
         uint32_t c = 0;
         if (read32(arr + i * 0x20, &c) && c == chr) return true;
     }

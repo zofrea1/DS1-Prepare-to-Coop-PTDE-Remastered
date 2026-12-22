@@ -3489,7 +3489,7 @@ bool is_remote_player(uint32_t chr) {
     if (!read32(game::kWorldChrManVar, &wcm) || !wcm || !read32(wcm + 0x24, &n) || !read32(wcm + 0x28, &arr) || !arr) {
         return false;
     }
-    for (uint32_t i = 1; i < n && i < 8; ++i) {
+    for (uint32_t i = 1; i < n && i < static_cast<uint32_t>(players::kMaxPlayers); ++i) {
         uint32_t p = 0;
         if (read32(arr + i * 0x20, &p) && p == chr) return true;
     }
@@ -7918,7 +7918,7 @@ uint32_t chr_of_handle(uint32_t handle) {
     // The players: WorldChrMan +0x24 count, +0x28 their entries (0x20 each, the character first; ours is entry 0).
     uint32_t players = 0, arr = 0;
     if (read32(wcm + 0x24, &players) && read32(wcm + 0x28, &arr) && arr) {
-        for (uint32_t i = 0; i < players && i < 8; ++i) {
+        for (uint32_t i = 0; i < players && i < static_cast<uint32_t>(coop::players::kMaxPlayers); ++i) {
             uint32_t p = 0, h = 0;
             if (read32(arr + i * 0x20, &p) && p && read32(p + 4, &h) && h == handle) return p;
         }
@@ -8568,7 +8568,7 @@ uint32_t chr_of_target(uint32_t id) {
     if (id == 10000) return game::player();
     uint32_t wcm = 0, players = 0, arr = 0;
     if (read32(game::kWorldChrManVar, &wcm) && wcm && read32(wcm + 0x24, &players) && read32(wcm + 0x28, &arr) && arr) {
-        for (uint32_t i = 1; i < players && i < 8; ++i) {
+        for (uint32_t i = 1; i < players && i < static_cast<uint32_t>(coop::players::kMaxPlayers); ++i) {
             uint32_t p = 0, e = 0;
             if (read32(arr + i * 0x20, &p) && p && read32(p + 0x208, &e) && e == id) return p;
         }

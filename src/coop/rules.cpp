@@ -4368,11 +4368,15 @@ int event_map(int id) {
 // Their copy then answered calls for the other end only (its tests read that flag), or showed the lift up while it
 // was down (2026-11-02, both lifts). A run carries the conditions that passed (the bits under the event's +0x20), so
 // a game that takes it rides the lift the same way the rider's did.
+// Firelink's lift has a second event, its first ride (11020300, 3.8.0): both cages stand at the top until a player
+// steps in there from the Parish, once in a world, and only that event starts 11020301. Its rider is at the other end
+// by nature: their game may still name the Parish as their map when the ride begins.
 struct CrossLift {
     int event;
     int other_map;
 };
-constexpr CrossLift kCrossLifts[] = {{11020301, 0x0A010000}, {11600200, 0x0A020000}};
+constexpr int kFirstRide = 11020300;
+constexpr CrossLift kCrossLifts[] = {{kFirstRide, 0x0A010000}, {11020301, 0x0A010000}, {11600200, 0x0A020000}};
 
 bool lift_end_map(int event, int map) {
     for (const CrossLift& l : kCrossLifts) {
@@ -4976,6 +4980,42 @@ void hand_call_run(uint32_t ev) {
     calls_changed();
 }
 
+// The first ride of Firelink's lift, missed (3.8.0). The ride's own flag (11020300) is shared, and so reaches a game
+// that did not take the ride itself (one still arriving in the world as it began). That game's copy then waits for a
+// first ride that can never come (its condition wants the flag off), the lift's normal event is never started, and
+// the lift is dead there, both cages at the top, until the map loads again (2026-12-21). So a copy that still
+// waits while the flag is on is handed the ride another player took: near the lift it is seen going down, and away
+// from it the event goes on at once with the cages at their ends, as the game does with any run it takes. Only while
+// the lift is down (11020302), where that ride ends: a lift that is up again is joined at its next trip down.
+constexpr int kFirstRideDown = 11020302;
+constexpr uint32_t kFirstRideWait = 6;         // the line after its MAIN condition
+constexpr uint16_t kFirstRideGroups = 0x0001;  // AND_01: the flag off, the player in 1022003
+constexpr ULONGLONG kFirstRideLate = 2000;     // the rider's own run comes with the flag; after this it is not coming
+
+void first_ride_missed(uint32_t ev) {
+    uint32_t id = 0, wait = 0;
+    if (!read32(ev + kEventId, &id) || static_cast<int>(id) != kFirstRide || !lift_rules()) return;
+    static ULONGLONG since = 0;
+    if (!read32(ev + 0x34, &wait) || wait != kFirstRideWait || !game::flag(kFirstRide) ||
+        !game::flag(kFirstRideDown)) {
+        since = 0;
+        return;
+    }
+    const ULONGLONG t = GetTickCount64();
+    if (!since) since = t;
+    if (t - since < kFirstRideLate) return;
+    since = 0;
+    uint32_t word = 0;
+    read32(ev + 0x20, &word);
+    if (!word) return;
+    *ptr<uint32_t>(ev + 0x44) = kFirstRemotePlayer;  // another player's: what it writes is witnessed
+    *ptr<uint32_t>(ev + 0x38) = kFirstRideWait;
+    *ptr<uint16_t>(word) = kFirstRideGroups;
+    if (g_taken_runs.size() < 4096) g_taken_runs.insert(ev);
+    LOG_INFO("[coop] Lift %d: another player took its first ride and our copy still waited for it: played here now",
+             kFirstRide);
+}
+
 // Before each instruction of an event while a call is held (hk_event_step): the restart's look at the flag.
 void __stdcall call_step(uint32_t ev) {
     if (!g_call_holding || !ev) return;
@@ -5162,6 +5202,7 @@ void __fastcall hk_region_side_test(uint8_t* cond, void* edx, float dt, uint8_t*
     using TestFn = void(__fastcall*)(uint8_t*, void*, float, uint8_t*);
     reinterpret_cast<TestFn>(kRegionSideTest)(cond, edx, dt, event);
     if (event) hand_call_run(reinterpret_cast<uint32_t>(event));
+    if (event) first_ride_missed(reinterpret_cast<uint32_t>(event));
     if (cond && event && lift_rules()) invader_lift_test(cond, event);
     if (cond && event && lift_rules()) rider_lift_test(cond, event);
     if (!g_lift_someone || !cond || !event || !lift_rules()) return;

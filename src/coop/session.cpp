@@ -494,6 +494,7 @@ double g_last_info = 0;
 // more a moment later in case that one is lost, not with the next report of the second (1.5.0; see kPeerAliveFor).
 bool g_info_dead = false;
 int g_info_event = 0;
+int g_info_map = -1;  // our map as our last report gave it (3.8.0): a change goes out at once, as those do
 int g_info_floor_map = -1;  // our floor as our last report gave it (a change goes out within kFloorReportGap)
 int g_info_floor_index = -1;
 constexpr double kFloorReportGap = 0.25;
@@ -8226,6 +8227,7 @@ void send_info() {
     i.soul_level = game::soul_level();
     i.deaths = game::death_count();
     i.map = game::map_id();
+    g_info_map = i.map;
     game::Vec3 pos{};
     game::position(&pos, nullptr);
     i.pos[0] = pos.x;
@@ -8283,7 +8285,11 @@ bool floor_changed() {
     return map != g_info_floor_map || index != g_info_floor_index;
 }
 
-// What send_info would report now for our death and our event animation differs from what it last sent.
+// What send_info would report now for our death, our event animation and our map differs from what it last sent.
+// The map (3.8.0): walking over a map border changes the floor one frame before the map, so the report the floor
+// set off carried the map just left, and the others kept it for the second until the next one. The first ride of
+// Firelink's lift begins within that second (its cage stands 6 m behind the border), and every other game put it
+// back as a run from another map (hk_event_sync).
 bool info_changed() {
     bool dead = g_info_dead;
     if (world::local_dead()) {
@@ -8291,7 +8297,7 @@ bool info_changed() {
     } else if (game::player() && !game::loading()) {
         dead = false;
     }
-    return dead != g_info_dead || reported_event_anim() != g_info_event;
+    return dead != g_info_dead || reported_event_anim() != g_info_event || game::map_id() != g_info_map;
 }
 
 // The player an event is about, by their character's name when we know them (a 1.0.0 player's events carry its
@@ -11810,6 +11816,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             if (text::widen(m.name) != m.char_name) p->name = m.name;
             p->soul_level = m.soul_level;
             p->deaths = m.deaths;
+            if (p->map != m.map) g_remote_refresh = true;  // the rules judge their runs by it
             p->map = m.map;
             std::memcpy(p->pos, m.pos, sizeof(p->pos));
             p->pos_at = now();

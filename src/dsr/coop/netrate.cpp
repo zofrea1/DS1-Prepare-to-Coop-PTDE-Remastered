@@ -200,6 +200,9 @@ bool slow_frame(double frame) {
 // bridge at sixty a second slid instead of running, 2026-10-29). The speed is the enemy's own between its last two
 // updates, at most kSpeedCap times the test's (a warp beyond that still jumps).
 constexpr double kSpeedCap = 2.0;
+// Its last update says how fast it moves only while it is recent: one of before our own game moved the enemy for a
+// while would count as its speed, and an enemy that should jump to its place would slide there.
+constexpr double kTargetAge = 1.0;
 
 struct Track {
     uintptr_t manip = 0;
@@ -221,7 +224,10 @@ struct Track {
     float speed = 0;
     double link = 0;  // an enemy: the late tail of the character of the game that sends its updates (sender_tail)
 };
-constexpr int kTracks = 512;
+// Room for 63 other players and the enemies they move, with those of the map before for 10 s more. In a table of 512
+// some characters of a full session found all their 16 places taken and moved without the smoothing (counted for the
+// Dark Souls III edition with 338 copies: two on average, and about 139 with a second large map within the 10 s).
+constexpr int kTracks = 2048;
 Track g_tracks[kTracks];
 double g_clock = 0;
 
@@ -406,6 +412,8 @@ double player_snap_c(uintptr_t manip, float dist, float gap) {
 }
 
 double enemy_snap_c(uintptr_t manip, float dist_in, float gap_in) {
+    const Track* before = track(manip, false);
+    const bool follows = before && before->has_target && clock_now() - before->last < kTargetAge;
     Track* t = note_update(manip, gap_in, g_enemy_slack, true);
     const double gap = gap_in;
     if (!t || !(gap > 0) || g_enemy_snap_floor <= 0) {
@@ -416,7 +424,7 @@ double enemy_snap_c(uintptr_t manip, float dist_in, float gap_in) {
     std::memcpy(now, ptr<float>(manip + 0x240), sizeof(now));
     std::memcpy(&limit, ptr<float>(manip + 0x80), sizeof(limit));
     double dist = dist_in;
-    if (t->has_target) {
+    if (follows) {
         const double dx = now[0] - t->target[0], dy = now[1] - t->target[1], dz = now[2] - t->target[2];
         double speed = std::sqrt(dx * dx + dy * dy + dz * dz) / gap;
         if (limit > 0 && speed > kSpeedCap * limit) speed = kSpeedCap * limit;
@@ -1454,9 +1462,12 @@ void tick(int rate) {
             report_env_skips();
         }
     }
-    // A load makes the characters again: the senders noted before it are gone.
+    // A load makes the characters again: the senders and the smoothing noted before it are gone.
     if (game::loading()) {
-        if (!g_senders_cleared) std::memset(g_sender, 0, sizeof(g_sender));
+        if (!g_senders_cleared) {
+            std::memset(g_sender, 0, sizeof(g_sender));
+            for (Track& t : g_tracks) t = Track{};
+        }
         g_senders_cleared = true;
     } else {
         g_senders_cleared = false;

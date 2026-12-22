@@ -5,6 +5,7 @@
 #include "game.h"
 #include "hook.h"
 #include "log.h"
+#include "players.h"
 
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
@@ -22,7 +23,7 @@ namespace {
 constexpr uint32_t kModelGroupsCall = 0x00E6AAF3;
 constexpr uint32_t kModelGroups = 0x00468DF0;
 
-constexpr int kMaxOthers = 8;
+constexpr int kMaxOthers = players::kMaxPlayers - 1;  // every other player (8 until 3.8.0)
 constexpr int kMaxExtra = 192;
 // The other players' characters this frame (the first g_count), then the enemies farenemies.cpp shows (to g_total).
 uint32_t g_others[kMaxOthers + kMaxExtra] = {};

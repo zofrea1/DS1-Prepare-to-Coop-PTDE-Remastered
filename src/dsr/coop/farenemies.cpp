@@ -5,6 +5,7 @@
 #include "game.h"
 #include "hook.h"
 #include "log.h"
+#include "players.h"
 #include "rules.h"
 #include "visible.h"
 
@@ -80,7 +81,7 @@ constexpr uintptr_t kChrNetAi = 0x578;       // PTDE 0x414 (likely, as rules.cpp
 constexpr int kTeamEnemy = 6;
 constexpr uintptr_t kEnemyVtable = 0x1322E68;  // PTDE 0x0118979C EnemyIns
 constexpr int kMaxShown = 192;
-constexpr int kMaxOthers = 8;
+constexpr int kMaxOthers = players::kMaxPlayers - 1;  // every other player (8 until 3.8.0)
 
 // Bosses (their health bars), the Hellkite and the bosses' defeat entities: left to the game's rooms (their fights are
 // events of their own: fog walls, health bars, cutscenes).
@@ -228,20 +229,20 @@ void ask(uintptr_t wcm) {
         return;
     }
     // The other players standing in our block: their floors' groups.
-    uint32_t groups[kMaxOthers][4] = {};
+    uint32_t groups[4] = {};  // of all of them together: an enemy meets one of them when it meets this
     uintptr_t others[kMaxOthers] = {};
     int n_others = 0, n_groups = 0;
     for (uintptr_t o : game::remote_player_chrs()) {
         if (n_others < kMaxOthers) others[n_others++] = o;
         uintptr_t hit = 0;
         uint8_t b = 0xFF;
-        if (!read_ptr(o + kChrFloor, &hit) || !hit || !read8(hit + kHitBlock, &b) || b != my_block ||
-            n_groups >= kMaxOthers) {
-            continue;
-        }
+        if (!read_ptr(o + kChrFloor, &hit) || !hit || !read8(hit + kHitBlock, &b) || b != my_block) continue;
         bool ok = true;
-        for (int k = 0; k < 4 && ok; ++k) ok = read32(hit + kHitGroups + k * 4, &groups[n_groups][k]);
-        if (ok) ++n_groups;
+        uint32_t g[4] = {};
+        for (int k = 0; k < 4 && ok; ++k) ok = read32(hit + kHitGroups + k * 4, &g[k]);
+        if (!ok) continue;
+        for (int k = 0; k < 4; ++k) groups[k] |= g[k];
+        ++n_groups;
     }
     c.others_here = n_groups;
     const uintptr_t set = block_set(wcm, my_block);
@@ -263,9 +264,7 @@ void ask(uintptr_t wcm) {
             bool player = false;
             for (int k = 0; k < n_others; ++k) player |= others[k] == chr;
             if (player) continue;
-            bool near_other = false;
-            for (int k = 0; k < n_groups && !near_other; ++k) near_other = meets(groups[k], chr + kChrGroups);
-            if (!near_other) continue;
+            if (!meets(groups, chr + kChrGroups)) continue;
             // Asked for by the game itself this frame (its asks are made anew every frame: 2 where the groups meet our
             // mask, else 0): around us, the game's own and ours to bid for, also one we showed until we came near.
             if (asked == 2) continue;

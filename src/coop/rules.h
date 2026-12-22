@@ -228,6 +228,7 @@ const char* draw_from_hit(uint32_t hit, bool stream = false, bool* streamed = nu
 // under them connecting to it would: its block is wanted on every WorldRes update. -1 lets it go (so does a second
 // without a call). The block's state (7 in use), -1 when this world cannot load that map.
 int view_map(int map);
+void test_view_one(bool on);  // `viewtour` (diagnostics): off, the view asks for a map while the one before is still here
 // The character stands on a floor of a block the view loaded for itself (not in use before it asked), as long as that
 // block stays loaded and we have not come into it ourselves.
 bool view_only_floor(uint32_t chr);

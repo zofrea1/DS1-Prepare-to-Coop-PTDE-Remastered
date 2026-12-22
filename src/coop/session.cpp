@@ -6968,6 +6968,7 @@ void guest_search() {
     }
     g_search_waits = game::session_state() != 0;
     if (g_search_waits) {
+        ++g_search_gen;  // no late answer of an earlier search counts for this one
         LOG_INFO("[coop] The game has not left our last session yet (state %d): the search waits for that",
                  game::session_state());
         return;
@@ -7942,7 +7943,7 @@ void guest_tick() {
                     set_step(Step::Searching);  // the search's own time starts here
                     issue_search();
                 } else if (in_step > kOldSessionGone) {
-                    finish(g_protect_quiet ? L"" : g_invade ? kMsgBreakInTimeout : kMsgJoinTimeout);
+                    finish(g_protect_quiet || g_forest_quiet ? L"" : g_invade ? kMsgBreakInTimeout : kMsgJoinTimeout);
                 }
                 break;
             }
@@ -7955,7 +7956,7 @@ void guest_tick() {
             }
             // A blade's search by itself (the ring) says nothing when no list comes, as when the list is empty.
             if (in_step > kSearchGiveUp) {
-                finish(g_protect_quiet ? L"" : g_invade ? kMsgBreakInTimeout : kMsgJoinTimeout);
+                finish(g_protect_quiet || g_forest_quiet ? L"" : g_invade ? kMsgBreakInTimeout : kMsgJoinTimeout);
             }
             break;
         case Step::LobbyJoin:
@@ -15451,6 +15452,9 @@ void covenant_summons_tick() {
     if (!forest && vow != covenant::kDarkmoon) return;
     if (now() < (forest ? g_forest_next : g_protect_next)) return;
     g_cov_next = now() + kCovenantSummonEvery;
+    // The game has not left our last session yet: a search of ours would only wait for that, and hold up the player's own
+    // items meanwhile (guest_search; 3.8.0).
+    if (g_role == Role::None && game::session_state() != 0) return;
     // A world that must stay open may still be left to invade (a Forest Hunter), not to join (a blade).
     if ((forced_open() && !forest) || world::local_dead() || world::boss_fight() || knell::viewing() ||
         !alone_at_home()) {

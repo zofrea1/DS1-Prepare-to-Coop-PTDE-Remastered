@@ -5878,14 +5878,8 @@ void view_mark(int block) {
     if (!((g_view_loaded >> block) & 1)) g_view_started[block] = seconds();
     g_view_loaded |= 1ull << block;
 }
-// A map the view leaves stays kViewLinger longer (3.8.0). It used to be let go in the frame the view left it, with its
-// effects still in the picture being drawn: the unload frees an effect's data at once and only queues the end of its
-// drawings for the render thread (PTDE's FfxResCap destructor, 0xFCA7E0), and the next map's effects take its place in
-// the same memory. That fits the two crashes of 2026-12-08 on a Steam Deck, 0.2 s after the Death Knell's view went from
-// one far teammate to another (PTDE 0x4AD45C and 0xBA4DCA, both in the effects' drawing); neither could be made to happen
-// again. The game itself lets a map go only once a player has walked out of its sight.
+uint64_t g_view_going = 0;  // no longer the view's, but not all unloaded yet
 double g_view_wanted_at[64] = {};  // when the view last asked for the block
-constexpr double kViewLinger = 1.0;
 void view_loaded_tick(uint32_t wr);
 struct ViewWant {
     int map = -1;
@@ -5894,8 +5888,35 @@ struct ViewWant {
     double since = 0;
     double asked = 0;  // the view's last call (it lets go after kViewWantLapse without one)
     int last_state = -2;
+    bool waits = false;  // not asked for yet: the map the view left is still here (view_leaving)
 } g_view_want;
 constexpr double kViewWantLapse = 1.0;
+
+// One far map at a time (3.8.0): the next is asked for once the one the view left is gone. The game's memory areas are
+// made for the maps around one player. A view sent on quickly from teammate to teammate had each map's load finished
+// before that map was let go, so several were here at once and the areas ran full: an area of 2.5 MB had 0.01 MB left after
+// 80 s of sixteen maps in turn (PTDE, `viewtour 0`), an object of the picture's could not be made and the game ended on the
+// null (0xBBF92F). That fits the two crashes of 2026-12-08 on a Steam Deck, 0.2 s after the Death Knell's view went from
+// one far teammate to another, both on a null too (0x4AD45C, 0xBA4DCA). One at a time, the same tour left 0.48 MB.
+// A map the game keeps for itself, a neighbour of ours, is waited for kViewLetGo at most.
+constexpr double kViewLetGo = 2.0;
+bool g_view_one = true;  // off for a test only (test_view_one)
+bool view_leaving(uint32_t wr, int block) {
+    if (!g_view_one) return false;
+    for (int b = 0; b < 64; ++b) {
+        const uint64_t bit = 1ull << b;
+        if (b == block || !((g_view_loaded | g_view_going) & bit)) continue;
+        const double left = seconds() - g_view_wanted_at[b];
+        if (g_view_loaded & bit) {
+            if (!(g_view_arrived & bit) || left < kViewLetGo) return true;
+            continue;
+        }
+        const int state = block_state(wr, b);
+        if (state > 0 && state != static_cast<int>(kBlockInUse) && left < kViewFinishLoad) return true;
+        g_view_going &= ~bit;
+    }
+    return false;
+}
 
 void __stdcall before_world_res_update(uint32_t wr) {
     if (g_cut_wait.active && g_cut_wait.block >= 0) want_block(wr, g_cut_wait.block);
@@ -5903,16 +5924,23 @@ void __stdcall before_world_res_update(uint32_t wr) {
         if (seconds() - g_view_want.asked > kViewWantLapse) {
             g_view_want = ViewWant{};
         } else {
-            want_block(wr, g_view_want.block);
-            if (g_view_want.block < 64) g_view_wanted_at[g_view_want.block] = seconds();
+            if (g_view_want.waits && !view_leaving(wr, g_view_want.block)) {
+                g_view_want.waits = false;
+                if (block_state(wr, g_view_want.block) == static_cast<int>(kBlockInUse)) g_view_want.ours = false;
+                LOG_INFO("[coop] Spectating: map %08X is asked for now, %.1f s later: the map before it is gone",
+                         static_cast<uint32_t>(g_view_want.map), seconds() - g_view_want.since);
+            }
+            if (!g_view_want.waits) {
+                want_block(wr, g_view_want.block);
+                if (g_view_want.block < 64) g_view_wanted_at[g_view_want.block] = seconds();
+            }
         }
     }
     // The loads the view began and no longer waits for: asked for until they are in use (view_loaded_tick lets go).
-    // Those that are in use stay kViewLinger longer.
     if (g_view_loaded) {
         for (int b = 0; b < 64; ++b) {
             if (!((g_view_loaded >> b) & 1) || b == g_view_want.block) continue;
-            if (!((g_view_arrived >> b) & 1) || seconds() - g_view_wanted_at[b] < kViewLinger) want_block(wr, b);
+            if (!((g_view_arrived >> b) & 1)) want_block(wr, b);
         }
     }
     view_loaded_tick(wr);
@@ -6668,7 +6696,7 @@ int install_one(const char* what, bool ok) {
 // our own floor is in it (we came there ourselves: it is ours).
 void view_loaded_tick(uint32_t wr) {
     if (!wr) return;
-    const int want = g_view_want.ours ? g_view_want.block : -1;
+    const int want = g_view_want.ours && !g_view_want.waits ? g_view_want.block : -1;
     view_mark(want);
     if (!g_view_loaded) return;
     int own = -1;
@@ -6699,6 +6727,7 @@ void view_loaded_tick(uint32_t wr) {
         if (drop) {
             g_view_loaded &= ~bit;
             g_view_arrived &= ~bit;
+            if (b != own) g_view_going |= bit;
         }
     }
 }
@@ -6731,8 +6760,12 @@ constexpr uint32_t kHitStreams = 0x78;  // byte: bit 2, the floor adds its group
 void view_loaded_clear() {
     g_view_loaded = 0;
     g_view_arrived = 0;
+    g_view_going = 0;
     g_view_want.ours = false;
+    g_view_want.waits = false;
 }
+
+void test_view_one(bool on) { g_view_one = on; }
 
 int view_map(int map) {
     const int area_block = map < 0 ? -1 : static_cast<int>(static_cast<uint32_t>(map) & 0xFFFF0000u);
@@ -6754,13 +6787,18 @@ int view_map(int map) {
         const int state = block_state(wr, block);
         g_view_want.ours = block >= 0 && (state != static_cast<int>(kBlockInUse) ||
                                           (block < 64 && ((g_view_loaded >> block) & 1) != 0));
-        if (g_view_want.ours) view_mark(block);
+        // One that is still here from a moment ago needs no wait.
+        g_view_want.waits = g_view_want.ours && block < 64 && !((g_view_loaded >> block) & 1) && view_leaving(wr, block);
+        if (g_view_want.ours && !g_view_want.waits) view_mark(block);
         g_view_want.last_state = state;
         if (block < 0) {
             LOG_INFO("[coop] Spectating: map %08X is not one this world can load", static_cast<uint32_t>(area_block));
         } else {
             LOG_INFO("[coop] Spectating: map %08X kept loaded for the view (block %d, state %d%s)",
-                     static_cast<uint32_t>(area_block), block, state, g_view_want.ours ? ", loading it" : ", in use");
+                     static_cast<uint32_t>(area_block), block, state,
+                     g_view_want.waits  ? ", once the map before it is gone"
+                     : g_view_want.ours ? ", loading it"
+                                        : ", in use");
         }
     }
     g_view_want.asked = seconds();

@@ -1706,6 +1706,31 @@ volatile LONG g_enemies_req = 0;  // `enemies R`: R, read on the game thread
 volatile LONG g_hold_req = 0;     // `kneelhold on|off`: 1 hold, 2 let go (our animations' speed, as the ring's crouch)
 volatile LONG g_hide_req = 0;     // `kneelhide on|off`: 1 our model given no group (not drawn), 2 back
 
+// `viewtour ONE ms secs MAP...` (maps in hex, a test): the view's map goes through the list, `ms` each, for `secs`; ONE 1
+// one far map at a time as the view does, 0 as up to 3.7.0 (rules::test_view_one).
+int g_tour_maps[16] = {};
+int g_tour_n = 0, g_tour_ms = 1000;
+ULONGLONG g_tour_from = 0, g_tour_until = 0;
+volatile LONG g_tour_secs = 0;
+
+bool tour_command(const char* line, char* reply, size_t size) {
+    int one = 1, ms = 1000, secs = 30, at = 0, n = 0;
+    if (sscanf_s(line, "%*s %d %d %d%n", &one, &ms, &secs, &at) < 3) return false;
+    unsigned map = 0;
+    int used = 0;
+    while (n < 16 && sscanf_s(line + at, " %x%n", &map, &used) == 1) {
+        g_tour_maps[n++] = static_cast<int>(map);
+        at += used;
+    }
+    g_tour_n = n;
+    g_tour_ms = ms > 50 ? ms : 50;
+    rules::test_view_one(one != 0);
+    InterlockedExchange(&g_tour_secs, n > 0 && secs > 0 ? secs : 1);
+    std::snprintf(reply, size, "viewtour: %d map(s), %d ms each, %d s, %s", n, g_tour_ms, secs,
+                  one ? "one far map at a time" : "as many as come");
+    return true;
+}
+
 bool remote_ext(const char* line, char* reply, size_t size) {
     if (stress::remote(line, reply, size)) return true;  // `npcs`, `perf`
     if (friends::remote(line, reply, size)) return true;  // `friends`
@@ -1730,6 +1755,7 @@ bool remote_ext(const char* line, char* reply, size_t size) {
         std::snprintf(reply, size, "kneelhold %s", on ? "on" : "off");
         return true;
     }
+    if (std::strcmp(cmd, "viewtour") == 0) return tour_command(line, reply, size);
     if (std::strcmp(cmd, "kneeltest") != 0) return false;
     if (std::strstr(line, " off")) {
         InterlockedExchange(&g_test_mode, 0);
@@ -1752,6 +1778,22 @@ bool remote_ext(const char* line, char* reply, size_t size) {
 }
 
 void test_tick() {
+    if (const LONG secs = InterlockedExchange(&g_tour_secs, 0)) {
+        g_tour_from = GetTickCount64();
+        g_tour_until = g_tour_from + static_cast<ULONGLONG>(secs) * 1000;
+    }
+    if (g_tour_until) {
+        const ULONGLONG t = GetTickCount64();
+        if (t >= g_tour_until || game::loading() || g_tour_n <= 0) {
+            g_tour_until = 0;
+            rules::view_map(-1);
+            rules::test_view_one(true);
+            LOG_INFO("[coop] viewtour: over");
+        } else {
+            const ULONGLONG step = (t - g_tour_from) / static_cast<ULONGLONG>(g_tour_ms);
+            rules::view_map(g_tour_maps[step % static_cast<ULONGLONG>(g_tour_n)]);
+        }
+    }
     if (const LONG reach = InterlockedExchange(&g_enemies_req, 0)) log_enemies(static_cast<float>(reach));
     if (const LONG hide = InterlockedExchange(&g_hide_req, 0)) {
         const uintptr_t me = game::player();

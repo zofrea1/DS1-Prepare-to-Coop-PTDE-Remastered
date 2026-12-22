@@ -326,7 +326,7 @@ LRESULT CALLBACK window_proc(HWND window, UINT message, WPARAM wp, LPARAM lp) {
         close_now();
         return 0;
     }
-    if (message == WM_CLOSE && !g_close_waits) session::game_closing();  // it goes through now
+    if (message == WM_CLOSE) session::game_closing();  // it goes through now, a second one during the wait too
     return CallWindowProcW(g_prev, window, message, wp, lp);
 }
 

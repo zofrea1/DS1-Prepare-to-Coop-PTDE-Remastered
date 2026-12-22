@@ -1765,11 +1765,100 @@ ULONGLONG g_flip_until = 0, g_flip_from = 0;
 volatile LONG g_flip_secs = 0;
 volatile LONG g_flip_floor = -1;  // map A's collision to draw the world from while it is the view's (kneeltest on)
 
+// `viewtour ONE ms secs MAP...` (maps in hex, a test): the view's map goes through the list, `ms` each, for `secs`; ONE 1
+// one far map at a time as the view does, 0 as up to 3.7.0 (rules::test_view_one).
+int g_tour_maps[16] = {};
+int g_tour_n = 0, g_tour_ms = 1000;
+ULONGLONG g_tour_from = 0, g_tour_until = 0;
+volatile LONG g_tour_secs = 0;
+
+bool tour_command(const char* line, char* reply, size_t size) {
+    int one = 1, ms = 1000, secs = 30, at = 0, n = 0;
+    if (sscanf_s(line, "%*s %d %d %d%n", &one, &ms, &secs, &at) < 3) return false;
+    unsigned map = 0;
+    int used = 0;
+    while (n < 16 && sscanf_s(line + at, " %x%n", &map, &used) == 1) {
+        g_tour_maps[n++] = static_cast<int>(map);
+        at += used;
+    }
+    g_tour_n = n;
+    g_tour_ms = ms > 50 ? ms : 50;
+    rules::test_view_one(one != 0);
+    InterlockedExchange(&g_tour_secs, n > 0 && secs > 0 ? secs : 1);
+    std::snprintf(reply, size, "viewtour: %d map(s), %d ms each, %d s, %s", n, g_tour_ms, secs,
+                  one ? "one far map at a time" : "as many as come");
+    return true;
+}
+
+// `heaps` (a test): the game's memory areas and what is free in each. Its heap manager ([0x135EE28]) keeps a list at +0x68
+// ({+4 first, +8 end}, 12 bytes each: the heap, from, to); a heap's vt+0x18 answers how much is free (0xD2EF0C asks the
+// network's so).
+struct HeapLow {
+    uint32_t heap = 0, size = 0, free = 0, low = 0xFFFFFFFF;
+};
+std::vector<HeapLow> g_heaps;
+volatile LONG g_heaps_req = 0;
+
+uint32_t heap_free_bytes(uint32_t heap) {
+    uint32_t vt = 0, fn = 0;
+    if (!read32(heap, &vt) || vt < 0x010CC000 || vt > 0x012A0000 || !read32(vt + 0x18, &fn) || fn < 0x00401000 ||
+        fn > 0x010CC000) {
+        return 0xFFFFFFFF;
+    }
+    __try {
+        return reinterpret_cast<uint32_t(__thiscall*)(uint32_t)>(fn)(heap);
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        return 0xFFFFFFFF;
+    }
+}
+
+void heaps_sample() {
+    uint32_t mgr = 0, list = 0, from = 0, to = 0;
+    if (!read32(0x0135EE28, &mgr) || !mgr || !read32(mgr + 0x68, &list) || !list || !read32(list + 4, &from) ||
+        !read32(list + 8, &to) || to < from || to - from > 12 * 4096) {
+        return;
+    }
+    for (uint32_t p = from; p + 12 <= to; p += 12) {
+        uint32_t heap = 0, lo = 0, hi = 0;
+        if (!read32(p, &heap) || !read32(p + 4, &lo) || !read32(p + 8, &hi) || !heap || hi - lo < 0x40000) continue;
+        const uint32_t f = heap_free_bytes(heap);
+        if (f == 0xFFFFFFFF) continue;
+        HeapLow* h = nullptr;
+        for (HeapLow& k : g_heaps) {
+            if (k.heap == heap) h = &k;
+        }
+        if (!h) {
+            g_heaps.push_back(HeapLow{});
+            h = &g_heaps.back();
+            h->heap = heap;
+        }
+        h->size = hi - lo;
+        h->free = f;
+        if (f < h->low) h->low = f;
+    }
+}
+
+void heaps_log(const char* when) {
+    LOG_INFO("[coop] heaps (%s): %d area(s) of 256 KB and more", when, static_cast<int>(g_heaps.size()));
+    for (const HeapLow& h : g_heaps) {
+        uint32_t vt = 0;
+        read32(h.heap, &vt);
+        LOG_INFO("[coop] heaps: %08X (vt %08X) %.1f MB, free %.2f MB, at the least %.2f MB (%.0f%%)", h.heap, vt,
+                 h.size / 1048576.0, h.free / 1048576.0, h.low / 1048576.0, h.size ? 100.0 * h.low / h.size : 0.0);
+    }
+}
+
 bool remote_ext(const char* line, char* reply, size_t size) {
     if (stress::remote(line, reply, size)) return true;  // `npcs`, `perf`
     if (friends::remote(line, reply, size)) return true;  // `friends`
     char cmd[32] = {};
     if (sscanf_s(line, "%31s", cmd, static_cast<unsigned>(sizeof(cmd))) != 1) return false;
+    if (std::strcmp(cmd, "viewtour") == 0) return tour_command(line, reply, size);
+    if (std::strcmp(cmd, "heaps") == 0) {
+        InterlockedExchange(&g_heaps_req, 1);
+        std::snprintf(reply, size, "heaps: in the log");
+        return true;
+    }
     if (std::strcmp(cmd, "viewflip") == 0) {
         unsigned ma = 0, mb = 0;
         int ms = 3000, secs = 60, coll = -1;
@@ -1823,6 +1912,30 @@ bool remote_ext(const char* line, char* reply, size_t size) {
 }
 
 void test_tick() {
+    if (InterlockedExchange(&g_heaps_req, 0)) {
+        g_heaps.clear();
+        heaps_sample();
+        heaps_log("now");
+    }
+    if (const LONG secs = InterlockedExchange(&g_tour_secs, 0)) {
+        g_tour_from = GetTickCount64();
+        g_tour_until = g_tour_from + static_cast<ULONGLONG>(secs) * 1000;
+        g_heaps.clear();
+    }
+    if (g_tour_until) {
+        const ULONGLONG t = GetTickCount64();
+        heaps_sample();
+        if (t >= g_tour_until || game::loading() || g_tour_n <= 0) {
+            g_tour_until = 0;
+            rules::view_map(-1);
+            rules::test_view_one(true);
+            LOG_INFO("[coop] viewtour: over");
+            heaps_log("the lowest of the tour");
+        } else {
+            const ULONGLONG step = (t - g_tour_from) / static_cast<ULONGLONG>(g_tour_ms);
+            rules::view_map(g_tour_maps[step % static_cast<ULONGLONG>(g_tour_n)]);
+        }
+    }
     if (const LONG secs = InterlockedExchange(&g_flip_secs, 0)) {
         g_flip_from = GetTickCount64();
         g_flip_until = g_flip_from + static_cast<ULONGLONG>(secs) * 1000;

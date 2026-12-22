@@ -1104,14 +1104,26 @@ constexpr double kSoulsGiveUp = 180.0;  // a fallen player's catch-up waits this
 struct BossEntity {
     int entity;
     int flag;
+    int souls;  // its area's bonus (GameAreaParam bonusSoul, by the entity; the same in both editions), for most_souls
 };
 constexpr BossEntity kBossEntities[] = {
-    {1000800, 2},        {1010800, 3},        {1010700, 11010901}, {1010750, 11010902}, {1100160, 4},
-    {1200800, 5},        {1200801, 11200900}, {1210800, 11210000}, {1210820, 11210001}, {1210840, 17},
-    {1210401, 11210004}, {1300800, 6},        {1310800, 7},        {1400800, 9},        {1410800, 10},
-    {1410600, 11410900}, {1410700, 11410901}, {1410400, 11410410}, {1500800, 11},       {1510650, 11510900},
-    {1510801, 11510902}, {1510811, 11510903}, {1600800, 13},       {1700800, 14},       {1800800, 15},
-    {1810800, 16},       {1810810, 11810900}};
+    {1000800, 2, 25000}, {1010800, 3, 10000}, {1010700, 11010901, 3000}, {1010750, 11010902, 6000},
+    {1100160, 4, 30000}, {1200800, 5, 40000}, {1200801, 11200900, 10000}, {1210800, 11210000, 30000},
+    {1210820, 11210001, 50000}, {1210840, 17, 60000}, {1210401, 11210004, 60000}, {1300800, 6, 15000},
+    {1310800, 7, 60000}, {1400800, 9, 20000}, {1410800, 10, 60000}, {1410600, 11410900, 20000},
+    {1410700, 11410901, 40000}, {1410400, 11410410, 20000}, {1500800, 11, 40000}, {1510650, 11510900, 40000},
+    {1510801, 11510902, 50000}, {1510811, 11510903, 50000}, {1600800, 13, 60000}, {1700800, 14, 60000},
+    {1800800, 15, 70000}, {1810800, 16, 2000}, {1810810, 11810900, 20000}};
+// The most a boss can pay in any journey: its bonus, times the soul rate of its journey's effect (SpEffectParam +0xF4,
+// 5.0 at most) and that journey's own (1.25 at most; SetClearBonus). Another player's game tells the amount.
+int most_souls(int flag) {
+    int most = 0;
+    for (const BossEntity& b : kBossEntities) {
+        if (b.flag == flag) most = std::max(most, b.souls);
+    }
+    return (most ? most : 70000) * 25 / 4;  // (a boss of no script of ours: the highest there is)
+}
+
 struct DefeatHandled {
     int flag;  // 0: a boss with no defeat flag of ours
     double at;
@@ -1248,7 +1260,12 @@ void remote_boss_souls(int souls, int flag) {
     if (souls <= 0 || flag <= 0 || g_invader || !g_active || !boss_defeat_flag(flag)) return;
     BossSouls* e = souls_entry(flag, true);
     if (!e || e->heard > 0) return;
-    e->heard = souls;
+    const int most = most_souls(flag);
+    if (souls > most) {
+        LOG_INFO("[coop] Boss %d: %d souls told by another player's game, more than it can pay: %d count", flag, souls,
+                 most);
+    }
+    e->heard = std::min(souls, most);
     e->heard_at = now();
 }
 

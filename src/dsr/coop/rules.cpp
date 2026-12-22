@@ -32,6 +32,7 @@
 #include <intrin.h>
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -3812,7 +3813,19 @@ std::map<uintptr_t, int> g_team_saved;  // character -> its team before we chang
 constexpr uintptr_t kWcmPlayerCount = 0x38, kWcmPlayers = 0x40, kWcmPlayerSize = 0x38;
 }  // namespace
 
-std::vector<RemotePlayer> g_remote;
+// The other players, as session.cpp last told them (every 0.5 s, or at once). The team getter's hook reads them on
+// whatever thread the game asks a team from, so they are never changed in place: the main thread fills the list that is
+// not in use and then points the readers at it (as in the DS3 port, whose game asks from ten threads).
+struct RemoteList {
+    int n = 0;
+    RemotePlayer p[players::kMaxPlayers];
+    const RemotePlayer* begin() const { return p; }
+    const RemotePlayer* end() const { return p + n; }
+};
+RemoteList g_remote_lists[2];
+std::atomic<const RemoteList*> g_remote_now{&g_remote_lists[0]};
+
+const RemoteList& remote_players() { return *g_remote_now.load(std::memory_order_acquire); }
 
 bool is_remote_player(uintptr_t chr) {
     const uintptr_t wcm = world_chr_man();
@@ -3831,7 +3844,7 @@ namespace {
 int wanted_team(uintptr_t chr) {
     if (!g_state.active || g_state.leaving || !chr) return -1;
     if (chr == game::player()) return g_state.invader ? kTeamInvader : -1;
-    for (const auto& r : g_remote) {
+    for (const auto& r : remote_players()) {
         if (r.chr != chr || !r.known) continue;
         if (r.away) return kTeamAway;
         // We invade: the world's players keep a player team, hostile to ours; another invader shares ours (when their
@@ -3879,7 +3892,7 @@ void apply_teams() {
     }
     std::vector<uintptr_t> chrs;
     if (const uintptr_t me = game::player()) chrs.push_back(me);
-    for (const auto& r : g_remote) {
+    for (const auto& r : remote_players()) {
         if (r.chr && is_remote_player(r.chr)) chrs.push_back(r.chr);
     }
     for (uintptr_t chr : chrs) {
@@ -4206,7 +4219,7 @@ bool in_lift_maps(const InvaderLift& l, int map) {
 
 // A co-op player of the session stands in either of the lift's maps (as their game last reported it).
 bool coop_player_at_lift(const InvaderLift& l) {
-    for (const RemotePlayer& r : g_remote) {
+    for (const RemotePlayer& r : remote_players()) {
         if (r.known && !r.invader && in_lift_maps(l, r.map)) return true;
     }
     return false;
@@ -4530,7 +4543,7 @@ constexpr uint32_t kSlotsEnd = players::kMaxPlayers;  // a player's slot is belo
 // The map last reported by the player whose character is "the player" entity of a run (10001 + slot), -1 unknown.
 int remote_player_map(int entity) {
     const int slot = entity - 10001;
-    for (const RemotePlayer& r : g_remote) {
+    for (const RemotePlayer& r : remote_players()) {
         uint32_t s = 0;
         if (r.known && r.chr && read32(r.chr + kChrSlot, &s) && static_cast<int>(s) == slot) return r.map;
     }
@@ -4541,7 +4554,7 @@ int remote_player_map(int entity) {
 const RemotePlayer* run_player(int entity) {
     if (!remote_run_player(entity)) return nullptr;
     const int slot = entity - 10001;
-    for (const RemotePlayer& r : g_remote) {
+    for (const RemotePlayer& r : remote_players()) {
         uint32_t s = 0;
         if (r.known && r.chr && read32(r.chr + kChrSlot, &s) && static_cast<int>(s) == slot) return &r;
     }
@@ -4698,7 +4711,7 @@ void hk_event_sync(uintptr_t e, uintptr_t conn, uint32_t type, uintptr_t data, u
             ++told;
             char ids[160] = "";
             size_t used = 0;
-            for (const RemotePlayer& r : g_remote) {
+            for (const RemotePlayer& r : remote_players()) {
                 uint32_t pid = 0;
                 if (!r.known || !r.chr || !read32(r.chr + kChrSlot, &pid) || used + 32 >= sizeof(ids)) continue;
                 used += std::snprintf(ids + used, sizeof(ids) - used, "%s%u (map %08X)", used ? ", " : "", pid, r.map);
@@ -5143,7 +5156,7 @@ bool unseen_trip_over() {
     for (const int area : g_unseen_trip.areas) {
         if (!area) continue;
         if (chr_in_region(10000, area)) return false;
-        for (const RemotePlayer& r : g_remote) {
+        for (const RemotePlayer& r : remote_players()) {
             if (!r.known || !r.chr) continue;
             uint32_t hp = 0;
             if (!read32(r.chr + kChrHp, &hp) || static_cast<int>(hp) <= 0) continue;
@@ -5160,7 +5173,7 @@ void unseen_trip_test(uint8_t* cond, uint8_t* event) {
     if (cond[kRegionMode] != 0 || cond[kRegionWanted] != 1 || *reinterpret_cast<int32_t*>(cond + kRegionEntity) != 10000) return;
     uint32_t id = 0;
     if (!read32(reinterpret_cast<uintptr_t>(event) + kEventId, &id) || static_cast<int>(id) != 11020301) return;
-    if (g_remote.empty() || !seamless_rules() || unseen_trip_over()) {
+    if (remote_players().n == 0 || !seamless_rules() || unseen_trip_over()) {
         LOG_INFO("[coop] Lift 11020301: the trip not seen here is over: our game calls the lift again");
         g_unseen_trip = UnseenTrip{};
         return;
@@ -5312,7 +5325,7 @@ void invader_lift_test(uint8_t* cond, uint8_t* event) {
     const int id = event_id_of(event);
     if (!g_invader_lift_ours.count(id)) return;
     const int area = *reinterpret_cast<int32_t*>(cond + kRegionArea);
-    for (const RemotePlayer& r : g_remote) {
+    for (const RemotePlayer& r : remote_players()) {
         if (!r.known || !r.invader || !r.chr) continue;
         uint32_t hp = 0;
         if (!read32(r.chr + kChrHp, &hp) || static_cast<int>(hp) <= 0) continue;
@@ -5365,7 +5378,7 @@ void hk_objact_test(uint8_t* cond, float dt, uint8_t* event) {
 // player whose character is here as well, as invader_lift_test does for the invaders: one rider off no longer sends it
 // back under the others.
 void rider_lift_test(uint8_t* cond, uint8_t* event) {
-    if (!seamless_rules() || g_remote.empty()) return;
+    if (!seamless_rules() || remote_players().n == 0) return;
     if (cond[kRegionMode] != 0 || cond[kRegionWanted] != 0 ||
         *reinterpret_cast<int32_t*>(cond + kRegionEntity) != 10000 || !(cond[kCondResult] & 1)) {
         return;  // only an "outside" test our own player passes
@@ -5381,7 +5394,7 @@ void rider_lift_test(uint8_t* cond, uint8_t* event) {
     // came back, 2026-12-21). Only our own player still holds it.
     if (const CallLift* held = call_lift(id); held && g_calls[held - kCallLifts].at) return;
     const int area = *reinterpret_cast<int32_t*>(cond + kRegionArea);
-    for (const RemotePlayer& r : g_remote) {
+    for (const RemotePlayer& r : remote_players()) {
         if (!r.known || !r.chr) continue;
         uint32_t hp = 0;
         if (!read32(r.chr + kChrHp, &hp) || static_cast<int>(hp) <= 0) continue;
@@ -5422,7 +5435,7 @@ void hk_region_side_test(uint8_t* cond, float dt, uint8_t* event) {
     }
     if (cond[kCondResult] & 1) return;  // our own player is there
     const int area = *reinterpret_cast<int32_t*>(cond + kRegionArea);
-    for (const RemotePlayer& r : g_remote) {
+    for (const RemotePlayer& r : remote_players()) {
         if (!r.known || !r.chr || r.map == -1 || (static_cast<uint32_t>(r.map) & 0xFFFF0000) != kDrivenLiftMap) continue;
         uint32_t slot = 0, hp = 0;
         if (!read32(r.chr + kChrSlot, &slot) || slot >= kSlotsEnd || !read32(r.chr + kChrHp, &hp) ||
@@ -9848,7 +9861,7 @@ const RemotePlayer* run_sender(uintptr_t member, bool* unmatched) {
     if (!member || !wcm) return nullptr;
     const uintptr_t chr = member_chr(wcm, member);
     if (!chr) return nullptr;
-    for (const RemotePlayer& r : g_remote) {
+    for (const RemotePlayer& r : remote_players()) {
         if (r.known && r.chr == chr) return &r;
     }
     *unmatched = true;
@@ -9869,7 +9882,7 @@ bool invader_hit_refused(uintptr_t member, const void* buf) {
     // A blade of the Darkmoon (in the world without its password, as an invader is) is judged by its own
     // character's team in the same table: the world's enemies and the invaders it may hit, the NPCs not.
     bool invader = g_state.invader_about || g_state.invader_present, blade = false;
-    for (const RemotePlayer& r : g_remote) {
+    for (const RemotePlayer& r : remote_players()) {
         if (r.known && r.chr == from) {
             invader = r.invader;
             blade = r.blade;
@@ -9936,7 +9949,7 @@ void note_game_refusal(uintptr_t member, const void* buf, int n) {
     }
     bool matched = false;
     const uintptr_t from = wcm && member ? member_chr(wcm, member) : 0;
-    for (const RemotePlayer& r : g_remote) matched = matched || (from && r.known && r.chr == from);
+    for (const RemotePlayer& r : remote_players()) matched = matched || (from && r.known && r.chr == from);
     LOG_INFO("[coop] A hit from another player's game (%s) is dropped by the game's own rule: %s. Handle %08X "
              "(character %d, team %u), %d damage, %d stamina damage, %d byte(s), session state %d (%d so far)",
              !from ? "no character of theirs here" : matched ? "a session player" : "a character no session player is matched to",
@@ -10704,7 +10717,12 @@ bool set_player_chr_type(int chr_type) {
     return true;
 }
 
-void set_remote_players(const std::vector<RemotePlayer>& players) { g_remote = players; }
+void set_remote_players(const std::vector<RemotePlayer>& players) {
+    RemoteList& next = g_remote_lists[&remote_players() == &g_remote_lists[0] ? 1 : 0];
+    next.n = static_cast<int>(std::min<size_t>(players.size(), std::size(next.p)));
+    std::copy_n(players.begin(), next.n, next.p);
+    g_remote_now.store(&next, std::memory_order_release);
+}
 
 uint32_t driven_lift_map() { return kDrivenLiftMap; }
 

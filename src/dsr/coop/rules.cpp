@@ -5122,7 +5122,8 @@ void note_unseen_trip(int id, int area) {
     for (size_t i = 0; i < kLiftTripCount; ++i) {
         if (kLiftTrips[i].event != id) continue;
         const ULONGLONG until = g_trip_waited[i] + kLiftTrips[i].ms;
-        if (!g_trip_waited[i] || GetTickCount64() >= until) {
+        // A second's margin: a copy that saw the trip comes here as its animation ends, a frame early or late.
+        if (!g_trip_waited[i] || GetTickCount64() + 1000 >= until) {
             g_unseen_trip = UnseenTrip{};
             return;
         }

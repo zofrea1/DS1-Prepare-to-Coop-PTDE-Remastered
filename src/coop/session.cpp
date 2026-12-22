@@ -4511,6 +4511,7 @@ void knell_spied(uint64_t by) {
 
 bool remastered_peer(uint64_t id);  // below (cross-play)
 const PeerInfo* find_peer(uint64_t id);  // below
+bool lobby_member(uint64_t id);         // below
 
 // A player of the other edition turned away by our CrossPlay off (the hello, a group's ask): kCrossPlayOff, so their
 // game moves on to another world and says why (up to RC2 kVersion, "the host has 2.9.0 ... Please update", which ended
@@ -9104,6 +9105,7 @@ void on_sign(uint64_t from, const SignMsg& m, int floor_map, int floor_index) {
         !std::isfinite(m.pos[1]) || !std::isfinite(m.pos[2]) || !std::isfinite(m.angle)) {
         return;
     }
+    if (!g_signs.count(m.owner) && !find_peer(m.owner) && !lobby_member(m.owner)) return;  // a sign of no one here
     SignInfo& s = g_signs[m.owner];
     const bool fresh = s.serial != m.serial || s.map != m.map;
     s.serial = m.serial;
@@ -11384,6 +11386,10 @@ void pump_cross_play() {
 
 void relay_flags(const FlagsMsg& m, int n, uint64_t from);  // below
 
+// The entry of a player that another one's message names (not its sender). An id that is nobody's in the lobby gets no
+// entry: a host's game could name any number of them, and each stayed here for good.
+PeerInfo* named_peer(uint64_t id) { return find_peer(id) || lobby_member(id) ? peer(id) : nullptr; }
+
 // A trip that another player's game names goes to a map the game has (game::has_map). A bonfire we do not know in a
 // map we do is let through: a modded game can have bonfires of its own, and a guest's save is safe from it.
 bool real_trip(uint64_t from, int bonfire, const char* what) {
@@ -12263,7 +12269,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
                     bloody_add(utf8(event_name(m)).c_str());
                 }
             }
-            if (PeerInfo* p = peer(m.who)) {
+            if (PeerInfo* p = named_peer(m.who)) {
                 p->dead = true;
                 p->respawn = kRespawnNone;  // a new death: its respawn has not reached the warp yet
                 p->went_kept = false;
@@ -12851,7 +12857,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
                 if (!by || !by->invader || !admitted(from)) return;
                 if (m.target == steam::self()) {
                     knell_spied(from);
-                } else if (const PeerInfo* t = peer(m.target); t && !t->invader && admitted(m.target)) {
+                } else if (const PeerInfo* t = named_peer(m.target); t && !t->invader && admitted(m.target)) {
                     m.watcher = from;
                     send_to(m.target, m);
                 }
@@ -12869,7 +12875,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             } else if (g_role != Role::Guest || from != g_host || g_step != Step::InWorld) {
                 return;
             }
-            const PeerInfo* p = peer(m.who);
+            const PeerInfo* p = named_peer(m.who);
             jolly::remote_praise(m.who, chr_of_peer(m.who), p ? shown_name(*p) : std::wstring());
             break;
         }

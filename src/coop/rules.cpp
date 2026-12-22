@@ -7168,6 +7168,8 @@ void remote_bonfire_lit(int bonfire) {
     g_remote_call = false;
 }
 
+bool flag_from_others(int id) { return shared_flag(id); }
+
 void apply_remote_flag(int id, bool on) {
     if (!shared_flag(id)) return;
     if (game::flag(id) != on) note_flag_change(id);

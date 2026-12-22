@@ -92,6 +92,8 @@ bool cutscene_playing();
 int world_map();
 // Sets a flag another player changed, without reporting it back.
 void apply_remote_flag(int id, bool on);
+// Whether another player's game may set this flag in the shared world at all (what apply_remote_flag goes by).
+bool flag_from_others(int id);
 // Host: the world's map flags (groups 1 and 6 of every map) for a co-op guest who arrived; empty if unreadable.
 std::vector<uint8_t> world_flag_snapshot();
 // Guest: the host's snapshot replaces those groups in the visited world's store. Returns the blocks written,

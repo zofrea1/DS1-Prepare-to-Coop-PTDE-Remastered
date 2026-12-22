@@ -4,6 +4,7 @@
 
 #include "game.h"
 #include "hook.h"
+#include "rules.h"
 #include "partylist.h"
 #include "log.h"
 
@@ -323,6 +324,18 @@ int32_t __cdecl recv_f3(uint32_t handle, int32_t type, int32_t f3) {
     return summon_f3(type);
 }
 
+// The flags an NPC's summon sets in the world, the summon's (f1) and the dismissal's (f2), come with it from another
+// player's game, and the game's party sets them itself, past the rules a flag from another game goes by
+// (apply_remote_flag). They go by them here: one that no other game may set becomes -1, the game's "none". All 36 of
+// the game's 18 NPC signs pass.
+void __cdecl check_flags(int32_t* f1, int32_t* f2) {
+    for (int32_t* f : {f1, f2}) {
+        if (*f == -1 || rules::flag_from_others(*f)) continue;
+        if (++g_lines <= 40) LOG_INFO("[coop] An NPC summon from another game names flag %d, not ours to take: not set", *f);
+        *f = -1;
+    }
+}
+
 // At kRecvAdd: [esp] = return, [esp+4] party, +8 handle, +0xC chr type, +0x10 2, +0x14 f1, +0x18 f2, +0x1C f3.
 __declspec(naked) void hk_recv_add() {
     __asm {
@@ -333,6 +346,12 @@ __declspec(naked) void hk_recv_add() {
         call recv_f3
         add esp, 12
         mov [esp + 0x3C], eax
+        lea eax, [esp + 0x34]        // &f1
+        lea ecx, [esp + 0x38]        // &f2
+        push ecx
+        push eax
+        call check_flags
+        add esp, 8
         popad
         mov eax, kPartyAdd
         jmp eax
@@ -857,7 +876,10 @@ std::vector<Phantom> mine() {
     return out;
 }
 
-void set_guest_summons(const std::vector<Phantom>& list) { g_reported = list; }
+void set_guest_summons(const std::vector<Phantom>& list) {
+    g_reported = list;
+    for (Phantom& ph : g_reported) check_flags(&ph.f1, &ph.f2);
+}
 
 std::vector<Phantom> guest_summons_pending() {
     std::vector<Phantom> out;
@@ -970,6 +992,7 @@ void note_host_list(const std::vector<Phantom>& list) {
         it = !named || now() - it->second >= kDismissedHold ? g_dismissed.erase(it) : std::next(it);
     }
     g_host = list;
+    for (Phantom& ph : g_host) check_flags(&ph.f1, &ph.f2);
     g_heard = true;
 }
 

@@ -48,6 +48,9 @@ void flags_rewritten();
 // A map script is about to award an item lot in our game (Award Items, Award Item Lot). `event`/`slot`: the map
 // event running it (0 outside one). False: this drop was given already (by us); the award is skipped.
 bool allow_award(int lot, int event, int slot);
+// Free play begins (true; the save is protected from here on) or ends at the title screen (false): what is still owed
+// to the real character is put aside meanwhile, and free play's own records are forgotten (3.8.0). Game thread.
+void free_play(bool begins);
 // Per frame, game thread: the drops our game missed, rolled and given once the player can take them.
 void tick();
 // Rolls an item lot for us and puts what it draws in the inventory, shown in the game's item-get window as the

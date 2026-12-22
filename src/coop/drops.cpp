@@ -780,6 +780,27 @@ void poll_flags(double t, bool act, bool loading) {
 
 void flags_rewritten() { g_poll_valid = false; }
 
+void free_play(bool begins) {
+    static std::map<int, State> aside;
+    if (begins) {
+        settle_load(now());  // the way into free play is a load: what is still armed and missing is ours
+        aside.clear();
+        for (auto& [i, s] : g_rows) {
+            if (!s.give && s.owed.empty()) continue;
+            s.armed_at = 0;
+            aside.emplace(i, std::move(s));
+        }
+        if (!aside.empty()) LOG_INFO("[coop] One-time drops: %zu still owed, put aside while in free play", aside.size());
+        g_rows.clear();
+    } else {
+        if (!g_rows.empty()) LOG_INFO("[coop] One-time drops: free play's %zu record(s) end with it", g_rows.size());
+        g_rows = std::move(aside);
+        aside.clear();
+    }
+    g_was_active = false;
+    g_poll_valid = false;
+}
+
 std::vector<std::wstring> award_lot(int lot) {
     std::vector<std::wstring> names, full;
     State s;

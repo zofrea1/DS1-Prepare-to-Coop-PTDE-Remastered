@@ -168,6 +168,8 @@ void place_next_load_at(int map, float x, float y, float z, float angle);
 // The same for the way home (1.9.0, session.cpp): where an invader stood when its invasion was accepted. Not a load of
 // the invasion (the Death Knell's keeps the session's leaves away for its load; this one must not).
 void place_next_load_home(int map, float x, float y, float z, float angle);
+// Neither happens any more: the load they were for did not come before the title screen (3.8.0).
+void drop_next_placement(const char* why);
 // The join's load (a co-op guest's, session.cpp): stands the player where the game stands a player at `bonfire` (the
 // host's last bonfire) when it loads that bonfire's map in the host's world; -1 lets the game use the join point.
 // Remastered's own bonfire (crossplay::stand_in): at its spot, with its stand-in as the game's bonfire.

@@ -828,6 +828,8 @@ bool world_key(int32_t id) { return id < items::kFirst || id > items::kLast; }
 bool g_blossoms_home = false;  // a guest going home: the Blossoms wither on the first frame there
 std::vector<int32_t> g_keys_lent;     // ours that the host's world has too, carried there (not gained)
 std::vector<int32_t> g_keys_carried;  // gained there and held when we left
+std::wstring g_keys_carried_by;       // ... by this character
+std::string key_text(const std::vector<int32_t>& v);  // below
 double g_keys_polled = 0;
 double g_keys_home_at = 0;            // when we were first home again with keys to check (0 not yet)
 bool g_keys_lent_told = false;        // the player was told once this visit that keys came along
@@ -3045,6 +3047,72 @@ std::string g_free_realm;     // FreePlayRealm (configure; a hidden test key): f
 double g_free_disarm_at = 0;  // the vault is put away then (free_at_title), 0: not waiting
 constexpr double kFreeDisarmAfter = 3.0;
 
+// 3.8.0: what the mod still owes when free play begins (a reward that did not fit, a boss's medals, a one-time drop) is
+// put aside for the real character and comes back when free play ends; what free play itself still owed then is thrown
+// away with it. Up to 3.7.0 both stayed in memory across the title screen. So did the key items a guest of the free play
+// world had gained: the title comes 0.6 s after it is asked for, 2.6 s into the stand at home, before the check of the
+// keys there (three seconds) was over, and the next character loaded, the real one, was given them and saved.
+struct Debts {
+    int won = 0, won_count = 0;
+    bool won_home = false, won_forest = false;
+    double won_at = 0;
+    int repelled = 0;
+    double repelled_at = 0;
+    int medal_flag = 0, medal_before = 0, medal_units = 0;
+    double medal_at = 0;
+    std::vector<Owed> owed;
+};
+Debts g_real_debts;           // the real character's, while free play is on
+bool g_debts_aside = false;
+
+Debts swap_debts(Debts in) {
+    std::swap(g_won, in.won);
+    std::swap(g_won_count, in.won_count);
+    std::swap(g_won_home, in.won_home);
+    std::swap(g_won_forest, in.won_forest);
+    std::swap(g_won_at, in.won_at);
+    std::swap(g_repelled, in.repelled);
+    std::swap(g_repelled_at, in.repelled_at);
+    std::swap(g_medal_flag, in.medal_flag);
+    std::swap(g_medal_before, in.medal_before);
+    std::swap(g_medal_units, in.medal_units);
+    std::swap(g_medal_at, in.medal_at);
+    std::swap(g_owed, in.owed);
+    return in;
+}
+
+// The vault was just armed: from here on nothing is the real character's.
+void free_debts_aside() {
+    if (g_debts_aside) return;
+    g_debts_aside = true;
+    g_real_debts = swap_debts(Debts{});
+    drops::free_play(true);
+    if (!g_real_debts.owed.empty() || g_real_debts.won || g_real_debts.repelled || g_real_debts.medal_flag) {
+        LOG_INFO("[coop] Free play: rewards still owed are put aside until it ends (%zu kind(s) that did not fit, %d won, "
+                 "%d repelled, medals for boss %d)", g_real_debts.owed.size(), g_real_debts.won, g_real_debts.repelled,
+                 g_real_debts.medal_flag);
+    }
+}
+
+// The title screen: free play's own keys, rewards and drops end with it.
+void free_debts_back() {
+    if (!g_keys_carried.empty()) {
+        LOG_INFO("[coop] Free play: the key items gained there (%s) stay there", key_text(g_keys_carried).c_str());
+    }
+    g_keys_carried.clear();
+    g_keys_gained.clear();
+    g_keys_home_at = 0;
+    if (!g_debts_aside) return;
+    g_debts_aside = false;
+    const Debts free = swap_debts(std::move(g_real_debts));
+    g_real_debts = Debts{};
+    drops::free_play(false);
+    if (!free.owed.empty() || free.won || free.repelled || free.medal_flag) {
+        LOG_INFO("[coop] Free play: rewards still owed there end with it (%zu kind(s) that did not fit, %d won, %d "
+                 "repelled, medals for boss %d)", free.owed.size(), free.won, free.repelled, free.medal_flag);
+    }
+}
+
 void guest_search();     // below
 void host_open_lobby();  // below
 std::string describe_world(uint64_t lobby);  // below
@@ -3345,6 +3413,7 @@ void free_open(const char* why) {
         return;
     }
     const bool heir = g_free.member;
+    free_debts_aside();
     g_free.member = true;
     g_free.world = true;
     g_free.search = false;
@@ -3531,6 +3600,8 @@ bool free_homeward(HomewardKind kind) {
     return true;
 }
 
+void drop_left_behind(const char* why);  // below
+
 // The title screen: free play is over. Whatever session we were in ends (the free play world's host too: the world
 // is its guests' to carry on), and the vault is put away: the save the game loads next is the real one.
 void free_at_title() {
@@ -3553,6 +3624,8 @@ void free_at_title() {
         finish(L"");
     }
     items::set_free_confirm(false);
+    free_debts_back();
+    drop_left_behind("free play ends");
     g_free = Free{};
     rules::state().duel = false;
     // The vault a moment later (free_tick): a write the game's way out of the world still has to open goes to the
@@ -7001,12 +7074,15 @@ void guest_on_welcome(const Welcome& w, uint32_t wait_s, uint8_t arrival, uint8_
         finish(kMsgConnectTimeout);
         return;
     }
-    if (g_free.search) {
+    // A free play world joined without our own search for it (a friend's invitation from Steam's overlay) is one too
+    // (3.8.0; until then such a visit was saved).
+    if (g_free.search || (!g_invade && !g_protect && free_lobby(g_lobby))) {
         // 3.1.0: the free play world takes us. Nothing is saved from here on, whatever becomes of this join.
         if (!freeplay::arm("the free play world welcomed us")) {
             finish(kMsgFreeNoVault);
             return;
         }
+        free_debts_aside();
         g_free.member = true;
         g_free.world = true;
         g_free.search = false;  // the search is over: what ends from here on is the world's session, with its lines
@@ -7327,6 +7403,7 @@ void guest_go_home(const std::wstring& why, const char* reason) {
             if (!holds(g_keys_carried, id)) g_keys_carried.push_back(id);  // gone from here after a load
         }
         g_keys_home_at = 0;
+        g_keys_carried_by = party::local_name();
         LOG_INFO("[coop] Key items as we leave: %s (gained here: %s)", key_text(now_keys).c_str(),
                  key_text(g_keys_carried).c_str());
         for (int32_t id : g_keys_carried) items::keep_key_for_home(id);  // in case the last poll missed one
@@ -14581,6 +14658,34 @@ void protect_tick();           // below (2.8.0, blades of the Darkmoon)
 void curse_knock_tick();       // below (2.8.0, the Eye of Death)
 void covenant_summons_tick();  // below (2.8.0, Forest Hunters and blades of the Darkmoon)
 
+namespace {
+// 3.8.0: what a session left to do once we are home (a group invasion's way back, our world's opening again after a
+// covenant's summon, the Estus charges set aside, the spot we invaded from) is that character's. Up to 3.7.0 it went on
+// with whichever character was loaded after the title screen: the next one was taken into the group's world.
+void drop_left_behind(const char* why) {
+    if (g_group.phase != GroupPhase::None) {
+        if (g_group.lead && g_group.phase == GroupPhase::Searching) {
+            group_search_over(L"", why);
+        } else {
+            if (g_group.lead) {
+                Simple m{};
+                fill_header(&m, kGroupOff);
+                send_group(m);
+            }
+            set_group_phase(GroupPhase::None, why);
+        }
+    }
+    if (g_reopen_world || g_cov_go) LOG_INFO("[coop] A covenant's summon: our world is not opened again (%s)", why);
+    g_reopen_world = false;
+    g_cov_go = 0;
+    if (g_estus_kept > 0) LOG_INFO("[coop] Estus Flask: %d set-aside charges are dropped (%s)", g_estus_kept, why);
+    g_estus_kept = 0;
+    g_estus_arrival = 0;
+    g_home_stand = Stand{};
+    g_group_stand = Stand{};
+}
+}  // namespace
+
 // The title screen ends a session for a guest, an invader and a blade of the Darkmoon (2.8.0). The game's own leave
 // as the in-game step ends (0xEE2A97) is skipped in a seamless session, as every map load ends that step too, so a
 // return to the title kept the session: a blade whose game went to the title as it arrived stayed in the host's
@@ -14595,6 +14700,7 @@ void title_tick() {
     const bool title = entries != seen;
     seen = entries;
     if (title) drop_host_stand_in("the title screen");  // the next character's respawn is its own
+    if (title) rules::drop_next_placement("the title screen");  // ... and stands where it was saved (3.8.0)
     if (title) free_at_title();  // 3.1.0: free play ends at the title screen, its host's too
     if (g_role != Role::Guest) {
         away_from = 0;
@@ -14650,6 +14756,7 @@ void tick() {
     if (game::in_game() && !game::loading() && game::own_world() && g_role != Role::Guest) {
         const std::wstring name = party::local_name();
         if (!name.empty() && name != g_curse_owner) {
+            if (!g_curse_owner.empty()) drop_left_behind("another character is loaded");
             penalties_save();
             g_own_curse = false;
             g_fingers_kept = false;  // (the last character's)
@@ -14726,7 +14833,15 @@ void tick() {
         g_blossoms_home = false;
         world::session_over_blossoms("back home after the session");
     }
-    // Back home with keys gained in the host's world: three seconds in, any of them that is gone is given back.
+    // Back home with keys gained in the host's world: three seconds in, any of them that is gone is given back. Not to
+    // another character, loaded from the title screen before the three seconds were over (3.8.0).
+    if (!g_keys_carried.empty() && g_role == Role::None && game::in_game() && !game::loading() && game::own_world() &&
+        !g_keys_carried_by.empty() && !party::local_name().empty() && party::local_name() != g_keys_carried_by) {
+        LOG_INFO("[coop] Key items gained in the host's world (%s): another character is loaded, not given",
+                 key_text(g_keys_carried).c_str());
+        g_keys_carried.clear();
+        g_keys_home_at = 0;
+    }
     if (!g_keys_carried.empty() && g_role == Role::None && game::in_game() && !game::loading() && game::own_world()) {
         if (g_keys_home_at == 0) {
             g_keys_home_at = now();

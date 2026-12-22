@@ -11092,6 +11092,12 @@ void place_next_load_at(int map, float x, float y, float z, float angle) { arm_k
 
 int placements() { return static_cast<int>(g_placements); }
 
+void drop_next_placement(const char* why) {
+    if (!g_knell_armed) return;
+    g_knell_armed = false;
+    LOG_INFO("[coop] %s: its load has not come; the placement is dropped (%s)", g_knell_what, why);
+}
+
 void place_next_load_home(int map, float x, float y, float z, float angle) {
     arm_knell_place(map, x, y, z, angle);
     g_knell_what = "The way home";

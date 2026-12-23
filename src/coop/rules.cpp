@@ -12,6 +12,7 @@
 #include "log.h"
 #include "motion.h"
 #include "netrate.h"
+#include "party.h"
 #include "partylist.h"
 #include "players.h"
 #include "session.h"
@@ -2181,6 +2182,24 @@ bool install_kill_reward() {
     return patch(kKillRewardTest, k, code, sizeof(code));
 }
 
+// ---------------------------------------------------------------- the ending, in our own game
+// The in-game step looks at flags 20 and 21 every frame (0xEFBDF0, stdcall(step) ret 4; not while its +0x118 is set):
+// one of them on begins the ending in this game (the credits, every event flag cleared, the next load in the Undead
+// Asylum), and the flag goes off again in the same frame. The session is told just before (session.cpp
+// our_ending_began).
+constexpr uint32_t kEndingStep = 0x00EFBDF0;
+constexpr uint32_t kEndingStepHeld = 0x118;
+void* g_ending_step_orig = nullptr;
+void (*g_ending_listener)() = nullptr;
+
+void __stdcall hk_ending_step(uint32_t step) {
+    uint8_t held = 1;
+    if (g_ending_listener && step && read8(step + kEndingStepHeld, &held) && !held && (game::flag(20) || game::flag(21))) {
+        g_ending_listener();
+    }
+    reinterpret_cast<void(__stdcall*)(uint32_t)>(g_ending_step_orig)(step);
+}
+
 // ---------------------------------------------------------------- an invader takes no boss rewards
 // A boss's death (2003[12] Handle Boss Defeat: Lua event 4050 through 0xD66240) runs BlockClear2 in every game in the
 // world: the clear bonus (SetClearBonus, the area's GameAreaParam bonusSoul, into PlayerGameData+0xF0) paid by
@@ -2273,6 +2292,7 @@ char __stdcall hk_award_all(int lot) {
         return 1;
     }
     if (!drop_award_allowed(lot)) return 1;
+    drops::keep_one_estus(lot);
     // The game puts these straight into the inventory of every player whose game runs the event (a boss's rewards,
     // the moss Blighttown's snipers carry): logged, as a player sees them appear with no pick-up (2026-12-11 report).
     static int award_lines = 0;
@@ -2289,6 +2309,7 @@ constexpr uint32_t kAwardLot = 0x00D665B0;
 
 char __stdcall hk_award_lot(int lot) {
     if (!drop_award_allowed(lot)) return 1;
+    drops::keep_one_estus(lot);
     static int award_lines = 0;
     if (++award_lines <= 60) {
         LOG_INFO("[coop] The game awards item lot %d (Award Item Lot): it goes straight into the inventory", lot);
@@ -7560,8 +7581,47 @@ uint32_t g_watch_chr = 0;
 uint32_t g_watch_bid = 0;
 double g_watch_bid_at = -100;
 
+// ---------------------------------------------------------------- the enemies of a player whose game loads
+// A game sends nothing for the enemies it moves while it loads (a death's reload, a bonfire's or the Death Knell's
+// trip), and the session host's hand-out, once a second, does not help: a member's last bids stand until its next ones,
+// and while the host itself loads nobody hands anything out. Each of its enemies stood in every other game in the
+// animation it was last sent, often in the middle of a swing, until that load was over: on 2026-12-22 a hollow of the
+// host's, 1 m from the user, stood still from a second before the host's death reload until 10 s after it.
+// So when the player whose game moves an enemy starts to load, the game of the nearest other standing co-op player
+// takes it (within the bid's reach; of two about as near, the lower Steam id's). As with a scripted move's lead, the
+// ownership test answers "ours" and our bid is the cap, so the session host, once it hands out again, gives it to this
+// game by its own list as well: from then on it goes by the bids as any other. We let go of it before that when our
+// player falls or loads, when it dies, when the other player has been back for kCareAfter s, or when another standing
+// player's game moves it too and is the one to have it.
+constexpr double kCareAfter = 8.0;   // the host has read our bids by then (our character is made again in its world)
+constexpr double kCareMost = 120.0;
+constexpr float kCareTie = 2.0f;     // m: about as near
+struct Cared {
+    uint64_t from = 0;   // the player whose game moved it (Steam id)
+    double at = 0;       // when we took it
+    double back_at = 0;  // when that player was back
+    double two_since = 0;  // since when another standing player's game moves it as well
+};
+std::map<uint32_t, Cared> g_cared;  // by net handle
+// The ownership test reads these (it can run on the loading thread): a bit per net handle (16 bits of it).
+volatile LONG g_care_n = 0;
+volatile LONG g_care_bits[2048] = {};
+
+void care_mark(uint32_t handle, bool on) {
+    volatile LONG& w = g_care_bits[(handle & 0xFFFF) >> 5];
+    const LONG bit = static_cast<LONG>(1u << (handle & 31));
+    if (on) InterlockedOr(&w, bit);
+    else InterlockedAnd(&w, ~bit);
+    InterlockedExchange(&g_care_n, static_cast<LONG>(g_cared.size()));
+}
+
+bool cared_for(uint32_t handle) {
+    return g_care_n != 0 && handle <= 0xFFFF && (g_care_bits[handle >> 5] & static_cast<LONG>(1u << (handle & 31))) != 0;
+}
+
 int attack_hold(uint32_t chr);
 bool moved_here(uint32_t chr);
+extern double g_loaded_at;
 int lead_mode(uint32_t handle);
 const char* mover(uint32_t chr);
 
@@ -7584,6 +7644,8 @@ const char* mover(uint32_t chr);
 // themselves are left as the game makes them (no bonus for the game that moves it: that changed who fought whom,
 // afc7f76); only how soon after a change it may change again. An enemy we already have after a load is not held.
 constexpr double kChangeHold = 3.0;
+constexpr double kBackQuiet = 3.0;       // after our own load, a guest's game (net_priority)
+constexpr double kBackQuietHost = 10.0;  // ... the session host's
 struct Gain {
     bool own = false;
     double at = -100;  // when it last came to us
@@ -7744,6 +7806,22 @@ uint32_t net_priority(uint32_t chr) {
     const int area = (game::map_id() >> 24) & 0xFF;
     auto elsewhere = [area](const PeerSpot& p) { return p.map == -1 || ((p.map >> 24) & 0xFF) != area; };
     if (const uint32_t hold = change_hold(chr, at, me)) return hold;
+    // Just out of a load: an enemy that another standing player's game is moving right now stays with it for a while.
+    // Our copy is only now where theirs is; and the session host reads the others' bids again only once their characters
+    // stand in its world: until then its own bid was the only one, and it took enemies from under the players fighting
+    // them, from where they had stood when its maps loaded.
+    if (seconds() - g_loaded_at < (g_state.guest ? kBackQuiet : kBackQuietHost) && !moved_here(chr)) {
+        uint32_t net_ai = 0;
+        uint64_t mover_id = 0;
+        if (read32(chr + 0x414, &net_ai) && net_ai) {
+            const double since = netrate::since_update(net_ai);
+            const uint32_t sender = netrate::copy_sender(net_ai);
+            if (since >= 0 && since < 1.0 && session::peer_of_chr(sender, &mover_id) &&
+                !session::player_loading(mover_id) && session::fallen_seconds(sender) < 0) {
+                return 0;
+            }
+        }
+    }
     if (world::local_dead()) {
         for (const PeerSpot& p : g_peer_spots) {
             if (p.dead || p.invader || elsewhere(p) ||
@@ -8783,6 +8861,18 @@ bool moved_here(uint32_t chr) {
     return read32(chr + 0x2C, &current) && read32(chr + 0x410, &own_ai) && current && current == own_ai;
 }
 
+// The player whose game moves this enemy fell kFallenHold s ago or more.
+constexpr double kFallenHold = 4.0;
+int gauge_boss_of(uint32_t chr);
+bool fallen_mover(uint32_t chr, bool ours) {
+    static double fell_at = -1;
+    if (!world::local_dead()) fell_at = -1;
+    else if (fell_at < 0) fell_at = seconds();
+    if (ours) return fell_at >= 0 && seconds() - fell_at >= kFallenHold;
+    uint32_t net_ai = 0;
+    return read32(chr + 0x414, &net_ai) && net_ai && session::fallen_seconds(netrate::copy_sender(net_ai)) >= kFallenHold;
+}
+
 // 0 no hold, 1 this game moves the enemy through its attack, 2 another game does.
 int attack_hold(uint32_t chr) {
     const int action = action_of(chr);
@@ -8819,6 +8909,10 @@ int attack_hold(uint32_t chr) {
         return 0;
     }
     const bool ours = moved_here(chr);
+    // A fallen player's game finishes the swing it was in and a few more, then lets go in the middle of one too: its
+    // reload is due (9 s after the fall in the 2026-12-22 session, with attack after attack under the hold until then),
+    // and an enemy it still moves then is left standing in all games. Not a boss's: see hold_gives_way.
+    if (fallen_mover(chr, ours) && !gauge_boss_of(chr)) return 0;
     const auto held_it = g_attack_holds.find(chr);  // `it` is end() when the hold was just made
     const double held = held_it != g_attack_holds.end() ? t - held_it->second.since : 0.0;
     if (held > kAttackHoldYield && hold_gives_way(chr, ours, held_it->second.began)) {
@@ -8837,6 +8931,11 @@ int attack_hold(uint32_t chr) {
     // took it as well.
     uint32_t net_ai = 0;
     if (read32(chr + 0x414, &net_ai) && net_ai && netrate::since_update(net_ai) > kAttackQuiet) return 0;
+    {
+        // Nor while it loads: it sends nothing until it is back.
+        uint64_t mover_id = 0;
+        if (net_ai && session::peer_of_chr(netrate::copy_sender(net_ai), &mover_id) && session::player_loading(mover_id)) return 0;
+    }
     return 2;
 }
 
@@ -8990,6 +9089,165 @@ int scan_own_enemies(uint32_t table, bool stale, uint32_t* first) {
     } __except (EXCEPTION_EXECUTE_HANDLER) {
     }
     return dropped;
+}
+
+// The living enemies of the loaded maps: net handle, character, whether the session host's list gives it to this game.
+struct TableEnemy {
+    uint32_t handle;
+    uint32_t chr;
+    bool own;
+};
+int list_enemies(TableEnemy* out, int cap) {
+    int n_out = 0;
+    uint32_t wcm = 0, table = 0;
+    if (!read32(game::kWorldChrManVar, &wcm) || !wcm || !read32(wcm + 0x2B4, &table) || !table) return 0;
+    __try {
+        const uint32_t pages = *ptr<uint32_t>(table + 4);
+        for (uint32_t i = 0; i < pages && i < 0x20; ++i) {
+            const uint32_t page = *ptr<uint32_t>(table + 8 + i * 4);
+            if (!page) continue;
+            const uint32_t n = *ptr<uint32_t>(page + 8);
+            const uint32_t own = *ptr<uint32_t>(page + 0xC), chrs = *ptr<uint32_t>(page + 4);
+            if (!own || !chrs || n > 0x800) continue;
+            const uint32_t chr_count = *ptr<uint32_t>(chrs);
+            const uint32_t chr_entries = *ptr<uint32_t>(chrs + 4);
+            for (uint32_t k = 0; k < n && k < chr_count && chr_entries; ++k) {
+                const uint32_t chr = *ptr<uint32_t>(chr_entries + k * 0x20);
+                if (!chr || n_out >= cap || *ptr<int32_t>(chr + 0x2D4) <= 0) continue;
+                out[n_out++] = TableEnemy{i << 11 | k, chr, *ptr<int16_t>(own + k * 2) >= 0};
+            }
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+    }
+    return n_out;
+}
+
+// Whether our player is the one to have an enemy standing at `at`: no other standing co-op player of our area is nearer.
+bool nearest_is_ours(const game::Vec3& at, const game::Vec3& me, float* mine_out) {
+    const int area = (game::map_id() >> 24) & 0xFF;
+    const float mine = dist3(me, at);
+    *mine_out = mine;
+    if (mine > kBidReach) return false;
+    for (const PeerSpot& p : g_peer_spots) {
+        if (p.dead || p.invader || p.loading || p.map == -1 || ((p.map >> 24) & 0xFF) != area) continue;
+        const float d = dist3(game::Vec3{p.pos[0], p.pos[1], p.pos[2]}, at);
+        if (d < mine - kCareTie || (d < mine + kCareTie && p.id < session::self_id())) return false;
+    }
+    return true;
+}
+
+double g_loaded_at = -100;  // when our last load ended (seconds())
+
+void care_tick() {
+    static double last = 0;
+    static int lines = 0;
+    const double t = seconds();
+    const bool loading = game::loading();
+    if (loading) g_loaded_at = t;
+    if (loading || !seamless_rules() || g_state.invader || world::local_dead() || !game::player()) {
+        if (g_cared.empty()) return;
+        if (++lines <= 80) {
+            LOG_INFO("[coop] The %d enemies we took from a player whose game loaded go back to the session host's list "
+                     "(%s)", static_cast<int>(g_cared.size()),
+                     loading ? "we load" : world::local_dead() ? "we fell" : "the session or our character is over");
+        }
+        g_cared.clear();
+        for (volatile LONG& w : g_care_bits) InterlockedExchange(&w, 0);
+        InterlockedExchange(&g_care_n, 0);
+        return;
+    }
+    if (t - last < 0.1) return;
+    last = t;
+    const bool any = session::anyone_loading();
+    if (!any && g_cared.empty()) return;
+    static TableEnemy list[2048];
+    const int n = list_enemies(list, 2048);
+    game::Vec3 me{};
+    if (!game::position(&me, nullptr)) return;
+    // The ones we have: what became of them.
+    std::map<uint32_t, bool> here;  // net handle -> the session host's list gives it to us
+    for (int i = 0; i < n; ++i) here[list[i].handle] = list[i].own;
+    std::map<std::string, int> ends;
+    for (auto it = g_cared.begin(); it != g_cared.end();) {
+        Cared& c = it->second;
+        const auto h = here.find(it->first);
+        const uint32_t chr = h == here.end() ? 0 : chr_by_net_handle(it->first);
+        const char* why = nullptr;
+        if (!chr) {
+            why = "dead or gone";
+        } else if (h->second && t - c.at > 0.5) {
+            why = "the session host's list gives it to us";
+        } else if (t - c.at > kCareMost) {
+            why = "time limit";
+        } else {
+            if (session::player_loading(c.from)) c.back_at = 0;
+            else if (c.back_at == 0) c.back_at = t;
+            if (c.back_at > 0 && t - c.back_at > kCareAfter) why = "that player is back";
+            // Another standing player's game sends it as well: one of us lets go, by the same choice as at the start.
+            uint32_t net_ai = 0;
+            uint64_t other = 0;
+            if (read32(chr + 0x414, &net_ai) && net_ai) {
+                const double since = netrate::since_update(net_ai);
+                if (since >= 0 && since < 0.3 && session::peer_of_chr(netrate::copy_sender(net_ai), &other) &&
+                    other != c.from && !session::player_loading(other)) {
+                    if (c.two_since == 0) c.two_since = t;
+                } else {
+                    c.two_since = 0;
+                }
+            }
+            if (!why && c.two_since > 0 && t - c.two_since > 0.5) {
+                game::Vec3 at{};
+                float mine = 0;
+                if (!game::chr_position(chr, &at) || !nearest_is_ours(at, me, &mine)) why = "another player's game moves it";
+            }
+        }
+        if (!why) {
+            ++it;
+            continue;
+        }
+        ++ends[why];
+        const uint32_t handle = it->first;
+        it = g_cared.erase(it);
+        care_mark(handle, false);
+    }
+    for (const auto& e : ends) {
+        if (++lines <= 80) LOG_INFO("[coop] %d of the enemies we took from a loading game: no longer ours by that (%s)",
+                                    e.second, e.first.c_str());
+    }
+    if (!any) return;
+    // The loading players' enemies near us.
+    std::map<uint64_t, std::pair<int, std::string>> took;
+    for (int i = 0; i < n; ++i) {
+        const TableEnemy& e = list[i];
+        uint32_t net_ai = 0;
+        uint64_t from = 0;
+        if (e.own || g_cared.count(e.handle) || lead_mode(e.handle) >= 0 || moved_here(e.chr) ||
+            !read32(e.chr + 0x414, &net_ai) || !net_ai ||
+            !session::peer_of_chr(netrate::copy_sender(net_ai), &from) || !session::player_loading(from)) {
+            continue;
+        }
+        game::Vec3 at{};
+        float mine = 0;
+        // Only one this game would bid for itself: updated here, awake, not here for another player's sake alone.
+        if (!game::chr_position(e.chr, &at) || !nearest_is_ours(at, me, &mine) || net_priority(e.chr) <= kBidFallen) continue;
+        g_cared[e.handle] = Cared{from, t, 0, 0};
+        care_mark(e.handle, true);
+        auto& k = took[from];
+        if (++k.first <= 4) {
+            uint32_t entity = 0;
+            read32(e.chr + 0x208, &entity);
+            char b[96];
+            std::snprintf(b, sizeof(b), "%s%d at %.0f m in %d", k.second.empty() ? "" : ", ", static_cast<int>(entity), mine,
+                          action_of(e.chr));
+            k.second += b;
+        }
+    }
+    for (const auto& k : took) {
+        if (++lines <= 80) {
+            LOG_INFO("[coop] %s's game loads: this game moves %d of the enemies it moved, we are the nearest standing "
+                     "player (%s)", session::peer_name(k.first).c_str(), k.second.first, k.second.second.c_str());
+        }
+    }
 }
 
 void stale_list_tick() {
@@ -9644,7 +9902,7 @@ int lead_mode(uint32_t handle) {
     for (LONG i = 0; i < n && i < kMaxLeads; ++i) {
         if (g_lead_handles[i] == handle) return g_lead_modes[i];
     }
-    return -1;
+    return cared_for(handle) ? 1 : -1;  // an enemy of a player whose game loads (care_tick)
 }
 
 int __stdcall own_test_lead(uint32_t handle) { return lead_mode(handle); }
@@ -9653,6 +9911,8 @@ int __stdcall own_test_lead(uint32_t handle) { return lead_mode(handle); }
 __declspec(naked) void hk_own_test() {
     __asm {
         cmp dword ptr [g_lead_n], 0
+        jne check
+        cmp dword ptr [g_care_n], 0
         jne check
         jmp dword ptr [g_own_test_orig]
     check:
@@ -9771,9 +10031,64 @@ bool invader_hit_refused(uint32_t member, const void* buf) {
     return true;
 }
 
+// A co-op player's hit from before our load. A member's damage packets wait in its queue until its character is back in
+// our world and then come out at once, on enemies that have neither their co-op scaling nor their wounds back (a hollow
+// at 53 of 194 died of one hit). From this version on the sender keeps such hits and sends them again 5.5 s after our
+// load (world.cpp, g_unheard), so what comes out in the first kStaleHits of a member's character here is dropped.
+constexpr double kStaleHits = 0.25;
+constexpr double kStaleAfterLoad = 4.0;
+struct StaleFrom {
+    uint32_t member = 0;
+    double seen = 0;
+};
+StaleFrom g_stale[70];
+double g_stale_load = 0;
+int g_stale_dropped = 0;
+
+// Called for every member in turn, each frame: when its character came back after our last load.
+void stale_note(uint32_t member) {
+    if (g_loaded_at <= 0 || seconds() - g_loaded_at > kStaleAfterLoad || !member) return;
+    if (g_stale_load != g_loaded_at) {
+        g_stale_load = g_loaded_at;
+        for (StaleFrom& f : g_stale) f = StaleFrom{};
+    }
+    uint32_t wcm = 0;
+    if (!read32(kWorldChrManAddr, &wcm) || !wcm) return;
+    for (StaleFrom& f : g_stale) {
+        if (f.member == member) return;
+        if (f.member) continue;
+        if (member_chr(wcm, member)) f = StaleFrom{member, seconds()};
+        return;
+    }
+}
+
+bool stale_hit(uint32_t member, const void* buf) {
+    if (!g_state.active || g_state.invader || !buf || !member || g_loaded_at <= 0 || g_stale_load != g_loaded_at ||
+        seconds() - g_loaded_at > kStaleAfterLoad) {
+        return false;
+    }
+    uint32_t handle = 0;
+    if (!read32(reinterpret_cast<uint32_t>(buf), &handle) || handle > 0xFFFF) return false;
+    const uint32_t target = chr_by_net_handle(handle);
+    if (!target || target == game::player() || is_remote_player(target)) return false;
+    for (const StaleFrom& f : g_stale) {
+        if (f.member != member) continue;
+        if (seconds() - f.seen > kStaleHits) return false;
+        // (A player on an older version sends each hit once.)
+        if (!session::resends_hits(party::steam_id_of(member))) return false;
+        if (++g_stale_dropped <= 40) {
+            LOG_INFO("[coop] A hit from before our load (enemy %04X) is not taken: its sender sends it again (%d so far)",
+                     handle, g_stale_dropped);
+        }
+        return true;
+    }
+    return false;
+}
+
 int __stdcall damage_pop(uint32_t size, void* buf, uint32_t sess, uint32_t member, uint32_t type) {
+    stale_note(member);
     int n = call_pop(size, buf, sess, member, type);
-    for (int guard = 0; n > 0 && guard < 256 && invader_hit_refused(member, buf); ++guard) {
+    for (int guard = 0; n > 0 && guard < 256 && (stale_hit(member, buf) || invader_hit_refused(member, buf)); ++guard) {
         n = call_pop(size, buf, sess, member, type);
     }
     return n;
@@ -10281,6 +10596,12 @@ void note_event_anim(uint32_t chr, int anim, bool loop) {
 
 int install() {
     int failed = 0;
+    {
+        // push ebp ; mov ebp,esp ; and esp,-16
+        static const uint8_t k[6] = {0x55, 0x8B, 0xEC, 0x83, 0xE4, 0xF0};
+        g_ending_step_orig = detour(kEndingStep, k, sizeof(k), reinterpret_cast<void*>(&hk_ending_step));
+        if (!g_ending_step_orig) LOG_ERROR("[coop] The ending: the game's step for it does not match this build");
+    }
     {
         // push ebp ; mov ebp,esp ; and esp,-16
         static const uint8_t k[6] = {0x55, 0x8B, 0xEC, 0x83, 0xE4, 0xF0};
@@ -10907,6 +11228,7 @@ bool lift_place_flag(int id) {
 }
 
 void set_lever_listener(void (*fn)(int objact)) { g_lever_listener = fn; }
+void set_ending_listener(void (*fn)()) { g_ending_listener = fn; }
 
 void invader_pulled_lever(int objact) {
     for (const InvaderLever& lv : kInvaderLevers) {
@@ -11114,6 +11436,7 @@ void tick() {
     boss_target_tick();
     boss_copy_tick();
     stale_list_tick();
+    care_tick();
     anim_timeline_tick();
     party_team_tick();
     anim_watch_tick();

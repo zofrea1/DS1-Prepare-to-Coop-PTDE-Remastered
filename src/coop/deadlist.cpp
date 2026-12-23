@@ -222,6 +222,20 @@ void hurt_tick() {
     }
     if (!g_hurt_loaded) {
         g_hurt_until = now() + kHurtReport;  // still in the old world, at the respawn warp
+        // Our game still takes hits until the load begins (0.6 s in the 2026-12-22 test), and the guests count them as
+        // taken: our own list follows them.
+        static double again = 0;
+        if (g_hurt_own && g_armed && !g_own_loaded.empty() && now() - again >= 0.1) {
+            again = now();
+            std::set<uint32_t> loaded;
+            HurtList hurt;
+            const std::vector<uint8_t> h = build_hurt(&loaded);
+            if (!loaded.empty() && parse_hurt(h.data(), h.size(), &hurt)) {
+                merge_hurt(&g_own_hurt, hurt);  // one that left our game meanwhile, or whose share is not settled, keeps its own
+                g_own_loaded.insert(loaded.begin(), loaded.end());
+                collect_hurt(true);
+            }
+        }
         return;
     }
     if (!g_hurt_in_world) {
@@ -632,6 +646,11 @@ std::vector<uint8_t> build_hurt(std::set<uint32_t>* loaded) {
                 hp >= max_hp) {
                 continue;
             }
+            // Not the damage the host is still to be sent (world.cpp, g_unheard): it would take it twice.
+            if (const int kept = world::unheard_damage(net); kept > 0) {
+                hp += static_cast<uint32_t>(kept);
+                if (hp >= max_hp) continue;
+            }
             // A share that is not the enemy's (its scaling changing here: world::share_known) is left out: the
             // reload takes the lowest share any list gives, so one such list kept it. A guest's copy of an enemy the
             // host reports holds the host's number for the host's max, and as the host fell the guest's copies of
@@ -746,12 +765,20 @@ bool keep_for_load(bool own_world, const char* why) {
     LOG_INFO("[coop] %s: our load keeps %d dead character(s) of this world dead (our own list, the %s copy)", why,
              dead_count(g_ours), own_world ? "own world's" : "host's");
     HurtList hurt;
-    const std::vector<uint8_t> h = build_hurt();
+    std::set<uint32_t> loaded;
+    const std::vector<uint8_t> h = build_hurt(&loaded);
     parse_hurt(h.data(), h.size(), &hurt);
-    if (!hurt.empty() || (g_hurt_until != 0 && !g_hurt_apply.empty())) {
-        hurt_begin(own_world);
+    if (own_world) {  // hurt_tick keeps it up to date until the load begins, an empty one too
+        hurt_begin(true);
+        g_own_hurt = std::move(hurt);
+        g_own_loaded = std::move(loaded);
+        collect_hurt(true);
+    } else if (!hurt.empty() || (g_hurt_until != 0 && !g_hurt_apply.empty())) {
+        hurt_begin(false);
         g_hurt_apply = std::move(hurt);
         merge_hurt(&g_hurt_apply, g_hurt_left);
+    }
+    if (!g_hurt_apply.empty()) {
         LOG_INFO("[coop] %s: our load is to put back the health of %u hurt enemies (our own)", why,
                  static_cast<unsigned>(g_hurt_apply.size()));
     }
@@ -759,6 +786,8 @@ bool keep_for_load(bool own_world, const char* why) {
 }
 
 bool keeps_world() { return g_armed; }
+
+bool hurt_waits(uint32_t handle) { return g_hurt_until != 0 && g_hurt_apply.count(handle) != 0; }
 
 bool listed_dead(uint32_t chr) {
     if (!g_taken || !chr || g_given.empty()) return false;

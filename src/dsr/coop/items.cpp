@@ -714,6 +714,35 @@ bool keep_key_for_home(int32_t goods_id) {
     return key_array_holds(own, keys, goods_id);
 }
 
+size_t own_key_count() { return own_key_items().size(); }  // (no object to unwind beside __try)
+
+// The ending's step (0x2518D0, through 0x7481D0) takes the key items of the array in use, every one but goods 2100 and
+// 2608: 0x74F6B0(the item list, inventory +0x120); PTDE 0xC09A70. In another player's world that is the visit array,
+// and a guest brought every key of the last journey home into the next (2026-12-22): the same function over the own
+// array.
+constexpr uintptr_t kEraseKeys = 0x74F6B0;  // PTDE 0x00C09A70
+
+int end_own_keys() {
+    const uintptr_t inv = inventory();
+    if (!inv) return 0;
+    uintptr_t own = 0, active = 0, counter = 0;
+    if (!read_ptr(inv + kInvOwnKeys, &own) || !read_ptr(inv + kInvKeys, &active) || !read_ptr(inv + kInvKeyCounter, &counter) ||
+        own < 0x10000 || active < 0x10000 || active == own) {
+        return 0;
+    }
+    const size_t before = own_key_count();
+    *ptr<uintptr_t>(inv + kInvKeys) = own;
+    *ptr<uintptr_t>(inv + kInvKeyCounter) = inv + kInvOwnCounter;
+    __try {
+        reinterpret_cast<void (*)(uintptr_t)>(va(kEraseKeys))(inv + kInvItems);
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        LOG_ERROR("[coop] The own world's key items could not be taken at the ending");
+    }
+    *ptr<uintptr_t>(inv + kInvKeys) = active;
+    *ptr<uintptr_t>(inv + kInvKeyCounter) = counter;
+    return static_cast<int>(before - own_key_count());
+}
+
 bool give(int32_t goods_id, int n) {
     if (!game::in_game() || n <= 0) return false;
     const uintptr_t inv = inventory();

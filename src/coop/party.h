@@ -25,6 +25,8 @@ struct Remote {
 
 // Session members that have a slot, with their character in our world.
 std::vector<Remote> remotes();
+// The Steam id of a session member (0 when its objects are not as expected).
+uint64_t steam_id_of(uint32_t member);
 // Our own character name (PlayerGameData+0xA0).
 std::wstring local_name();
 // The remote player data record of a slot (Remote::slot), 0 none: a PlayerGameData of the game's own layout.

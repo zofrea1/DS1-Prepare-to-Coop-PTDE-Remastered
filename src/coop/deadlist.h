@@ -52,6 +52,8 @@ bool listed_dead(uint32_t chr);
 // games until a rest), and only up to a rest or our next load that starts the world over.
 // loaded (the host's reload, arm): every enemy our game has, by net handle, hurt or not.
 std::vector<uint8_t> build_hurt(std::set<uint32_t>* loaded = nullptr);
+// Our reload still has this enemy's wounds (net handle) to put back.
+bool hurt_waits(uint32_t handle);
 void note_hurt(uint64_t from, bool from_host, const uint8_t* data, size_t size);
 
 }  // namespace coop::deadlist

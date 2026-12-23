@@ -48,6 +48,8 @@ void flags_rewritten();
 // A map script is about to award an item lot in our game (Award Items, Award Item Lot). `event`/`slot`: the map
 // event running it (0 outside one). False: this drop was given already (by us); the award is skipped.
 bool allow_award(int lot, int event, int slot);
+// Before an award of Oscar's gift: a player who has an Estus Flask gets no second one (see drops.cpp).
+void keep_one_estus(int lot);
 // Free play begins (true; the save is protected from here on) or ends at the title screen (false): what is still owed
 // to the real character is put aside meanwhile, and free play's own records are forgotten (3.8.0). Game thread.
 void free_play(bool begins);

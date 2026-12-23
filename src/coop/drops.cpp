@@ -277,7 +277,16 @@ void free_draw(uint32_t entries) {
     }
 }
 
+// Oscar's gift (common event 911 slots 8 and 9) rolls the lots 1080 to 1082, whose last is the Estus Flask (goods 201)
+// behind its own "given" flag 50000082. An ending clears that flag with all the others, and the Undead Asylum's event
+// 50 turns it on again at the start of the next journey, so that the flask carried over stays the only one. That event
+// asks flag 705 first, which the player who ran it has shared by then: the others' games skipped it, and Oscar gave
+// them a second flask, beside an upgraded one, which is another item (2026-12-22, a guest at the start of NG+). Each
+// player's own flag is turned on here, as the event does it.
+constexpr int kEstusGiven = 50000082;
+
 bool roll(int lot, std::vector<Owed>* out) {
+    keep_one_estus(lot);
     Roll r{};
     r.lot = lot;
     r.apply = 1;
@@ -799,6 +808,12 @@ void free_play(bool begins) {
     }
     g_was_active = false;
     g_poll_valid = false;
+}
+
+void keep_one_estus(int lot) {
+    if (lot < 1080 || lot > 1082 || items::estus_charges() < 0 || game::flag(kEstusGiven)) return;
+    game::set_flag(kEstusGiven, true);
+    LOG_INFO("[coop] Item lot %d: we have an Estus Flask already, no second one (flag %d on)", lot, kEstusGiven);
 }
 
 std::vector<std::wstring> award_lot(int lot) {

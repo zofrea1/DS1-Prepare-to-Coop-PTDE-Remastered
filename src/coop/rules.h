@@ -340,6 +340,8 @@ void set_invader_lift_caller(int event, bool ours);
 // An invader's game: its player pulled a lever of such a lift (ObjAct id), for the session to pass on. The co-op game
 // that calls the lift: an invader pulled that lever (the message from their game).
 void set_lever_listener(void (*fn)(int objact));
+// Called as the ending begins in our own game (flag 20 or 21 on), before the game takes its first step of it.
+void set_ending_listener(void (*fn)());
 void invader_pulled_lever(int objact);
 void set_lift_driver(bool someone, bool ours, uint32_t chr, const std::string& who);
 
@@ -349,6 +351,8 @@ struct PeerSpot {
     int map = -1;
     bool dead = false;  // fallen (spectating, or on the way to their bonfire): their game still runs
     bool invader = false;  // invades: no one an enemy fights, and their game moves no enemy a co-op game would
+    bool loading = false;  // their game loads: it moves nothing until it is back
+    uint64_t id = 0;       // Steam id
 };
 void set_peer_spots(const std::vector<PeerSpot>& spots);
 // What this game bids for an enemy now (the game's bid with the session's rules on it), for the log.

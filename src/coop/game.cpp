@@ -585,5 +585,22 @@ void set_humanity(int value) { put<int>(player_game_data(), 0x7C, value < 0 ? 0 
 int death_count() { return field<int>(game_data_man(), 0x5C, 0); }
 // GameDataMan+0x3C: its getter 0xD69DC0; 0xEA4490 picks the NG+ scale by it from a table of 7 (0 .. 6, then capped).
 int ng_cycle() { return field<int>(game_data_man(), 0x3C, 0); }
+int own_ng_cycle() {
+    const uint32_t gm = game_man();
+    return field<uint8_t>(gm, kGmOwnCountKept, 0) ? field<int>(gm, kGmOwnCount, 0) : ng_cycle();
+}
+void set_own_ng_cycle(int count) {
+    const uint32_t gm = game_man();
+    if (field<uint8_t>(gm, kGmOwnCountKept, 0)) put<int>(gm, kGmOwnCount, count);
+    else put<int>(game_data_man(), 0x3C, count);
+}
+void set_world_ng_cycle(int count) {
+    const uint32_t gm = game_man();
+    if (gm && !own_world() && !field<uint8_t>(gm, kGmOwnCountKept, 0)) {
+        put<int>(gm, kGmOwnCount, ng_cycle());
+        put<uint8_t>(gm, kGmOwnCountKept, 1);
+    }
+    put<int>(game_data_man(), 0x3C, count);
+}
 
 }  // namespace coop::game

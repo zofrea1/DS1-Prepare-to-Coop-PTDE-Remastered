@@ -519,6 +519,25 @@ block not loaded, or the scaling of its health not in place yet) waits as long a
 our next load that starts the world over, or its death here, and a further kept load (another death, the Death
 Knell) carries the ones still waiting into its own list.
 
+**The host's load and the health of the enemies** (3.8.0, world.cpp). Damage goes to the session host's game alone
+(packet 0x13), and its health reports set every guest's copy. A guest's hits during the host's load were lost with the
+characters they named, or waited in the host's queue and hit enemies that had neither their scaling nor their wounds
+back. So a guest sends none from the host's load until 5.5 s after it (`g_unheard`): it counts the damage by enemy,
+shows its own copy the host's number less that damage (1 at least), leaves it out of the hurt list above, and then
+sends it whole (later for an enemy the host has not reported again yet, 13 s at most); an enemy it killed gets a
+killing blow after 2 s if the host still reports it alive, up to three, 2.5 s apart. The host drops a
+hit that was under way as its load began (rules.cpp `stale_hit`: the guest has kept it too; not an older version's,
+which sends each hit once, as a guest of an older host does with those). The host's load counts
+until a newer report says otherwise, since a load can keep its game silent for seven seconds. The host in turn reports
+no enemy for up to 10 s after its load until the enemy has its scaling and its wounds, or is dead (`hold_report`): the
+first reports were of unscaled health, and a hollow at 194 of 194 stood at 53 for two seconds in the guests' games.
+The host's number is also what a guest leaves an enemy's share of health to when its scaling changes (`keep_share`).
+That holds only while the host's game has the enemy: it names each of its enemies again every 2 to 5 s, changed or not,
+and says nothing of one in a part of the map it has left. Up to 3.7.0 any number it had ever named counted, and a
+hollow at 274 of 344 was whole again at 196 of 196 once the host had been in the Asylum for ten seconds. A guest now
+keeps the share itself, unless the host's number changed within the 2 s before (it may be the share already), and a
+report after the change still decides (`report_age`; its record ends with the host's load).
+
 The scaling of an enemy's health is an effect, and the game works an enemy's max HP out of its effects only while it
 updates that enemy: one far from the player of that game (its update rate) kept its unscaled max HP with the effect
 on it. HP and damage go between the games as plain numbers (`0xE40FE0` sends the session host's HP, `0xE413B0` the
@@ -1073,12 +1092,14 @@ enemy the same max HP (its health goes between the games as a number: the host's
 each co-op player's game sends every other game, the invaders' too, the list of the living enemies it runs: message
 44 (`kNear`, straight to everyone as `kInfo` goes), a u16 count and that many net handles (`chr+0x78`, block << 11 |
 place, the same enemy in every game), on a change (0.5 s apart at most) and every 2 s; a list not heard again for 6 s
-counts for nothing, and a load sends an empty one. Each game counts the same lists: an enemy's level is the co-op
+counts for nothing, unless its player loads (30 s then, 3.8.0). Each game counts the same lists: an enemy's level is the co-op
 players running it, our own game included, less one, never above the session's; an invader's game counts the co-op
 players' lists and is never counted. A level change is made as a player joining or leaving makes it (`retarget`,
 `keep_share`, `regrow_check`): the enemy's effect is pointed at the new row and it keeps its share of health. An
 enemy our game stops running stays on our list for 10 s, so one at the edge of what we run does not change its
-scaling as we step back and forth. While we spectate (our death's view or the Death Knell's, `spectate::viewing`)
+scaling as we step back and forth. Those seconds count only while our player stands in the world (3.8.0,
+`g_near_clock`): a death and a load stop them. Up to 3.7.0 a load sent an empty list, so a player who died beside a
+teammate halved the health of every enemy they were both fighting, and gave it back on their return (2026-12-22). While we spectate (our death's view or the Death Knell's, `spectate::viewing`)
 WorldChrMan's pass takes the teammate's character for ours, and what runs here is around them: our list stays as the
 view found it, where our body is. Protocol 9 keeps every older version out of a 1.5.0 session; the host still turns
 it on only while every other player's hello says 1.5.0 or later, the invaders too (TestVersion can say otherwise): an
@@ -1184,6 +1205,15 @@ attack, unless its player is beyond 64 m, has fallen, or its copy sleeps. The bi
 them (a bonus for the moving game, tried in 1.3.0 development, changed who fought whom). Positions are compared only
 within an area (the map id's top byte): a player in the Undead Asylum stands in other coordinates and counts as near
 nothing in the Undead Burg.
+
+A player who loads or has fallen moves nothing (3.8.0). Their game keeps its last list through the load, and the
+session host reads that player's bids again only once their character stands in its world, so the enemies they were
+fighting stood still for the whole reload, beside a teammate (2026-12-22). Each game knows who loads and who fell (the
+player reports). A player who fell more than 4 s ago holds no enemy for its attack any more, so the hand-out gives it to
+a standing player's game (not a boss with a gauge, see its own rule). An enemy moved by a player who loads is taken at
+once by the nearest standing player's game itself (rules.cpp `care_tick`; within 2 m of as near: the lower id), which
+keeps it until the host's list names it too, or until 8 s after the other's load. A game just out of its own load does
+not bid for an enemy that another standing player's game is moving, for 3 s (the session host's: 10 s).
 
 When an enemy changes hands, the game that takes it decides its next move at once: the move under way stops part way
 and another begins, in every game. Players saw the Asylum Demon break off attacks in all three 2026-10-29 tests,

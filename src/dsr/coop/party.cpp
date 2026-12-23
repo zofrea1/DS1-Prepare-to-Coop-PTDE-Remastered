@@ -492,6 +492,8 @@ Made g_made[kSlots];
 
 }  // namespace
 
+uint64_t steam_id_of(uintptr_t member) { return member ? member_steam_id(member) : 0; }
+
 std::wstring local_name() {
     const uintptr_t pgd = game::player_game_data();
     return pgd ? read_name(pgd + kNameOffset) : std::wstring();

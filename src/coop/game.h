@@ -49,6 +49,8 @@ constexpr uint32_t kGmWarpMap = 0x14;        // map id (area << 24 | block << 16
 constexpr uint32_t kGmWarpPoint = 0x18;      // warp point entity id, -1 = map default
 constexpr uint32_t kGmLastBonfire = 0xB04;   // bonfire entity id of the last rest (-1 none)
 constexpr uint32_t kGmUseBonfire = 0xB02;    // byte: spawn at the last bonfire
+constexpr uint32_t kGmOwnCountKept = 0xB58;  // byte: 1 while GameDataMan's NG count is the host's (0xEFC6FD)
+constexpr uint32_t kGmOwnCount = 0xB5C;      // int: our own NG count meanwhile (what the save takes, 0xC0344F)
 constexpr uint32_t kGmOwnWorld = 0xB4F;      // byte: 1 own world, 0 someone else's
 constexpr uint32_t kGmNextStage = 0x11;     // byte: a map load is asked for (WarpNextStageKick sets it),
                                                // cleared as the in-game step's fade ends and the load begins
@@ -182,5 +184,11 @@ void set_humanity(int value);
 int death_count();
 // The NG cycle of the loaded playthrough: 0 the first, 1 NG+, ... (GameDataMan's clear count).
 int ng_cycle();
+// Our own playthrough's count, also in someone else's world. There the game plays with the host's (sent once, as a
+// member joins: PTDE 0xD319E0) and keeps ours in GameMan, for the save and for the load that takes us home.
+int own_ng_cycle();
+void set_own_ng_cycle(int count);
+// The count this game plays with: in someone else's world ours is set aside first, as the game's own join does it.
+void set_world_ng_cycle(int count);
 
 }  // namespace coop::game

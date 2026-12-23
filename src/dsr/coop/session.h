@@ -73,6 +73,7 @@ struct PeerInfo {
     double last_seen = 0;
     std::wstring char_name;  // their character's name (matches them to their character in our world)
     double alive_since = 0;  // when they last reported coming back alive
+    double fell_at = 0;      // when they were first heard to be dead (0 alive)
     int gait = -1;           // their walk/run/sprint as they report it (motion::Gait), -1 unknown
     int walk_stick = -1;     // their stick's tilt with it (motion::local_walk_stick), -1 unknown (an older version)
     double gait_at = 0;      // when they last reported it
@@ -306,6 +307,20 @@ void knell_watching(uint64_t target);
 // Another player's character here: 1 when that player's game has said they fell (their death message or status),
 // 0 when it says they live, -1 when the character is not matched to a player. `name` gets the player's name.
 int remote_player_down(uintptr_t chr, std::string* name = nullptr);
+// ... and for how many seconds they have been down here (-1: they stand, or no player's character).
+double fallen_seconds(uintptr_t chr);
+// The player whose character this is; false when it is no player's.
+bool peer_of_chr(uintptr_t chr, uint64_t* id);
+// This player keeps their hits during the host's load and sends them after it (3.8.0, world.cpp g_unheard). An id we
+// do not know (0 too): true when every player of the session does.
+bool resends_hits(uint64_t id);
+// A guest: the host's game drops the hits that were under way as its load began (3.8.0, rules.cpp stale_hit).
+bool host_drops_stale_hits();
+// This player's game is in a load, as it reports.
+bool player_loading(uint64_t id);
+bool anyone_loading();
+std::string peer_name(uint64_t id);
+uint64_t self_id();
 // The game's "master of world left" (rules.cpp): whether this player number (PlayerGameData +0x10, the session's slot
 // for that player) is our host's. The host's character here has it, or no matched character has it and it is 1 (a
 // host's is always 1, party.cpp keep_number). True as well when we know no host: the game's own rule then.

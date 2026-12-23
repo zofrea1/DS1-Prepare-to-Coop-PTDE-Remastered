@@ -546,5 +546,22 @@ int humanity() { return field<int>(player_game_data(), kPgdHumanity, 0); }
 void set_humanity(int value) { put<int>(player_game_data(), kPgdHumanity, value < 0 ? 0 : value); }
 int death_count() { return field<int>(game_data_man(), kGdmDeaths, 0); }
 int ng_cycle() { return field<int>(game_data_man(), kGdmClearCount, 0); }
+int own_ng_cycle() {
+    const uintptr_t gm = game_man();
+    return field<uint8_t>(gm, kGmOwnCountKept, 0) ? field<int>(gm, kGmOwnCount, 0) : ng_cycle();
+}
+void set_own_ng_cycle(int count) {
+    const uintptr_t gm = game_man();
+    if (field<uint8_t>(gm, kGmOwnCountKept, 0)) put<int>(gm, kGmOwnCount, count);
+    else put<int>(game_data_man(), kGdmClearCount, count);
+}
+void set_world_ng_cycle(int count) {
+    const uintptr_t gm = game_man();
+    if (gm && !own_world() && !field<uint8_t>(gm, kGmOwnCountKept, 0)) {
+        put<int>(gm, kGmOwnCount, ng_cycle());
+        put<uint8_t>(gm, kGmOwnCountKept, 1);
+    }
+    put<int>(game_data_man(), kGdmClearCount, count);
+}
 
 }  // namespace coop::game

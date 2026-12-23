@@ -20,6 +20,7 @@
 #include <windows.h>
 
 #include <algorithm>
+#include <atomic>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -155,15 +156,20 @@ int g_players = 1;
 // invader's game counts the co-op players' lists and is never counted. A level change is made in place, as a player
 // joining or leaving makes it (retarget, keep_share): the enemy keeps its share of health.
 // An enemy we stop running stays on our list for kNearKeep, so one at the edge of what our game runs does not change
-// its scaling as we step back and forth. While our death waits WorldChrMan's pass takes the teammate's character for
+// its scaling as we step back and forth. Those seconds count only while our player stands in the world (g_near_clock):
+// a death and any load stop them (3.8.0, the user's rule: an enemy lets go of a player's share after ten seconds in a
+// row without that player, and a death's reload is no time away). Until then a load emptied the list at once, so a
+// player who died beside a teammate cut the health of every enemy they were both fighting as the reload began, and gave
+// it back to those they came back to (2026-12-22: 26, 35 and 14 enemies in 15 s). While our death waits WorldChrMan's pass takes the teammate's character for
 // ours, and what runs here is around them: our list stays as the view found it, where our body is. The Death Knell's
 // view leaves the pass to our standing character: the list keeps following what runs around it. An enemy whose rate
 // is fixed here only to be shown (around the teammate that view shows, spectate::view_pinned; around another player,
 // EnemiesNearOtherPlayers' farenemies::shown_only) is updated here but not run here: never on our list (Grok review
 // 2026-11-22: the fight the kneeling player watched was scaled for them too).
 constexpr double kNearKeep = 10.0;
+double g_near_clock = 0;           // seconds our player has stood in the world, alive and out of a load
 bool g_vicinity = false;
-std::map<uint16_t, double> g_ran;  // net handle -> when our game last ran that living enemy
+std::map<uint16_t, double> g_ran;  // net handle -> when our game last ran that living enemy (g_near_clock)
 bool g_ran_frozen = false;         // we spectate: g_ran stays as the view found it
 
 bool net_handle(uint32_t chr, uint16_t* out);
@@ -559,9 +565,12 @@ void __stdcall before_rest(int object_id) {
     if (g_before_rest_fn) g_before_rest_fn();
 }
 
+void forget_unheard();
+
 void __stdcall after_rest() {
     if (g_rest_fn && g_active && !g_invader) g_rest_fn();
     deadlist::note_rest();
+    forget_unheard();
     reset_after_rest("We");
     session::report_reset_phase();  // for this rest, whether our world reloads or not
 }
@@ -1129,7 +1138,7 @@ uint32_t boss_handle(int slot);
 constexpr double kSoulsWait = 8.0;      // after the flag, for our own game's payment
 constexpr double kSoulsHeard = 60.0;    // how long a defeat waits for another game's amount
 constexpr double kSoulsKeep = 60.0;     // a paid defeat is kept this long (our game's late payment of it is skipped)
-constexpr double kHandledWait = 10.0;   // a Handle Boss Defeat of our scripts waits this long for its payment
+constexpr double kHandledWait = 30.0;   // a Handle Boss Defeat of our scripts waits this long for its payment (11 s seen)
 constexpr double kSoulsGiveUp = 180.0;  // a fallen player's catch-up waits this long for the respawn
 // The boss each Handle Boss Defeat of the maps' scripts names, and its defeat flag: the flag its event sets, or the
 // event's own end (m10_00..m18_01). Ornstein and Smough's event names whichever of the two died last. Our payment
@@ -1653,7 +1662,7 @@ bool runs_here(uint32_t chr) {
 
 bool on_our_list(uint16_t handle) {
     const auto it = g_ran.find(handle);
-    return it != g_ran.end() && (g_ran_frozen || now() - it->second <= kNearKeep);
+    return it != g_ran.end() && (g_ran_frozen || g_near_clock - it->second <= kNearKeep);
 }
 
 // The scaling level of this enemy (extra co-op players for it): the session's, or with VicinityScaling the co-op
@@ -2640,6 +2649,15 @@ void share_unupdated(uint32_t chr, const Fill& f) {
     }
 }
 
+// A guest: how long ago the session host's game last reported this enemy's health, its load being the end of what it said
+// before (-1: not since then); `changed`: how long ago with another number than before. It names every enemy it has,
+// changed or not, again and again (0xE56790: 2 to 3 s apart for 174 enemies at 30 FPS, up to 5 s now and then); one that
+// left its game with a part of the map, or by its load into another, it names no more, while its last number stays in
+// our table.
+double report_age(uint16_t handle, double* changed = nullptr);
+constexpr double kReportFresh = 6.0;
+constexpr double kReportNew = 2.0;
+
 // An enemy whose scaling changed keeps its share of health. The game works its max HP out again when it next updates
 // it (0xE6C850): the growth is added to its health, a smaller max cuts the health down to it, and the effects that
 // change health (0xE72E20) come after, against the new max. So the health it had lost before stayed lost in points:
@@ -2652,11 +2670,28 @@ void share_unupdated(uint32_t chr, const Fill& f) {
 // enemy the game does not update keeps its max: a player count change gets its share here (share_unupdated), and
 // settle_max scales any other (a first scaling, a Bloody Mary's count). A guest leaves the health of an enemy
 // the host's game reports to the host: the host's own result comes through the game's HP sync (each change of it),
-// and worked out here as well, on top of the host's number, the loss would count twice.
+// and worked out here as well, on top of the host's number, the loss would count twice. Only while that game has the
+// enemy: up to 3.7.0 any number it had ever reported counted, and a guest's wounded enemies far from the host were cut
+// to the smaller max or grew by points as the host left or came (274/344 -> 196/196, 6/196 -> 154/344, 2026-12-22).
+// So the share is kept here too, and a report after the change is still the host's word. Only a number of the host's that
+// had just changed as our scaling did may be its result already: then the next report is waited for.
 bool keep_share(uint32_t chr, const Fill& f) {
     const int h = hp(chr), m = max_hp(chr);
     if (h <= 0 || m <= 0 || f.max <= 0) return true;
-    if (session::guest() && rules::host_hp_report(chr) >= 0) return true;
+    if (session::guest() && rules::host_hp_report(chr) >= 0) {
+        uint16_t handle = 0;
+        double changed = -1;
+        const double age = net_handle(chr, &handle) ? report_age(handle, &changed) : -1, since = now() - f.at;
+        if (age >= 0 && age < since) return true;  // its word since the change
+        const bool has = age >= 0 && age <= since + kReportFresh;
+        if (has && changed >= 0 && changed <= since + kReportNew && since < kReportFresh) return false;
+        static int lines = 0;
+        if (!has && m != f.max && f.hp < f.max && ++lines <= 40) {
+            LOG_INFO("[coop] An enemy the host's game no longer reports (its last number %d%s): its share of health is kept "
+                     "here (%d/%d before, %d/%d now)", rules::host_hp_report(chr),
+                     age < 0 ? ", from before its load" : "", f.hp, f.max, h, m);
+        }
+    }
     if (m == f.max) {
         if (now() - f.at <= 1.0) return false;
         if (f.count) share_unupdated(chr, f);
@@ -2744,13 +2779,9 @@ void follow_count(uint32_t chr, int want) {
 }
 
 // A guest: the host's game is in a load, as the host last reported (spectate's teammates, from its Info).
-bool host_loading() {
-    const uint64_t host = session::world_owner();
-    for (const auto& t : spectate::teammates()) {
-        if (t.id == host) return t.loading;
-    }
-    return false;
-}
+// Its last report counts until a newer one comes: a load can keep its game silent for longer than the 5 s after which
+// the lists on screen drop it, and our hits then went out in the middle of it (2026-12-22, a host silent for 7 s).
+bool host_loading() { return session::player_loading(session::world_owner()); }
 
 // A guest: why the host's reports cannot be held against our enemies' growth now (null: they can). From the host's
 // death (its world reloads after it) through its load, and after it until its character is in our world again, its
@@ -2788,6 +2819,10 @@ void regrow_check(uint32_t chr) {
     g_regrow.erase(it);
     const int r = rules::host_hp_report(chr);
     if (growth <= 0 || r <= 0 || h <= r) return;
+    if (uint16_t at = 0; net_handle(chr, &at)) {
+        const double age = report_age(at);
+        if (age < 0 || age > now() - was.at + kReportFresh) return;  // the host's game no longer has it
+    }
     // An out-of-date report (see g_regrow) leaves the growth as our game gave it.
     const char* old = h >= m ? "below a whole enemy's (whole before the growth too: no report gave it the growth)" :
                                host_unsettled();
@@ -2836,10 +2871,54 @@ struct Owed {
     std::deque<int> hits;    // damage we sent that the host's reports have not shown yet, oldest first
     double since = 0;        // when the oldest of `hits` went out, or the host's reports last showed some of them
     bool told = false;       // the log has said the host's game seems not to take them
+    uint8_t msg[16] = {};    // the last such packet (12 bytes)
 };
 std::map<uint16_t, Owed> g_owed;  // by net handle
 std::mutex g_owed_lock;
+
+// Our hits while the host's game loads (its death's reload, the Death Knell's or a bonfire's trip) reach no enemy
+// there: the damage packets find no character, and its reports after the load are those of its own enemies, whole or as
+// hurt as they were when its load began. They set our copies back up: the enemies a guest went on fighting through the
+// host's reload lost none of their health by it (2026-12-22, the user: "I would hit an enemy and their health would stay
+// at max"). The packets can also come late instead: they wait in the host's session queue until its game has our
+// character again, and then hit enemies that have neither their co-op scaling nor their wounds back. So from the host's
+// load until kUnheardAfter after it a guest sends none: it keeps count of the damage, by enemy, shows it on its own
+// copy on top of the host's number, and then sends it. The host has none of it before that: the guests' hurt lists
+// leave it out (deadlist build_hurt), and a hit under way as its load began, kept here too, is dropped by its game when
+// it comes out of the queue (rules.cpp, stale_hit). An enemy we killed meanwhile is sent a killing blow after
+// kUnheardKill, unless it is dead there too: the list of the world's dead has our kills only up to when the host's
+// reload took it, and after a trip of the host's (no death) none of them. The packet goes to the host's game alone
+// (session +0xD8, Remastered +0x1A8). Dropped by a rest, our own load or the session's end.
+constexpr double kUnheardAfter = 5.5;
+constexpr double kUnheardKill = 2.0;
+constexpr double kUnheardAgain = 2.5;  // a killing blow the host does not show by then goes again, twice at most: a
+                                       // slow game of the host's can take the first for one from before its load
+constexpr double kUnheardMost = 13.0;  // damage for an enemy the host still holds back (hold_report) waits so long
+struct Unheard {
+    int damage = 0;
+    int max = 0;             // killed: its max HP here
+    bool killed = false;     // dead in our game
+    double sent = 0;         // killed: when the killing blow last went (kept until the host reports the death)
+    int times = 0;           // ... and how often
+    uint8_t msg[16] = {};    // the last such packet (12 bytes), for its other fields
+};
+std::map<uint16_t, Unheard> g_unheard;  // by net handle (under g_owed_lock)
+double g_host_back_at = 0;     // when the host's last load ended (0: it loads, or none seen)
 int g_owed_lines = 0;
+struct Reported {
+    double at = 0;    // when the host last reported it
+    double new_at = 0;  // ... with another number than before
+    int hp = -1;
+};
+std::map<uint16_t, Reported> g_report_at;  // by net handle, since the host's last load (under g_owed_lock)
+
+double report_age(uint16_t handle, double* changed) {
+    std::lock_guard<std::mutex> lock(g_owed_lock);
+    const auto it = g_report_at.find(handle);
+    if (it == g_report_at.end()) return -1;
+    if (changed) *changed = now() - it->second.new_at;
+    return now() - it->second.at;
+}
 
 uint32_t chr_by_handle(uint16_t handle) {
     uint32_t found = 0;
@@ -2850,16 +2929,36 @@ uint32_t chr_by_handle(uint16_t handle) {
     return found;
 }
 
-void note_damage_sent(const uint8_t* msg) {
+void copy_damage(uint8_t* to, uint32_t from) {
+    for (int i = 0; i < 12; i += 4) {
+        uint32_t w = 0;
+        if (read32(from + i, &w)) std::memcpy(to + i, &w, 4);
+    }
+}
+
+// The host loads, or has just come back.
+bool host_unsettled_yet() {
+    return host_loading() || (g_host_back_at > 0 && now() - g_host_back_at < kUnheardAfter);
+}
+
+// True: the damage is kept for later and must not go out now.
+bool note_damage_sent(const uint8_t* msg) {
     uint32_t handle = 0, word = 0;
     const uint32_t m = reinterpret_cast<uint32_t>(msg);
     if (!g_owed_on || !session::guest() || !m || !read32(m, &handle) || handle > 0xFFFF || !read32(m + 4, &word)) {
-        return;
+        return false;
     }
     const int damage = static_cast<int16_t>(word & 0xFFFF);
-    if (damage <= 0) return;
+    if (damage <= 0) return false;
     const uint16_t h = static_cast<uint16_t>(handle);
     std::lock_guard<std::mutex> lock(g_owed_lock);
+    if (g_unheard.count(h) || host_unsettled_yet()) {
+        if (g_unheard.size() >= 256 || !chr_by_handle(h)) return false;
+        Unheard& u = g_unheard[h];
+        u.damage += damage;
+        copy_damage(u.msg, m);
+        return true;
+    }
     if (g_owed.size() >= 256) g_owed.clear();
     Owed& o = g_owed[h];
     if (o.hits.empty()) {
@@ -2867,21 +2966,23 @@ void note_damage_sent(const uint8_t* msg) {
         o.before = chr ? rules::host_hp_report(chr) : -1;
         if (o.before <= 0) {  // no report of it yet: nothing for one to undo
             g_owed.erase(h);
-            return;
+            return false;
         }
     } else if (o.hits.size() >= 64) {
         g_owed.erase(h);
-        return;
+        return false;
     }
     if (o.hits.empty()) {
         o.since = now();
         o.told = false;
     }
     o.hits.push_back(damage);
+    copy_damage(o.msg, m);
+    return false;
 }
 
 bool __stdcall hk_send_damage(const uint8_t* msg) {
-    note_damage_sent(msg);
+    if (note_damage_sent(msg)) return true;
     return reinterpret_cast<SendDamageFn>(g_send_damage_orig)(msg);
 }
 
@@ -2920,11 +3021,8 @@ void boss_watch(uint32_t chr, bool before_fight) {
              owed ? "; our hits on their way to the host" : "");
 }
 
-int __stdcall report_hp(uint32_t chr, int reported) {
-    uint16_t handle = 0;
-    if (!chr || !net_handle(chr, &handle)) return reported;
-    std::lock_guard<std::mutex> lock(g_owed_lock);
-    g_last_report[handle] = reported;
+// ... by our hits the reports do not show yet (g_owed; under its lock).
+int report_with_owed(uint32_t chr, uint16_t handle, int reported) {
     const auto it = g_owed.find(handle);
     if (it == g_owed.end()) return reported;
     Owed& o = it->second;
@@ -2982,6 +3080,25 @@ int __stdcall report_hp(uint32_t chr, int reported) {
     return keep;
 }
 
+int __stdcall report_hp(uint32_t chr, int reported) {
+    uint16_t handle = 0;
+    if (!chr || !net_handle(chr, &handle)) return reported;
+    std::lock_guard<std::mutex> lock(g_owed_lock);
+    g_last_report[handle] = reported;
+    Reported& said = g_report_at[handle];
+    said.at = now();
+    if (said.hp != reported) said.new_at = said.hp < 0 ? 0 : said.at;
+    said.hp = reported;
+    if (const auto u = g_unheard.find(handle); u != g_unheard.end()) {
+        if (reported > 0) {  // our hits since the host's load began, not sent to it yet: on top of its number
+            const int have = hp(chr);
+            return have <= 0 || u->second.killed ? 0 : std::max(reported - u->second.damage, 1);
+        }
+        if (!host_loading()) g_unheard.erase(u);  // dead in the host's game
+    }
+    return report_with_owed(chr, handle, reported);
+}
+
 // At the sync's SetHP call: [esp] = its return address, [esp+4] = chr, [esp+8] = the reported HP. That argument is
 // rewritten, and SetHP (rules.cpp's hook on it) runs as called from the sync.
 __declspec(naked) void hk_hp_sync_set_hp() {
@@ -3006,9 +3123,204 @@ bool install_owed() {
 }
 
 // Our load, the host's, or no session: the damage on its way is gone with the reports it was kept against.
+// Our hits during the host's load go to it once it is back (g_unheard), those under way as it began among them.
 void owed_tick() {
+    struct Send {
+        int amount = 0;
+        bool kill = false;
+        uint8_t msg[16] = {};
+    };
+    std::vector<Send> due;
+    int kills = 0;
+    {
+        std::lock_guard<std::mutex> lock(g_owed_lock);
+        static bool seen_away = false;
+        if (game::loading() || !session::guest()) {
+            g_owed.clear();
+            g_unheard.clear();
+            g_report_at.clear();
+            g_host_back_at = 0;
+            seen_away = false;
+            return;
+        }
+        const bool away = host_loading();
+        if (away) {
+            // (An older host's game takes them all the same, out of its queue: they are not sent to it again.)
+            const bool again = !g_owed.empty() && session::host_drops_stale_hits();
+            for (const auto& [h, o] : g_owed) {
+                if (!again) break;
+                if (o.hits.empty() || (g_unheard.size() >= 256 && !g_unheard.count(h))) continue;
+                Unheard& u = g_unheard[h];
+                for (int d : o.hits) u.damage += d;
+                std::memcpy(u.msg, o.msg, sizeof(u.msg));
+            }
+            g_owed.clear();
+            g_report_at.clear();
+            g_host_back_at = 0;
+            seen_away = true;
+        } else if (seen_away) {
+            seen_away = false;
+            g_host_back_at = now();
+        }
+        static double last = 0;
+        if (g_unheard.empty() || now() - last < 0.1) return;
+        last = now();
+        const double back = !away && g_host_back_at > 0 ? now() - g_host_back_at : 0;
+        for (auto it = g_unheard.begin(); it != g_unheard.end();) {
+            Unheard& u = it->second;
+            const uint32_t chr = chr_by_handle(it->first);
+            if (chr && (hp(chr) <= 0 || dying(chr))) {
+                u.killed = true;
+                u.max = std::max(u.max, max_hp(chr));
+            }
+            if (away || back < (u.killed ? kUnheardKill : kUnheardAfter)) {
+                ++it;
+                continue;
+            }
+            if (u.sent > 0) {  // report_hp keeps our copy down and drops this once the host reports the death
+                if (now() - u.sent < kUnheardAgain) {
+                    ++it;
+                    continue;
+                }
+                if (u.times >= 3) {
+                    it = g_unheard.erase(it);
+                    continue;
+                }
+            }
+            Send send;
+            const int theirs = chr ? rules::host_hp_report(chr) : -1;  // the host's last number for it (-1: none)
+            if (u.killed) {
+                if (theirs != 0) {
+                    send.amount = std::max({u.damage, u.max, theirs});
+                    send.kill = true;
+                    ++kills;
+                }
+            } else if (chr && theirs < 0 && back < kUnheardMost) {  // the host has not reported it since its load yet
+                ++it;
+                continue;
+            } else if (theirs > 0) {
+                send.amount = u.damage;
+            }  // else it left our game with its part of the map, or the host's game does not have it
+            if (send.amount > 0) {
+                std::memcpy(send.msg, u.msg, sizeof(send.msg));
+                due.push_back(send);
+            }
+            if (send.kill) {
+                u.sent = now();
+                ++u.times;
+                ++it;
+            } else {
+                it = g_unheard.erase(it);
+            }
+        }
+    }
+    if (due.empty()) return;
+    int total = 0;
+    for (const Send& u : due) {
+        for (int left = u.amount; left > 0;) {
+            const int16_t part = static_cast<int16_t>(std::min(left, 30000)), none = 0;
+            uint8_t msg[16];
+            std::memcpy(msg, u.msg, sizeof(msg));
+            std::memcpy(msg + 4, &part, 2);
+            std::memcpy(msg + 6, &none, 2);  // no stamina
+            if (u.kill) {
+                reinterpret_cast<SendDamageFn>(g_send_damage_orig)(msg);
+            } else {
+                hk_send_damage(msg);  // on its way from now on (g_owed): our copy keeps its number meanwhile
+            }
+            left -= part;
+        }
+        total += u.amount;
+    }
+    static int lines = 0;
+    if (++lines <= 60) {
+        LOG_INFO("[coop] Our hits while the host's game loaded, now that it is back: %d damage on %d enemies sent to it "
+                 "(%d we killed)", total, static_cast<int>(due.size()), kills);
+    }
+}
+
+void forget_unheard() {
     std::lock_guard<std::mutex> lock(g_owed_lock);
-    if (!g_owed.empty() && (game::loading() || !session::guest() || host_loading())) g_owed.clear();
+    g_unheard.clear();
+}
+
+// ---- the host's health reports after its load
+// The host's game reports an enemy's health to every guest's as soon as it differs from its last report (0xE40FE0,
+// Remastered 0x372560). After a load of the host's its enemies stand without their co-op scaling at first, about 3 s
+// for those another game moves (settle_max), and whole until its reload has put their wounds back (deadlist hurt_tick):
+// the guests' copies took those numbers, a hollow at 194 of 194 went to 53 for 2 s and one hit could kill it
+// (2026-12-22, two-PC test; the user: the health an enemy had "gets quickly cut when someone dies and reloads"). So for
+// kHoldReports after its load the host's game reports an enemy only once both are in place, or it is dead.
+constexpr double kHoldReports = 10.0;
+std::atomic<bool> g_hold_on{false};
+std::atomic<uint32_t> g_hold_ready[2048];  // a bit per net handle: may be reported
+void* g_report_row_orig = nullptr;
+bool __stdcall hold_report(uint32_t handle) {
+    if (!g_hold_on.load(std::memory_order_relaxed) || handle > 0xFFFF) return false;
+    return !(g_hold_ready[handle >> 5].load(std::memory_order_relaxed) >> (handle & 31) & 1);
+}
+
+// At the report's read of the enemy's health: edi = its net handle, esi = the enemy. Held: on to the next one.
+__declspec(naked) void hk_report_row() {
+    __asm {
+        pushad
+        push edi
+        call hold_report
+        test al, al
+        popad
+        jnz held
+        jmp g_report_row_orig
+    held:
+        mov eax, 0x00E41148
+        jmp eax
+    }
+}
+
+bool install_hold() {
+    static const uint8_t k[6] = {0x8B, 0x8E, 0xD4, 0x02, 0x00, 0x00};  // mov ecx,[esi+0x2D4]
+    g_report_row_orig = detour(0x00E410E2, k, sizeof(k), reinterpret_cast<void*>(&hk_report_row));
+    return g_report_row_orig != nullptr;
+}
+
+// Each frame.
+void hold_tick() {
+    static int most = 0, lines = 0;
+    static double from = 0;
+    if (game::loading()) {
+        most = 0;
+        from = now();
+        if (!g_hold_on && !session::guest()) {
+            for (auto& w : g_hold_ready) w.store(0, std::memory_order_relaxed);
+            g_hold_on = true;
+        }
+        return;
+    }
+    if (!g_hold_on) return;
+    if (session::guest() || !g_active || (g_settled_at > 0 && now() - g_settled_at > kHoldReports)) {
+        g_hold_on = false;
+        return;
+    }
+    int held = 0;
+    each_enemy([&](uint32_t chr) {
+        uint16_t h = 0;
+        if (!net_handle(chr, &h)) return;
+        const bool ready = hp(chr) <= 0 || dying(chr) || (scale_ready(chr) && !deadlist::hurt_waits(h));
+        const uint32_t bit = 1u << (h & 31);
+        if (ready) {
+            g_hold_ready[h >> 5].fetch_or(bit, std::memory_order_relaxed);
+        } else {
+            g_hold_ready[h >> 5].fetch_and(~bit, std::memory_order_relaxed);
+            ++held;
+        }
+    });
+    most = std::max(most, held);
+    if (held == 0 && most > 0) {
+        if (++lines <= 40) {
+            LOG_INFO("[coop] Our health reports after the load: up to %d enemies waited for their scaling or wounds, all "
+                     "ready after %.1f s", most, now() - from);
+        }
+        most = 0;
+    }
 }
 
 // Our scaling on it already, for another player count (a partner came or went) or as an enemy that became a boss: the
@@ -3063,7 +3375,6 @@ void scale_tick() {
                      static_cast<int>(g_ran.size()));
         }
     }
-    std::set<uint16_t> handles_seen;
     int levels[kMaxLevel + 1] = {};
     std::set<uint32_t> seen;
     std::vector<uint32_t> gauge_bosses;
@@ -3085,11 +3396,10 @@ void scale_tick() {
         // the ones only shown here never).
         uint16_t handle = 0;
         if (net_handle(chr, &handle)) {
-            handles_seen.insert(handle);
             if (down) {
                 g_ran.erase(handle);
             } else if (!g_ran_frozen && runs_here(chr) && !spectate::view_pinned(chr) && !farenemies::shown_only(chr)) {
-                g_ran[handle] = now();
+                g_ran[handle] = g_near_clock;
             }
         }
         // This enemy's level: the session's, or the co-op players whose games run it (VicinityScaling). In a session
@@ -3170,10 +3480,10 @@ void scale_tick() {
         }
         g_retargeted = 0;
     }
-    // Our list: an enemy no longer here, or not run for kNearKeep, leaves it (not while we spectate).
+    // Our list: an enemy not run for kNearKeep leaves it (not while we spectate).
     if (!g_ran_frozen) {
         for (auto it = g_ran.begin(); it != g_ran.end();) {
-            it = handles_seen.count(it->first) && now() - it->second <= kNearKeep ? std::next(it) : g_ran.erase(it);
+            it = g_near_clock - it->second <= kNearKeep ? std::next(it) : g_ran.erase(it);
         }
     }
     // With VicinityScaling, what the living enemies here are scaled for, at most every 30 s and only when it changed.
@@ -4064,6 +4374,7 @@ bool install() {
         LOG_ERROR("[coop] Homeward miracle: the return-to-bonfire call did not match this build (not usable in a "
                   "session)");
     }
+    if (!install_hold()) LOG_ERROR("[coop] The host's health reports: the game's code is not as expected");
     if (!install_owed()) {
         LOG_ERROR("[coop] Our hits and the host's HP report: the damage packet's send or the HP sync did not match this "
                   "build (a report from before our hit can set it back)");
@@ -4117,6 +4428,7 @@ void tick() {
     bonfire_tick();
     pos_drain_tick();
     owed_tick();
+    hold_tick();
     handoff_tick();
     sender_tick();
     fall_tick();
@@ -4198,14 +4510,20 @@ void tick() {
     // read, 2026-10-31, at the reload after a lost boss fight and at a respawn): the scaling, which adds and takes
     // effects, waits a little after every load.
     static double loaded_at = 0;
+    {
+        static double last = 0;
+        const double t = now();
+        if (last > 0 && !game::loading() && game::player() && !local_dead()) g_near_clock += std::min(t - last, 1.0);
+        last = t;
+        if (!g_active) g_ran.clear();
+    }
     if (!game::loading()) {
         if (loaded_at == 0) loaded_at = now();
         if (now() - loaded_at >= 2.0) scale_tick();
     } else {
         loaded_at = 0;
-        // A load frees every enemy, and the next ones may get the same addresses: what we knew goes with them. Our list
-        // for the vicinity scaling too: our player is somewhere else after it.
-        g_ran.clear();
+        // A load frees every enemy, and the next ones may get the same addresses: what we knew goes with them. Not our
+        // list for the vicinity scaling: it goes by net handles, and a load is no time away from them (g_near_clock).
         g_scaled.clear();
         g_fill_hp.clear();
         g_base_max.clear();
@@ -4352,9 +4670,9 @@ void set_vicinity(bool on) {
 
 void near_handles(std::vector<uint16_t>* out) {
     out->clear();
-    if (!g_active || g_invader || game::loading()) return;
+    if (!g_active || g_invader) return;
     for (const auto& [handle, at] : g_ran) {
-        if (g_ran_frozen || now() - at <= kNearKeep) out->push_back(handle);
+        if (g_ran_frozen || g_near_clock - at <= kNearKeep) out->push_back(handle);
     }
 }
 void set_everyone_dead(bool all_dead) { g_everyone_dead = all_dead; }
@@ -4406,6 +4724,7 @@ void remote_rest() {
     // Anyone's rest brings the world's enemies back: everyone's Crimson Blossoms wither, as the one who rested.
     if (g_active && !g_invader) wither_blossoms("another player rested", true);
     deadlist::note_rest();
+    forget_unheard();
     spectate::someone_rested();
     reset_after_rest("Another player");
     session::report_reset_phase();  // for this rest, whether our world reloads or not
@@ -4415,6 +4734,12 @@ void remote_rest() {
         now() - g_death_at > 10.0) {
         finish_death("another player rested");
     }
+}
+
+int unheard_damage(uint32_t handle) {
+    std::lock_guard<std::mutex> lock(g_owed_lock);
+    const auto it = g_unheard.find(static_cast<uint16_t>(handle));
+    return handle <= 0xFFFF && it != g_unheard.end() ? it->second.damage : 0;
 }
 
 bool scale_ready(uint32_t chr) {

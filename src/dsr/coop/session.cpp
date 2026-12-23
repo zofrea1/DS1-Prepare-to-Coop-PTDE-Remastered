@@ -5631,6 +5631,79 @@ void publish_world_census() {
     last_fights = fights;
 }
 
+// ---------------------------------------------------------------- the playthrough's count (NG, NG+, ...)
+// An enemy's health, damage and souls grow with the count of the world it stands in. The game sends the host's to a
+// member once, as they join, and only the player who ends the game at the Kiln has theirs raised (the ending events'
+// Increment Game Cycle: they are the host's in the original game, where nobody else is left by then). Our co-op
+// players go through the ending together and into the next journey with the host. Up to 3.8.0's test builds a guest who
+// was there before the ending met the host's NG+ enemies with the first playthrough's numbers, and had their own next
+// journey, every flag cleared, counted as the same playthrough again. Now:
+//  - each game raises its own player's count as its ending begins, unless the event did (our_ending_began);
+//  - a game in someone else's world plays with the count that world's lobby names ("ptdesc_ng", 3.2.0 or later),
+//    whatever it was told at the join. Ours is kept apart as the game keeps it, for the save and for the way home.
+constexpr int kNgMost = 7;  // the game's own cap (Increment Game Cycle)
+int g_ng_at_load = -1;      // our world's count since its last load: an ending event's step shows against it
+
+void publish_ng() {
+    if (!g_lobby || g_role != Role::Host) return;
+    steam::set_lobby_data(g_lobby, "ptdesc_ng", std::to_string(game::ng_cycle()).c_str());
+}
+
+void ng_tick() {
+    if (game::loading()) {
+        g_ng_at_load = -1;
+    } else if (g_ng_at_load < 0 && game::in_game()) {
+        g_ng_at_load = game::ng_cycle();
+    }
+    static double next = 0;
+    if (g_role != Role::Guest || !g_lobby || game::own_world() || rules::state().leaving || now() < next) return;
+    next = now() + 0.25;
+    const std::string s = steam::lobby_data(g_lobby, "ptdesc_ng");
+    if (s.empty() || s[0] < '0' || s[0] > '9') return;
+    const int world = std::min(std::atoi(s.c_str()), kNgMost), here = game::ng_cycle();
+    if (world == here) return;
+    const int own = game::own_ng_cycle();
+    game::set_world_ng_cycle(world);
+    LOG_INFO("[coop] This world is in playthrough %d (NG+%d): its enemies' numbers are taken here (they were NG+%d's; "
+             "our own playthrough stays NG+%d)", world + 1, world, here, own);
+}
+
+// The Undead Asylum's respawn point at the start of a next journey (its event 50) and its map.
+constexpr int kNextJourneyBonfire = 1812900;
+constexpr int kNextJourneyMap = 0x12010000;
+
+void our_ending_began() {
+    if (g_role == Role::None || !rules::state().active) return;  // alone: the event raised our count
+    if (game::own_world()) {
+        const int count = game::ng_cycle();
+        if (g_ng_at_load >= 0 && count <= g_ng_at_load && count < kNgMost) game::set_world_ng_cycle(count + 1);
+        LOG_INFO("[coop] Our ending begins: our world goes from NG+%d to NG+%d%s", g_ng_at_load, game::ng_cycle(),
+                 game::ng_cycle() != count ? " (raised here: another player began it)" : "");
+        publish_ng();
+        return;
+    }
+    if (g_invade || g_protect) return;  // never a visitor's (rules ending_not_ours)
+    const int own = game::own_ng_cycle();
+    if (own < kNgMost) game::set_own_ng_cycle(own + 1);
+    // Our own world begins again with the ending as well: nothing of the last journey leads back into it. Home is where
+    // a next journey starts, and the keys we gained here stay in the journey that is over.
+    LOG_INFO("[coop] The ending begins here too: our own playthrough goes from NG+%d to NG+%d, and home is the Undead "
+             "Asylum now (it was bonfire %d, map %08X)", own, game::own_ng_cycle(), g_home_bonfire,
+             static_cast<uint32_t>(g_home_map));
+    g_home_bonfire = kNextJourneyBonfire;
+    g_home_map = kNextJourneyMap;
+    if (const auto gm = game::game_man()) *ptr<int>(gm + game::kGmComeBackMap) = kNextJourneyMap;
+    // The game takes the key items of the world we are in; our own world's go the same way, and none counts as brought
+    // or lent any more (the two it leaves stay ours).
+    const int gone = items::end_own_keys();
+    LOG_INFO("[coop] The keys of our own last journey are gone with it, as an ending takes them (%d; left: %s)", gone,
+             key_text(items::own_key_items()).c_str());
+    g_keys_gained.clear();
+    g_keys_lent.clear();
+    g_keys_arrival.erase(std::remove_if(g_keys_arrival.begin(), g_keys_arrival.end(),
+                                        [](int32_t id) { return id != 2100 && id != 2608; }), g_keys_arrival.end());
+}
+
 void host_invasions_open() {
     static double last = 0;
     if (now() - last < 1.0) return;
@@ -8989,10 +9062,12 @@ void send_to_invaders(T& msg, uint64_t except = 0) {
 // scaling by vicinity). Every game must give an enemy the same max HP, so each co-op player's game tells every other
 // game, the invaders' too, which enemies it runs (kNear: their net handles, in a PTDE player's numbering for one;
 // send_msg), and each game counts the same lists. Sent straight to everyone, as kInfo is. A list not heard again for
-// kNearLapse (a player who left or lost the link) counts for nothing; a load sends an empty one.
+// kNearLapse (a player who left or lost the link) counts for nothing; a player's game that loads sends the one it had
+// (up to 3.8.0's test builds an empty one), and a long load's silence is waited out (kNearLapseLoad).
 constexpr double kNearResend = 2.0;  // our list again this often, changed or not
 constexpr double kNearGap = 0.5;     // a changed list goes no sooner than this after the last one
 constexpr double kNearLapse = 6.0;
+constexpr double kNearLapseLoad = 30.0;
 constexpr size_t kNearMax = 1024;
 struct NearList {
     std::vector<uint16_t> handles;  // sorted
@@ -9038,7 +9113,7 @@ void near_tick() {
     }
     if (invader_here) return;  // an invader's game counts the co-op players' lists and sends none
     std::vector<uint16_t> list;
-    world::near_handles(&list);  // empty while we load
+    world::near_handles(&list);
     if (list.size() > kNearMax) list.resize(kNearMax);
     const double t = now();
     if (t - g_near_sent_at >= kNearResend || (list != g_near_sent && t - g_near_sent_at >= kNearGap)) send_near(list);
@@ -9312,6 +9387,13 @@ void knell_late_tick() {
         }
         ++it;
     }
+}
+
+// This player's Death Knell arrival came and waits for their character here.
+bool knell_arrival_due(uint64_t id) {
+    const auto it = g_knell_waits.find(id);
+    return it != g_knell_waits.end() && knell_warp_anim(it->second.anim) &&
+           now() - it->second.came < motion::knell_anim_seconds(it->second.anim);
 }
 
 void knell_anims_tick() {
@@ -12600,6 +12682,8 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
                 p->respawn = kRespawnNone;
                 p->went_kept = false;
             }
+            if (!dead) p->fell_at = 0;
+            else if (p->fell_at == 0) p->fell_at = now();
             p->dead = dead;
             p->light = m.light;
             p->char_name = m.char_name;
@@ -13001,6 +13085,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             }
             if (PeerInfo* p = named_peer(m.who)) {
                 p->dead = true;
+                if (p->fell_at == 0) p->fell_at = now();
                 p->respawn = kRespawnNone;  // a new death: its respawn has not reached the warp yet
                 p->went_kept = false;
                 ++p->death_events;  // their character here gets rebuilt (party::tick)
@@ -14255,6 +14340,15 @@ party::PeerState peer_state(uintptr_t chr, const std::wstring& name, uint64_t st
     } else {
         s.settled = s.alive && p->ceremony != 0;
     }
+    // Arriving by the Death Knell: their character is made at once, for the arrival to be seen and heard. The wait for
+    // the rise took the arrival's own animation for it: a player who fell, came back at their bonfire and rang the bell
+    // within 20 s of standing was not here until the arrival was over (2026-12-22: Jm's 6951 shown 3.9 s late and cut
+    // off by the price's stagger 0.35 s later, its summon sound with it; the user: "you don't hear them, you only see
+    // it"). For a player up for longer it was always made so, and none of those was the character of kPeerRiseWait.
+    if (s.alive && !s.away && !s.settled && knell_arrival_due(p->id)) {
+        s.settled = true;
+        s.rise_due = false;
+    }
     return s;
 }
 
@@ -14967,6 +15061,7 @@ void set_callbacks() {
     rules::set_flag_listener(&queue_flag);
     rules::set_join_copy_listener(&after_game_join_copy);
     rules::set_lever_listener(&send_lift_lever);
+    rules::set_ending_listener(&our_ending_began);
     world::set_boss_souls_listener(&send_boss_souls);
     rules::set_bonfire_warp_listener(&send_bonfire_warp);
     rules::set_bonfire_lit_listener(&send_bonfire_lit);
@@ -15421,6 +15516,7 @@ void tick() {
     }
     if (g_role == Role::Host) host_tick();
     if (g_role == Role::Guest) guest_tick();
+    ng_tick();
     group_tick();
     text::set_seamless_active(g_role != Role::None);
     if (g_blossoms_home && g_role == Role::None && game::in_game() && !game::loading() && game::own_world() &&
@@ -15507,6 +15603,8 @@ void tick() {
                 s.map = p.map;
                 s.dead = p.dead;
                 s.invader = p.invader;
+                s.loading = p.event_anim == kReportLoading;
+                s.id = p.id;
                 spots.push_back(s);
             }
         }
@@ -16988,10 +17086,12 @@ int near_count(uint32_t handle) {
     const double t = now();
     int n = 0;
     for (const auto& [id, l] : g_near) {
-        if (t - l.heard > kNearLapse) continue;
         bool coop = false;
         for (const auto& p : g_peers) {
-            if (p.id == id) coop = !p.invader && t - p.last_seen <= 10.0;
+            if (p.id != id) continue;
+            const bool loading = p.event_anim == kReportLoading;
+            coop = !p.invader && t - p.last_seen <= (loading ? kNearLapseLoad : 10.0) &&
+                   t - l.heard <= (loading ? kNearLapseLoad : kNearLapse);
         }
         if (coop && std::binary_search(l.handles.begin(), l.handles.end(), h)) ++n;
     }
@@ -17077,6 +17177,50 @@ int remote_player_down(uintptr_t chr, std::string* name) {
     if (name) *name = p->name;
     return p->dead ? 1 : 0;
 }
+
+double fallen_seconds(uintptr_t chr) {
+    const PeerInfo* p = chr && g_role != Role::None ? peer_by_chr(chr) : nullptr;
+    return p && p->dead && p->fell_at > 0 ? now() - p->fell_at : -1.0;
+}
+
+bool peer_of_chr(uintptr_t chr, uint64_t* id) {
+    const PeerInfo* p = chr && g_role != Role::None ? peer_by_chr(chr) : nullptr;
+    if (p) *id = p->id;
+    return p != nullptr;
+}
+
+bool resends_hits(uint64_t id) {
+    bool all = true;
+    for (const auto& p : g_peers) {
+        const bool does = compare_versions(p.mod, "3.8.0") >= 0;
+        if (id && p.id == id) return does;
+        all = all && does;
+    }
+    return all;
+}
+
+bool host_drops_stale_hits() {
+    return g_role == Role::Guest && g_lobby && compare_versions(lobby_version(g_lobby).mod, "3.8.0") >= 0;
+}
+
+bool player_loading(uint64_t id) {
+    for (const auto& p : g_peers) {
+        if (p.id == id) return p.event_anim == kReportLoading;
+    }
+    return false;
+}
+
+bool anyone_loading() {
+    if (g_role == Role::None) return false;
+    for (const auto& p : g_peers) {
+        if (p.event_anim == kReportLoading) return true;
+    }
+    return false;
+}
+
+std::string peer_name(uint64_t id) { return steam::persona(id); }
+
+uint64_t self_id() { return steam::self(); }
 
 bool host_number(int number) {
     if (g_role == Role::None || !g_host) return true;

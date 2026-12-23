@@ -49,6 +49,24 @@ std::deque<std::pair<std::wstring, int>> g_our_lines;  // text, how many times t
 SRWLOCK g_our_lines_lock = SRWLOCK_INIT;  // the box may be run apart from show()'s thread
 constexpr size_t kOurLinesKept = 12;
 
+// The lines that wait for the box. A channel has room for the line on screen and one after it: 0x515B80 writes a line to
+// the place after the current one whether a line waits there or not, so of three lines said at once the middle one was
+// never seen (2026-12-22: "Free play: 1 player..." between "No sessions found" and the password worlds of a failed
+// join). Ours wait here and go in as that place comes free, all in channel 0, so in the order they were said. A line
+// that could not be shown for kWaitingLongest is no news any more, and past kWaitingMost the oldest of the least
+// important goes. The game moves on from a line as soon as another waits behind it, so an invasion's warning came up
+// once in place of three times when anything was said after it: a line of ours has its showings (note_our_line) before
+// the next one goes in, unless more than kWaitingFew wait.
+struct WaitingLine {
+    std::wstring text;
+    int times;
+    ULONGLONG since;
+};
+std::deque<WaitingLine> g_waiting;  // (the game thread's alone: show and tick)
+constexpr size_t kWaitingMost = 8;
+constexpr size_t kWaitingFew = 3;
+constexpr ULONGLONG kWaitingLongest = 30000;
+
 // RecallMenuEvent's body (0xD74950, stdcall(channel, event text id) -> bool): an event text in the action box.
 // The Lua native and the game's own summon notices (0xEA2510) both end here.
 constexpr uint32_t kRecallMenuEvent = 0x00D74950;
@@ -257,14 +275,19 @@ __declspec(naked) void hk_info_items() {
     }
 }
 
-int pick_channel(uint32_t box) {
-    for (int ch = 0; ch < 2; ++ch) {
-        for (int line = 0; line < 3; ++line) {
-            uint8_t used = 1;
-            if (read8(box + 4 + ch * 12 + 8 + line, &used) && !used) return ch;
-        }
+// Whether the box takes a line without writing over one that waits: the place after channel 0's current line is empty
+// (all three empty: the line goes to the first).
+bool box_has_room(uint32_t box) {
+    const uint32_t c = box + 4;
+    uint32_t lines = 0, index = 0, len = 0;
+    if (!read32(c, &lines) || !lines || !read32(c + 4, &index)) return true;
+    bool any = false;
+    for (uint32_t n = 0; n < 3; ++n) {
+        if (read32(lines + n * 0x20 + 0x14, &len) && len) any = true;
     }
-    return 0;
+    if (!any) return true;
+    const uint32_t next = (index & 0xFFFF) >= 2 ? 0 : (index & 0xFFFF) + 1;
+    return !read32(lines + next * 0x20 + 0x14, &len) || !len;
 }
 
 // The text of a line of the box, an MSVC std::wstring: the text at +4, or a pointer to it there from 8 characters
@@ -402,34 +425,80 @@ bool install() {
 void set_item_text(const wchar_t* (*fn)(uint32_t, Fmg)) { g_item_text = fn; }
 void set_dialog_text(const wchar_t* (*fn)(uint32_t)) { g_dialog_text = fn; }
 
-// Apart from show: its __try allows no object with a destructor.
-__declspec(noinline) void copy_shown(wchar_t* buf, size_t size, const std::wstring& line) {
+void copy_shown(wchar_t* buf, size_t size, const std::wstring& line) {
     wcsncpy_s(buf, size, tr_line(line).c_str(), _TRUNCATE);
 }
 
-void show(const std::wstring& line, int times) {
-    if (!g_box_ok) return;
-    uint32_t mm = 0;
-    if (!read32(kMenuManVar, &mm) || !mm) return;
-    static wchar_t buf[256];
-    // In the game's language (lang.h): the callers, and the log, work in English.
-    copy_shown(buf, _countof(buf), line);
-    note_our_line(buf, (std::max)(1, (std::min)(3, times)));
+__declspec(noinline) bool add_to_box(uint32_t mm, const wchar_t* text) {
     const uint32_t box = mm + kActionBox;
-    const int channel = pick_channel(box);
-    const wchar_t* text = buf;
     __try {
         __asm {
             push text
             mov ecx, box
-            mov eax, channel
+            xor eax, eax
             mov edx, kActionBoxAdd
             call edx
         }
         *ptr<uint32_t>(mm + kActionBoxShow) = 1;
+        return true;
     } __except (EXCEPTION_EXECUTE_HANDLER) {
-        LOG_ERROR("[coop] Showing a message failed");
+        return false;
     }
+}
+
+// Whether the line on screen is ours and is to come up again after this showing.
+bool showings_left(uint32_t box) {
+    const uint32_t c = box + 4;
+    uint32_t lines = 0, index = 0;
+    std::wstring text;
+    if (!read32(c, &lines) || !lines || !read32(c + 4, &index) || (index & 0xFFFF) > 2 ||
+        !line_text(lines + (index & 0xFFFF) * 0x20, &text) || text.empty()) {
+        return false;
+    }
+    return static_cast<int16_t>(index >> 16) + 1 < times_for(text, 0);
+}
+
+// The waiting lines into the box, as many as it has room for (one, or two into an empty box).
+void feed_box() {
+    if (g_waiting.empty()) return;
+    uint32_t mm = 0;
+    if (!read32(kMenuManVar, &mm) || !mm) return;
+    const ULONGLONG at = GetTickCount64();
+    while (!g_waiting.empty()) {
+        const WaitingLine w = g_waiting.front();
+        if (at - w.since > kWaitingLongest) {
+            LOG_INFO("[coop] A message waited %.0f s for the message box and is not shown (it is above)",
+                     static_cast<double>(at - w.since) / 1000.0);
+            g_waiting.pop_front();
+            continue;
+        }
+        if (!box_has_room(mm + kActionBox)) return;
+        if (g_waiting.size() <= kWaitingFew && showings_left(mm + kActionBox)) return;
+        g_waiting.pop_front();
+        note_our_line(w.text.c_str(), w.times);
+        if (!add_to_box(mm, w.text.c_str())) {
+            LOG_ERROR("[coop] Showing a message failed");
+            g_waiting.clear();
+        }
+    }
+}
+
+void show(const std::wstring& line, int times) {
+    if (!g_box_ok) return;
+    // In the game's language (lang.h): the callers, and the log, work in English.
+    static wchar_t buf[256];
+    copy_shown(buf, _countof(buf), line);
+    if (g_waiting.size() >= kWaitingMost) {
+        auto drop = g_waiting.begin();
+        for (auto it = g_waiting.begin(); it != g_waiting.end(); ++it) {
+            if (it->times < drop->times) drop = it;
+        }
+        LOG_INFO("[coop] %zu messages wait for the message box: the oldest of the least important is not shown",
+                 g_waiting.size());
+        g_waiting.erase(drop);
+    }
+    g_waiting.push_back({buf, (std::max)(1, (std::min)(3, times)), GetTickCount64()});
+    feed_box();
 }
 
 std::wstring widen(const std::string& utf8) {
@@ -448,6 +517,25 @@ void set_seamless_active(bool active) {
 void tick() {
     if (g_info_open_orig) open_pending();
     g_member_left_box = false;
+    feed_box();
+}
+
+void box_state(char* out, size_t size) {
+    uint32_t mm = 0, lines = 0, index = 0, shown = 0;
+    if (!read32(kMenuManVar, &mm) || !mm) {
+        _snprintf_s(out, size, _TRUNCATE, "boxstate: no menu manager");
+        return;
+    }
+    const uint32_t c = mm + kActionBox + 4;
+    std::string text;
+    std::wstring line;
+    if (read32(c + 4, &index) && read32(c, &lines) && lines &&
+        line_text(lines + (index & 0xFFFF) % 3 * 0x20, &line)) {
+        for (const wchar_t ch : line) text += ch < 128 ? static_cast<char>(ch) : '?';
+    }
+    read32(mm + kActionBoxShow, &shown);
+    _snprintf_s(out, size, _TRUNCATE, "boxstate: %s, %u showings of \"%s\" done, %zu waiting",
+                shown ? "shown" : "hidden", index >> 16, text.c_str(), g_waiting.size());
 }
 
 void debug_state(char* out, size_t size) {

@@ -14,6 +14,8 @@
 // list keeps the game's six entries until partylist.cpp is widened there (D5): `npcs` adds stand-ins only as far as
 // the party's add takes them.
 #include "stress.h"
+
+#include "text.h"
 #include "coop.h"  // coop_fake_emu
 #include "achievements.h"
 #include "activity.h"
@@ -1062,6 +1064,10 @@ bool remote(const char* line, char* reply, size_t size) {
         std::snprintf(reply, size, "barlist: in the log");
         return true;
     }
+    if (std::strcmp(cmd, "boxstate") == 0) {
+        text::box_state(reply, size);
+        return true;
+    }
     if (std::strcmp(cmd, "handout") == 0) {
         handout::describe(reply, size);
         return true;
@@ -1242,8 +1248,8 @@ void tick() {
         }
     }
     if (const LONG s = InterlockedExchange(&g_session_req, 0)) {
-        if (s == 1) session::host();
-        else session::leave();
+        if (s != 1) session::leave();
+        else if (!session::free_entry()) session::host();  // (as the hotkey does)
     }
     if (const LONG c = InterlockedExchange(&g_cov_req, 0)) {
         if (c == 1) {

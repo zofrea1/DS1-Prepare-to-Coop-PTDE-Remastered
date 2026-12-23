@@ -36,5 +36,8 @@ void set_seamless_active(bool active);
 void tick();
 // For the state probe: whether notices are filtered and a box is held back.
 void debug_state(char* out, size_t size);
+// The message box as it stands (the test command "boxstate"): shown or not, its current line, how many of ours
+// wait.
+void box_state(char* out, size_t size);
 
 }  // namespace coop::text

@@ -505,8 +505,8 @@
 > Summon yourself to a co-operator
 = S'invoquer auprès d'un coéquipier
 
-> The Death Knell tolls for those who have gone\nhollow. The faint ringing of this bell brings comfort\nand closeness to those we most yearn for. The bell\nlongs to answer your wish, but not without a price.\n\nUse in a co-operative session to summon yourself\nto one's position, or to the summon sign they left.\nBut did it have to be this way?\n\nYet its toll carries far, and not every ear that\nhears it belongs to a friend.
-= Le Glas funèbre sonne pour ceux qui sont devenus\nCarcasses. Le faible tintement de cette cloche\napporte réconfort et proximité avec ceux qui nous\nmanquent le plus. La cloche aspire à exaucer votre\nvœu, mais non sans prix.\n\nÀ utiliser en session coopérative pour s'invoquer\nauprès de quelqu'un, ou de la marque d'invocation\nqu'il a laissée. Mais fallait-il en arriver là ?\n\nSon glas porte loin, pourtant, et toute oreille qui\nl'entend n'est pas celle d'un ami.
+> The Death Knell tolls for those who have gone\nhollow. The faint ringing of this bell brings comfort\nand closeness to those we most yearn for. The bell\nlongs to answer your wish, but not without a price.\n\nYet its toll carries far, and not every ear that\nhears it belongs to a friend.\n\nUse in a co-operative session to summon yourself\nto one's position, or to the summon sign they left.\nBut did it have to be this way?
+= Le Glas funèbre sonne pour ceux qui sont devenus\nCarcasses. Le faible tintement de cette cloche\napporte réconfort et proximité avec ceux qui nous\nmanquent le plus. La cloche aspire à exaucer votre\nvœu, mais non sans prix.\n\nSon glas porte loin, pourtant, et toute oreille qui\nl'entend n'est pas celle d'un ami.\n\nÀ utiliser en session coopérative pour s'invoquer\nauprès de quelqu'un, ou de la marque d'invocation\nqu'il a laissée. Mais fallait-il en arriver là ?
 
 > Strengthens the world's enemies
 = Renforce les ennemis du monde

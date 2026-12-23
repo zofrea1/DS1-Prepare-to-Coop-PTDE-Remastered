@@ -502,8 +502,8 @@
 > Summon yourself to a co-operator
 = 協力者の元に自分を召喚する
 
-> The Death Knell tolls for those who have gone\nhollow. The faint ringing of this bell brings comfort\nand closeness to those we most yearn for. The bell\nlongs to answer your wish, but not without a price.\n\nUse in a co-operative session to summon yourself\nto one's position, or to the summon sign they left.\nBut did it have to be this way?\n\nYet its toll carries far, and not every ear that\nhears it belongs to a friend.
-= 弔いの鐘は、亡者となった者のために鳴る\nそのかすかな音色は、最も焦がれる者との\n安らぎと近さをもたらす\n鐘はあなたの願いに応えたがっているが\n代償なしには叶わない\n\n協力セッションで使用すると\n仲間の元か、仲間の残した召喚サインに\n自分を召喚する\nだが、こうなるしかなかったのだろうか？\n\nその音は遠くまで届き、それを聞く耳が\n友のものとは限らない
+> The Death Knell tolls for those who have gone\nhollow. The faint ringing of this bell brings comfort\nand closeness to those we most yearn for. The bell\nlongs to answer your wish, but not without a price.\n\nYet its toll carries far, and not every ear that\nhears it belongs to a friend.\n\nUse in a co-operative session to summon yourself\nto one's position, or to the summon sign they left.\nBut did it have to be this way?
+= 弔いの鐘は、亡者となった者のために鳴る\nそのかすかな音色は、最も焦がれる者との\n安らぎと近さをもたらす\n鐘はあなたの願いに応えたがっているが\n代償なしには叶わない\n\nその音は遠くまで届き、それを聞く耳が\n友のものとは限らない\n\n協力セッションで使用すると\n仲間の元か、仲間の残した召喚サインに\n自分を召喚する\nだが、こうなるしかなかったのだろうか？
 
 > Strengthens the world's enemies
 = 世界の敵を強くする

@@ -502,8 +502,8 @@
 > Summon yourself to a co-operator
 = 협력자의 곁으로 자신을 소환한다
 
-> The Death Knell tolls for those who have gone\nhollow. The faint ringing of this bell brings comfort\nand closeness to those we most yearn for. The bell\nlongs to answer your wish, but not without a price.\n\nUse in a co-operative session to summon yourself\nto one's position, or to the summon sign they left.\nBut did it have to be this way?\n\nYet its toll carries far, and not every ear that\nhears it belongs to a friend.
-= 죽음의 종은 망자가 된 자들을 위해\n울린다. 그 희미한 종소리는 가장\n그리운 이들에게 위안을 주고\n그들을 가까이 이어 준다. 종은 당신의\n소원에 답하고자 하나, 대가가 따른다.\n\n협력 세션에서 사용하면 동료의 곁이나\n동료가 남긴 소환 사인으로\n자신을 소환한다.\n하지만 꼭 이래야만 했을까?\n\n그러나 종소리는 멀리까지 퍼지며,\n그것을 듣는 귀가 모두\n벗의 것은 아니다.
+> The Death Knell tolls for those who have gone\nhollow. The faint ringing of this bell brings comfort\nand closeness to those we most yearn for. The bell\nlongs to answer your wish, but not without a price.\n\nYet its toll carries far, and not every ear that\nhears it belongs to a friend.\n\nUse in a co-operative session to summon yourself\nto one's position, or to the summon sign they left.\nBut did it have to be this way?
+= 죽음의 종은 망자가 된 자들을 위해\n울린다. 그 희미한 종소리는 가장\n그리운 이들에게 위안을 주고\n그들을 가까이 이어 준다. 종은 당신의\n소원에 답하고자 하나, 대가가 따른다.\n\n그러나 종소리는 멀리까지 퍼지며,\n그것을 듣는 귀가 모두\n벗의 것은 아니다.\n\n협력 세션에서 사용하면 동료의 곁이나\n동료가 남긴 소환 사인으로\n자신을 소환한다.\n하지만 꼭 이래야만 했을까?
 
 > Strengthens the world's enemies
 = 세계의 적을 강화한다

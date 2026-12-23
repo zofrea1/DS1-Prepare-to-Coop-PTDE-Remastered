@@ -505,8 +505,8 @@
 > Summon yourself to a co-operator
 = Ruft dich zu einem Mitstreiter
 
-> The Death Knell tolls for those who have gone\nhollow. The faint ringing of this bell brings comfort\nand closeness to those we most yearn for. The bell\nlongs to answer your wish, but not without a price.\n\nUse in a co-operative session to summon yourself\nto one's position, or to the summon sign they left.\nBut did it have to be this way?\n\nYet its toll carries far, and not every ear that\nhears it belongs to a friend.
-= Die Totenglocke läutet für jene, die zur Hülle\nwurden. Ihr leises Klingen schenkt Trost und Nähe\nzu denen, nach denen wir uns am meisten sehnen.\nDie Glocke will deinen Wunsch erfüllen, doch\nnicht ohne Preis.\n\nRuft dich in einer Koop-Spielsitzung an die Seite\neines anderen oder zu dessen Rufsymbol.\nDoch musste es so kommen?\n\nIhr Läuten aber trägt weit, und nicht jedes Ohr,\ndas es hört, gehört einem Freund.
+> The Death Knell tolls for those who have gone\nhollow. The faint ringing of this bell brings comfort\nand closeness to those we most yearn for. The bell\nlongs to answer your wish, but not without a price.\n\nYet its toll carries far, and not every ear that\nhears it belongs to a friend.\n\nUse in a co-operative session to summon yourself\nto one's position, or to the summon sign they left.\nBut did it have to be this way?
+= Die Totenglocke läutet für jene, die zur Hülle\nwurden. Ihr leises Klingen schenkt Trost und Nähe\nzu denen, nach denen wir uns am meisten sehnen.\nDie Glocke will deinen Wunsch erfüllen, doch\nnicht ohne Preis.\n\nIhr Läuten aber trägt weit, und nicht jedes Ohr,\ndas es hört, gehört einem Freund.\n\nRuft dich in einer Koop-Spielsitzung an die Seite\neines anderen oder zu dessen Rufsymbol.\nDoch musste es so kommen?
 
 > Strengthens the world's enemies
 = Stärkt die Feinde der Welt

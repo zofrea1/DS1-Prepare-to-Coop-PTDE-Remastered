@@ -505,8 +505,8 @@
 > Summon yourself to a co-operator
 = Te invoca junto a un aliado.
 
-> The Death Knell tolls for those who have gone\nhollow. The faint ringing of this bell brings comfort\nand closeness to those we most yearn for. The bell\nlongs to answer your wish, but not without a price.\n\nUse in a co-operative session to summon yourself\nto one's position, or to the summon sign they left.\nBut did it have to be this way?\n\nYet its toll carries far, and not every ear that\nhears it belongs to a friend.
-= La Campana fúnebre dobla por quienes se han vuelto\nhuecos. Su tenue tañido trae consuelo y cercanía\ncon aquellos que más añoramos. La campana anhela\ncumplir tu deseo, pero no sin un precio.\n\nÚsala en una sesión cooperativa para invocarte\njunto a un aliado, o a la señal de invocación que\ndejó. Pero ¿tenía que ser así?\n\nSin embargo, su tañido llega lejos, y no todos los\noídos que lo escuchan son de un amigo.
+> The Death Knell tolls for those who have gone\nhollow. The faint ringing of this bell brings comfort\nand closeness to those we most yearn for. The bell\nlongs to answer your wish, but not without a price.\n\nYet its toll carries far, and not every ear that\nhears it belongs to a friend.\n\nUse in a co-operative session to summon yourself\nto one's position, or to the summon sign they left.\nBut did it have to be this way?
+= La Campana fúnebre dobla por quienes se han vuelto\nhuecos. Su tenue tañido trae consuelo y cercanía\ncon aquellos que más añoramos. La campana anhela\ncumplir tu deseo, pero no sin un precio.\n\nSin embargo, su tañido llega lejos, y no todos los\noídos que lo escuchan son de un amigo.\n\nÚsala en una sesión cooperativa para invocarte\njunto a un aliado, o a la señal de invocación que\ndejó. Pero ¿tenía que ser así?
 
 > Strengthens the world's enemies
 = Fortalece a los enemigos del mundo.

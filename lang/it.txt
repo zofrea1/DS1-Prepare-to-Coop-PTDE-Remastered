@@ -502,8 +502,8 @@
 > Summon yourself to a co-operator
 = Evocati presso un compagno
 
-> The Death Knell tolls for those who have gone\nhollow. The faint ringing of this bell brings comfort\nand closeness to those we most yearn for. The bell\nlongs to answer your wish, but not without a price.\n\nUse in a co-operative session to summon yourself\nto one's position, or to the summon sign they left.\nBut did it have to be this way?\n\nYet its toll carries far, and not every ear that\nhears it belongs to a friend.
-= La Campana a morto rintocca per chi è divenuto un\nessere vuoto. Il suo flebile suono reca conforto e\nvicinanza a coloro cui più aneliamo. La campana\nbrama di esaudire il tuo desiderio, ma non senza\nun prezzo.\n\nUsala in una sessione cooperativa per evocarti\npresso un compagno, o presso il segno di evocazione\nche ha lasciato. Ma doveva proprio andare così?\n\nEppure il suo rintocco giunge lontano, e non ogni\norecchio che lo ode appartiene a un amico.
+> The Death Knell tolls for those who have gone\nhollow. The faint ringing of this bell brings comfort\nand closeness to those we most yearn for. The bell\nlongs to answer your wish, but not without a price.\n\nYet its toll carries far, and not every ear that\nhears it belongs to a friend.\n\nUse in a co-operative session to summon yourself\nto one's position, or to the summon sign they left.\nBut did it have to be this way?
+= La Campana a morto rintocca per chi è divenuto un\nessere vuoto. Il suo flebile suono reca conforto e\nvicinanza a coloro cui più aneliamo. La campana\nbrama di esaudire il tuo desiderio, ma non senza\nun prezzo.\n\nEppure il suo rintocco giunge lontano, e non ogni\norecchio che lo ode appartiene a un amico.\n\nUsala in una sessione cooperativa per evocarti\npresso un compagno, o presso il segno di evocazione\nche ha lasciato. Ma doveva proprio andare così?
 
 > Strengthens the world's enemies
 = Rafforza i nemici del mondo

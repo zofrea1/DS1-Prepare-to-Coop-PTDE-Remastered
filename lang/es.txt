@@ -505,8 +505,8 @@
 > Summon yourself to a co-operator
 = Conjúrate junto a un compañero.
 
-> The Death Knell tolls for those who have gone\nhollow. The faint ringing of this bell brings comfort\nand closeness to those we most yearn for. The bell\nlongs to answer your wish, but not without a price.\n\nUse in a co-operative session to summon yourself\nto one's position, or to the summon sign they left.\nBut did it have to be this way?\n\nYet its toll carries far, and not every ear that\nhears it belongs to a friend.
-= La Campana de difuntos dobla por quienes se han\nvuelto Huecos. Su tenue tañido trae consuelo y\ncercanía con aquellos a quienes más añoramos. La\ncampana ansía cumplir tu deseo, mas no sin un precio.\n\nÚsala en una sesión cooperativa para conjurarte\njunto a un compañero o junto a la Señal de\nconjuración que haya dejado.\n¿Pero tenía que ser así?\n\nMas su tañido llega lejos, y no todo oído que lo\nescucha pertenece a un amigo.
+> The Death Knell tolls for those who have gone\nhollow. The faint ringing of this bell brings comfort\nand closeness to those we most yearn for. The bell\nlongs to answer your wish, but not without a price.\n\nYet its toll carries far, and not every ear that\nhears it belongs to a friend.\n\nUse in a co-operative session to summon yourself\nto one's position, or to the summon sign they left.\nBut did it have to be this way?
+= La Campana de difuntos dobla por quienes se han\nvuelto Huecos. Su tenue tañido trae consuelo y\ncercanía con aquellos a quienes más añoramos. La\ncampana ansía cumplir tu deseo, mas no sin un precio.\n\nMas su tañido llega lejos, y no todo oído que lo\nescucha pertenece a un amigo.\n\nÚsala en una sesión cooperativa para conjurarte\njunto a un compañero o junto a la Señal de\nconjuración que haya dejado.\n¿Pero tenía que ser así?
 
 > Strengthens the world's enemies
 = Fortalece a los enemigos del mundo.

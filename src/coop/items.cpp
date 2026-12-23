@@ -140,9 +140,9 @@ const Def kDefs[kCount] = {
     {-92, 40, 2159, 2159, TR(L"Death Knell"), TR(L"Summon yourself to a co-operator"),
      TR(L"The Death Knell tolls for those who have gone\nhollow. The faint ringing of this bell brings comfort\n"
      L"and closeness to those we most yearn for. The bell\nlongs to answer your wish, but not without a price.\n\n"
+     L"Yet its toll carries far, and not every ear that\nhears it belongs to a friend.\n\n"
      L"Use in a co-operative session to summon yourself\nto one's position, or to the summon sign they left.\n"
-     L"But did it have to be this way?\n\n"
-     L"Yet its toll carries far, and not every ear that\nhears it belongs to a friend.")},
+     L"But did it have to be this way?")},
     // 1.5.0: a key item, as the Crimson Blossom is.
     {0, 0, 2033, 2167, TR(L"Bloody Mary"), TR(L"Strengthens the world's enemies"),
      TR(L"A blood-red flower that drinks from every death in the\nworld it grows in.\n\nOne blooms for everyone in the "

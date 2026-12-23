@@ -502,8 +502,8 @@
 > Summon yourself to a co-operator
 = Invoca você até um cooperador.
 
-> The Death Knell tolls for those who have gone\nhollow. The faint ringing of this bell brings comfort\nand closeness to those we most yearn for. The bell\nlongs to answer your wish, but not without a price.\n\nUse in a co-operative session to summon yourself\nto one's position, or to the summon sign they left.\nBut did it have to be this way?\n\nYet its toll carries far, and not every ear that\nhears it belongs to a friend.
-= O Sino fúnebre dobra por aqueles que se tornaram\nVazios. O tênue soar deste sino traz conforto e\nproximidade àqueles por quem mais ansiamos. O sino\nanseia por atender ao seu desejo, mas não sem um\npreço.\n\nUse em uma sessão cooperativa para invocar-se até a\nposição de alguém ou até o sinal de invocação que\ndeixou. Mas precisava ser assim?\n\nSeu dobre, porém, alcança longe, e nem todo ouvido\nque o escuta pertence a um amigo.
+> The Death Knell tolls for those who have gone\nhollow. The faint ringing of this bell brings comfort\nand closeness to those we most yearn for. The bell\nlongs to answer your wish, but not without a price.\n\nYet its toll carries far, and not every ear that\nhears it belongs to a friend.\n\nUse in a co-operative session to summon yourself\nto one's position, or to the summon sign they left.\nBut did it have to be this way?
+= O Sino fúnebre dobra por aqueles que se tornaram\nVazios. O tênue soar deste sino traz conforto e\nproximidade àqueles por quem mais ansiamos. O sino\nanseia por atender ao seu desejo, mas não sem um\npreço.\n\nSeu dobre, porém, alcança longe, e nem todo ouvido\nque o escuta pertence a um amigo.\n\nUse em uma sessão cooperativa para invocar-se até a\nposição de alguém ou até o sinal de invocação que\ndeixou. Mas precisava ser assim?
 
 > Strengthens the world's enemies
 = Fortalece os inimigos do mundo.

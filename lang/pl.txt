@@ -502,8 +502,8 @@
 > Summon yourself to a co-operator
 = Przenieś się do towarzysza
 
-> The Death Knell tolls for those who have gone\nhollow. The faint ringing of this bell brings comfort\nand closeness to those we most yearn for. The bell\nlongs to answer your wish, but not without a price.\n\nUse in a co-operative session to summon yourself\nto one's position, or to the summon sign they left.\nBut did it have to be this way?\n\nYet its toll carries far, and not every ear that\nhears it belongs to a friend.
-= Dzwon żałobny bije tym, którzy stali się pustymi.\nCiche brzmienie tego dzwonu niesie pociechę\ni bliskość tych, za którymi tęsknimy najbardziej.\nDzwon pragnie spełnić twe życzenie, lecz nie bez\nceny.\n\nUżyj w sesji współpracy, by przenieść się do\ninnego gracza albo do znaku wezwania, który\nzostawił. Lecz czy musiało tak być?\n\nJego dźwięk niesie się jednak daleko i nie każde\nucho, które go słyszy, należy do przyjaciela.
+> The Death Knell tolls for those who have gone\nhollow. The faint ringing of this bell brings comfort\nand closeness to those we most yearn for. The bell\nlongs to answer your wish, but not without a price.\n\nYet its toll carries far, and not every ear that\nhears it belongs to a friend.\n\nUse in a co-operative session to summon yourself\nto one's position, or to the summon sign they left.\nBut did it have to be this way?
+= Dzwon żałobny bije tym, którzy stali się pustymi.\nCiche brzmienie tego dzwonu niesie pociechę\ni bliskość tych, za którymi tęsknimy najbardziej.\nDzwon pragnie spełnić twe życzenie, lecz nie bez\nceny.\n\nJego dźwięk niesie się jednak daleko i nie każde\nucho, które go słyszy, należy do przyjaciela.\n\nUżyj w sesji współpracy, by przenieść się do\ninnego gracza albo do znaku wezwania, który\nzostawił. Lecz czy musiało tak być?
 
 > Strengthens the world's enemies
 = Wzmacnia wrogów świata

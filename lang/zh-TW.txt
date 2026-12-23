@@ -502,8 +502,8 @@
 > Summon yourself to a co-operator
 = 將自己召喚至合作玩家身邊
 
-> The Death Knell tolls for those who have gone\nhollow. The faint ringing of this bell brings comfort\nand closeness to those we most yearn for. The bell\nlongs to answer your wish, but not without a price.\n\nUse in a co-operative session to summon yourself\nto one's position, or to the summon sign they left.\nBut did it have to be this way?\n\nYet its toll carries far, and not every ear that\nhears it belongs to a friend.
-= 喪鐘為化作遊魂之人而鳴。\n這口鐘微弱的鐘聲，\n能為我們最思念的人帶來慰藉與親近。\n鐘渴望回應您的願望，卻並非毫無代價。\n\n在合作連線中使用，\n可將自己召喚至某人身邊，\n或其留下的召喚記號處。\n但，非得如此不可嗎？\n\n然而鐘聲遠揚，\n聽見的未必都是朋友。
+> The Death Knell tolls for those who have gone\nhollow. The faint ringing of this bell brings comfort\nand closeness to those we most yearn for. The bell\nlongs to answer your wish, but not without a price.\n\nYet its toll carries far, and not every ear that\nhears it belongs to a friend.\n\nUse in a co-operative session to summon yourself\nto one's position, or to the summon sign they left.\nBut did it have to be this way?
+= 喪鐘為化作遊魂之人而鳴。\n這口鐘微弱的鐘聲，\n能為我們最思念的人帶來慰藉與親近。\n鐘渴望回應您的願望，卻並非毫無代價。\n\n然而鐘聲遠揚，\n聽見的未必都是朋友。\n\n在合作連線中使用，\n可將自己召喚至某人身邊，\n或其留下的召喚記號處。\n但，非得如此不可嗎？
 
 > Strengthens the world's enemies
 = 強化世界中的敵人

@@ -502,8 +502,8 @@
 > Summon yourself to a co-operator
 = Призвать себя к союзнику
 
-> The Death Knell tolls for those who have gone\nhollow. The faint ringing of this bell brings comfort\nand closeness to those we most yearn for. The bell\nlongs to answer your wish, but not without a price.\n\nUse in a co-operative session to summon yourself\nto one's position, or to the summon sign they left.\nBut did it have to be this way?\n\nYet its toll carries far, and not every ear that\nhears it belongs to a friend.
-= Погребальный колокол звонит по тем, кто стал полым.\nЕго тихий звон дарует утешение и близость к тем,\nпо кому мы тоскуем сильнее всего. Колокол жаждет\nисполнить ваше желание, но не без платы.\n\nПримените в сеансе совместной игры, чтобы призвать\nсебя к союзнику или к оставленному им знаку призыва.\nНо неужели иначе было нельзя?\n\nОднако звон его разносится далеко, и не всякое ухо,\nчто его слышит, принадлежит другу.
+> The Death Knell tolls for those who have gone\nhollow. The faint ringing of this bell brings comfort\nand closeness to those we most yearn for. The bell\nlongs to answer your wish, but not without a price.\n\nYet its toll carries far, and not every ear that\nhears it belongs to a friend.\n\nUse in a co-operative session to summon yourself\nto one's position, or to the summon sign they left.\nBut did it have to be this way?
+= Погребальный колокол звонит по тем, кто стал полым.\nЕго тихий звон дарует утешение и близость к тем,\nпо кому мы тоскуем сильнее всего. Колокол жаждет\nисполнить ваше желание, но не без платы.\n\nОднако звон его разносится далеко, и не всякое ухо,\nчто его слышит, принадлежит другу.\n\nПримените в сеансе совместной игры, чтобы призвать\nсебя к союзнику или к оставленному им знаку призыва.\nНо неужели иначе было нельзя?
 
 > Strengthens the world's enemies
 = Усиливает врагов этого мира

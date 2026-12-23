@@ -19,6 +19,7 @@
 #include "party.h"
 #include "partylist.h"
 #include "players.h"
+#include "ride.h"
 #include "session.h"
 #include "spectate.h"
 #include "steam.h"
@@ -1359,13 +1360,16 @@ int g_lift_old = -1;  // an invader's game: a lift's place flag before our own t
 //     player on the lift is turned and lowered with it. Shared until 3.7.0, an invader who stood at the landing was
 //     carried round with the host's lift: it lay before them as before, and seemed not to have moved (2026-12-22). A
 //     game of 3.7.0 still sends it: not taken.
+//   11305060 "this player stands on the floor above Vamos's forge", the same in the Catacombs (m13_00's event 11305060).
+//     The first to step there breaks the floor in every game, with a cutscene, and event 11300210 warps down to the
+//     forge the player whose own flag is on. Shared until 3.7.0, everyone else in the Catacombs could go down with them.
 //   6000-8999: the visited world's store has no block of its own for these; the engine points it at the
 //     player's own world (PTDE 0xD384E7), so another player's value would be written into this player's save.
 bool personal_flag(int id) {
     if (id >= 250 && id <= 259) return true;
     switch (id) {
         case 702: case 706: case 710: case 715: case 716: case 717: case 719: case 740: case 810:
-        case 830: case 831: case 11020102: case 11510150: case 11510304:
+        case 830: case 831: case 11020102: case 11510150: case 11510304: case 11305060:
             return true;
         default:
             break;
@@ -11240,6 +11244,21 @@ struct LoopClock {
     float ours = -1;    // our own object's clock when we heard that time; -1: it was not loaded
 };
 std::map<int, LoopClock> g_loop_clock;  // by entity; the leading game's, or what it told us
+// The two lifts in Ornstein and Smough's hall have no sync part: until 3.7.0 their clock was set to the leading game's in
+// one step from 0.1 s on, also under a player riding them. Their animation runs faster or slower for a while instead,
+// within the game's own limits for the others.
+struct LoopEase {
+    double until = 0;
+    float speed = 1;  // the animation's own
+};
+std::map<int, LoopEase> g_loop_ease;  // by entity (game thread)
+
+// Our own character stands on this object: it is never moved in one step.
+bool loop_ridden(int entity) {
+    int32_t on = 0, part = 0;
+    return ride::own(&on, &part) && on == entity;
+}
+
 double loop_now() { return static_cast<double>(GetTickCount64()) / 1000.0; }
 
 uintptr_t loop_sync_part(uintptr_t obj) {
@@ -11356,11 +11375,32 @@ void set_loop_phase(int entity, float time, float duration, const char* from) {
         write(part + 8, &want, sizeof(want));
         write(part + 0xC, &since, sizeof(since));
     }
-    const bool jump = off >= (part ? kSyncJump : 0.1f);
+    const bool jump = off >= kSyncJump && !loop_ridden(entity);
     if (jump && !write(c + kControlTime, &want, sizeof(want))) return;
+    if (!part) {
+        auto e = g_loop_ease.find(entity);
+        if (!jump && off >= 0.05f) {
+            if (e == g_loop_ease.end()) {
+                bool ok2 = false;
+                const float speed = read_float(c + kControlSpeed, &ok2);
+                if (!ok2 || !(speed > 0)) return;
+                e = g_loop_ease.emplace(entity, LoopEase{0, speed}).first;
+                fresh = true;
+            }
+            float behind = want - ours;  // the shorter way around the loop
+            if (behind > duration / 2) behind -= duration;
+            if (behind < -duration / 2) behind += duration;
+            const float s = e->second.speed * (std::min)(1.5f, (std::max)(0.75f, 1.0f + behind / 2.0f));
+            if (!write(c + kControlSpeed, &s, sizeof(s))) return;
+            e->second.until = loop_now() + behind / (s / e->second.speed - 1.0f);
+        } else if (e != g_loop_ease.end()) {
+            write(c + kControlSpeed, &e->second.speed, sizeof(float));
+            g_loop_ease.erase(e);
+        }
+    }
     if ((jump || (fresh && off >= 0.1f)) && ++g_loop_lines <= 80) {
         LOG_INFO("[coop] Looping object %d: %s %s's (%.2f s of its %.1f s loop; ours was at %.2f, %.2f s off)", entity,
-                 jump ? "in step with" : "the game closes in on", from, want, duration, ours, off);
+                 jump ? "in step with" : part ? "the game closes in on" : "closing in on", from, want, duration, ours, off);
     }
 }
 
@@ -11368,7 +11408,17 @@ void set_loop_phase(int entity, float time, float duration, const char* from) {
 // follow, and an object the leading game's times no longer come for has its own side back. An object that is not loaded
 // has its time counted, so the game starts it in step when we come near.
 void loop_drive_tick() {
-    if ((g_loop_driven.empty() && g_loop_clock.empty()) || game::loading()) return;
+    if (game::loading()) return;
+    for (auto it = g_loop_ease.begin(); it != g_loop_ease.end();) {  // each frame: it ends on time
+        if (loop_now() < it->second.until) {
+            ++it;
+            continue;
+        }
+        float dur = 0;
+        if (const uintptr_t c = loop_control(obj_by_entity(it->first), &dur)) write(c + kControlSpeed, &it->second.speed, sizeof(float));
+        it = g_loop_ease.erase(it);
+    }
+    if (g_loop_driven.empty() && g_loop_clock.empty()) return;
     static double last = 0;
     if (loop_now() - last < 0.1) return;  // (each object is looked up by its id among the map's)
     last = loop_now();

@@ -11129,14 +11129,65 @@ uint8_t chr_look(uint32_t chr) { return look_of(chr); }
 // +0xC the animation -> +0xC its duration (10.0 s for these cages, read 2026-11-27).
 struct LoopObject {
     int entity;
-    uint32_t map;  // the map id's high 16 bits
+    uint32_t map;   // the map id's high 16 bits
+    bool since380;  // in step since 3.8.0: an older game is not sent it
 };
 // The turning lift by the first bonfire (object 1511050, event 11510220) is one more: once a player has stepped on
 // it, it goes up and down for good, from the run of its event or from each game's own load after that (the user's
-// Deck, 2026-12-09: out of step with the host's).
-constexpr LoopObject kLoopObjects[] = {{1511401, 0x0F010000}, {1511402, 0x0F010000}, {1511050, 0x0F010000}};
+// Deck, 2026-12-09: out of step with the host's). Since 3.8.0 the others that run for good too: Sen's Fortress's
+// swinging blades (1501850 to 1501866, a 4.97 s loop) and its crusher (1501010, 14.97 s), and Blighttown's wheel
+// (1401100). Not the other objects the game keeps in step: Blighttown's walkways (1401000 to 1401002) creak once when
+// stepped on, Sen's boulders and lift (1501800 to 1501807, 1501011) and Firelink's lift (1021000) move by their events.
+constexpr LoopObject kLoopObjects[] = {
+    {1511401, 0x0F010000, false}, {1511402, 0x0F010000, false}, {1511050, 0x0F010000, false},
+    {1501850, 0x0F000000, true},  {1501851, 0x0F000000, true},  {1501852, 0x0F000000, true},
+    {1501853, 0x0F000000, true},  {1501854, 0x0F000000, true},  {1501855, 0x0F000000, true},
+    {1501856, 0x0F000000, true},  {1501857, 0x0F000000, true},  {1501858, 0x0F000000, true},
+    {1501859, 0x0F000000, true},  {1501860, 0x0F000000, true},  {1501861, 0x0F000000, true},
+    {1501862, 0x0F000000, true},  {1501863, 0x0F000000, true},  {1501864, 0x0F000000, true},
+    {1501865, 0x0F000000, true},  {1501866, 0x0F000000, true},  {1501010, 0x0F000000, true},
+    {1401100, 0x0E000000, true}};
 constexpr uint32_t kHavokControlUpdate = 0x007C27F0;
 int g_loop_lines = 0;
+
+// The game keeps most of these in step online itself: an object whose map part is marked for it (its type data's +9 byte,
+// NetSyncType) has a sync part, obj+0xA8: +0 1 for the side that leads (the session host's game as the map loads), 0 for
+// one that follows, +1 an update waits, +4 the animation, +8 the time last heard and +0xC the time since, together the
+// follower's target. Each frame a follower's step (+0x1C) is bent towards that target, to 0.75 to 1.5 times the frame's
+// (0xE9B7F0, from 0xE973D0); an update (packet 0x29, at the animation's own event) sets a new one.
+// In our sessions that did not work. A co-op guest's items follow a host's rules (kItemClientChecks), and the area
+// load's test there also makes this side: every guest led its own, and Sen's blades ran up to 2.1 s apart in the two games of a
+// test (2026-12-22). An invader's game follows, but with nothing heard its target is its own clock since its load: we
+// set the lift's clock and not the target, and the game ran it away again, a second in every two (the user's log of that
+// day). Guests can also be where the host is not, so the game's own side cannot simply be put back: a follower that
+// hears nothing restarts an object it comes back to with the animation it last heard of, none.
+// So while the leading game's times come, the object is made a follower with that target here, and the game closes the
+// difference as it does online; kLoopHeard after the last one it has its own side back (loop_drive_tick).
+constexpr uint32_t kObjAnimId = 0x38;  // the animation it plays
+constexpr uint32_t kObjSync = 0xA8;
+constexpr float kSyncJump = 3.0f;     // s: more than this is set at once, less the game closes in about ten seconds
+constexpr double kLoopHeard = 7.0;    // s: three times missed
+struct LoopDriven {
+    double heard = 0;
+    uint8_t side = 0;  // the game's own
+};
+std::map<int, LoopDriven> g_loop_driven;  // by entity (game thread)
+// Every synced object's time, counted here: the game stops counting one that is not loaded (we are too far from it), so
+// when the leading game's player was at Sen's gate, those at the blades were sent a time that stood still.
+struct LoopClock {
+    double at = 0;
+    double time = 0;
+    bool runs = false;  // it has moved since the time before: the turning lift stands still until its first ride
+    float ours = -1;    // our own object's clock when we heard that time; -1: it was not loaded
+};
+std::map<int, LoopClock> g_loop_clock;  // by entity; the leading game's, or what it told us
+double loop_now() { return static_cast<double>(GetTickCount64()) / 1000.0; }
+
+uint32_t loop_sync_part(uint32_t obj) {
+    uint32_t part = 0;
+    uint8_t side = 0;
+    return obj && read32(obj + kObjSync, &part) && part && read8(part, &side) && side <= 1 ? part : 0;
+}
 
 float read_float(uint32_t at, bool* ok) {
     uint32_t v = 0;
@@ -11179,10 +11230,25 @@ std::vector<LoopPhase> loop_phases(uint32_t map) {
     for (const LoopObject& l : kLoopObjects) {
         if (l.map != map) continue;
         float dur = 0;
-        const uint32_t c = loop_control(obj_by_entity(l.entity), &dur);
+        const uint32_t obj = obj_by_entity(l.entity), c = loop_control(obj, &dur);
         bool ok = false;
         const float t = c ? read_float(c + 8, &ok) : 0;
-        if (c && ok && t >= 0 && t <= dur + 0.01f) out.push_back({l.entity, t, dur});
+        if (c && ok && t >= 0 && t <= dur + 0.01f) {
+            const LoopClock& k = g_loop_clock[l.entity];
+            g_loop_clock[l.entity] = LoopClock{loop_now(), t, k.at != 0 && std::fabs(t - k.time) > 0.001};
+            out.push_back({l.entity, t, dur, l.since380});
+        }
+        const uint32_t part = c ? 0 : loop_sync_part(obj);
+        if (!part) continue;
+        // Its model is not here: its time counts on (loop_drive_tick), and the players beside it follow that. The
+        // duration is theirs to know.
+        LoopClock& k = g_loop_clock[l.entity];
+        if (l.since380) k.runs = true;  // (from the map's load on)
+        if (!k.runs) continue;
+        if (k.at == 0) k.time = read_float(part + 8, &ok) + read_float(part + 0xC, &ok);
+        else k.time += loop_now() - k.at;
+        k.at = loop_now();
+        if (k.time >= 0 && k.time < 1e6) out.push_back({l.entity, static_cast<float>(k.time), 0, true});
     }
     return out;
 }
@@ -11196,20 +11262,117 @@ bool loop_map(uint32_t map) {
 
 void set_loop_phase(int entity, float time, float duration, const char* from) {
     float dur = 0;
-    const uint32_t c = loop_control(obj_by_entity(entity), &dur);
-    if (!c || std::fabs(dur - duration) > 0.01f || !(duration > 0.05f)) return;
+    const uint32_t obj = obj_by_entity(entity), c = loop_control(obj, &dur);
+    LoopClock& k = g_loop_clock[entity];
+    const float was = k.ours;
+    k = LoopClock{loop_now(), time, k.at != 0 && std::fabs(time - k.time) > 0.001};
+    if (!c) return;  // (loop_drive_tick has the game start it at that time)
+    if (duration == 0) duration = dur;  // (loop_phases: not known there)
+    if (std::fabs(dur - duration) > 0.01f || !(duration > 0.05f)) return;
     bool ok = false;
     const float ours = read_float(c + 8, &ok);
     if (!ok) return;
+    k.ours = ours;
+    if (!k.runs || was < 0 || std::fabs(ours - was) < 0.001f) return;  // one of the two stands still
     float want = std::fmod(time, duration);
     if (want < 0) want += duration;
     float off = std::fabs(want - ours);
     off = (std::min)(off, duration - off);  // around the loop
-    if (off < 0.1f) return;
-    *ptr<float>(c + 8) = want;
-    if (++g_loop_lines <= 40) {
-        LOG_INFO("[coop] Looping object %d: in step with %s's (%.2f s of its %.1f s loop; ours was at %.2f, %.2f s off)",
-                 entity, from, want, duration, ours, off);
+    const uint32_t part = loop_sync_part(obj);
+    bool fresh = false;
+    if (part) {
+        uint32_t anim = 0;
+        if (!read32(obj + kObjAnimId, &anim)) return;
+        LoopDriven& d = g_loop_driven[entity];
+        const uint8_t side = *ptr<uint8_t>(part);
+        fresh = d.heard == 0;
+        if (fresh || side != 0) d.side = side;  // (1 again: the map was loaded anew)
+        d.heard = loop_now();
+        *ptr<uint8_t>(part) = 0;
+        *ptr<uint8_t>(part + 1) = 0;
+        *ptr<uint32_t>(part + 4) = anim;
+        *ptr<float>(part + 8) = want;
+        *ptr<float>(part + 0xC) = 0;
+    }
+    const bool jump = off >= (part ? kSyncJump : 0.1f);
+    if (jump) *ptr<float>(c + 8) = want;
+    if ((jump || (fresh && off >= 0.1f)) && ++g_loop_lines <= 80) {
+        LOG_INFO("[coop] Looping object %d: %s %s's (%.2f s of its %.1f s loop; ours was at %.2f, %.2f s off)", entity,
+                 jump ? "in step with" : "the game closes in on", from, want, duration, ours, off);
+    }
+}
+
+// Each frame: an update of the game's own (from a game that leads only by its side) does not replace the target we
+// follow, and an object the leading game's times no longer come for has its own side back. An object that is not loaded
+// has its time counted, so the game starts it in step when we come near.
+void loop_drive_tick() {
+    if ((g_loop_driven.empty() && g_loop_clock.empty()) || game::loading()) return;
+    for (auto it = g_loop_driven.begin(); it != g_loop_driven.end();) {
+        const uint32_t part = loop_sync_part(obj_by_entity(it->first));
+        if (part && *ptr<uint8_t>(part) == 0) {
+            if (loop_now() - it->second.heard <= kLoopHeard) {
+                *ptr<uint8_t>(part + 1) = 0;
+                ++it;
+                continue;
+            }
+            *ptr<uint8_t>(part) = it->second.side;
+        } else if (loop_now() - it->second.heard <= kLoopHeard) {
+            ++it;
+            continue;
+        }
+        it = g_loop_driven.erase(it);
+    }
+    static double last = 0;
+    if (loop_now() - last < 0.1) return;
+    last = loop_now();
+    for (auto it = g_loop_clock.begin(); it != g_loop_clock.end();) {
+        if (loop_now() - it->second.at > kLoopHeard) {
+            it = g_loop_clock.erase(it);
+            continue;
+        }
+        const uint32_t obj = obj_by_entity(it->first), part = loop_sync_part(obj);
+        float dur = 0;
+        if (part && it->second.runs && !loop_control(obj, &dur)) {
+            *ptr<float>(part + 8) = static_cast<float>(it->second.time + loop_now() - it->second.at);
+            *ptr<float>(part + 0xC) = 0;
+        }
+        ++it;
+    }
+}
+
+// The test command "objsync [ENTITY ..]": the synced and looping objects this game has loaded (or those named), with
+// their clocks and targets. A reply holds about seven of them.
+void obj_sync_state(const char* line, char* out, size_t size) {
+    static constexpr int kIds[] = {1511050, 1511401, 1511402, 1021000, 1401000, 1401001, 1401002, 1401100, 1501010, 1501011,
+                                   1501800, 1501801, 1501802, 1501803, 1501804, 1501805, 1501806, 1501807, 1501850, 1501851,
+                                   1501852, 1501853, 1501854, 1501855, 1501856, 1501857, 1501858, 1501859, 1501860, 1501861,
+                                   1501862, 1501863, 1501864, 1501865, 1501866};
+    FILETIME ft{};
+    GetSystemTimeAsFileTime(&ft);
+    const uint64_t t100 = (static_cast<uint64_t>(ft.dwHighDateTime) << 32) | ft.dwLowDateTime;
+    const double wall = static_cast<double>(t100 % 864000000000ull) / 1e7;  // s of the day (UTC)
+    int n = _snprintf_s(out, size, _TRUNCATE, "objsync %.3f:", wall);
+    const bool named = std::strchr(line, ' ') != nullptr;
+    for (int id : kIds) {
+        const uint32_t obj = obj_by_entity(id);
+        if (!obj || n < 0 || (named && !std::strstr(line, std::to_string(id).c_str()))) continue;
+        float dur = 0;
+        const uint32_t c = loop_control(obj, &dur);
+        bool ok = false;
+        const float t = c ? read_float(c + 8, &ok) : -1.0f, speed = c ? read_float(c + 0x40, &ok) : 0;
+        uint32_t part = 0;
+        uint8_t side = 0xFF;
+        float heard = 0, since = 0, step = 0;
+        if (read32(obj + kObjSync, &part) && part) {
+            read8(part, &side);
+            heard = read_float(part + 8, &ok);
+            since = read_float(part + 0xC, &ok);
+            step = read_float(part + 0x1C, &ok);
+        }
+        const int k = _snprintf_s(out + n, size - n, _TRUNCATE, " | %d %s %.2f/%.2f x%.2f to %.2f+%.2f dt %.4f", id,
+                                  side == 0xFF ? "own" : (side ? "OWNER" : "follows"), t, dur, speed, heard, since, step);
+        if (k < 0) break;
+        n += k;
     }
 }
 

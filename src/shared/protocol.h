@@ -630,7 +630,9 @@ struct RevengeMsg {
     Header h;
     uint8_t state;  // RevengeState
 };
-// kLoopPhase (2.8.0): the map (high 16 bits) and up to eight looping objects' times there (rules.cpp kLoopObjects).
+// kLoopPhase (2.8.0): the map (high 16 bits) and up to eight looping objects' times there (rules.cpp kLoopObjects). Since
+// 3.8.0 more than one message for a map with more of them, to games that know them; a duration of 0 = the sender has
+// only the time of its sync part, the object itself is too far from it.
 struct LoopPhaseMsg {
     Header h;
     uint32_t map;

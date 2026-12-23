@@ -1028,6 +1028,10 @@ bool remote(const char* line, char* reply, size_t size) {
         std::snprintf(reply, size, "barlist: in the log");
         return true;
     }
+    if (std::strcmp(cmd, "objsync") == 0) {
+        rules::obj_sync_state(line, reply, size);
+        return true;
+    }
     if (std::strcmp(cmd, "boxstate") == 0) {
         text::box_state(reply, size);
         return true;

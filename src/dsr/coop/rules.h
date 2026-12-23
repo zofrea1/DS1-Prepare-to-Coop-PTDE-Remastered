@@ -318,11 +318,14 @@ uint8_t chr_look(uintptr_t chr);
 struct LoopPhase {
     int entity;
     float time;
-    float duration;
+    float duration;  // 0: the sender has only its sync part
+    bool since380;  // for games of 3.8.0 and later only
 };
 std::vector<LoopPhase> loop_phases(uint32_t map);
 bool loop_map(uint32_t map);
 void set_loop_phase(int entity, float time, float duration, const char* from);
+void loop_drive_tick();  // each frame
+void obj_sync_state(const char* line, char* out, size_t size);  // the test command "objsync"
 // The lifts between two maps an invader may call (2.8.0; rules.cpp kInvaderLifts): its event, its own map and the map
 // of its other end. session.cpp picks the one co-op game that calls each for the invaders standing in its call areas.
 struct InvaderLift {

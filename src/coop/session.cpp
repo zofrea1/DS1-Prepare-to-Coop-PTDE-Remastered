@@ -14183,6 +14183,7 @@ uint64_t map_leader(uint32_t map) {
 
 // The leading game sends its looping objects' times every 2 s (kLoopPhase).
 void loop_phase_tick() {
+    rules::loop_drive_tick();
     static double last = 0;
     if (now() - last < 2.0) return;
     last = now();
@@ -14199,18 +14200,32 @@ void loop_phase_tick() {
     LoopPhaseMsg m{};
     fill_header(&m, kLoopPhase);
     m.map = map;
+    bool newer = false;
+    const auto send = [&] {
+        if (!m.count) return;
+        if (!newer) {
+            broadcast(m, false);
+        } else {
+            // An older game would set these clocks only, and an invader's would run them away again (rules.cpp).
+            for (const auto& p : g_peers) {
+                if (p.id != steam::self() && compare_versions(p.mod, "3.8.0") >= 0) steam::send(p.id, &m, sizeof(m), false);
+            }
+        }
+        m.count = 0;
+    };
     for (const rules::LoopPhase& ph : phases) {
-        if (m.count >= 8) break;
+        if (m.count >= 8 || ph.since380 != newer) send();
+        newer = ph.since380;
         m.e[m.count].entity = ph.entity;
         m.e[m.count].time = ph.time;
         m.e[m.count].duration = ph.duration;
         ++m.count;
     }
-    broadcast(m, false);
+    send();
     static int lines = 0;
     if (++lines <= 5) {
         LOG_INFO("[coop] Looping objects of map %08X: we lead; sent their times (%d object(s), the first at %.2f s)", map,
-                 m.count, m.e[0].time);
+                 static_cast<int>(phases.size()), phases[0].time);
     }
 }
 

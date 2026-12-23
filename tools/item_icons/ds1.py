@@ -27,18 +27,21 @@ RAW = os.path.join(ROOT, 'build', 'item_icons')
 OUT = os.path.join(ROOT, 'assets', 'icons', 'ds1')
 CELL = (80, 90)
 # item -> how it is framed: (the most of the cell's width and height the object may take, its place across: 0 left, 1 right),
-# and how much brighter than Dark Souls III's picture (Dark Souls 1's icons are brighter, and dark metal is lost at 80 x 90).
+# how much brighter than Dark Souls III's picture (Dark Souls 1's icons are brighter, and dark metal is lost at 80 x 90),
+# and the finish of its surface (finish.py): Dark Souls III's settings, but for the grain, which is noise at this size.
+RELIC = {'clarity': 0.22, 'edge': 0.45, 'reach': 1, 'sat': 0.90}
 ITEMS = {
-    'hearth_bell': (0.90, 0.94, 0.35, 1.25),
-    'pilgrims_chime': (0.80, 0.96, 0.42, 1.30),
-    'baleful_tocsin': (0.92, 0.94, 0.40, 1.45),
-    'vesper_bell': (0.90, 0.94, 0.35, 1.40),
-    'ominous_tome': (0.86, 0.94, 0.30, 1.15),
-    'crimson_blossom': (0.96, 0.90, 0.50, 1.20),
-    'death_knell': (0.95, 0.94, 0.45, 1.45),
-    'bloody_mary': (0.94, 0.95, 0.45, 1.20),
-    'vigil_soapstone': (0.92, 0.94, 0.40, 1.10),
+    'hearth_bell': (0.92, 0.95, 0.40, 1.25, RELIC),
+    'pilgrims_lantern': (0.86, 0.96, 0.40, 1.35, RELIC),
+    'baleful_eye_orb': (0.74, 0.80, 0.42, 1.12, dict(RELIC, sat=0.95)),  # as large and as deep a red as the Red Eye Orb
+    'vesper_crystal': (0.86, 0.93, 0.40, 1.15, RELIC),
+    'ominous_tome': (0.88, 0.94, 0.30, 1.15, RELIC),
+    'crimson_blossom': (0.96, 0.90, 0.50, 1.20, RELIC),
+    'death_knell': (0.95, 0.94, 0.45, 1.45, {'sat': 1.0}),  # the picture of before
+    'bloody_mary': (0.94, 0.95, 0.45, 1.20, RELIC),
+    'vigil_soapstone': (0.92, 0.94, 0.40, 1.05, RELIC),
 }
+ABOVE = {'baleful_eye_orb': 0.08}  # how far above the cell's end it stands (the others 0.02)
 
 
 def over(top, top_a, under_a):
@@ -49,18 +52,18 @@ def over(top, top_a, under_a):
 
 def frame(item):
     """The object framed to the cell's shape, with its shadow, in the render's own resolution: premultiplied colour, cover."""
-    wide, high, across, bright = ITEMS[item]
+    wide, high, across, bright, surface = ITEMS[item]
     raw = open(os.path.join(RAW, item + '.raw'), 'rb').read()
     w, h = struct.unpack_from('<ii', raw, 0)
     cover = np.frombuffer(raw, np.float32, w * h * 13, 8).reshape(h, w, 13)[..., 3].astype(float)
-    pic = np.asarray(finish(raw, exposure=1.35 * bright, sat=1.0, shadow=(10, 0.95, 0.5, 0.2))).astype(float) / 255  # no shadow
+    pic = np.asarray(finish(raw, exposure=1.35 * bright, shadow=(10, 0.95, 0.5, 0.2), **surface)).astype(float) / 255  # no shadow
     ys, xs = np.where(cover > 0.5)
     x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
     fh = max((y1 - y0) / high, (x1 - x0) / wide * CELL[1] / CELL[0])
     fw = fh * CELL[0] / CELL[1]
     fw, fh = int(round(fw)), int(round(fh))
     left = int(round(x0 - (fw - (x1 - x0)) * across))
-    top = int(round(y1 + 0.02 * fh - fh)) if (y1 - y0) / fh < 0.95 else int(round((y0 + y1 - fh) / 2))
+    top = int(round(y1 + ABOVE.get(item, 0.02) * fh - fh)) if (y1 - y0) / fh < 0.95 else int(round((y0 + y1 - fh) / 2))
 
     def cut(v):
         out = np.zeros((fh, fw) + v.shape[2:])

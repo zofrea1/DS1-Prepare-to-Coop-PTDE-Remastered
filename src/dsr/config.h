@@ -35,7 +35,7 @@ struct CoopConfig {
     // Blue Eye Orb looks for a world under invasion at once either way.
     bool covenant_summons = true;
     // 2.8.0: the game's own covenant orbs start the mod's invasions (CovenantItems): the Red Eye Orb, the Cracked Red
-    // Eye Orb and the Dragon Eye invade as the Baleful Tocsin does, the Blue Eye Orb answers a world under invasion.
+    // Eye Orb and the Dragon Eye invade as the Baleful Eye Orb does, the Blue Eye Orb answers a world under invasion.
     bool covenant_items = true;
     // Host: after an invasion of the world ends, no other invader comes in for this long (InvasionCooldown, in minutes
     // in the INI: 0 to 10).
@@ -110,7 +110,7 @@ struct CoopConfig {
     // Players in a session, the host and every guest and invader together (2 to 8, 8 by default since 1.4.0). The
     // game holds 4; above that the co-op makes room for more (players.cpp). NPC summons do not count.
     int max_players = 8;
-    // 3.1.0 (docs/FREE-PLAY.md): with no Password, the Pilgrim's Chime and the Hearth Bell mean free play, the one
+    // 3.1.0 (docs/FREE-PLAY.md): with no Password, the Pilgrim's Lantern and the Hearth Bell mean free play, the one
     // world without a password, with fixed rules and room for 64, where nothing is saved. On, the game makes room for
     // 64 players when it starts whatever MaxPlayers says (every game in the free play world needs it); MaxPlayers
     // still limits the player's own worlds.
@@ -126,7 +126,7 @@ struct CoopConfig {
     bool show_friends = true;
     bool friends_join = true;
     // FriendsOnly: with no Password, the player's worlds are for their Steam friends and the players they invite
-    // only ("Who can join": Friends only; coop.cpp), and the Pilgrim's Chime joins a friend's world.
+    // only ("Who can join": Friends only; coop.cpp), and the Pilgrim's Lantern joins a friend's world.
     bool friends_only = false;
     // Hidden test key FreePlayRealm (not in the shipped INI): games with the same realm have a free play of their
     // own, which the players' searches never find. For tests of free play that must not meet the players' world; a

@@ -26,10 +26,10 @@ constexpr int kSlots = 6;  // friends listed at once
 
 void start(bool on);
 void tick();  // the co-op tick (game thread)
-// The Pilgrim's Chime with "Who can join" on Friends only: joins the world of a friend who invited us, else of the
+// The Pilgrim's Lantern with "Who can join" on Friends only: joins the world of a friend who invited us, else of the
 // first friend whose world we may enter; says so when there is none. Game thread.
 void join_best();
-// The chime in any mode but free play: an invitation, the latest, is taken first (false: there is none). Game thread.
+// The lantern in any mode but free play: an invitation, the latest, is taken first (false: there is none). Game thread.
 bool join_invited();
 // A friend's world is open to us now (session's password search goes on to it when it finds no world). Game thread.
 bool joinable();

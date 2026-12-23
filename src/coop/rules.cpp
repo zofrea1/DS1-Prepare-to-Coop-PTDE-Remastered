@@ -850,7 +850,7 @@ int place_at_destination(uint32_t step) {
 // bonfire since its game started, the host's own spot, wherever that was. A guest put on a host standing by Firelink
 // Shrine's lever stood inside the lever (2026-12-02 20:54, "floor none" from the start). A co-op guest is now stood
 // where the game stands a player at the host's last bonfire, by the game's own bonfire placement (0xEFAA0C: the
-// bonfire's spawn point, 0xDE2150, else the map's default point), as Pilgrim's Chime's text says. So is an invader or
+// bonfire's spawn point, 0xDE2150, else the map's default point), as Pilgrim's Lantern's text says. So is an invader or
 // a blade of the Darkmoon whose host had no black invasion point near it (session.cpp, kArrivalBonfire).
 // The bonfire goes in as the one-time point that placement reads before the last bonfire (GameMan+0xB08, put back to
 // -1 as it is read): an invader's own last bonfire stays theirs (a co-op guest's is the host's already,

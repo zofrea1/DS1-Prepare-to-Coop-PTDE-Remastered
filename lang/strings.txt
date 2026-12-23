@@ -30,16 +30,16 @@
 = Players with Prepare to Co-op running now: %d in Prepare to Die Edition, %d in Remastered. %d of them share %d world%s: %d open, %d free play, %d with a password. Invaders: %d. Boss fights: %d. Read at %02d:%02d.
 
 # src/coop/activity.cpp:328, src/dsr/coop/activity.cpp:328
-> Worlds with no password under the usual rules: anyone may join, and your progress is saved. Set "Who can join" to Open world: the Hearth Bell opens one, the Pilgrim's Chime joins one.
-= Worlds with no password under the usual rules: anyone may join, and your progress is saved. Set "Who can join" to Open world: the Hearth Bell opens one, the Pilgrim's Chime joins one.
+> Worlds with no password under the usual rules: anyone may join, and your progress is saved. Set "Who can join" to Open world: the Hearth Bell opens one, the Pilgrim's Lantern joins one.
+= Worlds with no password under the usual rules: anyone may join, and your progress is saved. Set "Who can join" to Open world: the Hearth Bell opens one, the Pilgrim's Lantern joins one.
 
 # src/coop/activity.cpp:330, src/coop/activity.cpp:338, src/dsr/coop/activity.cpp:330
 > \sPlayers now:\s
 = \sPlayers now:\s
 
 # src/coop/activity.cpp:336, src/dsr/coop/activity.cpp:336
-> The one world with no password and fixed rules, with room for 64: anyone may join, and nothing you do there is saved. Set "Who can join" to Free play, and the Pilgrim's Chime takes you there.
-= The one world with no password and fixed rules, with room for 64: anyone may join, and nothing you do there is saved. Set "Who can join" to Free play, and the Pilgrim's Chime takes you there.
+> The one world with no password and fixed rules, with room for 64: anyone may join, and nothing you do there is saved. Set "Who can join" to Free play, and the Pilgrim's Lantern takes you there.
+= The one world with no password and fixed rules, with room for 64: anyone may join, and nothing you do there is saved. Set "Who can join" to Free play, and the Pilgrim's Lantern takes you there.
 
 # src/coop/activity.cpp:347, src/dsr/coop/activity.cpp:347
 > zors.dev/ptc in a browser
@@ -710,24 +710,24 @@
 = playing, in no world
 
 # src/coop/friends.cpp:696, src/dsr/coop/friends.cpp:696
-> This friend invited you to their world. A or Enter joins it now, as the Pilgrim's Chime does: you arrive at the host's last bonfire, in your own body. No password is needed.
-= This friend invited you to their world. A or Enter joins it now, as the Pilgrim's Chime does: you arrive at the host's last bonfire, in your own body. No password is needed.
+> This friend invited you to their world. A or Enter joins it now, as the Pilgrim's Lantern does: you arrive at the host's last bonfire, in your own body. No password is needed.
+= This friend invited you to their world. A or Enter joins it now, as the Pilgrim's Lantern does: you arrive at the host's last bonfire, in your own body. No password is needed.
 
 # src/coop/friends.cpp:700, src/coop/friends.cpp:705, src/dsr/coop/friends.cpp:700
 > This friend is in {}'s world.\s
 = This friend is in {}'s world.\s
 
 # src/coop/friends.cpp:701, src/dsr/coop/friends.cpp:701
-> A or Enter joins this world now, as the Pilgrim's Chime does: you arrive at the host's last bonfire, in your own body. No password is needed.
-= A or Enter joins this world now, as the Pilgrim's Chime does: you arrive at the host's last bonfire, in your own body. No password is needed.
+> A or Enter joins this world now, as the Pilgrim's Lantern does: you arrive at the host's last bonfire, in your own body. No password is needed.
+= A or Enter joins this world now, as the Pilgrim's Lantern does: you arrive at the host's last bonfire, in your own body. No password is needed.
 
 # src/coop/friends.cpp:706, src/dsr/coop/friends.cpp:706
 > Its host lets in players with its password only. Ask for the password, or ask the host to invite you or to turn on "Friends join without the password".
 = Its host lets in players with its password only. Ask for the password, or ask the host to invite you or to turn on "Friends join without the password".
 
 # src/coop/friends.cpp:710, src/dsr/coop/friends.cpp:710
-> This friend is in the free play world, where nothing is saved. To go there too, set "Who can join" to Free play and use the Pilgrim's Chime.
-= This friend is in the free play world, where nothing is saved. To go there too, set "Who can join" to Free play and use the Pilgrim's Chime.
+> This friend is in the free play world, where nothing is saved. To go there too, set "Who can join" to Free play and use the Pilgrim's Lantern.
+= This friend is in the free play world, where nothing is saved. To go there too, set "Who can join" to Free play and use the Pilgrim's Lantern.
 
 # src/coop/friends.cpp:714, src/dsr/coop/friends.cpp:714
 > This friend's Prepare to Co-op speaks another version of the co-op: update both games to play together.
@@ -782,40 +782,40 @@
 = A bronze bell that never quite grows cold. It once\nhung above a bonfire, that the lost might find its\nwarmth. The ember in it still burns.\n\nRing it to create a co-operative session. Players\nwho share your password may then join your world at any\ntime, wherever you are.
 
 # src/coop/items.cpp:106, src/dsr/coop/items.cpp:143
-> Pilgrim's Chime
-= Pilgrim's Chime
+> Pilgrim's Lantern
+= Pilgrim's Lantern
 
 # src/coop/items.cpp:106, src/dsr/coop/items.cpp:143
 > Join a co-operative session
 = Join a co-operative session
 
 # src/coop/items.cpp:107, src/dsr/coop/items.cpp:144
-> Slender silver chimes beneath a scallop shell, the\nbadge of pilgrims who walk alone. They stir when a\nHearth Bell rings, however far away.\n\nRing it to join the world of a player who shares your\npassword. You travel in your own body and keep all\nthat you gain.
-= Slender silver chimes beneath a scallop shell, the\nbadge of pilgrims who walk alone. They stir when a\nHearth Bell rings, however far away.\n\nRing it to join the world of a player who shares your\npassword. You travel in your own body and keep all\nthat you gain.
+> An iron lantern carried by pilgrims who walk alone.\nThe pale flame within leans toward the sound of a\nHearth Bell, however far away.\n\nRaise it to join the world of a player who shares\nyour password. You travel in your own body and keep\nall that you gain.
+= An iron lantern carried by pilgrims who walk alone.\nThe pale flame within leans toward the sound of a\nHearth Bell, however far away.\n\nRaise it to join the world of a player who shares\nyour password. You travel in your own body and keep\nall that you gain.
 
 # src/coop/items.cpp:111, src/dsr/coop/items.cpp:148
-> Baleful Tocsin
-= Baleful Tocsin
+> Baleful Eye Orb
+= Baleful Eye Orb
 
 # src/coop/items.cpp:111, src/dsr/coop/items.cpp:148
 > Invade a co-operative session
 = Invade a co-operative session
 
 # src/coop/items.cpp:112, src/dsr/coop/items.cpp:149
-> An iron bell, cast to warn of evil spirits. It was rung\nuntil it cracked, and what it warned of answered.\n\nRing it to invade, as an evil spirit, a co-operative\nsession that welcomes invaders.\n\nA host who rings it leads the whole party into\nanother world, and returns with them after.
-= An iron bell, cast to warn of evil spirits. It was rung\nuntil it cracked, and what it warned of answered.\n\nRing it to invade, as an evil spirit, a co-operative\nsession that welcomes invaders.\n\nA host who rings it leads the whole party into\nanother world, and returns with them after.
+> Kin to the Red Eye Orb, but this eye has never\nclosed. It weeps blood for every world it has looked\nupon.\n\nUse to invade, as an evil spirit, a co-operative\nsession that welcomes invaders.\n\nA host who uses it leads the whole party into\nanother world, and returns with them after.
+= Kin to the Red Eye Orb, but this eye has never\nclosed. It weeps blood for every world it has looked\nupon.\n\nUse to invade, as an evil spirit, a co-operative\nsession that welcomes invaders.\n\nA host who uses it leads the whole party into\nanother world, and returns with them after.
 
 # src/coop/items.cpp:115, src/dsr/coop/items.cpp:152
-> Vesper Bell
-= Vesper Bell
+> Vesper Crystal
+= Vesper Crystal
 
 # src/coop/items.cpp:115, src/dsr/coop/items.cpp:152
 > Leave or disband a co-operative session
 = Leave or disband a co-operative session
 
 # src/coop/items.cpp:116, src/dsr/coop/items.cpp:153
-> A dark silver bell, muffled in linen. Its low note\nmarks the end of the day, when travellers part and\nturn for home.\n\nA guest or an invader rings it to return home. A host\nrings it to disband the session, but not before an\ninvader has been in the world for three minutes.
-= A dark silver bell, muffled in linen. Its low note\nmarks the end of the day, when travellers part and\nturn for home.\n\nA guest or an invader rings it to return home. A host\nrings it to disband the session, but not before an\ninvader has been in the world for three minutes.
+> A dark crystal wrapped in mourning cloth, kin to the\nBlack Separation Crystal. The last light of day is\ncaught within it.\n\nA guest or an invader uses it to return home. A host\nuses it to disband the session, but not before an\ninvader has been in the world for three minutes.
+= A dark crystal wrapped in mourning cloth, kin to the\nBlack Separation Crystal. The last light of day is\ncaught within it.\n\nA guest or an invader uses it to return home. A host\nuses it to disband the session, but not before an\ninvader has been in the world for three minutes.
 
 # src/coop/items.cpp:119, src/dsr/coop/items.cpp:156
 > Ominous Tome
@@ -1742,8 +1742,8 @@
 = The search for a world to invade is called off
 
 # src/coop/session.cpp:354, src/dsr/coop/session.cpp:359
-> The connection to Steam dropped: the search is called off. Ring the Baleful Tocsin again
-= The connection to Steam dropped: the search is called off. Ring the Baleful Tocsin again
+> The connection to Steam dropped: the search is called off. Use the Baleful Eye Orb again
+= The connection to Steam dropped: the search is called off. Use the Baleful Eye Orb again
 
 # src/coop/session.cpp:355, src/dsr/coop/session.cpp:360
 > You cannot invade from your world right now
@@ -1926,20 +1926,20 @@
 = Looking for the free play world
 
 # src/coop/session.cpp:2997, src/dsr/coop/session.cpp:3055
-> No free play world is open. Ring again to open one
-= No free play world is open. Ring again to open one
+> No free play world is open. Use it again to open one
+= No free play world is open. Use it again to open one
 
 # src/coop/session.cpp:2998, src/dsr/coop/session.cpp:3056
-> The free play world is full. Ring again to open another
-= The free play world is full. Ring again to open another
+> The free play world is full. Use it again to open another
+= The free play world is full. Use it again to open another
 
 # src/coop/session.cpp:2999, src/dsr/coop/session.cpp:3057
 > The free play world is open. Nothing done here is saved
 = The free play world is open. Nothing done here is saved
 
 # src/coop/session.cpp:3000, src/dsr/coop/session.cpp:3058
-> Free play: nothing done here is saved. The Vesper Bell leaves
-= Free play: nothing done here is saved. The Vesper Bell leaves
+> Free play: nothing done here is saved. The Vesper Crystal leaves
+= Free play: nothing done here is saved. The Vesper Crystal leaves
 
 # src/coop/session.cpp:3001, src/dsr/coop/session.cpp:3059
 > The free play world closed. Looking for the next one
@@ -1958,8 +1958,8 @@
 = Choose Quit Game to finish leaving free play. Nothing is saved
 
 # src/coop/session.cpp:3006, src/dsr/coop/session.cpp:3064
-> Free play: nothing is saved. The Vesper Bell leaves for the title screen
-= Free play: nothing is saved. The Vesper Bell leaves for the title screen
+> Free play: nothing is saved. The Vesper Crystal leaves for the title screen
+= Free play: nothing is saved. The Vesper Crystal leaves for the title screen
 
 # src/coop/session.cpp:3007, src/dsr/coop/session.cpp:3065
 > An older free play world has room. Everyone moves there
@@ -2018,8 +2018,8 @@
 = A test machine: free play needs a FreePlayRealm of its own in the INI
 
 # src/coop/session.cpp:3693, src/dsr/coop/session.cpp:3751
-> Open worlds (progress saved): {} open, {} playing. Use the Pilgrim's Chime to join
-= Open worlds (progress saved): {} open, {} playing. Use the Pilgrim's Chime to join
+> Open worlds (progress saved): {} open, {} playing. Use the Pilgrim's Lantern to join
+= Open worlds (progress saved): {} open, {} playing. Use the Pilgrim's Lantern to join
 
 # src/coop/session.cpp:3695, src/dsr/coop/session.cpp:3753
 > Open worlds (progress saved): {} open, {} playing. To join, set "Who can join" to Open world
@@ -2034,16 +2034,16 @@
 = Open worlds (progress saved): none is open. To open yours, set "Who can join" to Open world
 
 # src/coop/session.cpp:3701, src/dsr/coop/session.cpp:3759
-> Free play: {} players are in the free play world. Use the Pilgrim's Chime to join
-= Free play: {} players are in the free play world. Use the Pilgrim's Chime to join
+> Free play: {} players are in the free play world. Use the Pilgrim's Lantern to join
+= Free play: {} players are in the free play world. Use the Pilgrim's Lantern to join
 
 # src/coop/session.cpp:3703, src/dsr/coop/session.cpp:3761
-> Free play: 1 player is in the free play world. Use the Pilgrim's Chime to join
-= Free play: 1 player is in the free play world. Use the Pilgrim's Chime to join
+> Free play: 1 player is in the free play world. Use the Pilgrim's Lantern to join
+= Free play: 1 player is in the free play world. Use the Pilgrim's Lantern to join
 
 # src/coop/session.cpp:3705, src/dsr/coop/session.cpp:3763
-> Free play: no free play world is open. Use the Pilgrim's Chime to open one
-= Free play: no free play world is open. Use the Pilgrim's Chime to open one
+> Free play: no free play world is open. Use the Pilgrim's Lantern to open one
+= Free play: no free play world is open. Use the Pilgrim's Lantern to open one
 
 # src/coop/session.cpp:3707, src/dsr/coop/session.cpp:3765
 > Free play: {} players are in the free play world. To join, set "Who can join" to Free play
@@ -2233,131 +2233,131 @@
 > A player with an older Prepare to Co-op can't join a Dark Souls 1.0 world
 = A player with an older Prepare to Co-op can't join a Dark Souls 1.0 world
 
-# src/coop/session.cpp:17088, src/dsr/coop/session.cpp:17569
+# src/coop/session.cpp:17103, src/dsr/coop/session.cpp:17584
 > No travel while a boss fight is on
 = No travel while a boss fight is on
 
-# src/coop/session.cpp:17089, src/dsr/coop/session.cpp:17570
+# src/coop/session.cpp:17104, src/dsr/coop/session.cpp:17585
 > No travel while an invader is in the world
 = No travel while an invader is in the world
 
-# src/coop/session.cpp:17090, src/dsr/coop/session.cpp:17571
+# src/coop/session.cpp:17105, src/dsr/coop/session.cpp:17586
 > No travel while the world starts over after a lost boss fight
 = No travel while the world starts over after a lost boss fight
 
-# src/coop/session.cpp:17091, src/dsr/coop/session.cpp:17572
+# src/coop/session.cpp:17106, src/dsr/coop/session.cpp:17587
 > No travel while a teammate is down
 = No travel while a teammate is down
 
-# src/coop/session.cpp:17194, src/dsr/coop/session.cpp:17694
+# src/coop/session.cpp:17209, src/dsr/coop/session.cpp:17709
 > (%ls, %ls)
 = (%ls, %ls)
 
-# src/coop/session.cpp:17195, src/dsr/coop/session.cpp:17695
+# src/coop/session.cpp:17210, src/dsr/coop/session.cpp:17710
 > (%ls, SL: %d)
 = (%ls, SL: %d)
 
-# src/coop/session.cpp:17196, src/dsr/coop/session.cpp:17696
+# src/coop/session.cpp:17211, src/dsr/coop/session.cpp:17711
 > (%ls, deaths: %d)
 = (%ls, deaths: %d)
 
-# src/coop/session.cpp:17197, src/coop/session.cpp:17204, src/dsr/coop/session.cpp:17697
+# src/coop/session.cpp:17212, src/coop/session.cpp:17219, src/dsr/coop/session.cpp:17712
 > (%ls, SL: %d, %ls)
 = (%ls, SL: %d, %ls)
 
-# src/coop/session.cpp:17202, src/dsr/coop/session.cpp:17702
+# src/coop/session.cpp:17217, src/dsr/coop/session.cpp:17717
 > (%ls, SL: %d, %ls, lerp %dms)
 = (%ls, SL: %d, %ls, lerp %dms)
 
-# src/coop/session.cpp:17410, src/dsr/coop/session.cpp:17864
+# src/coop/session.cpp:17425, src/dsr/coop/session.cpp:17879
 > Prepare to Co-op: hosting
 = Prepare to Co-op: hosting
 
-# src/coop/session.cpp:17411, src/dsr/coop/session.cpp:17865
+# src/coop/session.cpp:17426, src/dsr/coop/session.cpp:17880
 > Prepare to Co-op: closing...
 = Prepare to Co-op: closing...
 
-# src/coop/session.cpp:17412, src/dsr/coop/session.cpp:17866
+# src/coop/session.cpp:17427, src/dsr/coop/session.cpp:17881
 > Prepare to Co-op: creating session...
 = Prepare to Co-op: creating session...
 
-# src/coop/session.cpp:17416, src/dsr/coop/session.cpp:17870
+# src/coop/session.cpp:17431, src/dsr/coop/session.cpp:17885
 > Invading\s
 = Invading\s
 
-# src/coop/session.cpp:17416, src/dsr/coop/session.cpp:17870
+# src/coop/session.cpp:17431, src/dsr/coop/session.cpp:17885
 > In\s
 = In\s
 
-# src/coop/session.cpp:17416, src/dsr/coop/session.cpp:17870
+# src/coop/session.cpp:17431, src/dsr/coop/session.cpp:17885
 > 's world
 = 's world
 
-# src/coop/session.cpp:17418, src/dsr/coop/session.cpp:17872
+# src/coop/session.cpp:17433, src/dsr/coop/session.cpp:17887
 > Returning home...
 = Returning home...
 
-# src/coop/session.cpp:17420, src/dsr/coop/session.cpp:17874
+# src/coop/session.cpp:17435, src/dsr/coop/session.cpp:17889
 > Prepare to Co-op: invading...
 = Prepare to Co-op: invading...
 
-# src/coop/session.cpp:17420, src/dsr/coop/session.cpp:17874
+# src/coop/session.cpp:17435, src/dsr/coop/session.cpp:17889
 > Prepare to Co-op: joining...
 = Prepare to Co-op: joining...
 
-# src/coop/session.cpp:17422, src/dsr/coop/session.cpp:17876
+# src/coop/session.cpp:17437, src/dsr/coop/session.cpp:17891
 > \s\s(limbo)
 = \s\s(limbo)
 
-# src/coop/session.cpp:17423, src/dsr/coop/session.cpp:17877
+# src/coop/session.cpp:17438, src/dsr/coop/session.cpp:17892
 > \s\s(spectating)
 = \s\s(spectating)
 
-# src/coop/session.cpp:17428, src/dsr/coop/session.cpp:17882
+# src/coop/session.cpp:17443, src/dsr/coop/session.cpp:17897
 > Allies hostile\s\s
 = Allies hostile\s\s
 
-# src/coop/session.cpp:17429, src/dsr/coop/session.cpp:17883
+# src/coop/session.cpp:17444, src/dsr/coop/session.cpp:17898
 > Allies in teams\s\s
 = Allies in teams\s\s
 
-# src/coop/session.cpp:17430, src/dsr/coop/session.cpp:17884
+# src/coop/session.cpp:17445, src/dsr/coop/session.cpp:17899
 > Free for all\s\s
 = Free for all\s\s
 
-# src/coop/session.cpp:17431, src/dsr/coop/session.cpp:17885
+# src/coop/session.cpp:17446, src/dsr/coop/session.cpp:17900
 > Cursed world\s\s
 = Cursed world\s\s
 
-# src/coop/session.cpp:17432, src/dsr/coop/session.cpp:17886
+# src/coop/session.cpp:17447, src/dsr/coop/session.cpp:17901
 > Invaders taunted
 = Invaders taunted
 
-# src/coop/session.cpp:17439, src/dsr/coop/session.cpp:17893
+# src/coop/session.cpp:17454, src/dsr/coop/session.cpp:17908
 > \s\s%ls ms
 = \s\s%ls ms
 
-# src/coop/session.cpp:17440, src/dsr/coop/session.cpp:17894
+# src/coop/session.cpp:17455, src/dsr/coop/session.cpp:17909
 > \s\sSL %d
 = \s\sSL %d
 
-# src/coop/session.cpp:17441, src/dsr/coop/session.cpp:17895
+# src/coop/session.cpp:17456, src/dsr/coop/session.cpp:17910
 > \s\sdeaths %d
 = \s\sdeaths %d
 
-# src/coop/session.cpp:17442, src/dsr/coop/session.cpp:17896
+# src/coop/session.cpp:17457, src/dsr/coop/session.cpp:17911
 > \s\sSL %d  %ls ms
 = \s\sSL %d  %ls ms
 
-# src/coop/session.cpp:17447, src/dsr/coop/session.cpp:17901
+# src/coop/session.cpp:17462, src/dsr/coop/session.cpp:17916
 > You
 = You
 
-# src/coop/session.cpp:17451, src/dsr/coop/session.cpp:17905
+# src/coop/session.cpp:17466, src/dsr/coop/session.cpp:17920
 > \s(invader)
 = \s(invader)
 
-# src/coop/session.cpp:17452, src/dsr/coop/session.cpp:17906
+# src/coop/session.cpp:17467, src/dsr/coop/session.cpp:17921
 > \s(dead)
 = \s(dead)
 
@@ -2382,12 +2382,12 @@
 = . Download the new version from NexusMods or GitHub:
 
 # src/coop/vanillamp.cpp:95, src/dsr/coop/vanillamp.cpp:67
-> Vanilla summons are off: use the Hearth Bell or the Pilgrim's Chime
-= Vanilla summons are off: use the Hearth Bell or the Pilgrim's Chime
+> Vanilla summons are off: use the Hearth Bell or the Pilgrim's Lantern
+= Vanilla summons are off: use the Hearth Bell or the Pilgrim's Lantern
 
 # src/coop/vanillamp.cpp:100, src/dsr/coop/vanillamp.cpp:72
-> Vanilla invasions are off: use the Baleful Tocsin
-= Vanilla invasions are off: use the Baleful Tocsin
+> Vanilla invasions are off: use the Baleful Eye Orb
+= Vanilla invasions are off: use the Baleful Eye Orb
 
 # src/coop/world.cpp:649, src/coop/world.cpp:655, src/dsr/coop/world.cpp:631
 > Another player rested at a bonfire: the enemies are back
@@ -2401,19 +2401,19 @@
 > Crimson Blossom received: maximum HP lowered until anyone rests
 = Crimson Blossom received: maximum HP lowered until anyone rests
 
-# src/coop/world.cpp:4296, src/dsr/coop/world.cpp:3952
+# src/coop/world.cpp:4305, src/dsr/coop/world.cpp:3961
 > The other players are waiting for you to leave the bonfire
 = The other players are waiting for you to leave the bonfire
 
-# src/coop/world.cpp:4297, src/dsr/coop/world.cpp:3953
+# src/coop/world.cpp:4306, src/dsr/coop/world.cpp:3962
 > The other players are waiting for you to close the menu
 = The other players are waiting for you to close the menu
 
-# src/coop/world.cpp:4310, src/dsr/coop/world.cpp:3966
+# src/coop/world.cpp:4319, src/dsr/coop/world.cpp:3975
 > The boss fight was lost: the world starts over
 = The boss fight was lost: the world starts over
 
-# src/coop/world.cpp:4647, src/dsr/coop/world.cpp:4289
+# src/coop/world.cpp:4656, src/dsr/coop/world.cpp:4298
 > The boss fogs are sealed while an invader is in this world
 = The boss fogs are sealed while an invader is in this world
 

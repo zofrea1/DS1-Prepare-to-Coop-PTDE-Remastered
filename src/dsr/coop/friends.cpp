@@ -693,12 +693,12 @@ void slot_help(int slot, wchar_t* out, int size) {
     std::wstring text;
     switch (s.state) {
         case State::Invites:
-            text = tr(L"This friend invited you to their world. A or Enter joins it now, as the Pilgrim's Chime does: "
+            text = tr(L"This friend invited you to their world. A or Enter joins it now, as the Pilgrim's Lantern does: "
                       L"you arrive at the host's last bonfire, in your own body. No password is needed.");
             break;
         case State::Join:
             text = s.guest ? fmt(tr(L"This friend is in {}'s world. "), s.host) : std::wstring();
-            text += tr(L"A or Enter joins this world now, as the Pilgrim's Chime does: you arrive at the host's last "
+            text += tr(L"A or Enter joins this world now, as the Pilgrim's Lantern does: you arrive at the host's last "
                        L"bonfire, in your own body. No password is needed.");
             break;
         case State::NeedsPassword:
@@ -708,7 +708,7 @@ void slot_help(int slot, wchar_t* out, int size) {
             break;
         case State::FreePlay:
             text = tr(L"This friend is in the free play world, where nothing is saved. To go there too, set \"Who can "
-                      L"join\" to Free play and use the Pilgrim's Chime.");
+                      L"join\" to Free play and use the Pilgrim's Lantern.");
             break;
         case State::OtherVersion:
             text = tr(L"This friend's Prepare to Co-op speaks another version of the co-op: update both games to play "
@@ -783,8 +783,8 @@ bool join_invited() {
     }
     if (!latest) return false;
     const uint64_t who = latest->first, lobby = latest->second.lobby;
-    LOG_INFO("[coop] Friends: the Pilgrim's Chime takes %s's invitation", steam::persona(who).c_str());
-    // A refused join (our world must stay open) keeps the invitation for the next press; the chime has had its answer
+    LOG_INFO("[coop] Friends: the Pilgrim's Lantern takes %s's invitation", steam::persona(who).c_str());
+    // A refused join (our world must stay open) keeps the invitation for the next press; the lantern has had its answer
     // either way, and looks no further on this one.
     if (session::join_friend(lobby, who)) g_invites.erase(who);
     return true;
@@ -825,7 +825,7 @@ void join_best() {
     uint64_t lobby = 0;
     const Friend* best = best_world(all, &lobby);
     if (!best || best->fake) {
-        LOG_INFO("[coop] Friends: the Pilgrim's Chime found no friend's world we may enter (%zu friend(s) seen playing)",
+        LOG_INFO("[coop] Friends: the Pilgrim's Lantern found no friend's world we may enter (%zu friend(s) seen playing)",
                  all.size());
         session::tell(TR(L"No friend's world is open to you right now"));
         session::tell(TR(L"Your friends who play are listed in the Co-op settings (F1, or Y in the start menu)"));

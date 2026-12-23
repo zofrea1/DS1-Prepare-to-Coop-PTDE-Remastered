@@ -19,14 +19,14 @@
 > Players with Prepare to Co-op running now: %d in Prepare to Die Edition, %d in Remastered. %d of them share %d world%s: %d open, %d free play, %d with a password. Invaders: %d. Boss fights: %d. Read at %02d:%02d.
 = Gracze z uruchomionym teraz Prepare to Co-op: %d w Prepare to Die Edition, %d w Remastered. Razem z innymi gra: %d, wspólne światy: %d%.0s (otwarte: %d, wolna gra: %d, z hasłem: %d). Najeźdźcy: %d. Walki z bossami: %d. Stan z %02d:%02d.
 
-> Worlds with no password under the usual rules: anyone may join, and your progress is saved. Set "Who can join" to Open world: the Hearth Bell opens one, the Pilgrim's Chime joins one.
-= Światy bez hasła na zwykłych zasadach: każdy może dołączyć, a twoje postępy są zapisywane. Ustaw „Kto może dołączyć” na Otwarty świat: Dzwon ogniska otwiera taki świat, a Dzwonki pielgrzyma pozwalają do niego dołączyć.
+> Worlds with no password under the usual rules: anyone may join, and your progress is saved. Set "Who can join" to Open world: the Hearth Bell opens one, the Pilgrim's Lantern joins one.
+= Światy bez hasła na zwykłych zasadach: każdy może dołączyć, a twoje postępy są zapisywane. Ustaw „Kto może dołączyć” na Otwarty świat: Dzwon ogniska otwiera taki świat, a Latarnia pielgrzyma pozwala do niego dołączyć.
 
 > \sPlayers now:\s
 = \sGracze teraz:\s
 
-> The one world with no password and fixed rules, with room for 64: anyone may join, and nothing you do there is saved. Set "Who can join" to Free play, and the Pilgrim's Chime takes you there.
-= Jedyny świat bez hasła i ze stałymi zasadami, z miejscem dla 64 graczy: każdy może dołączyć, a nic, co tam zrobisz, nie jest zapisywane. Ustaw „Kto może dołączyć” na Wolna gra, a Dzwonki pielgrzyma cię tam zabiorą.
+> The one world with no password and fixed rules, with room for 64: anyone may join, and nothing you do there is saved. Set "Who can join" to Free play, and the Pilgrim's Lantern takes you there.
+= Jedyny świat bez hasła i ze stałymi zasadami, z miejscem dla 64 graczy: każdy może dołączyć, a nic, co tam zrobisz, nie jest zapisywane. Ustaw „Kto może dołączyć” na Wolna gra, a Latarnia pielgrzyma cię tam zabierze.
 
 > zors.dev/ptc in a browser
 = zors.dev/ptc w przeglądarce
@@ -424,32 +424,32 @@
 > A bronze bell that never quite grows cold. It once\nhung above a bonfire, that the lost might find its\nwarmth. The ember in it still burns.\n\nRing it to create a co-operative session. Players\nwho share your password may then join your world at any\ntime, wherever you are.
 = Dzwon z brązu, który nigdy całkiem nie stygnie.\nNiegdyś wisiał nad ogniskiem, by zagubieni mogli\nodnaleźć jego ciepło. Wciąż tli się w nim żar.\n\nUderz w niego, aby stworzyć sesję współpracy.\nGracze z tym samym hasłem mogą wtedy dołączyć do\ntwojego świata w dowolnej chwili, gdziekolwiek\njesteś.
 
-> Pilgrim's Chime
-= Dzwonki pielgrzyma
+> Pilgrim's Lantern
+= Latarnia pielgrzyma
 
 > Join a co-operative session
 = Dołącz do sesji współpracy
 
-> Slender silver chimes beneath a scallop shell, the\nbadge of pilgrims who walk alone. They stir when a\nHearth Bell rings, however far away.\n\nRing it to join the world of a player who shares your\npassword. You travel in your own body and keep all\nthat you gain.
-= Smukłe srebrne dzwonki pod muszlą przegrzebka,\nznakiem samotnych pielgrzymów. Drżą, gdy zabrzmi\nDzwon ogniska, choćby najdalszy.\n\nPorusz je, aby dołączyć do świata gracza z tym\nsamym hasłem. Podróżujesz we własnym ciele\ni zachowujesz wszystko, co zdobędziesz.
+> An iron lantern carried by pilgrims who walk alone.\nThe pale flame within leans toward the sound of a\nHearth Bell, however far away.\n\nRaise it to join the world of a player who shares\nyour password. You travel in your own body and keep\nall that you gain.
+= Żelazna latarnia samotnych pielgrzymów. Jej blady\npłomień chyli się ku głosowi Dzwonu ogniska, choćby\nnajdalszego.\n\nUnieś ją, aby dołączyć do świata gracza z tym samym\nhasłem. Podróżujesz we własnym ciele i zachowujesz\nwszystko, co zdobędziesz.
 
-> Baleful Tocsin
-= Złowieszczy dzwon trwogi
+> Baleful Eye Orb
+= Złowieszcza Sfera Oka
 
 > Invade a co-operative session
 = Zaatakuj sesję współpracy
 
-> An iron bell, cast to warn of evil spirits. It was rung\nuntil it cracked, and what it warned of answered.\n\nRing it to invade, as an evil spirit, a co-operative\nsession that welcomes invaders.\n\nA host who rings it leads the whole party into\nanother world, and returns with them after.
-= Żelazny dzwon, odlany, by ostrzegać przed złymi\nduchami. Bił, aż pękł, a one odpowiedziały.\n\nUderz w niego, aby jako zły duch zaatakować sesję\nwspółpracy, która przyjmuje najeźdźców.\n\nGospodarz, który w niego uderzy, prowadzi całą\ndrużynę do innego świata, a potem wraca wraz\nz nią.
+> Kin to the Red Eye Orb, but this eye has never\nclosed. It weeps blood for every world it has looked\nupon.\n\nUse to invade, as an evil spirit, a co-operative\nsession that welcomes invaders.\n\nA host who uses it leads the whole party into\nanother world, and returns with them after.
+= Krewna Czerwonej Sfery Oka, lecz to oko nigdy się nie\nzamknęło. Płacze krwią nad każdym światem, na który\nspojrzało.\n\nUżyj jej, aby jako zły duch zaatakować sesję\nwspółpracy, która przyjmuje najeźdźców.\n\nGospodarz, który jej użyje, prowadzi całą drużynę do\ninnego świata, a potem wraca wraz z nią.
 
-> Vesper Bell
-= Dzwon nieszporny
+> Vesper Crystal
+= Kryształ nieszporny
 
 > Leave or disband a co-operative session
 = Opuść lub rozwiąż sesję współpracy
 
-> A dark silver bell, muffled in linen. Its low note\nmarks the end of the day, when travellers part and\nturn for home.\n\nA guest or an invader rings it to return home. A host\nrings it to disband the session, but not before an\ninvader has been in the world for three minutes.
-= Dzwon z ciemnego srebra, owinięty płótnem. Jego\nniski ton oznacza koniec dnia, gdy wędrowcy\nrozstają się i wracają do domu.\n\nGość lub najeźdźca uderza w niego, by wrócić do\ndomu. Gospodarz używa go, by rozwiązać sesję, lecz\nnie wcześniej, niż najeźdźca spędzi w świecie trzy\nminuty.
+> A dark crystal wrapped in mourning cloth, kin to the\nBlack Separation Crystal. The last light of day is\ncaught within it.\n\nA guest or an invader uses it to return home. A host\nuses it to disband the session, but not before an\ninvader has been in the world for three minutes.
+= Ciemny kryształ owinięty w żałobne sukno, krewny\nCzarnego kryształu oddzielenia. Uwięzło w nim\nostatnie światło dnia.\n\nGość lub najeźdźca używa go, by wrócić do domu.\nGospodarz używa go, by rozwiązać sesję, lecz nie\nwcześniej, niż najeźdźca spędzi w świecie trzy\nminuty.
 
 > Ominous Tome
 = Złowieszcza księga
@@ -1126,8 +1126,8 @@
 > The search for a world to invade is called off
 = Wyszukiwanie świata do inwazji odwołane
 
-> The connection to Steam dropped: the search is called off. Ring the Baleful Tocsin again
-= Połączenie ze Steam zerwane: wyszukiwanie odwołane. Uderz ponownie w Złowieszczy dzwon trwogi
+> The connection to Steam dropped: the search is called off. Use the Baleful Eye Orb again
+= Połączenie ze Steam zerwane: wyszukiwanie odwołane. Użyj ponownie Złowieszczej Sfery Oka
 
 > You cannot invade from your world right now
 = Nie możesz teraz atakować ze swojego świata
@@ -1264,17 +1264,17 @@
 > Looking for the free play world
 = Wyszukiwanie świata wolnej gry
 
-> No free play world is open. Ring again to open one
-= Żaden świat wolnej gry nie jest otwarty. Użyj dzwonków ponownie, by go otworzyć
+> No free play world is open. Use it again to open one
+= Żaden świat wolnej gry nie jest otwarty. Użyj przedmiotu ponownie, by go otworzyć
 
-> The free play world is full. Ring again to open another
-= Świat wolnej gry jest pełny. Użyj dzwonków ponownie, by otworzyć kolejny
+> The free play world is full. Use it again to open another
+= Świat wolnej gry jest pełny. Użyj przedmiotu ponownie, by otworzyć kolejny
 
 > The free play world is open. Nothing done here is saved
 = Świat wolnej gry jest otwarty. Nic, co się tu wydarzy, nie jest zapisywane
 
-> Free play: nothing done here is saved. The Vesper Bell leaves
-= Wolna gra: nic nie jest tu zapisywane. Dzwon nieszporny pozwala wyjść
+> Free play: nothing done here is saved. The Vesper Crystal leaves
+= Wolna gra: nic nie jest tu zapisywane. Kryształ nieszporny pozwala wyjść
 
 > The free play world closed. Looking for the next one
 = Świat wolnej gry został zamknięty. Wyszukiwanie następnego
@@ -1288,8 +1288,8 @@
 > Choose Quit Game to finish leaving free play. Nothing is saved
 = Wybierz Wyjdź z gry, by dokończyć wyjście z wolnej gry. Nic nie jest zapisywane
 
-> Free play: nothing is saved. The Vesper Bell leaves for the title screen
-= Wolna gra: nic nie jest zapisywane. Dzwon nieszporny wyprowadza do ekranu tytułowego
+> Free play: nothing is saved. The Vesper Crystal leaves for the title screen
+= Wolna gra: nic nie jest zapisywane. Kryształ nieszporny wyprowadza do ekranu tytułowego
 
 > An older free play world has room. Everyone moves there
 = W starszym świecie wolnej gry jest miejsce. Wszyscy się tam przenoszą
@@ -1318,8 +1318,8 @@
 > A test machine: free play needs a FreePlayRealm of its own in the INI
 = Komputer testowy: wolna gra wymaga własnego FreePlayRealm w pliku INI
 
-> Open worlds (progress saved): {} open, {} playing. Use the Pilgrim's Chime to join
-= Otwarte światy (z zapisem): otwarte: {}, gracze: {}. Użyj Dzwonków pielgrzyma, by dołączyć
+> Open worlds (progress saved): {} open, {} playing. Use the Pilgrim's Lantern to join
+= Otwarte światy (z zapisem): otwarte: {}, gracze: {}. Użyj Latarni pielgrzyma, by dołączyć
 
 > Open worlds (progress saved): {} open, {} playing. To join, set "Who can join" to Open world
 = Otwarte światy (z zapisem): otwarte: {}, gracze: {}. Ustaw „Kto może dołączyć” na Otwarty świat
@@ -1330,14 +1330,14 @@
 > Open worlds (progress saved): none is open. To open yours, set "Who can join" to Open world
 = Otwarte światy (z zapisem): brak otwartych. Ustaw „Kto może dołączyć” na Otwarty świat
 
-> Free play: {} players are in the free play world. Use the Pilgrim's Chime to join
-= Wolna gra: gracze w świecie wolnej gry: {}. Użyj Dzwonków pielgrzyma, by dołączyć
+> Free play: {} players are in the free play world. Use the Pilgrim's Lantern to join
+= Wolna gra: gracze w świecie wolnej gry: {}. Użyj Latarni pielgrzyma, by dołączyć
 
-> Free play: 1 player is in the free play world. Use the Pilgrim's Chime to join
-= Wolna gra: w świecie wolnej gry jest 1 gracz. Użyj Dzwonków pielgrzyma, by dołączyć
+> Free play: 1 player is in the free play world. Use the Pilgrim's Lantern to join
+= Wolna gra: w świecie wolnej gry jest 1 gracz. Użyj Latarni pielgrzyma, by dołączyć
 
-> Free play: no free play world is open. Use the Pilgrim's Chime to open one
-= Wolna gra: żaden świat nie jest otwarty. Użyj Dzwonków pielgrzyma, by go otworzyć
+> Free play: no free play world is open. Use the Pilgrim's Lantern to open one
+= Wolna gra: żaden świat nie jest otwarty. Użyj Latarni pielgrzyma, by go otworzyć
 
 > Free play: {} players are in the free play world. To join, set "Who can join" to Free play
 = Wolna gra: gracze w świecie: {}. By dołączyć, ustaw „Kto może dołączyć” na Wolna gra
@@ -1579,11 +1579,11 @@
 > . Download the new version from NexusMods or GitHub:
 = . Pobierz nową wersję z NexusMods lub GitHub:
 
-> Vanilla summons are off: use the Hearth Bell or the Pilgrim's Chime
-= Zwykłe wezwania są wyłączone: użyj Dzwonu ogniska lub Dzwonków pielgrzyma
+> Vanilla summons are off: use the Hearth Bell or the Pilgrim's Lantern
+= Zwykłe wezwania są wyłączone: użyj Dzwonu ogniska lub Latarni pielgrzyma
 
-> Vanilla invasions are off: use the Baleful Tocsin
-= Zwykłe inwazje są wyłączone: użyj Złowieszczego dzwonu trwogi
+> Vanilla invasions are off: use the Baleful Eye Orb
+= Zwykłe inwazje są wyłączone: użyj Złowieszczej Sfery Oka
 
 > Another player rested at a bonfire: the enemies are back
 = Inny gracz odpoczął przy ognisku: wrogowie powrócili
@@ -1708,20 +1708,20 @@
 > playing, in no world
 = gra, w żadnym świecie
 
-> This friend invited you to their world. A or Enter joins it now, as the Pilgrim's Chime does: you arrive at the host's last bonfire, in your own body. No password is needed.
-= Ten znajomy zaprosił cię do swojego świata. A lub Enter dołącza do niego teraz, tak jak Dzwonki pielgrzyma: trafiasz do ostatniego ogniska gospodarza, we własnym ciele. Hasło nie jest potrzebne.
+> This friend invited you to their world. A or Enter joins it now, as the Pilgrim's Lantern does: you arrive at the host's last bonfire, in your own body. No password is needed.
+= Ten znajomy zaprosił cię do swojego świata. A lub Enter dołącza do niego teraz, tak jak Latarnia pielgrzyma: trafiasz do ostatniego ogniska gospodarza, we własnym ciele. Hasło nie jest potrzebne.
 
 > This friend is in {}'s world.\s
 = Ten znajomy jest w świecie gracza {}.\s
 
-> A or Enter joins this world now, as the Pilgrim's Chime does: you arrive at the host's last bonfire, in your own body. No password is needed.
-= A lub Enter dołącza do tego świata teraz, tak jak Dzwonki pielgrzyma: trafiasz do ostatniego ogniska gospodarza, we własnym ciele. Hasło nie jest potrzebne.
+> A or Enter joins this world now, as the Pilgrim's Lantern does: you arrive at the host's last bonfire, in your own body. No password is needed.
+= A lub Enter dołącza do tego świata teraz, tak jak Latarnia pielgrzyma: trafiasz do ostatniego ogniska gospodarza, we własnym ciele. Hasło nie jest potrzebne.
 
 > Its host lets in players with its password only. Ask for the password, or ask the host to invite you or to turn on "Friends join without the password".
 = Jego gospodarz wpuszcza tylko graczy z hasłem tego świata. Poproś o hasło albo poproś gospodarza, by cię zaprosił lub włączył „Znajomi dołączają bez hasła”.
 
-> This friend is in the free play world, where nothing is saved. To go there too, set "Who can join" to Free play and use the Pilgrim's Chime.
-= Ten znajomy jest w świecie wolnej gry, gdzie nic nie jest zapisywane. By też tam trafić, ustaw „Kto może dołączyć” na Wolna gra, a zabiorą cię tam Dzwonki pielgrzyma.
+> This friend is in the free play world, where nothing is saved. To go there too, set "Who can join" to Free play and use the Pilgrim's Lantern.
+= Ten znajomy jest w świecie wolnej gry, gdzie nic nie jest zapisywane. By też tam trafić, ustaw „Kto może dołączyć” na Wolna gra, a zabierze cię tam Latarnia pielgrzyma.
 
 > This friend's Prepare to Co-op speaks another version of the co-op: update both games to play together.
 = Prepare to Co-op tego znajomego używa innej wersji współpracy: zaktualizujcie obie gry, by grać razem.

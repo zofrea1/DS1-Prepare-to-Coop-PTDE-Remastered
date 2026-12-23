@@ -19,14 +19,14 @@
 > Players with Prepare to Co-op running now: %d in Prepare to Die Edition, %d in Remastered. %d of them share %d world%s: %d open, %d free play, %d with a password. Invaders: %d. Boss fights: %d. Read at %02d:%02d.
 = Jogadores com o Prepare to Co-op em execução agora: %d no Prepare to Die Edition, %d no Remastered. %d deles compartilham mundos (%d%.0s): abertos: %d, jogo livre: %d, com senha: %d. Invasores: %d. Lutas contra chefes: %d. Lido às %02d:%02d.
 
-> Worlds with no password under the usual rules: anyone may join, and your progress is saved. Set "Who can join" to Open world: the Hearth Bell opens one, the Pilgrim's Chime joins one.
-= Mundos sem senha, sob as regras de sempre: qualquer um pode entrar, e seu progresso é salvo. Defina "Quem pode entrar" como Mundo aberto: o Sino da lareira abre um, e o Carrilhão do peregrino leva você a um.
+> Worlds with no password under the usual rules: anyone may join, and your progress is saved. Set "Who can join" to Open world: the Hearth Bell opens one, the Pilgrim's Lantern joins one.
+= Mundos sem senha, sob as regras de sempre: qualquer um pode entrar, e seu progresso é salvo. Defina "Quem pode entrar" como Mundo aberto: o Sino da lareira abre um, e a Lanterna do peregrino leva você a um.
 
 > \sPlayers now:\s
 = \sJogadores agora:\s
 
-> The one world with no password and fixed rules, with room for 64: anyone may join, and nothing you do there is saved. Set "Who can join" to Free play, and the Pilgrim's Chime takes you there.
-= O único mundo sem senha e com regras fixas, com lugar para 64: qualquer um pode entrar, e nada do que você fizer lá é salvo. Defina "Quem pode entrar" como Jogo livre, e o Carrilhão do peregrino leva você até lá.
+> The one world with no password and fixed rules, with room for 64: anyone may join, and nothing you do there is saved. Set "Who can join" to Free play, and the Pilgrim's Lantern takes you there.
+= O único mundo sem senha e com regras fixas, com lugar para 64: qualquer um pode entrar, e nada do que você fizer lá é salvo. Defina "Quem pode entrar" como Jogo livre, e a Lanterna do peregrino leva você até lá.
 
 > zors.dev/ptc in a browser
 = zors.dev/ptc em um navegador
@@ -424,32 +424,32 @@
 > A bronze bell that never quite grows cold. It once\nhung above a bonfire, that the lost might find its\nwarmth. The ember in it still burns.\n\nRing it to create a co-operative session. Players\nwho share your password may then join your world at any\ntime, wherever you are.
 = Um sino de bronze que nunca esfria de todo. Outrora\npendia sobre uma fogueira, para que os perdidos\nachassem seu calor. A brasa nele ainda arde.\n\nToque-o para criar uma sessão cooperativa. Jogadores\ncom a mesma senha poderão então entrar no seu mundo\na qualquer momento, onde quer que você esteja.
 
-> Pilgrim's Chime
-= Carrilhão do peregrino
+> Pilgrim's Lantern
+= Lanterna do peregrino
 
 > Join a co-operative session
 = Entra em uma sessão cooperativa.
 
-> Slender silver chimes beneath a scallop shell, the\nbadge of pilgrims who walk alone. They stir when a\nHearth Bell rings, however far away.\n\nRing it to join the world of a player who shares your\npassword. You travel in your own body and keep all\nthat you gain.
-= Finos tubos de prata sob uma concha de vieira,\ninsígnia dos peregrinos solitários. Estremecem quando\num Sino da lareira toca, por mais longe que esteja.\n\nToque-o para entrar no mundo de um jogador com a\nmesma senha. Você viaja em seu próprio corpo e\nconserva tudo o que conquistar.
+> An iron lantern carried by pilgrims who walk alone.\nThe pale flame within leans toward the sound of a\nHearth Bell, however far away.\n\nRaise it to join the world of a player who shares\nyour password. You travel in your own body and keep\nall that you gain.
+= Lanterna de ferro dos peregrinos solitários. A pálida\nchama se inclina ao som de um Sino da lareira, por\nmais longe que esteja.\n\nErga-a para entrar no mundo de um jogador com a mesma\nsenha. Você viaja em seu próprio corpo e conserva\ntudo o que conquistar.
 
-> Baleful Tocsin
-= Rebate funesto
+> Baleful Eye Orb
+= Orbe de olho funesto
 
 > Invade a co-operative session
 = Invade uma sessão cooperativa.
 
-> An iron bell, cast to warn of evil spirits. It was rung\nuntil it cracked, and what it warned of answered.\n\nRing it to invade, as an evil spirit, a co-operative\nsession that welcomes invaders.\n\nA host who rings it leads the whole party into\nanother world, and returns with them after.
-= Um sino de ferro, fundido contra os espíritos\nsombrios. Tocou até rachar, e eles responderam.\n\nToque-o para invadir, como espírito sombrio, uma\nsessão cooperativa que aceite invasores.\n\nO anfitrião que o toca conduz todo o grupo a outro\nmundo e depois retorna com ele.
+> Kin to the Red Eye Orb, but this eye has never\nclosed. It weeps blood for every world it has looked\nupon.\n\nUse to invade, as an evil spirit, a co-operative\nsession that welcomes invaders.\n\nA host who uses it leads the whole party into\nanother world, and returns with them after.
+= Parente do Orbe de olho vermelho, mas este olho\njamais se fechou. Chora sangue por cada mundo que\njá contemplou.\n\nUse-o para invadir, como espírito sombrio, uma sessão\ncooperativa que aceite invasores.\n\nO anfitrião que o usa conduz todo o grupo a outro\nmundo e depois retorna com ele.
 
-> Vesper Bell
-= Sino das vésperas
+> Vesper Crystal
+= Cristal das vésperas
 
 > Leave or disband a co-operative session
 = Sai de uma sessão cooperativa ou a desfaz.
 
-> A dark silver bell, muffled in linen. Its low note\nmarks the end of the day, when travellers part and\nturn for home.\n\nA guest or an invader rings it to return home. A host\nrings it to disband the session, but not before an\ninvader has been in the world for three minutes.
-= Um sino de prata escura, envolto em linho. Sua nota\ngrave marca o fim do dia, quando os viajantes se\ndespedem e voltam para casa.\n\nConvidados e invasores o tocam para voltar para casa.\nO anfitrião o toca para desfazer a sessão, mas não\nantes que um invasor esteja no mundo há três minutos.
+> A dark crystal wrapped in mourning cloth, kin to the\nBlack Separation Crystal. The last light of day is\ncaught within it.\n\nA guest or an invader uses it to return home. A host\nuses it to disband the session, but not before an\ninvader has been in the world for three minutes.
+= Um cristal escuro envolto em pano de luto, parente do\nCristal negro da separação. A última luz do dia está\npresa nele.\n\nConvidados e invasores o usam para voltar para casa.\nO anfitrião o usa para desfazer a sessão, mas não\nantes que um invasor esteja no mundo há três minutos.
 
 > Ominous Tome
 = Tomo agourento
@@ -1126,8 +1126,8 @@
 > The search for a world to invade is called off
 = A procura por um mundo para invadir foi cancelada
 
-> The connection to Steam dropped: the search is called off. Ring the Baleful Tocsin again
-= A conexão com o Steam caiu: a procura foi cancelada. Toque o Rebate funesto de novo
+> The connection to Steam dropped: the search is called off. Use the Baleful Eye Orb again
+= A conexão com o Steam caiu: a procura foi cancelada. Use o Orbe de olho funesto de novo
 
 > You cannot invade from your world right now
 = Você não pode invadir a partir do seu mundo no momento
@@ -1264,17 +1264,17 @@
 > Looking for the free play world
 = Procurando o mundo de jogo livre
 
-> No free play world is open. Ring again to open one
-= Nenhum mundo de jogo livre está aberto. Toque de novo para abrir um
+> No free play world is open. Use it again to open one
+= Nenhum mundo de jogo livre está aberto. Use de novo para abrir um
 
-> The free play world is full. Ring again to open another
-= O mundo de jogo livre está cheio. Toque de novo para abrir outro
+> The free play world is full. Use it again to open another
+= O mundo de jogo livre está cheio. Use de novo para abrir outro
 
 > The free play world is open. Nothing done here is saved
 = O mundo de jogo livre está aberto. Nada do que for feito aqui é salvo
 
-> Free play: nothing done here is saved. The Vesper Bell leaves
-= Jogo livre: nada do que for feito aqui é salvo. O Sino das vésperas serve para sair
+> Free play: nothing done here is saved. The Vesper Crystal leaves
+= Jogo livre: nada do que for feito aqui é salvo. O Cristal das vésperas serve para sair
 
 > The free play world closed. Looking for the next one
 = O mundo de jogo livre fechou. Procurando o próximo
@@ -1288,8 +1288,8 @@
 > Choose Quit Game to finish leaving free play. Nothing is saved
 = Escolha Sair do jogo para terminar de sair do jogo livre. Nada é salvo
 
-> Free play: nothing is saved. The Vesper Bell leaves for the title screen
-= Jogo livre: nada é salvo. O Sino das vésperas leva de volta à tela inicial
+> Free play: nothing is saved. The Vesper Crystal leaves for the title screen
+= Jogo livre: nada é salvo. O Cristal das vésperas leva de volta à tela inicial
 
 > An older free play world has room. Everyone moves there
 = Um mundo de jogo livre mais antigo tem lugar. Todos vão para lá
@@ -1318,8 +1318,8 @@
 > A test machine: free play needs a FreePlayRealm of its own in the INI
 = Máquina de teste: o jogo livre precisa de um FreePlayRealm próprio no INI
 
-> Open worlds (progress saved): {} open, {} playing. Use the Pilgrim's Chime to join
-= Mundos abertos (progresso salvo): abertos: {}, jogando: {}. Use o Carrilhão do peregrino para entrar
+> Open worlds (progress saved): {} open, {} playing. Use the Pilgrim's Lantern to join
+= Mundos abertos (progresso salvo): abertos: {}, jogando: {}. Use a Lanterna do peregrino para entrar
 
 > Open worlds (progress saved): {} open, {} playing. To join, set "Who can join" to Open world
 = Mundos abertos (progresso salvo): {} abertos, {} jogando. Ponha "Quem pode entrar" em Mundo aberto
@@ -1330,14 +1330,14 @@
 > Open worlds (progress saved): none is open. To open yours, set "Who can join" to Open world
 = Mundos abertos (progresso salvo): nenhum aberto. Defina "Quem pode entrar" como Mundo aberto
 
-> Free play: {} players are in the free play world. Use the Pilgrim's Chime to join
-= Jogo livre: {} jogadores estão no mundo de jogo livre. Use o Carrilhão do peregrino para entrar
+> Free play: {} players are in the free play world. Use the Pilgrim's Lantern to join
+= Jogo livre: {} jogadores estão no mundo de jogo livre. Use a Lanterna do peregrino para entrar
 
-> Free play: 1 player is in the free play world. Use the Pilgrim's Chime to join
-= Jogo livre: 1 jogador está no mundo de jogo livre. Use o Carrilhão do peregrino para entrar
+> Free play: 1 player is in the free play world. Use the Pilgrim's Lantern to join
+= Jogo livre: 1 jogador está no mundo de jogo livre. Use a Lanterna do peregrino para entrar
 
-> Free play: no free play world is open. Use the Pilgrim's Chime to open one
-= Jogo livre: nenhum mundo de jogo livre aberto. Use o Carrilhão do peregrino para abrir um
+> Free play: no free play world is open. Use the Pilgrim's Lantern to open one
+= Jogo livre: nenhum mundo de jogo livre aberto. Use a Lanterna do peregrino para abrir um
 
 > Free play: {} players are in the free play world. To join, set "Who can join" to Free play
 = Jogo livre: {} jogadores no mundo. Para entrar, defina "Quem pode entrar" como Jogo livre
@@ -1579,11 +1579,11 @@
 > . Download the new version from NexusMods or GitHub:
 = . Baixe a nova versão no NexusMods ou no GitHub:
 
-> Vanilla summons are off: use the Hearth Bell or the Pilgrim's Chime
-= As invocações originais estão desligadas: use o Sino da lareira ou o Carrilhão do peregrino
+> Vanilla summons are off: use the Hearth Bell or the Pilgrim's Lantern
+= As invocações originais estão desligadas: use o Sino da lareira ou a Lanterna do peregrino
 
-> Vanilla invasions are off: use the Baleful Tocsin
-= As invasões originais estão desligadas: use o Rebate funesto
+> Vanilla invasions are off: use the Baleful Eye Orb
+= As invasões originais estão desligadas: use o Orbe de olho funesto
 
 > Another player rested at a bonfire: the enemies are back
 = Outro jogador descansou em uma fogueira: os inimigos voltaram
@@ -1708,20 +1708,20 @@
 > playing, in no world
 = jogando, em nenhum mundo
 
-> This friend invited you to their world. A or Enter joins it now, as the Pilgrim's Chime does: you arrive at the host's last bonfire, in your own body. No password is needed.
-= Este amigo convidou você para o mundo dele. A ou Enter entra nele agora, como faz o Carrilhão do peregrino: você chega à última fogueira do anfitrião, em seu próprio corpo. Não é preciso senha.
+> This friend invited you to their world. A or Enter joins it now, as the Pilgrim's Lantern does: you arrive at the host's last bonfire, in your own body. No password is needed.
+= Este amigo convidou você para o mundo dele. A ou Enter entra nele agora, como faz a Lanterna do peregrino: você chega à última fogueira do anfitrião, em seu próprio corpo. Não é preciso senha.
 
 > This friend is in {}'s world.\s
 = Este amigo está no mundo de {}.\s
 
-> A or Enter joins this world now, as the Pilgrim's Chime does: you arrive at the host's last bonfire, in your own body. No password is needed.
-= A ou Enter entra neste mundo agora, como faz o Carrilhão do peregrino: você chega à última fogueira do anfitrião, em seu próprio corpo. Não é preciso senha.
+> A or Enter joins this world now, as the Pilgrim's Lantern does: you arrive at the host's last bonfire, in your own body. No password is needed.
+= A ou Enter entra neste mundo agora, como faz a Lanterna do peregrino: você chega à última fogueira do anfitrião, em seu próprio corpo. Não é preciso senha.
 
 > Its host lets in players with its password only. Ask for the password, or ask the host to invite you or to turn on "Friends join without the password".
 = O anfitrião dele só deixa entrar jogadores com a senha do mundo. Peça a senha, ou peça ao anfitrião que convide você ou que ligue "Amigos entram sem a senha".
 
-> This friend is in the free play world, where nothing is saved. To go there too, set "Who can join" to Free play and use the Pilgrim's Chime.
-= Este amigo está no mundo de jogo livre, onde nada é salvo. Para ir até lá também, defina "Quem pode entrar" como Jogo livre e use o Carrilhão do peregrino.
+> This friend is in the free play world, where nothing is saved. To go there too, set "Who can join" to Free play and use the Pilgrim's Lantern.
+= Este amigo está no mundo de jogo livre, onde nada é salvo. Para ir até lá também, defina "Quem pode entrar" como Jogo livre e use a Lanterna do peregrino.
 
 > This friend's Prepare to Co-op speaks another version of the co-op: update both games to play together.
 = O Prepare to Co-op deste amigo usa outra versão do co-op: atualizem os dois jogos para jogar juntos.

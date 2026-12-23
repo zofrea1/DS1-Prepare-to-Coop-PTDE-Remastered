@@ -133,7 +133,7 @@ void protect();
 // We are in another world as a blade of the Darkmoon.
 bool protecting();
 // 2.8.0: the Dragon Eye's invasion (a Dragon Spirit); how long an invader has been in the world (s, 0 none; the host's
-// Vesper Bell waits kHostLeaveWait); the look forced on our own character (test), -1 none.
+// Vesper Crystal waits kHostLeaveWait); the look forced on our own character (test), -1 none.
 void invade_dragon();
 double invader_present_for();
 constexpr double kHostLeaveWait = 180.0;
@@ -154,7 +154,7 @@ void test_invader(int n);
 void test_nan_copy();  // diagnostics: an other player's character here put at (nan, nan, nan)
 
 // 3.5.0, Steam friends (friends.h). friend_world: what our friends may read of where we play (false: in no world a
-// friend could come to; protocol and key are filled in either way). join_friend: the Pilgrim's Chime's join, straight
+// friend could come to; protocol and key are filled in either way). join_friend: the Pilgrim's Lantern's join, straight
 // to a friend's lobby with no search; the host lets a friend in without the password (FriendsJoin) or because it
 // invited us. invite_friend: a host's invitation, by Steam; the invited player is let in while the world is open.
 struct FriendWorld {
@@ -223,15 +223,15 @@ void test_lobby(int drop, int tell);
 
 // Requests (items, hotkeys). Each does nothing (and says why in the log) when it does not apply.
 void host();         // Hearth Bell
-void join();         // Pilgrim's Chime
-void invade();       // Baleful Tocsin; while hosting (1.6.0), the whole party invades together (again: calls it off)
-// The Baleful Tocsin can lead our party into another world now: we host, and no invader is in our world (1.6.0; one who
+void join();         // Pilgrim's Lantern
+void invade();       // Baleful Eye Orb; while hosting (1.6.0), the whole party invades together (again: calls it off)
+// The Baleful Eye Orb can lead our party into another world now: we host, and no invader is in our world (1.6.0; one who
 // comes in calls our search off). Why not when it cannot go is said on use (a guest of an older version, a boss fight,
 // a teammate down, ...).
 bool group_invade_open();
-void leave();        // Vesper Bell
+void leave();        // Vesper Crystal
 // ---- free play (3.1.0, docs/FREE-PLAY.md)
-// The Hearth Bell or the Pilgrim's Chime with no password and FreePlay on: looks for the free play world and joins
+// The Hearth Bell or the Pilgrim's Lantern with no password and FreePlay on: looks for the free play world and joins
 // it, offers to open it when there is none, and opens it when used again while that offer stands. False when the item
 // is not free play's (a password is set, FreePlay is off, or the save vault is not available): the caller goes on to
 // host() or join().

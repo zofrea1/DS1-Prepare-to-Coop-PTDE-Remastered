@@ -19,14 +19,14 @@
 > Players with Prepare to Co-op running now: %d in Prepare to Die Edition, %d in Remastered. %d of them share %d world%s: %d open, %d free play, %d with a password. Invaders: %d. Boss fights: %d. Read at %02d:%02d.
 = 目前執行 Prepare to Co-op 的玩家：Prepare to Die Edition %d 人，Remastered %d 人。其中 %d 人共處於 %d 個世界%.0s：公開 %d 個，自由遊玩 %d 個，設有暗號 %d 個。侵入者：%d。頭目戰：%d。讀取時間 %02d:%02d。
 
-> Worlds with no password under the usual rules: anyone may join, and your progress is saved. Set "Who can join" to Open world: the Hearth Bell opens one, the Pilgrim's Chime joins one.
-= 不設暗號、採一般規則的世界：任何人皆可加入，且會保存您的進度。將「可加入對象」設為「公開世界」，即可用爐火之鐘開啟這類世界，用朝聖者風鈴加入。
+> Worlds with no password under the usual rules: anyone may join, and your progress is saved. Set "Who can join" to Open world: the Hearth Bell opens one, the Pilgrim's Lantern joins one.
+= 不設暗號、採一般規則的世界：任何人皆可加入，且會保存您的進度。將「可加入對象」設為「公開世界」，即可用爐火之鐘開啟這類世界，用朝聖者提燈加入。
 
 > \sPlayers now:\s
 = \s目前玩家：
 
-> The one world with no password and fixed rules, with room for 64: anyone may join, and nothing you do there is saved. Set "Who can join" to Free play, and the Pilgrim's Chime takes you there.
-= 唯一一個不設暗號、規則固定的世界，可容納 64 人：任何人皆可加入，您在其中所做的一切都不會保存。將「可加入對象」設為「自由遊玩」，朝聖者風鈴便會帶您前往。
+> The one world with no password and fixed rules, with room for 64: anyone may join, and nothing you do there is saved. Set "Who can join" to Free play, and the Pilgrim's Lantern takes you there.
+= 唯一一個不設暗號、規則固定的世界，可容納 64 人：任何人皆可加入，您在其中所做的一切都不會保存。將「可加入對象」設為「自由遊玩」，朝聖者提燈便會帶您前往。
 
 > zors.dev/ptc in a browser
 = 在瀏覽器開啟 zors.dev/ptc
@@ -424,32 +424,32 @@
 > A bronze bell that never quite grows cold. It once\nhung above a bonfire, that the lost might find its\nwarmth. The ember in it still burns.\n\nRing it to create a co-operative session. Players\nwho share your password may then join your world at any\ntime, wherever you are.
 = 一口永不完全冷卻的青銅鐘。\n曾懸於營火之上，讓迷途之人尋得溫暖。\n鐘內的餘火至今未熄。\n\n敲響後可建立合作連線。\n持有相同暗號的玩家，無論您身在何處，\n皆可隨時加入您的世界。
 
-> Pilgrim's Chime
-= 朝聖者風鈴
+> Pilgrim's Lantern
+= 朝聖者提燈
 
 > Join a co-operative session
 = 加入合作連線
 
-> Slender silver chimes beneath a scallop shell, the\nbadge of pilgrims who walk alone. They stir when a\nHearth Bell rings, however far away.\n\nRing it to join the world of a player who shares your\npassword. You travel in your own body and keep all\nthat you gain.
-= 懸於扇貝殼下的纖細銀風鈴，\n是獨行朝聖者的信物。\n無論多遠，爐火之鐘一響，它便微微顫動。\n\n搖響後可加入持有相同暗號的玩家的世界。\n您將以自己的肉身前往，\n所得之物皆歸您所有。
+> An iron lantern carried by pilgrims who walk alone.\nThe pale flame within leans toward the sound of a\nHearth Bell, however far away.\n\nRaise it to join the world of a player who shares\nyour password. You travel in your own body and keep\nall that you gain.
+= 獨行朝聖者所持的鐵製提燈。\n無論多遠，爐火之鐘一響，\n燈中蒼白的火焰便會朝那鐘聲傾斜。\n\n舉起後可加入持有相同暗號的玩家的世界。\n您將以自己的肉身前往，\n所得之物皆歸您所有。
 
-> Baleful Tocsin
-= 凶兆警鐘
+> Baleful Eye Orb
+= 凶兆眼眸寶珠
 
 > Invade a co-operative session
 = 侵入合作連線
 
-> An iron bell, cast to warn of evil spirits. It was rung\nuntil it cracked, and what it warned of answered.\n\nRing it to invade, as an evil spirit, a co-operative\nsession that welcomes invaders.\n\nA host who rings it leads the whole party into\nanother world, and returns with them after.
-= 一口為警示闇靈而鑄的鐵鐘。\n它被敲至龜裂，而闇靈也隨之回應。\n\n敲響後可化身為闇靈，\n侵入歡迎侵入者的合作連線。\n\n世界主人敲響時，將率領全隊侵入其他世界，\n事後再一同返回。
+> Kin to the Red Eye Orb, but this eye has never\nclosed. It weeps blood for every world it has looked\nupon.\n\nUse to invade, as an evil spirit, a co-operative\nsession that welcomes invaders.\n\nA host who uses it leads the whole party into\nanother world, and returns with them after.
+= 與血紅眼眸寶珠同源，卻從未閉合的眼眸。\n它為每一個注視過的世界流下血淚。\n\n使用後可化身為闇靈，\n侵入歡迎侵入者的合作連線。\n\n世界主人使用時，將率領全隊侵入其他世界，\n事後再一同返回。
 
-> Vesper Bell
-= 晚禱之鐘
+> Vesper Crystal
+= 晚禱水晶
 
 > Leave or disband a co-operative session
 = 離開或解散合作連線
 
-> A dark silver bell, muffled in linen. Its low note\nmarks the end of the day, when travellers part and\nturn for home.\n\nA guest or an invader rings it to return home. A host\nrings it to disband the session, but not before an\ninvader has been in the world for three minutes.
-= 一口以亞麻布包裹的暗銀色鐘。\n低沉的鐘聲宣告一日終結，\n旅人就此道別，各自歸家。\n\n訪客或侵入者敲響後可返回原本的世界。\n世界主人敲響後可解散連線，\n但侵入者進入世界未滿三分鐘時無法解散。
+> A dark crystal wrapped in mourning cloth, kin to the\nBlack Separation Crystal. The last light of day is\ncaught within it.\n\nA guest or an invader uses it to return home. A host\nuses it to disband the session, but not before an\ninvader has been in the world for three minutes.
+= 以喪布包裹的暗色水晶，\n與訣別黑水晶同源，\n封存著一日最後的光。\n\n訪客或侵入者使用後可返回原本的世界。\n世界主人使用後可解散連線，\n但侵入者進入世界未滿三分鐘時無法解散。
 
 > Ominous Tome
 = 不祥之書
@@ -1126,8 +1126,8 @@
 > The search for a world to invade is called off
 = 已取消搜尋可侵入的世界
 
-> The connection to Steam dropped: the search is called off. Ring the Baleful Tocsin again
-= 與Steam連線中斷：已取消搜尋，請再次敲響凶兆警鐘
+> The connection to Steam dropped: the search is called off. Use the Baleful Eye Orb again
+= 與Steam連線中斷：已取消搜尋，請再次使用凶兆眼眸寶珠
 
 > You cannot invade from your world right now
 = 目前無法從您的世界出發侵入
@@ -1264,17 +1264,17 @@
 > Looking for the free play world
 = 搜尋自由遊玩世界
 
-> No free play world is open. Ring again to open one
+> No free play world is open. Use it again to open one
 = 目前沒有開放的自由遊玩世界。再次使用即可開啟
 
-> The free play world is full. Ring again to open another
+> The free play world is full. Use it again to open another
 = 自由遊玩世界已滿。再次使用即可另開一個
 
 > The free play world is open. Nothing done here is saved
 = 自由遊玩世界已開啟。在此所做的一切都不會保存
 
-> Free play: nothing done here is saved. The Vesper Bell leaves
-= 自由遊玩：在此所做的一切都不會保存。使用晚禱之鐘即可離開
+> Free play: nothing done here is saved. The Vesper Crystal leaves
+= 自由遊玩：在此所做的一切都不會保存。使用晚禱水晶即可離開
 
 > The free play world closed. Looking for the next one
 = 自由遊玩世界已關閉，正在搜尋下一個
@@ -1288,8 +1288,8 @@
 > Choose Quit Game to finish leaving free play. Nothing is saved
 = 請選擇「結束遊戲」以完成離開自由遊玩。不會保存任何內容
 
-> Free play: nothing is saved. The Vesper Bell leaves for the title screen
-= 自由遊玩：不會保存任何內容。使用晚禱之鐘即可返回標題畫面
+> Free play: nothing is saved. The Vesper Crystal leaves for the title screen
+= 自由遊玩：不會保存任何內容。使用晚禱水晶即可返回標題畫面
 
 > An older free play world has room. Everyone moves there
 = 較早開啟的自由遊玩世界還有空位，所有人將移往該處
@@ -1318,8 +1318,8 @@
 > A test machine: free play needs a FreePlayRealm of its own in the INI
 = 測試機：自由遊玩需要在 INI 中設定專屬的 FreePlayRealm
 
-> Open worlds (progress saved): {} open, {} playing. Use the Pilgrim's Chime to join
-= 公開世界（保存進度）：開放中 {} 個，遊玩中 {} 人。使用朝聖者風鈴即可加入
+> Open worlds (progress saved): {} open, {} playing. Use the Pilgrim's Lantern to join
+= 公開世界（保存進度）：開放中 {} 個，遊玩中 {} 人。使用朝聖者提燈即可加入
 
 > Open worlds (progress saved): {} open, {} playing. To join, set "Who can join" to Open world
 = 公開世界（保存進度）：開放 {} 個，遊玩 {} 人。將「可加入對象」設為「公開世界」即可加入
@@ -1330,14 +1330,14 @@
 > Open worlds (progress saved): none is open. To open yours, set "Who can join" to Open world
 = 公開世界（保存進度）：目前沒有開放的世界。將「可加入對象」設為「公開世界」即可開啟
 
-> Free play: {} players are in the free play world. Use the Pilgrim's Chime to join
-= 自由遊玩：自由遊玩世界中有 {} 名玩家。使用朝聖者風鈴即可加入
+> Free play: {} players are in the free play world. Use the Pilgrim's Lantern to join
+= 自由遊玩：自由遊玩世界中有 {} 名玩家。使用朝聖者提燈即可加入
 
-> Free play: 1 player is in the free play world. Use the Pilgrim's Chime to join
-= 自由遊玩：自由遊玩世界中有 1 名玩家。使用朝聖者風鈴即可加入
+> Free play: 1 player is in the free play world. Use the Pilgrim's Lantern to join
+= 自由遊玩：自由遊玩世界中有 1 名玩家。使用朝聖者提燈即可加入
 
-> Free play: no free play world is open. Use the Pilgrim's Chime to open one
-= 自由遊玩：目前沒有開放的自由遊玩世界。使用朝聖者風鈴即可開啟
+> Free play: no free play world is open. Use the Pilgrim's Lantern to open one
+= 自由遊玩：目前沒有開放的自由遊玩世界。使用朝聖者提燈即可開啟
 
 > Free play: {} players are in the free play world. To join, set "Who can join" to Free play
 = 自由遊玩：世界中有 {} 名玩家。將「可加入對象」設為「自由遊玩」即可加入
@@ -1579,11 +1579,11 @@
 > . Download the new version from NexusMods or GitHub:
 = 。請至 NexusMods 或 GitHub 下載新版本：
 
-> Vanilla summons are off: use the Hearth Bell or the Pilgrim's Chime
-= 原版召喚已停用：請使用爐火之鐘或朝聖者風鈴
+> Vanilla summons are off: use the Hearth Bell or the Pilgrim's Lantern
+= 原版召喚已停用：請使用爐火之鐘或朝聖者提燈
 
-> Vanilla invasions are off: use the Baleful Tocsin
-= 原版侵入已停用：請使用凶兆警鐘
+> Vanilla invasions are off: use the Baleful Eye Orb
+= 原版侵入已停用：請使用凶兆眼眸寶珠
 
 > Another player rested at a bonfire: the enemies are back
 = 其他玩家在營火處休息了：敵人已復活
@@ -1708,20 +1708,20 @@
 > playing, in no world
 = 遊玩中，不在任何世界
 
-> This friend invited you to their world. A or Enter joins it now, as the Pilgrim's Chime does: you arrive at the host's last bonfire, in your own body. No password is needed.
-= 這位好友邀請您前往其世界。按 A 或 Enter 即可立即加入，如同使用朝聖者風鈴：您將以自己的肉身抵達世界主人最後休息的營火。不需暗號。
+> This friend invited you to their world. A or Enter joins it now, as the Pilgrim's Lantern does: you arrive at the host's last bonfire, in your own body. No password is needed.
+= 這位好友邀請您前往其世界。按 A 或 Enter 即可立即加入，如同使用朝聖者提燈：您將以自己的肉身抵達世界主人最後休息的營火。不需暗號。
 
 > This friend is in {}'s world.\s
 = 這位好友身處 {} 的世界。
 
-> A or Enter joins this world now, as the Pilgrim's Chime does: you arrive at the host's last bonfire, in your own body. No password is needed.
-= 按 A 或 Enter 即可立即加入此世界，如同使用朝聖者風鈴：您將以自己的肉身抵達世界主人最後休息的營火。不需暗號。
+> A or Enter joins this world now, as the Pilgrim's Lantern does: you arrive at the host's last bonfire, in your own body. No password is needed.
+= 按 A 或 Enter 即可立即加入此世界，如同使用朝聖者提燈：您將以自己的肉身抵達世界主人最後休息的營火。不需暗號。
 
 > Its host lets in players with its password only. Ask for the password, or ask the host to invite you or to turn on "Friends join without the password".
 = 該世界的主人只接受持有其暗號的玩家。請詢問暗號，或請世界主人邀請您，或請其開啟「好友不需暗號即可加入」。
 
-> This friend is in the free play world, where nothing is saved. To go there too, set "Who can join" to Free play and use the Pilgrim's Chime.
-= 這位好友身處自由遊玩世界，其中不會保存任何內容。若也想前往，請將「可加入對象」設為「自由遊玩」，再使用朝聖者風鈴。
+> This friend is in the free play world, where nothing is saved. To go there too, set "Who can join" to Free play and use the Pilgrim's Lantern.
+= 這位好友身處自由遊玩世界，其中不會保存任何內容。若也想前往，請將「可加入對象」設為「自由遊玩」，再使用朝聖者提燈。
 
 > This friend's Prepare to Co-op speaks another version of the co-op: update both games to play together.
 = 這位好友的 Prepare to Co-op 使用的合作版本不同：請雙方都更新遊戲後再一同遊玩。

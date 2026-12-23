@@ -103,19 +103,19 @@ const Def kDefs[kCount] = {
      TR(L"A bronze bell that never quite grows cold. It once\nhung above a bonfire, that the lost might find its\n"
      L"warmth. The ember in it still burns.\n\nRing it to create a co-operative session. Players\n"
      L"who share your password may then join your world at any\ntime, wherever you are.")},
-    {-99, 80, 2010, 2162, TR(L"Pilgrim's Chime"), TR(L"Join a co-operative session"),
-     TR(L"Slender silver chimes beneath a scallop shell, the\nbadge of pilgrims who walk alone. They stir when a\n"
-     L"Hearth Bell rings, however far away.\n\nRing it to join the world of a player who shares your\n"
-     L"password. You travel in your own body and keep all\nthat you gain.")},
+    {-99, 80, 2010, 2162, TR(L"Pilgrim's Lantern"), TR(L"Join a co-operative session"),
+     TR(L"An iron lantern carried by pilgrims who walk alone.\nThe pale flame within leans toward the sound of a\n"
+     L"Hearth Bell, however far away.\n\nRaise it to join the world of a player who shares\n"
+     L"your password. You travel in your own body and keep\nall that you gain.")},
     // "Evil spirit": what our messages call an invader (session.cpp, kMsgInvaded).
-    {-98, 81, 2002, 2163, TR(L"Baleful Tocsin"), TR(L"Invade a co-operative session"),
-     TR(L"An iron bell, cast to warn of evil spirits. It was rung\nuntil it cracked, and what it warned of answered.\n\n"
-     L"Ring it to invade, as an evil spirit, a co-operative\nsession that welcomes invaders.\n\n"
-     L"A host who rings it leads the whole party into\nanother world, and returns with them after.")},
-    {-97, 0, 2132, 2164, TR(L"Vesper Bell"), TR(L"Leave or disband a co-operative session"),
-     TR(L"A dark silver bell, muffled in linen. Its low note\nmarks the end of the day, when travellers part and\n"
-     L"turn for home.\n\nA guest or an invader rings it to return home. A host\n"
-     L"rings it to disband the session, but not before an\ninvader has been in the world for three minutes.")},
+    {-98, 81, 2002, 2163, TR(L"Baleful Eye Orb"), TR(L"Invade a co-operative session"),
+     TR(L"Kin to the Red Eye Orb, but this eye has never\nclosed. It weeps blood for every world it has looked\n"
+     L"upon.\n\nUse to invade, as an evil spirit, a co-operative\nsession that welcomes invaders.\n\n"
+     L"A host who uses it leads the whole party into\nanother world, and returns with them after.")},
+    {-97, 0, 2132, 2164, TR(L"Vesper Crystal"), TR(L"Leave or disband a co-operative session"),
+     TR(L"A dark crystal wrapped in mourning cloth, kin to the\nBlack Separation Crystal. The last light of day is\n"
+     L"caught within it.\n\nA guest or an invader uses it to return home. A host\n"
+     L"uses it to disband the session, but not before an\ninvader has been in the world for three minutes.")},
     {-96, 0, 2007, 2165, TR(L"Ominous Tome"), TR(L"Change the world rules"),
      TR(L"Loose pages of faded writing that describe a rite to\nlay bare one's true nature before one's allies.\n\n"
      L"The host changes the rules of the world with each use.")},
@@ -1073,7 +1073,7 @@ int test_can_use(int32_t goods_id) {
 }
 void set_dialog_text(const wchar_t* (*fn)()) { g_dialog_fn = fn; }
 
-// The bells' questions: free play's on the Hearth Bell and the Pilgrim's Chime, the open world's on the Hearth Bell alone.
+// The bells' questions: free play's on the Hearth Bell and the Pilgrim's Lantern, the open world's on the Hearth Bell alone.
 bool g_confirm_free = false, g_confirm_open = false;
 void apply_confirm() {
     if (!g_rows_ready) build_rows();

@@ -19,14 +19,14 @@
 > Players with Prepare to Co-op running now: %d in Prepare to Die Edition, %d in Remastered. %d of them share %d world%s: %d open, %d free play, %d with a password. Invaders: %d. Boss fights: %d. Read at %02d:%02d.
 = Игроки с Prepare to Co-op сейчас: %d в Prepare to Die Edition, %d в Remastered. Из них в общих мирах: %d. Таких миров: %d%.0s (открытых: %d, свободной игры: %d, с паролем: %d). Захватчиков: %d. Битв с боссами: %d. Данные на %02d:%02d.
 
-> Worlds with no password under the usual rules: anyone may join, and your progress is saved. Set "Who can join" to Open world: the Hearth Bell opens one, the Pilgrim's Chime joins one.
-= Миры без пароля с обычными правилами: войти может любой, а ваш прогресс сохраняется. Выберите «Открытый мир» в строке «Кто может войти»: Колокол очага открывает такой мир, а Перезвон паломника позволяет войти в него.
+> Worlds with no password under the usual rules: anyone may join, and your progress is saved. Set "Who can join" to Open world: the Hearth Bell opens one, the Pilgrim's Lantern joins one.
+= Миры без пароля с обычными правилами: войти может любой, а ваш прогресс сохраняется. Выберите «Открытый мир» в строке «Кто может войти»: Колокол очага открывает такой мир, а Фонарь паломника позволяет войти в него.
 
 > \sPlayers now:\s
 = \sИгроков сейчас:\s
 
-> The one world with no password and fixed rules, with room for 64: anyone may join, and nothing you do there is saved. Set "Who can join" to Free play, and the Pilgrim's Chime takes you there.
-= Единый мир без пароля с неизменными правилами, вмещает 64 игроков: войти может любой, и ничто из сделанного там не сохраняется. Выберите «Свободная игра» в строке «Кто может войти», и Перезвон паломника перенесет вас туда.
+> The one world with no password and fixed rules, with room for 64: anyone may join, and nothing you do there is saved. Set "Who can join" to Free play, and the Pilgrim's Lantern takes you there.
+= Единый мир без пароля с неизменными правилами, вмещает 64 игроков: войти может любой, и ничто из сделанного там не сохраняется. Выберите «Свободная игра» в строке «Кто может войти», и Фонарь паломника перенесет вас туда.
 
 > zors.dev/ptc in a browser
 = zors.dev/ptc в браузере
@@ -424,32 +424,32 @@
 > A bronze bell that never quite grows cold. It once\nhung above a bonfire, that the lost might find its\nwarmth. The ember in it still burns.\n\nRing it to create a co-operative session. Players\nwho share your password may then join your world at any\ntime, wherever you are.
 = Бронзовый колокол, что никогда не остывает до конца.\nКогда-то он висел над костром, чтобы заблудшие нашли\nего тепло. В нем до сих пор тлеет уголь.\n\nПозвоните, чтобы создать сеанс совместной игры.\nИгроки с вашим паролем смогут войти в ваш мир\nв любое время, где бы вы ни находились.
 
-> Pilgrim's Chime
-= Перезвон паломника
+> Pilgrim's Lantern
+= Фонарь паломника
 
 > Join a co-operative session
 = Войти в сеанс совместной игры
 
-> Slender silver chimes beneath a scallop shell, the\nbadge of pilgrims who walk alone. They stir when a\nHearth Bell rings, however far away.\n\nRing it to join the world of a player who shares your\npassword. You travel in your own body and keep all\nthat you gain.
-= Тонкие серебряные трубки под раковиной гребешка,\nзнаком одиноких паломников. Они дрожат, когда звонит\nКолокол очага, как бы далеко он ни был.\n\nПозвоните, чтобы войти в мир игрока с тем же\nпаролем. Вы странствуете в собственном теле\nи сохраняете все, что обретете.
+> An iron lantern carried by pilgrims who walk alone.\nThe pale flame within leans toward the sound of a\nHearth Bell, however far away.\n\nRaise it to join the world of a player who shares\nyour password. You travel in your own body and keep\nall that you gain.
+= Железный фонарь одиноких паломников. Бледное пламя\nв нем клонится на звук Колокола очага, как бы далеко\nтот ни был.\n\nПоднимите его, чтобы войти в мир игрока с тем же\nпаролем. Вы странствуете в собственном теле\nи сохраняете все, что обретете.
 
-> Baleful Tocsin
-= Зловещий набат
+> Baleful Eye Orb
+= Зловещее око
 
 > Invade a co-operative session
 = Вторгнуться в сеанс совместной игры
 
-> An iron bell, cast to warn of evil spirits. It was rung\nuntil it cracked, and what it warned of answered.\n\nRing it to invade, as an evil spirit, a co-operative\nsession that welcomes invaders.\n\nA host who rings it leads the whole party into\nanother world, and returns with them after.
-= Железный колокол, отлитый предупреждать о злых\nдухах. В него били, пока он не треснул, и духи\nоткликнулись.\n\nПозвоните, чтобы вторгнуться злым духом в сеанс\nсовместной игры, открытый для захватчиков.\n\nХозяин мира, ударив в него, ведет всю группу\nв чужой мир, а после возвращается вместе с ней.
+> Kin to the Red Eye Orb, but this eye has never\nclosed. It weeps blood for every world it has looked\nupon.\n\nUse to invade, as an evil spirit, a co-operative\nsession that welcomes invaders.\n\nA host who uses it leads the whole party into\nanother world, and returns with them after.
+= Сродни Красному оку, но это око никогда не\nзакрывалось. Оно плачет кровью о каждом мире,\nна который взирало.\n\nИспользуйте, чтобы вторгнуться злым духом в сеанс\nсовместной игры, открытый для захватчиков.\n\nХозяин мира с его помощью ведет всю группу в чужой\nмир, а после возвращается вместе с ней.
 
-> Vesper Bell
-= Вечерний колокол
+> Vesper Crystal
+= Вечерний кристалл
 
 > Leave or disband a co-operative session
 = Покинуть или распустить сеанс совместной игры
 
-> A dark silver bell, muffled in linen. Its low note\nmarks the end of the day, when travellers part and\nturn for home.\n\nA guest or an invader rings it to return home. A host\nrings it to disband the session, but not before an\ninvader has been in the world for three minutes.
-= Колокол из темного серебра, обернутый льном. Его\nнизкий звук знаменует конец дня, когда странники\nпрощаются и идут домой.\n\nГость или захватчик звонит в него, чтобы вернуться\nдомой. Хозяин мира распускает им сеанс, но не\nраньше, чем захватчик пробудет в мире три минуты.
+> A dark crystal wrapped in mourning cloth, kin to the\nBlack Separation Crystal. The last light of day is\ncaught within it.\n\nA guest or an invader uses it to return home. A host\nuses it to disband the session, but not before an\ninvader has been in the world for three minutes.
+= Темный кристалл в траурной ткани, сродни Черному\nкристаллу разделения. В нем заключен последний свет\nдня.\n\nГость или захватчик с его помощью возвращается\nдомой. Хозяин мира распускает им сеанс, но не\nраньше, чем захватчик пробудет в мире три минуты.
 
 > Ominous Tome
 = Зловещий фолиант
@@ -1126,8 +1126,8 @@
 > The search for a world to invade is called off
 = Поиск мира для вторжения отменен
 
-> The connection to Steam dropped: the search is called off. Ring the Baleful Tocsin again
-= Связь со Steam прервалась: поиск отменен. Ударьте в Зловещий набат снова
+> The connection to Steam dropped: the search is called off. Use the Baleful Eye Orb again
+= Связь со Steam прервалась: поиск отменен. Используйте Зловещее око снова
 
 > You cannot invade from your world right now
 = Сейчас вы не можете вторгаться из своего мира
@@ -1264,17 +1264,17 @@
 > Looking for the free play world
 = Поиск мира свободной игры
 
-> No free play world is open. Ring again to open one
-= Нет открытого мира свободной игры. Позвоните снова, чтобы открыть его
+> No free play world is open. Use it again to open one
+= Нет открытого мира свободной игры. Используйте предмет снова, чтобы открыть его
 
-> The free play world is full. Ring again to open another
-= Мир свободной игры заполнен. Позвоните снова, чтобы открыть другой
+> The free play world is full. Use it again to open another
+= Мир свободной игры заполнен. Используйте предмет снова, чтобы открыть другой
 
 > The free play world is open. Nothing done here is saved
 = Мир свободной игры открыт. Ничто из сделанного здесь не сохраняется
 
-> Free play: nothing done here is saved. The Vesper Bell leaves
-= Свободная игра: здесь ничто не сохраняется. Выход: Вечерний колокол
+> Free play: nothing done here is saved. The Vesper Crystal leaves
+= Свободная игра: здесь ничто не сохраняется. Выход: Вечерний кристалл
 
 > The free play world closed. Looking for the next one
 = Мир свободной игры закрылся. Поиск следующего
@@ -1288,8 +1288,8 @@
 > Choose Quit Game to finish leaving free play. Nothing is saved
 = Выберите «Выйти из игры», чтобы завершить выход из свободной игры. Ничто не сохраняется
 
-> Free play: nothing is saved. The Vesper Bell leaves for the title screen
-= Свободная игра: ничто не сохраняется. Вечерний колокол: выход на главный экран
+> Free play: nothing is saved. The Vesper Crystal leaves for the title screen
+= Свободная игра: ничто не сохраняется. Вечерний кристалл: выход на главный экран
 
 > An older free play world has room. Everyone moves there
 = В более старом мире свободной игры есть место. Все переходят туда
@@ -1318,8 +1318,8 @@
 > A test machine: free play needs a FreePlayRealm of its own in the INI
 = Тестовая машина: для свободной игры нужен собственный FreePlayRealm в INI
 
-> Open worlds (progress saved): {} open, {} playing. Use the Pilgrim's Chime to join
-= Открытые миры (с сохранением): открыто: {}, игроков: {}. Для входа: Перезвон паломника
+> Open worlds (progress saved): {} open, {} playing. Use the Pilgrim's Lantern to join
+= Открытые миры (с сохранением): открыто: {}, игроков: {}. Для входа: Фонарь паломника
 
 > Open worlds (progress saved): {} open, {} playing. To join, set "Who can join" to Open world
 = Открытые миры (с сохранением): открыто: {}, игроков: {}. «Кто может войти»: «Открытый мир»
@@ -1330,14 +1330,14 @@
 > Open worlds (progress saved): none is open. To open yours, set "Who can join" to Open world
 = Открытые миры (с сохранением): открытых нет. «Кто может войти»: «Открытый мир»
 
-> Free play: {} players are in the free play world. Use the Pilgrim's Chime to join
-= Свободная игра: игроков в мире свободной игры: {}. Чтобы войти, используйте Перезвон паломника
+> Free play: {} players are in the free play world. Use the Pilgrim's Lantern to join
+= Свободная игра: игроков в мире свободной игры: {}. Чтобы войти, используйте Фонарь паломника
 
-> Free play: 1 player is in the free play world. Use the Pilgrim's Chime to join
-= Свободная игра: в мире свободной игры 1 игрок. Чтобы войти, используйте Перезвон паломника
+> Free play: 1 player is in the free play world. Use the Pilgrim's Lantern to join
+= Свободная игра: в мире свободной игры 1 игрок. Чтобы войти, используйте Фонарь паломника
 
-> Free play: no free play world is open. Use the Pilgrim's Chime to open one
-= Свободная игра: нет открытого мира. Чтобы открыть его, используйте Перезвон паломника
+> Free play: no free play world is open. Use the Pilgrim's Lantern to open one
+= Свободная игра: нет открытого мира. Чтобы открыть его, используйте Фонарь паломника
 
 > Free play: {} players are in the free play world. To join, set "Who can join" to Free play
 = Свободная игра: игроков в мире: {}. Для входа «Кто может войти»: «Свободная игра»
@@ -1579,11 +1579,11 @@
 > . Download the new version from NexusMods or GitHub:
 = . Загрузите новую версию с NexusMods или GitHub:
 
-> Vanilla summons are off: use the Hearth Bell or the Pilgrim's Chime
-= Обычный призыв отключен: используйте Колокол очага или Перезвон паломника
+> Vanilla summons are off: use the Hearth Bell or the Pilgrim's Lantern
+= Обычный призыв отключен: используйте Колокол очага или Фонарь паломника
 
-> Vanilla invasions are off: use the Baleful Tocsin
-= Обычные вторжения отключены: используйте Зловещий набат
+> Vanilla invasions are off: use the Baleful Eye Orb
+= Обычные вторжения отключены: используйте Зловещее око
 
 > Another player rested at a bonfire: the enemies are back
 = Другой игрок отдохнул у костра: враги вернулись
@@ -1708,20 +1708,20 @@
 > playing, in no world
 = играет, не в мире
 
-> This friend invited you to their world. A or Enter joins it now, as the Pilgrim's Chime does: you arrive at the host's last bonfire, in your own body. No password is needed.
-= Этот друг пригласил вас в свой мир. A или Enter: войти туда сейчас, как это делает Перезвон паломника: вы появитесь у последнего костра хозяина мира в собственном теле. Пароль не нужен.
+> This friend invited you to their world. A or Enter joins it now, as the Pilgrim's Lantern does: you arrive at the host's last bonfire, in your own body. No password is needed.
+= Этот друг пригласил вас в свой мир. A или Enter: войти туда сейчас, как это делает Фонарь паломника: вы появитесь у последнего костра хозяина мира в собственном теле. Пароль не нужен.
 
 > This friend is in {}'s world.\s
 = Этот друг в мире игрока {}.\s
 
-> A or Enter joins this world now, as the Pilgrim's Chime does: you arrive at the host's last bonfire, in your own body. No password is needed.
-= A или Enter: войти в этот мир сейчас, как это делает Перезвон паломника: вы появитесь у последнего костра хозяина мира в собственном теле. Пароль не нужен.
+> A or Enter joins this world now, as the Pilgrim's Lantern does: you arrive at the host's last bonfire, in your own body. No password is needed.
+= A или Enter: войти в этот мир сейчас, как это делает Фонарь паломника: вы появитесь у последнего костра хозяина мира в собственном теле. Пароль не нужен.
 
 > Its host lets in players with its password only. Ask for the password, or ask the host to invite you or to turn on "Friends join without the password".
 = Хозяин этого мира впускает только игроков с его паролем. Спросите пароль или попросите хозяина мира пригласить вас либо включить «Друзья входят без пароля».
 
-> This friend is in the free play world, where nothing is saved. To go there too, set "Who can join" to Free play and use the Pilgrim's Chime.
-= Этот друг в мире свободной игры, где ничто не сохраняется. Чтобы попасть туда же, выберите «Свободная игра» в строке «Кто может войти» и используйте Перезвон паломника.
+> This friend is in the free play world, where nothing is saved. To go there too, set "Who can join" to Free play and use the Pilgrim's Lantern.
+= Этот друг в мире свободной игры, где ничто не сохраняется. Чтобы попасть туда же, выберите «Свободная игра» в строке «Кто может войти» и используйте Фонарь паломника.
 
 > This friend's Prepare to Co-op speaks another version of the co-op: update both games to play together.
 = Prepare to Co-op этого друга использует другую версию кооператива: обновите обе игры, чтобы играть вместе.

@@ -29,7 +29,7 @@ from bc3patch import COPY, FILL, fnv1a64_words  # noqa: E402
 from bc7patch import WEIGHTS4, decode, dds_level0  # noqa: E402
 
 # our picture -> the game's icon whose place it takes (none is named by any parameter row of the game)
-ICONS = [('hearth_bell', 1034), ('pilgrims_chime', 1080), ('baleful_tocsin', 98), ('vesper_bell', 182), ('ominous_tome', 104),
+ICONS = [('hearth_bell', 1034), ('pilgrims_lantern', 1080), ('baleful_eye_orb', 98), ('vesper_crystal', 182), ('ominous_tome', 104),
          ('crimson_blossom', 29), ('death_knell', 173), ('bloody_mary', 1016), ('vigil_soapstone', 1006)]
 SIZE = 512
 CELL, ROW, PAGE = 160, 12, 144

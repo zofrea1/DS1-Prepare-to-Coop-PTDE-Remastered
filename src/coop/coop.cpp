@@ -136,7 +136,7 @@ const AreaRule kAreaRules[] = {
     {0x12010000, coop::items::kInvade},  // e.g. no invading from the Undead Asylum
 };
 
-// "Who can join" is Friends only (below, the settings page): the Pilgrim's Chime joins a friend's world.
+// "Who can join" is Friends only (below, the settings page): the Pilgrim's Lantern joins a friend's world.
 std::atomic<bool> g_friends_only{false};
 
 bool area_allows(int32_t id) {
@@ -156,7 +156,7 @@ int can_use(int32_t id) {
     const bool invader = session::invader();
     const bool invader_present = rules::state().invader_present;
     // Free play (3.1.0, docs/FREE-PLAY.md): a player in free play, in the free play world or between two worlds.
-    // The Vesper Bell is the way out at any time (to the title screen; no wait for an invader, the world goes on
+    // The Vesper Crystal is the way out at any time (to the title screen; no wait for an invader, the world goes on
     // without its host). The Ominous Tome is the player's own duel switch in the world. The world's rules are fixed:
     // no Dried Fingers (always in effect), no Cursed Pendant, and no invasion or covenant duty from there. The bells
     // that find the next world, the Homeward Bone and the Darksign answer below as in any session; session.cpp
@@ -180,13 +180,13 @@ int can_use(int32_t id) {
     switch (id) {
         case items::kInvade:  // 1.6.0: also while hosting, with no invader in the world (the party invades together)
             return (!in_session || session::group_invade_open()) && area_allows(id) ? 1 : 0;
-        // The Red Eye Orb, the Cracked Red Eye Orb and the Dragon Eye invade as the Baleful Tocsin does (CovenantItems,
+        // The Red Eye Orb, the Cracked Red Eye Orb and the Dragon Eye invade as the Baleful Eye Orb does (CovenantItems,
         // 2.8.0), so while hosting with no invader in the world they start the group invasion as it does (use_item).
         // Their rows are not for multiplayer (EquipParamGoods enable_multi 0), and the game's own rule holds such an
         // item while the session holds another player or an NPC summon (items.cpp, multi_row). There they get the
         // game's rule without that one test (answer 4): the rest of it stands, the covenant each needs (the Red Eye Orb
         // the Darkwraiths', the Dragon Eye the Path of the Dragon), the forms that may use it (the Red Eye Orbs human
-        // only), the play region and floor. In a session otherwise: not usable, as the Baleful Tocsin. Out of a
+        // only), the play region and floor. In a session otherwise: not usable, as the Baleful Eye Orb. Out of a
         // session: the game's rule, as always.
         case 102: case 111: case 114:
             if (!g_cfg.covenant_items || !in_session) return -1;
@@ -252,7 +252,7 @@ bool use_item(int32_t id) {
     // The game's own summoning and invading are off (vanillamp.cpp): the soapstone or orb answers with a note and
     // keeps its effect (and a Cracked Red Eye Orb is not used up: the game's UseGoods, which takes it, is not run).
     // 2.8.0 (CovenantItems): the covenants' own orbs work through the mod. The Red Eye Orb, the Cracked Red Eye Orb
-    // and the Dragon Eye invade as the Baleful Tocsin does (and none is used up: the game's UseGoods is not run); the
+    // and the Dragon Eye invade as the Baleful Eye Orb does (and none is used up: the game's UseGoods is not run); the
     // Blue Eye Orb answers a world under invasion as a blade of the Darkmoon.
     if (g_cfg.covenant_items && (id == 102 || id == 111 || id == 114 || id == 113)) {
         if (id == 113) {
@@ -278,7 +278,7 @@ bool use_item(int32_t id) {
         return true;
     }
     switch (id) {
-        // 3.1.0: with no Password and FreePlay on, the bell and the chime are free play's (session::free_entry).
+        // 3.1.0: with no Password and FreePlay on, the bell and the lantern are free play's (session::free_entry).
         case items::kHost:
             if (!session::free_entry()) session::host();
             return true;
@@ -617,7 +617,7 @@ bool on(const char* v) { return v[0] == 't' || v[0] == 'T' || v[0] == '1'; }
 // password to agree on. In the INI: no Password and FriendsOnly = true. To the session it is a password's world whose
 // password nobody knows (g_friends_secret, made anew each time the game starts): no search finds it and no knock
 // proves it, so only the host's friends list and its invitations let anyone in (session.cpp, the hello). With it the
-// Pilgrim's Chime joins a friend's world (friends::join_best) in place of a search by password.
+// Pilgrim's Lantern joins a friend's world (friends::join_best) in place of a search by password.
 std::string g_menu_last_password;
 std::string g_friends_secret;
 bool g_menu_friends_only = false;       // the page's (render thread)
@@ -974,7 +974,7 @@ void coop_install(const CoopConfig& config) {
     if (g_cfg.free_play) {
         LOG_INFO("[coop] Free play (FreePlay): %s", !vault ? "NOT AVAILABLE here (the save file cannot be protected)"
                  : g_cfg.password[0] ? "on; a Password is set, so the bells host and join by it (free play needs none)"
-                 : "on; no Password is set, so the Hearth Bell and the Pilgrim's Chime look for the free play "
+                 : "on; no Password is set, so the Hearth Bell and the Pilgrim's Lantern look for the free play "
                    "world, and nothing done there is saved");
     } else {
         LOG_INFO("[coop] Free play (FreePlay): off%s", vault ? "; the settings page turns it on at once"
@@ -1091,7 +1091,7 @@ void coop_install(const CoopConfig& config) {
     g_menu_friends_join = g_cfg.friends_join;
     if (friends_only) {
         LOG_INFO("[coop] Who can join: friends / password with no password (FriendsOnly): the Hearth Bell opens a "
-                 "world for our Steam friends and the players we invite; the Pilgrim's Chime joins a friend's world");
+                 "world for our Steam friends and the players we invite; the Pilgrim's Lantern joins a friend's world");
     }
     g_menu_last_password = g_cfg.password[0] ? g_cfg.password : g_cfg.last_password;
     // The co-op mod's translations (lang/<code>.txt, built into coop_lang_data.cpp) beside the FPS Unlock's.

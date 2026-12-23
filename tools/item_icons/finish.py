@@ -3,7 +3,7 @@
 """From render.exe's light to an icon as Dark Souls III's own are: a film curve, crisp detail, and the game's flat
 shadow (the object's outline laid down to the right, black at about two fifths).
 
-usage: finish.py IN.raw OUT.png [--exposure 1.35] [--shadow X,Y,LEAN,FLAT] [--sat 0.9]
+usage: finish.py IN.raw OUT.png [--exposure 1.35] [--shadow X,Y,LEAN,FLAT] [--sat 0.9] [--sharpen 0.8] [--clarity 0] [--edge 0] [--grit 0] [--reach 2]
 """
 import argparse
 import struct
@@ -38,11 +38,11 @@ def quiet(rgb, cover, n, base, reach=2):
     return np.where(cover[..., None] > 0.02, out * k, rgb)
 
 
-def finish(raw, exposure=1.35, sat=0.9, shadow=(0, 0.95, 0.50, 0.20), sharpen=0.8, contrast=1.12):
+def finish(raw, exposure=1.35, sat=0.9, shadow=(0, 0.95, 0.50, 0.20), sharpen=0.8, contrast=1.12, clarity=0.0, edge=0.0, grit=0.0, reach=2):
     w, h = struct.unpack_from('<ii', raw, 0)
     a = np.frombuffer(raw, np.float32, w * h * 13, 8).reshape(h, w, 13)
     rgb, cover = a[..., :3].astype(float), a[..., 3].astype(float)
-    rgb = quiet(rgb, cover, a[..., 4:7].astype(float), a[..., 7:10].astype(float))
+    rgb = quiet(rgb, cover, a[..., 4:7].astype(float), a[..., 7:10].astype(float), reach)
     k = np.maximum(cover, 1e-3)[..., None]
     solid = np.where(cover[..., None] > 0.02, rgb / k, 0)
     # what glows beside the object is laid on as its own cover
@@ -53,6 +53,18 @@ def finish(raw, exposure=1.35, sat=0.9, shadow=(0, 0.95, 0.50, 0.20), sharpen=0.
     y = np.clip((y - 0.5) * contrast + 0.5 - 0.02, 0, 1)
     wide = np.stack([gaussian_filter(y[..., i] * cover, 1.1 * w / 512) / np.maximum(gaussian_filter(cover, 1.1 * w / 512), 0.05) for i in range(3)], -1)
     y = np.clip(y + sharpen * (y - wide), 0, 1)
+    if clarity:  # as painted over: what stands out of its surroundings is lifted, in two sizes
+        for r in (3.0, 9.0):
+            soft = np.stack([gaussian_filter(y[..., i] * cover, r * w / 512) / np.maximum(gaussian_filter(cover, r * w / 512), 0.05) for i in range(3)], -1)
+            y = np.clip(y + clarity * (y - soft) * (0.35 + 1.3 * soft.mean(-1, keepdims=True)), 0, 1)
+    if grit:  # a photograph's grain, strongest in the half tones
+        rng = np.random.default_rng(5)
+        z = sum(gaussian_filter(rng.standard_normal((h, w)), r * w / 512) * r * w / 512 * 3.54 * k for r, k in ((0.55, 0.6), (1.1, 0.5), (2.2, 0.3)))[..., None]
+        l = y.mean(-1, keepdims=True)
+        y = np.clip(y * (1 + grit * z * (1 - l)), 0, 1)
+    if edge:  # and the outline goes dark
+        inside = np.clip((gaussian_filter(cover, 1.5 * w / 512) - 0.5) * 2, 0, 1)
+        y = y * (1 - edge * (1 - inside) ** 1.5)[..., None]
     glow = curve(out * exposure) ** (1 / 2.2)
     ga = glow.max(-1)
     alpha = cover + (1 - cover) * ga
@@ -77,8 +89,13 @@ def main():
     ap.add_argument('--exposure', type=float, default=1.35)
     ap.add_argument('--sat', type=float, default=0.9)
     ap.add_argument('--shadow', default='0,0.95,0.50,0.20')
+    ap.add_argument('--sharpen', type=float, default=0.8)
+    ap.add_argument('--clarity', type=float, default=0.0)
+    ap.add_argument('--edge', type=float, default=0.0)
+    ap.add_argument('--grit', type=float, default=0.0)
+    ap.add_argument('--reach', type=int, default=2)
     a = ap.parse_args()
-    finish(open(a.src, 'rb').read(), a.exposure, a.sat, tuple(float(v) for v in a.shadow.split(','))).save(a.dst)
+    finish(open(a.src, 'rb').read(), a.exposure, a.sat, tuple(float(v) for v in a.shadow.split(',')), a.sharpen, 1.12, a.clarity, a.edge, a.grit, a.reach).save(a.dst)
 
 
 if __name__ == '__main__':

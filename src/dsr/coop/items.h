@@ -16,9 +16,9 @@ namespace coop::items {
 
 enum Id : int32_t {
     kHost = 389000,       // Hearth Bell: create a session
-    kJoin = 389001,       // Pilgrim's Chime: join a session
-    kInvade = 389002,     // Baleful Tocsin: invade a session
-    kLeave = 389003,      // Vesper Bell: leave (guest) or disband (host)
+    kJoin = 389001,       // Pilgrim's Lantern: join a session
+    kInvade = 389002,     // Baleful Eye Orb: invade a session
+    kLeave = 389003,      // Vesper Crystal: leave (guest) or disband (host)
     kRules = 389004,      // Ominous Tome: host changes the world rules
     kTaunt = 389005,      // Dried Fingers: host taunts invaders into joining
     kInfection = 389006,  // Cursed Pendant: curses one's own world (offline or hosting)
@@ -33,7 +33,7 @@ enum Id : int32_t {
 
 // The Parchment's yes/no dialog (event text FMG id), kept in its row; the item is no longer usable.
 constexpr uint32_t kParchmentDialog = 93129700;
-// The Hearth Bell's and the Pilgrim's Chime's yes/no dialog while the offer to open the free play world stands (set_free_confirm).
+// The Hearth Bell's and the Pilgrim's Lantern's yes/no dialog while the offer to open the free play world stands (set_free_confirm).
 constexpr uint32_t kFreeDialog = 93129701;
 // The Hearth Bell's yes/no dialog before it opens the open world (set_open_confirm).
 constexpr uint32_t kOpenDialog = 93129702;
@@ -110,7 +110,7 @@ bool test_use(int32_t goods_id);
 int test_can_use(int32_t goods_id);
 // Text of the Parchment dialog.
 void set_dialog_text(const wchar_t* (*fn)());
-// Free play (3.1.0): while on, the Hearth Bell and the Pilgrim's Chime ask yes or no before their use
+// Free play (3.1.0): while on, the Hearth Bell and the Pilgrim's Lantern ask yes or no before their use
 // (kFreeDialog: "Open the free play world?"), as the Parchment of Deliverance did. Game thread.
 void set_free_confirm(bool on);
 // The open world (3.3.0; the user, 2026-12-09: "the same thing for the open world"): while on, the Hearth Bell

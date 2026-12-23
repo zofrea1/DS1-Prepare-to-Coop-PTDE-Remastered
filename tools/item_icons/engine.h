@@ -84,6 +84,47 @@ inline float ridge(V3 p, int oct = 4) {  // thin bright veins
     return s / t;
 }
 
+// The same, each octave turned against the last: no lattice to be seen in it.
+inline V3 spin(V3 p) { return {0.80f * p.y + 0.60f * p.z, -0.80f * p.x + 0.36f * p.y - 0.48f * p.z, -0.60f * p.x - 0.48f * p.y + 0.64f * p.z}; }
+inline float fbr(V3 p, int oct = 5) {
+    float s = 0, a = 0.5f, t = 0;
+    p = spin(p);
+    for (int i = 0; i < oct; ++i) { s += a * noise(p); t += a; a *= 0.5f; p = spin(p) * 2.03f + V3(17.1f, 3.7f, 9.2f); }
+    return s / t;
+}
+inline float ridger(V3 p, int oct = 4) {
+    float s = 0, a = 0.5f, t = 0;
+    p = spin(p);
+    for (int i = 0; i < oct; ++i) { const float n = 1 - std::fabs(2 * noise(p) - 1); s += a * n * n; t += a; a *= 0.5f; p = spin(p) * 2.1f + V3(5.3f, 11.9f, 2.4f); }
+    return s / t;
+}
+// Round holes strewn about: 1 in the middle of one, 0 between them. share: how many cells have one.
+inline float pits(V3 p, float share) {
+    const int ix = static_cast<int>(std::floor(p.x)), iy = static_cast<int>(std::floor(p.y)), iz = static_cast<int>(std::floor(p.z));
+    float m = 0;
+    for (int k = -1; k < 2; ++k) for (int j = -1; j < 2; ++j) for (int i = -1; i < 2; ++i) {
+        const int x = ix + i, y = iy + j, z = iz + k;
+        if (hashf(x, y, z + 7000) > share) continue;
+        const float r = 0.16f + 0.34f * hashf(x + 3000, y, z);
+        const V3 c(x + hashf(x, y + 1000, z), y + hashf(x, y + 2000, z), z + hashf(x, y + 4000, z));
+        m = std::max(m, 1 - len(p - c) / r);
+    }
+    return m <= 0 ? 0 : m * (2 - m);
+}
+
+// A heap of round stones: how far it is to the nearest one. keep(middle): whether that one is there.
+template <class F> float heap(V3 p, float r, F keep) {
+    const int ix = static_cast<int>(std::floor(p.x)), iy = static_cast<int>(std::floor(p.y)), iz = static_cast<int>(std::floor(p.z));
+    float m = 1.0f;
+    for (int k = -1; k < 2; ++k) for (int j = -1; j < 2; ++j) for (int i = -1; i < 2; ++i) {
+        const int x = ix + i, y = iy + j, z = iz + k;
+        const V3 c(x + 0.15f + 0.7f * hashf(x, y + 1000, z), y + 0.15f + 0.7f * hashf(x, y + 2000, z), z + 0.15f + 0.7f * hashf(x, y + 4000, z));
+        if (!keep(c)) continue;
+        m = std::min(m, len(p - c) - r * (0.75f + 0.5f * hashf(x + 3000, y, z)));
+    }
+    return m;
+}
+
 struct Rng {
     uint64_t s;
     explicit Rng(uint64_t seed) : s(seed * 0x9E3779B97F4A7C15ull + 0x1234567ull) { next(); next(); }
@@ -173,6 +214,7 @@ inline float sd_rope(const Curve& c, V3 q, float r, float turns_per_unit, float*
 struct Mat {
     V3 base{0.5f};
     float metal = 0, rough = 0.5f, bump = 0, bump_scale = 20;
+    bool turned = false;  // the bumps from fbr, not fbm
     V3 emit{0.0f};
     float sheen = 0;  // light seen through thin things (petals, cloth): the share of diffuse light passed to the far side
 };
@@ -188,6 +230,7 @@ struct Scene {
     std::function<V3(V3)> glow;                             // light given off by the air (flames), per unit length
     std::function<V3(V3)> pose;                             // from the picture's space to the object's (a turn, a shift)
     float zoom = 1;
+    float key = 1, rim = 1, fill = 1, ambient = 1;          // the lights: how much of each
     // A small round lamp inside the object (an ember), in the object's space: sampled by itself, so its light has no grain.
     V3 lamp{0.0f}, lamp_c{0.0f};
     float lamp_r = 0;
@@ -218,6 +261,7 @@ struct Scene {
 
 // ---------------------------------------------------------------- light
 struct Lobe { V3 d; float n; V3 c; };
+inline float g_light[4] = {1, 1, 1, 1};  // key, rim, fill, the rest (the scene's, set by render)
 inline const Lobe* lobes() {
     static const Lobe l[3] = {{norm(V3(-0.60f, 0.70f, 0.62f)), 70, V3(13.5f, 12.8f, 11.6f)},   // the key
                               {norm(V3(0.80f, 0.45f, -0.55f)), 26, V3(4.2f, 4.9f, 6.0f)},      // the cool rim
@@ -225,8 +269,8 @@ inline const Lobe* lobes() {
     return l;
 }
 inline V3 env(V3 d) {
-    V3 r = V3(0.045f, 0.045f, 0.05f) + V3(0.16f, 0.155f, 0.15f) * std::max(0.0f, d.y) + V3(0.10f, 0.09f, 0.08f) * std::max(0.0f, d.z);
-    for (int i = 0; i < 3; ++i) { const Lobe& l = lobes()[i]; const float c = dot(d, l.d); if (c > 0) r = r + l.c * std::pow(c, l.n); }
+    V3 r = (V3(0.045f, 0.045f, 0.05f) + V3(0.16f, 0.155f, 0.15f) * std::max(0.0f, d.y) + V3(0.10f, 0.09f, 0.08f) * std::max(0.0f, d.z)) * g_light[3];
+    for (int i = 0; i < 3; ++i) { const Lobe& l = lobes()[i]; const float c = dot(d, l.d); if (c > 0) r = r + l.c * (g_light[i] * std::pow(c, l.n)); }
     return r * (0.72f + 0.56f * noise(d * 3.1f + V3(4.0f)));
 }
 inline void basis(V3 n, V3* t, V3* b) { *t = norm(std::fabs(n.y) < 0.95f ? cross(V3(0, 1, 0), n) : cross(V3(1, 0, 0), n)); *b = cross(n, *t); }
@@ -288,8 +332,9 @@ inline Surf surface(const Scene& sc, V3 p, V3 d, int mat) {
     s.m = sc.material(mat, op, s.n, cav);
     if (s.m.bump > 0) {
         const float q = 0.0035f, f = s.m.bump_scale;
-        const float h0 = fbm(p * f, 4);
-        const V3 g{fbm((p + V3(q, 0, 0)) * f, 4) - h0, fbm((p + V3(0, q, 0)) * f, 4) - h0, fbm((p + V3(0, 0, q)) * f, 4) - h0};
+        const auto h = s.m.turned ? fbr : fbm;
+        const float h0 = h(p * f, 4);
+        const V3 g{h((p + V3(q, 0, 0)) * f, 4) - h0, h((p + V3(0, q, 0)) * f, 4) - h0, h((p + V3(0, 0, q)) * f, 4) - h0};
         const V3 k = g * (s.m.bump / (q * f));
         s.n = norm(s.n - (k - s.n * dot(k, s.n)));
     }
@@ -373,6 +418,7 @@ inline V3 trace(const Scene& sc, V3 o, V3 d, Rng& r, bool* hit, Seen* seen) {
 // the light of the air alone where the object was missed, r g b}.
 inline void render(const Scene& sc, const std::string& out, int size, int spp, int threads) {
     std::vector<float> px(static_cast<size_t>(size) * size * 13);
+    g_light[0] = sc.key; g_light[1] = sc.rim; g_light[2] = sc.fill; g_light[3] = sc.ambient;
     std::atomic<int> row{0};
     auto work = [&] {
         for (int y; (y = row++) < size;) {

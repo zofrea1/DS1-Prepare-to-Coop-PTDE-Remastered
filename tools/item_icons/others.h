@@ -353,9 +353,9 @@ Scene crimson_blossom() {
     s.glow = [pose](V3 w) {  // small flames on the ring
         const V3 p = pose(w), q = p - V3(0, -0.36f, 0); const float r = hyp(q.x, q.z);
         if (std::fabs(r - 0.56f) > 0.12f || q.y < -0.03f || q.y > 0.20f) return V3(0.0f);
-        const float a = std::atan2(q.x, q.z), n = fbm(V3(std::sin(a) * 6, q.y * 5 - 4, std::cos(a) * 6), 4);
-        const float d = clamp01(step01(0.10f, 0.0f, std::fabs(r - 0.56f)) * step01(0.20f, 0.0f, q.y) * 1.5f + n * 1.3f - 1.45f);
-        return mix(V3(2.2f, 0.35f, 0.03f), V3(5.0f, 2.3f, 0.4f), d) * (d * 5.0f);
+        const float a = std::atan2(q.x, q.z), n = ridger(V3(std::sin(a) * 7, q.y * 6 - 4, std::cos(a) * 7), 4);
+        const float d = clamp01(step01(0.10f, 0.0f, std::fabs(r - 0.56f)) * step01(0.19f, 0.0f, q.y) * 1.25f + n * 1.6f - 1.62f);
+        return mix(V3(2.2f, 0.35f, 0.03f), V3(5.0f, 2.0f, 0.28f), d) * (d * 5.5f);
     };
     s.zoom = 1.12f;
     return s;
@@ -376,13 +376,13 @@ Scene bloody_mary() {
         tips.push_back(rs->back().c.p[rs->back().c.p.size() * 6 / 10]);
     }
     for (int i = 0; i < 18; ++i) {  // the long threads
-        const float a = 2 * kPi * (i + 0.6f * r.f()) / 18, l = 0.62f + 0.14f * r.f(), up = 0.28f + 0.30f * r.f();
+        const float a = 2 * kPi * (i + 0.6f * r.f()) / 18, l = 0.60f + 0.14f * r.f(), up = 0.28f + 0.30f * r.f();
         const V3 o(std::sin(a), 0, std::cos(a));
-        auto g = std::make_shared<Curve>(std::vector<V3>{at, at + o * (l * 0.35f) + V3(0, 0.05f, 0), at + o * (l * 0.78f) + V3(0, 0.10f + 0.22f * up, 0), at + o * l + V3(0, 0.12f + up * 0.85f, 0)}, 6);
+        auto g = std::make_shared<Curve>(std::vector<V3>{at, at + o * (l * 0.35f) + V3(0, 0.05f, 0), at + o * (l * 0.80f) + V3(0, 0.06f + 0.24f * up, 0), at + o * (l * 1.10f) + V3(0, 0.08f + up * 0.62f, 0), at + o * (l * 1.17f) + V3(0, 0.10f + up * 0.98f, 0)}, 6);
         const V3 e = g->p.back(), t = norm(e - g->p[g->p.size() - 2]);
-        s.add(2, g->c, g->r + 0.03f, [g](V3 p) { float q, u, v; return (g->near_at(p, &q, &u, &v) - 0.0078f) * 0.85f; });
+        s.add(2, g->c, g->r + 0.03f, [g](V3 p) { float q, u, v; return (g->near_at(p, &q, &u, &v) - mix(0.0085f, 0.0050f, q / g->length())) * 0.85f; });
         const V3 x = norm(cross(t, V3(0.3f, 0.2f, 1)));
-        s.add(3, e, 0.05f, [e, x](V3 p) { return sd_capsule(p, e - x * 0.024f, e + x * 0.024f, 0.0135f, 0.0135f); });
+        s.add(3, e, 0.05f, [e, x](V3 p) { return sd_capsule(p, e - x * 0.017f, e + x * 0.017f, 0.0105f, 0.0080f); });
     }
     // the stem
     auto st = std::make_shared<Curve>(std::vector<V3>{at + V3(0, 0.02f, 0), V3(-0.01f, -0.20f, 0), V3(0.02f, -0.46f, 0.0f), V3(-0.015f, -0.74f, 0)}, 8);
@@ -406,7 +406,7 @@ Scene bloody_mary() {
             return b;
         }
         if (m == 2) { b.base = V3(0.62f, 0.035f, 0.04f); b.rough = 0.3f; return b; }
-        if (m == 3) { b.base = V3(0.16f, 0.055f, 0.03f); b.rough = 0.6f; return b; }
+        if (m == 3) { b.base = V3(0.23f, 0.060f, 0.022f); b.rough = 0.6f; return b; }
         if (m == 4) { b.base = mix(V3(0.075f, 0.085f, 0.045f), V3(0.10f, 0.03f, 0.025f), fbm(p * 7.0f, 4)); b.rough = 0.4f; b.bump = 0.4f; return b; }
         b.base = V3(0.30f, 0.002f, 0.003f); b.rough = 0.10f; return b;
     };

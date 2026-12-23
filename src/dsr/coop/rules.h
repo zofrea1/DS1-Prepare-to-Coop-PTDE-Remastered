@@ -324,7 +324,7 @@ struct LoopPhase {
 std::vector<LoopPhase> loop_phases(uint32_t map);
 bool loop_map(uint32_t map);
 void set_loop_phase(int entity, float time, float duration, const char* from);
-void loop_drive_tick();  // each frame
+void loop_drive_tick();  // each frame (it works ten times a second)
 void obj_sync_state(const char* line, char* out, size_t size);  // the test command "objsync"
 // The lifts between two maps an invader may call (2.8.0; rules.cpp kInvaderLifts): its event, its own map and the map
 // of its other end. session.cpp picks the one co-op game that calls each for the invaders standing in its call areas.

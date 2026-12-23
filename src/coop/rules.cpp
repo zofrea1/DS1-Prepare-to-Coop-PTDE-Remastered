@@ -11302,11 +11302,14 @@ void set_loop_phase(int entity, float time, float duration, const char* from) {
     }
 }
 
-// Each frame: an update of the game's own (from a game that leads only by its side) does not replace the target we
+// Ten times a second: an update of the game's own (from a game that leads only by its side) does not replace the target we
 // follow, and an object the leading game's times no longer come for has its own side back. An object that is not loaded
 // has its time counted, so the game starts it in step when we come near.
 void loop_drive_tick() {
     if ((g_loop_driven.empty() && g_loop_clock.empty()) || game::loading()) return;
+    static double last = 0;
+    if (loop_now() - last < 0.1) return;  // (each object is looked up by its id among the map's)
+    last = loop_now();
     for (auto it = g_loop_driven.begin(); it != g_loop_driven.end();) {
         const uint32_t part = loop_sync_part(obj_by_entity(it->first));
         if (part && *ptr<uint8_t>(part) == 0) {
@@ -11322,9 +11325,6 @@ void loop_drive_tick() {
         }
         it = g_loop_driven.erase(it);
     }
-    static double last = 0;
-    if (loop_now() - last < 0.1) return;
-    last = loop_now();
     for (auto it = g_loop_clock.begin(); it != g_loop_clock.end();) {
         if (loop_now() - it->second.at > kLoopHeard) {
             it = g_loop_clock.erase(it);

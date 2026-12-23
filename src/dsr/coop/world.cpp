@@ -2806,11 +2806,17 @@ void owed_tick() {
         }
         const bool away = host_loading();
         if (away) {
-            // (An older host's game takes them all the same, out of its queue: they are not sent to it again.)
+            // (An older host's game takes them all the same, out of its queue: they are not sent to it again.) Only for
+            // an enemy the host's game had as its load began, told by a fresh report. For one that had left it with its
+            // part of the map no report ever takes our hits off g_owed: they gathered there for minutes, and all of them
+            // went to the host after its load, on top of the hurt list that had them already, or on an enemy that a
+            // rest had made whole since (review of 2026-12-22).
             const bool again = !g_owed.empty() && session::host_drops_stale_hits();
             for (const auto& [h, o] : g_owed) {
                 if (!again) break;
                 if (o.hits.empty() || (g_unheard.size() >= 256 && !g_unheard.count(h))) continue;
+                const auto said = g_report_at.find(h);
+                if (said == g_report_at.end() || now() - said->second.at > kReportFresh) continue;
                 Unheard& u = g_unheard[h];
                 for (int d : o.hits) u.damage += d;
                 std::memcpy(u.msg, o.msg, sizeof(u.msg));
@@ -2856,7 +2862,8 @@ void owed_tick() {
                     send.kill = true;
                     ++kills;
                 }
-            } else if (chr && theirs < 0 && back < kUnheardMost) {  // the host has not reported it since its load yet
+            } else if (chr && !g_report_at.count(it->first) && back < kUnheardMost) {
+                // The host has not reported it since its load yet (hold_report), whatever it said before.
                 ++it;
                 continue;
             } else if (theirs > 0) {
@@ -2900,9 +2907,11 @@ void owed_tick() {
     }
 }
 
+// A rest: the enemies stand whole again, and none of our hits from before it counts any more.
 void forget_unheard() {
     std::lock_guard<std::mutex> lock(g_owed_lock);
     g_unheard.clear();
+    g_owed.clear();
 }
 
 // ---- the host's health reports after its load

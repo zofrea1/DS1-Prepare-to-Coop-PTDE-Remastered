@@ -283,6 +283,13 @@ older games do not read) instead of `kRefused`. When no world can take the playe
 "That world was invaded recently. Invaders can enter again in 2:15", the boss fight or full world, or for several
 worlds a count of each and when the next one on cooldown opens.
 
+From 3.8.0 a co-op join that finds no world (or only full ones) is followed by what is open under the other choices of
+"Who can join" (`tell_other_worlds`): one more search of every Prepare to Co-op lobby, sorted by its password key into
+open worlds, the free play world and worlds with a password, of our version and with room, with their players. The line
+for our own choice is left out, and a player who has a password hears of no other password's worlds. A Steam friend's
+world we may enter is named first and not counted again. A world for friends only has a password's key too, but no
+password a player could be given: its lobby says so from 3.8.0 on (`ptdesc_fonly` = 1), and it is not counted.
+
 `InvasionCooldown` (the host's, minutes, default 7 since 3.8.0, 5 from 3.2.0, 3 before that; 0 to 10): when the last invader who arrived (`kArrived`) leaves the
 host's world in any way (death, victory, the Darksign, its own leave, a lost connection, the host closing the world),
 the host takes no invader for that long. Until then another invader may still join the ones in the world. The cooldown outlives the session, so a host who closes the world and opens

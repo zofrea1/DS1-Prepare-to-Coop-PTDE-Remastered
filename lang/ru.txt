@@ -1810,3 +1810,11 @@
 > Off: only your game's own
 = Выкл.: только ваша игра
 
+> Password worlds: {} open, {} playing. To join, set "Who can join" to Friends / Password
+= Миры с паролем: открыто: {}, игроков: {}. «Кто может войти»: «Друзья / Пароль»
+
+> Your friend {} has a world open to you
+= Мир вашего друга {} открыт для вас
+
+> {} of your friends have worlds open to you
+= Друзей, чьи миры открыты для вас: {}

@@ -638,6 +638,7 @@ void menu_friends_only(bool on_now) {
     g_friends_only = on_now;
     settingspage_set("FriendsOnly", on_now ? "true" : "false");
     g_menu_cfg.friends_join = on_now || g_menu_friends_join;
+    g_menu_cfg.friends_only = on_now;
 }
 // 3.5.0 (the user, 2026-12-11): "Password" and "Friends only" are one choice, "Friends / Password": the player's
 // Steam friends and invited players come in, and with a password typed so does anyone who has it. With no password it
@@ -1046,6 +1047,7 @@ void coop_install(const CoopConfig& config) {
     if (friends_only) cfg.password = friends_secret();
     cfg.allow_invaders = g_cfg.allow_invaders;
     cfg.friends_join = g_cfg.friends_join || friends_only;
+    cfg.friends_only = friends_only;
     cfg.invasion_rewards = g_cfg.invasion_rewards;
     cfg.darkmoon_protectors = g_cfg.darkmoon_protectors;
     cfg.covenant_summons = g_cfg.covenant_summons;

@@ -3,6 +3,9 @@
 #pragma once
 
 #include <cstddef>
+#include <cstdint>
+#include <set>
+#include <string>
 
 // 3.5.0, Steam friends in the game. Until now two friends met by agreeing on a password outside the game and typing it
 // in; this module lets them meet from the Co-op settings alone:
@@ -30,6 +33,10 @@ void join_best();
 bool join_invited();
 // A friend's world is open to us now (session's password search goes on to it when it finds no world). Game thread.
 bool joinable();
+// How many Steam friends are in a world open to us now, the first one's name, and those worlds' lobbies (3.8.0: a join
+// that found no world names them). 0 with the list off. Game thread.
+int open_to_us(std::wstring* first, std::set<uint64_t>* lobbies);
+const wchar_t* how_to_join();  // the line that says how to join one, in English
 // The notice on entering the game (session's world_notice_say): with friends playing, they are what is said, and true
 // comes back (also when they were said a moment ago); false with none, and the open worlds are said. Game thread.
 bool entry_notice();

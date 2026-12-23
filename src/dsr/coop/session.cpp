@@ -3538,6 +3538,8 @@ bool free_orphan(uint64_t lobby) {
 }
 
 // A search for the free play world found none (`full`: only full ones).
+void tell_other_worlds();  // below
+
 void free_none(bool full) {
     if (g_free.member) {
         // Between worlds: our turn to open the next one, or another look in a few seconds.
@@ -3555,6 +3557,7 @@ void free_none(bool full) {
     finish(full ? kMsgFreeFull : kMsgFreeNone);
     g_free.offer_until = now() + kFreeOffer;
     items::set_free_confirm(true);
+    tell_other_worlds();
 }
 
 // What a session's end means for free play, read before finish() clears the session.
@@ -3849,6 +3852,73 @@ void world_notice_say() {
     } else {
         say(fmt(free_mode ? kMsgFreeHere : kMsgFreeHereSet, std::to_wstring(n.free_players)), 1);
     }
+}
+
+// 3.8.0 (the user, 2026-12-22): a join that found no world is followed by what is open under the other choices of
+// "Who can join", so a player on Open world hears of the worlds with a password, one on Free play of the open worlds
+// and of a friend's, and one whose password no world has of the open worlds and the free play world. The open worlds and
+// free play in the entry notice's own words. Only worlds of our version with room for one more; a friend's world is
+// named alone and not counted again among the others, and a world for friends only, which no password opens, is not
+// counted (its lobby says so from 3.8.0 on, kLobbyKeyFriendsOnly).
+constexpr const wchar_t* kMsgPasswordHereSet =
+    TR(L"Password worlds: {} open, {} playing. To join, set \"Who can join\" to Friends / Password");
+constexpr const wchar_t* kMsgFriendOpen = TR(L"Your friend {} has a world open to you");
+constexpr const wchar_t* kMsgFriendsOpen = TR(L"{} of your friends have worlds open to you");
+unsigned g_others_gen = 0;
+
+void tell_other_worlds() {
+    const unsigned gen = ++g_others_gen;
+    const unsigned entry = title_entries();
+    steam::find_lobbies({{"ptdesc", "1"}}, 50, [gen, entry](std::vector<uint64_t> found) {
+        // (another join begun since, or a return to the title: nothing is said)
+        if (gen != g_others_gen || entry != title_entries() || !world_notice_place()) return;
+        const bool free_mode = free_on();
+        const bool open_mode = !free_mode && g_cfg.password.empty();
+        std::wstring friend_name;
+        std::set<uint64_t> friends_worlds;
+        const int friends_open = friends::open_to_us(&friend_name, &friends_worlds);
+        const uint64_t me = steam::self();
+        const std::string open_key = password_key(""), free_play_key = free_key();
+        int open_worlds = 0, open_players = 0, locked = 0, locked_players = 0, free_players = 0;
+        for (uint64_t l : found) {
+            int there = 0, room = 0;
+            if (lobby_host(l) == 0 || lobby_host(l) == me || !same_version(lobby_version(l)) ||
+                !lobby_fill(l, &there, &room) || there >= room) {
+                continue;
+            }
+            const std::string key = steam::lobby_data(l, "ptdesc_key");
+            if (free_lobby(l)) {
+                if (key == free_play_key) free_players = std::max(free_players, there);
+            } else if (friends_worlds.count(l)) {
+                continue;
+            } else if (key == open_key) {
+                ++open_worlds;
+                open_players += there;
+            } else if (steam::lobby_data(l, kLobbyKeyFriendsOnly) != "1") {
+                ++locked;
+                locked_players += there;
+            }
+        }
+        LOG_INFO("[coop] No world found with \"Who can join\" on %s; with room elsewhere: %d friend's, %d open world(s) "
+                 "with %d player(s), the free play world with %d, %d with a password with %d",
+                 free_mode ? "Free play" : open_mode ? "Open world" : "Friends / Password", friends_open, open_worlds,
+                 open_players, free_players, locked, locked_players);
+        if (friends_open > 0) {
+            say(friends_open == 1 ? fmt(kMsgFriendOpen, friend_name)
+                                  : fmt(kMsgFriendsOpen, std::to_wstring(friends_open)), 1);
+            say(friends::how_to_join(), 1);
+        }
+        if (!open_mode && open_worlds > 0) {
+            say(fmt(fmt(kMsgOpenHereSet, std::to_wstring(open_worlds)).c_str(), std::to_wstring(open_players)), 1);
+        }
+        if (!free_mode && free_players > 0 && freeplay::available()) {
+            say(free_players == 1 ? std::wstring(kMsgFreeHereOneSet)
+                                  : fmt(kMsgFreeHereSet, std::to_wstring(free_players)), 1);
+        }
+        if ((open_mode || free_mode) && locked > 0) {
+            say(fmt(fmt(kMsgPasswordHereSet, std::to_wstring(locked)).c_str(), std::to_wstring(locked_players)), 1);
+        }
+    });
 }
 
 void free_notice_tick() {
@@ -5716,11 +5786,12 @@ void host_invasions_open() {
         // 3.5.0: whether our Steam friends come in without the password (FriendsJoin), for their friends lines.
         static uint64_t lobby = 0;
         static int said = -1;
-        const int lets = g_cfg.friends_join && !g_free.world ? 1 : 0;
+        const int lets = (g_cfg.friends_join && !g_free.world ? 1 : 0) | (g_cfg.friends_only && !g_free.world ? 2 : 0);
         if (lobby != g_lobby || said != lets) {
             lobby = g_lobby;
             said = lets;
-            steam::set_lobby_data(g_lobby, kLobbyKeyFriends, lets ? "1" : "0");
+            steam::set_lobby_data(g_lobby, kLobbyKeyFriends, lets & 1 ? "1" : "0");
+            steam::set_lobby_data(g_lobby, kLobbyKeyFriendsOnly, lets & 2 ? "1" : "0");
         }
     }
     {
@@ -6575,6 +6646,8 @@ void finish_search(const wchar_t* fallback) {
         }
     }
     const int worlds = r.cooldown + r.boss + r.full + r.busy + r.refused + r.level;
+    // A join of the player's own by "Who can join" (read before finish, which ends it).
+    const bool join = !g_invade && !g_protect && !g_friend_join && !(g_free.search && g_free.quiet);
     const int wait = r.cooldown && r.open_at > 0 ? std::max(1, static_cast<int>(std::ceil(r.open_at - now()))) : 0;
     if (worlds > 0) {
         LOG_INFO("[coop] No world could take us: %d invaded recently (the next takes invaders in %d s), %d in a boss "
@@ -6586,6 +6659,7 @@ void finish_search(const wchar_t* fallback) {
         // to us (friends::tick takes it from here, once this search is over).
         if (friends_instead()) return;
         finish(fallback);
+        if (join && fallback == kMsgNoOne) tell_other_worlds();
     } else if (r.level == worlds && r.older + r.newer == 0) {
         // Only the level limit kept us out: what that world, or the most lenient of these, takes, and what to do.
         const std::wstring cap = std::to_wstring(r.level_cap);
@@ -6610,6 +6684,7 @@ void finish_search(const wchar_t* fallback) {
                : r.busy   ? std::wstring(kMsgWorldBusy)
                : g_invade ? std::wstring(kMsgNoInvaders)
                           : std::wstring(fallback));
+        if (join && r.full) tell_other_worlds();
     } else {
         std::wstring parts;
         auto add = [&parts](int n, const wchar_t* what) {
@@ -6627,6 +6702,7 @@ void finish_search(const wchar_t* fallback) {
         finish(fmt(invade ? kMsgNoWorldInvade : kMsgNoWorldJoin, parts));
         if (wait) say(fmt(kMsgNextOpens, minutes_seconds(wait)));
         if (r.level) say(fmt(kMsgLevelSome, std::to_wstring(r.level_cap)));
+        if (join && r.full == worlds) tell_other_worlds();
     }
 }
 
@@ -6812,7 +6888,9 @@ void issue_search() {
         }
         if (found.empty()) {
             if (friends_instead()) return;
+            const bool join = !g_invade && !g_protect;  // (finish ends the search)
             finish(g_protect ? (g_protect_quiet ? L"" : kMsgBladeNone) : kMsgNoOne);
+            if (join) tell_other_worlds();
             return;
         }
         if (g_protect) {
@@ -16893,6 +16971,7 @@ bool hosting() { return g_role == Role::Host && g_step == Step::Hosting && g_lob
 
 // ---------------------------------------------------------------- Steam friends (3.5.0, friends.h)
 void tell(const std::wstring& english) { say(english); }
+void tell_what_is_open() { tell_other_worlds(); }
 
 bool friend_world(FriendWorld* out) {
     *out = FriendWorld{};

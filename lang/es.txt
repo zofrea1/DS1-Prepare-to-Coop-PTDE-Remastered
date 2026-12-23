@@ -1810,3 +1810,11 @@
 > Off: only your game's own
 = Desactivado: solo tu juego
 
+> Password worlds: {} open, {} playing. To join, set "Who can join" to Friends / Password
+= Mundos con contraseña: {} abiertos, {} jugando. Pon "Quién puede unirse" en Amigos / Contraseña
+
+> Your friend {} has a world open to you
+= Tu amigo {} tiene un mundo abierto para ti
+
+> {} of your friends have worlds open to you
+= {} de tus amigos tienen mundos abiertos para ti

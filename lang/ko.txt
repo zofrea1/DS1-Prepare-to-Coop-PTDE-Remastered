@@ -1810,3 +1810,11 @@
 > Off: only your game's own
 = 꺼짐: 내 게임의 것만
 
+> Password worlds: {} open, {} playing. To join, set "Who can join" to Friends / Password
+= 암호 세계: {}개 열림, {}명 플레이 중. 참가: "참가 대상"을 친구 / 암호로 설정
+
+> Your friend {} has a world open to you
+= 친구 {}의 세계에 참가할 수 있습니다
+
+> {} of your friends have worlds open to you
+= 친구 {}명의 세계에 참가할 수 있습니다

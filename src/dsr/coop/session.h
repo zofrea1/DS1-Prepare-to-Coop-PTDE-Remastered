@@ -18,6 +18,7 @@ struct Config {
     std::string password;
     bool allow_invaders = true;
     bool friends_join = true;  // 3.5.0, FriendsJoin: the host's Steam friends come in without the password
+    bool friends_only = false;  // FriendsOnly with no password: `password` is a secret no player is given
     bool invasion_rewards = true;  // Humanity for the side that wins an invasion
     int darkmoon_protectors = 2;   // DarkmoonProtectors: blades of the Darkmoon our invaded world takes (0: none)
     bool covenant_summons = true;  // CovenantSummons: as a Forest Hunter or a Blade of the Darkmoon we are summoned
@@ -188,6 +189,7 @@ bool friends_may_search();  // no search or join of the player's own is under wa
 bool join_friend(uint64_t lobby, uint64_t who);
 bool invite_friend(uint64_t who);
 void tell(const std::wstring& english);  // a line in the game's message box, in the player's language
+void tell_what_is_open();  // no world was found: says which are open under the other choices of "Who can join"
 
 // Diagnostics: the map code ("0C00" = the Darkroot Garden) a Forest Hunter's summon goes to, and a summon tried now.
 // HOST: only a world whose host's name holds it ("": any, as in play). RING: a ring id put on for the test (0: none).

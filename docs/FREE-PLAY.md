@@ -77,7 +77,8 @@ meeting place and a PvP ground, and you never quite know what you will find in i
   `FreePlay = false` an empty password works as it did up to 3.0.0.
 - Either of them searches for the free play world and joins the oldest one with room.
 - None open (or all full): "No free play world is open. Ring again to open one." The next use within 60
-  seconds asks yes or no, and yes opens the world.
+  seconds asks yes or no, and yes opens the world. From 3.8.0 the lines after it say which other worlds are open: a
+  Steam friend's, open worlds and worlds with a password.
 - The world is busy (boss fight, host between maps): the join is tried again every few seconds for up to 90
   seconds.
 

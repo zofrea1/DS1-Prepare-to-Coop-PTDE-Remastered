@@ -1810,3 +1810,11 @@
 > Off: only your game's own
 = OFF：自分のゲームの分だけ
 
+> Password worlds: {} open, {} playing. To join, set "Who can join" to Friends / Password
+= 合言葉の世界：{} 個、{} 人がプレイ中。「参加できる相手」をフレンド / 合言葉にして参加
+
+> Your friend {} has a world open to you
+= フレンドの {} の世界に参加できます
+
+> {} of your friends have worlds open to you
+= フレンド {} 人の世界に参加できます

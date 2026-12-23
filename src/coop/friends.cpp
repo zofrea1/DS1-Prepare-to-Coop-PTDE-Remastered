@@ -798,6 +798,23 @@ bool joinable() {
     return best && !best->fake;
 }
 
+int open_to_us(std::wstring* first, std::set<uint64_t>* lobbies) {
+    if (!g_on || !g_started) return 0;
+    session::FriendWorld mine;
+    session::friend_world(&mine);
+    int n = 0;
+    for (const auto& kv : everyone()) {
+        session::FriendLobby facts;
+        const State state = state_of(kv.second, mine, false, &facts);
+        if ((state != State::Invites && state != State::Join) || !kv.second.lobby) continue;
+        if (++n == 1) *first = text::widen(kv.second.name);
+        lobbies->insert(kv.second.lobby);
+    }
+    return n;
+}
+
+const wchar_t* how_to_join() { return kMsgHowToJoin; }
+
 void join_best() {
     if (!g_on) {
         session::tell(TR(L"The friends list is off (ShowFriends): no friend's world can be found"));
@@ -812,6 +829,7 @@ void join_best() {
                  all.size());
         session::tell(TR(L"No friend's world is open to you right now"));
         session::tell(TR(L"Your friends who play are listed in the Co-op settings (F1, or Y in the start menu)"));
+        session::tell_what_is_open();
         return;
     }
     if (session::join_friend(lobby, best->id)) g_invites.erase(best->id);

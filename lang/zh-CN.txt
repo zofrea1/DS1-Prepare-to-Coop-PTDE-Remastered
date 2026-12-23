@@ -1810,3 +1810,11 @@
 > Off: only your game's own
 = 关闭：只有您游戏自身的
 
+> Password worlds: {} open, {} playing. To join, set "Who can join" to Friends / Password
+= 暗号世界：开放 {} 个，游玩 {} 人。将“谁可以加入”设为“好友 / 暗号”即可加入
+
+> Your friend {} has a world open to you
+= 您的好友 {} 有可供您加入的世界
+
+> {} of your friends have worlds open to you
+= 您有 {} 位好友的世界可供加入

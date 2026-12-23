@@ -1255,13 +1255,18 @@ int g_lift_old = -1;  // an invader's game: a lift's place flag before our own t
 //   5000, 5001 the notices of a disaster starting and ending: each game's own disaster events set them and its
 //     own notice clears them (see kDisasterEndFlags). Shared, a guest's 5001 arrived after the host's game had
 //     shown and cleared its own and showed the host the notice again.
+//   11510304 "this player stands on Anor Londo's turning lift", set and cleared by m15_01's event 11510319 from each
+//     game's own player (it turns its network sync off). The lift's first use plays a cutscene in every game, and a
+//     player on the lift is turned and lowered with it. Shared until 3.7.0, an invader who stood at the landing was
+//     carried round with the host's lift: it lay before them as before, and seemed not to have moved (2026-12-22). A
+//     game of 3.7.0 still sends it: not taken.
 //   6000-8999: the visited world's store has no block of its own for these; the engine points it at the
 //     player's own world (0xD384E7), so another player's value would be written into this player's save.
 bool personal_flag(int id) {
     if (id >= 250 && id <= 259) return true;
     switch (id) {
         case 702: case 706: case 710: case 715: case 716: case 717: case 719: case 740: case 810:
-        case 830: case 831: case 11020102: case 11510150:
+        case 830: case 831: case 11020102: case 11510150: case 11510304:
             return true;
         default:
             break;
@@ -11219,7 +11224,7 @@ const InvaderLift* invader_lifts(size_t* n) {
 // may change these in a host's world; the temporary flags beside them (x5xxx) are each game's own.
 bool lift_place_flag(int id) {
     static constexpr int kFlags[] = {11020302, 11210101, 11210111, 11210121, 11210131, 11210141, 11410401,
-                                     11500100, 11500101, 11510301, 11510302, 11510303, 11510304, 11510305,
+                                     11500100, 11500101, 11510301, 11510302, 11510303, 11510305,
                                      11600201, 11600211, 11600221, 11600231};
     for (int f : kFlags) {
         if (f == id) return true;

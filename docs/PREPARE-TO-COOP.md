@@ -1123,7 +1123,9 @@ game's log (the FPS Unlock's `PTDE-FPS-Unlock.log`, beside the DLL) with an HTTP
 `<UploadLogsName, else the PC's name>/<the log's first line's time>.log` (the folder name: letters, digits, `-` and `_`,
 anything else made `_`, 40 at most; the PC's name is `GetComputerNameW`'s, and with neither the folder is `unnamed`).
 `UploadLogsTo`'s user and password are the developer's upload account (WinHTTP sends them as basic authentication;
-the log line about the upload leaves them out), not the player's. The game's close is its `KERNEL32` imports
+the log line about the upload leaves them out), not the player's. In them `@` is written `%40`, `/` `%2F`, `?` `%3F` and
+`#` `%23`: written as they are, they end the password early, and the rest of it would be taken for the host or the path,
+so an address whose host or path holds an `@` is refused. The game's close is its `KERNEL32` imports
 `ExitProcess` and `TerminateProcess` (of its own process), hooked in its import table; the upload runs on a thread of
 its own and holds the close 12 s at most. A run that ended any other way (a crash, a kill from outside) leaves its log
 as `PTDE-FPS-Unlock.log.prev` (the FPS Unlock keeps the last run's log), and the next start sends that one, unless it

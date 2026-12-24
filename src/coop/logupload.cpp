@@ -185,6 +185,9 @@ bool crack(const std::wstring& url, Target* t) {
     u.lpszUrlPath = path;
     u.dwUrlPathLength = 1024;
     if (!WinHttpCrackUrl(url.c_str(), 0, ICU_DECODE, &u) || !host[0]) return false;
+    // An @ in the password that isn't written %40 ends it early: the rest of it would be the host's start (or, with a
+    // number and / ? # before it, the path's), so it would be looked up on the network and stand in the log line below.
+    if (std::wcschr(host, L'@') || std::wcschr(path, L'@')) return false;
     if (u.nScheme != INTERNET_SCHEME_HTTPS && u.nScheme != INTERNET_SCHEME_HTTP) return false;
     t->host = host;
     t->user = user;
@@ -424,7 +427,9 @@ void install(const wchar_t* dll_path, bool on, const char* to, const char* name)
     Target t;
     if (!to || !*to || !crack(widen(to), &t)) {
         LOG_INFO("[coop] Log upload: UploadLogs is on, but UploadLogsTo is %s: nothing is sent",
-                 to && *to ? "not an http(s) address" : "empty");
+                 to && *to ? "not an http(s) address it can use (in the user and password, write @ as %40, / as %2F, "
+                             "? as %3F, # as %23)"
+                           : "empty");
         return;
     }
     g_to = widen(to);

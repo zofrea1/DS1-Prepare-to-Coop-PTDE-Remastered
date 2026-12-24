@@ -5048,7 +5048,16 @@ constexpr int kLautrecRoll = 11020588;
 // Dusk's golden light in Darkroot: event 11200533 rolls its spot once a load, after event 50 cleared the last one. A spot
 // that a teammate's game rolled and our start kept (keeps_running_state) is the world's: a second would be a trigger
 // without a light there, and a light without a trigger here.
+//
+// In a session our code picks instead of the game: by Steam's clock, the same spot in every game for kRollSeconds. Two
+// players who load Darkroot together (a group's trip, a reload) both pick before either's flag arrives, and the later
+// one's start may clear the earlier one's; both then land on the same spot (the DS3 port's hint, 2026-12-24).
 constexpr int kDuskLightRoll = 11200533;
+constexpr uint32_t kRollSeconds = 600;
+int shared_pick(int first, int last) {
+    const uint32_t mixed = (steam::server_time() / kRollSeconds + 1) * 2654435761u;
+    return first + static_cast<int>((mixed >> 16) % static_cast<uint32_t>(last - first + 1));
+}
 
 bool guest_in_hosts_world() { return g_state.active && g_state.guest && !g_state.invader && !game::own_world(); }
 
@@ -5071,6 +5080,10 @@ bool random_pick_here(uintptr_t ev, int first, int last) {
                      kDuskLightRoll, f);
             return false;
         }
+        const int spot = shared_pick(first, last);
+        LOG_INFO("[coop] Event %d: Dusk's light goes to flag %d, the same in every game that loads now", kDuskLightRoll, spot);
+        game::set_flag(spot, true);
+        return false;
     }
     if (!read32(ev + kEventPlayer, &by) || !remote_run_player(static_cast<int>(by))) return true;
     static int lines = 0;

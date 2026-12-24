@@ -4914,6 +4914,19 @@ constexpr int kLautrecRoll = 11020588;
 // that a teammate's game rolled and our start kept (keeps_running_state) is the world's: a second would be a trigger
 // without a light there, and a light without a trigger here.
 constexpr int kDuskLightRoll = 11200533;
+// The roll writes its flag past the setter (Remastered's does not), so the others never heard of a spot chosen here: the
+// next player there chose another, and a clear of ours left the old one on in our copy (two-PC test, 2026-12-24). Told to
+// them in the tick after it.
+int g_rolled_first = -1, g_rolled_last = -1;
+void share_roll_tick() {
+    if (g_rolled_first < 0) return;
+    for (int f = g_rolled_first; f <= g_rolled_last; ++f) {
+        if (!game::flag(f) || !g_flag_listener) continue;
+        LOG_INFO("[coop] Event %d: our game chose the spot of Dusk's light (flag %d): told to the others", kDuskLightRoll, f);
+        g_flag_listener(f, true);
+    }
+    g_rolled_first = -1;
+}
 
 bool guest_in_hosts_world() { return g_state.active && g_state.guest && !g_state.invader && !game::own_world(); }
 
@@ -4937,7 +4950,13 @@ bool __stdcall random_pick_here(uint32_t ev, int first, int last) {
             return false;
         }
     }
-    if (!read32(ev + 0x44, &by) || !remote_run_player(static_cast<int>(by))) return true;
+    if (!read32(ev + 0x44, &by) || !remote_run_player(static_cast<int>(by))) {
+        if (static_cast<int>(id) == kDuskLightRoll) {
+            g_rolled_first = first;
+            g_rolled_last = last;
+        }
+        return true;
+    }
     static int lines = 0;
     if (++lines <= 30) {
         LOG_INFO("[coop] Event %d: the random pick among flags %d-%d is left to the game that started this run",
@@ -11896,6 +11915,7 @@ void tick() {
     lautrec_sign_watch();
     lautrec_tick();
     firekeeper_repair_tick();
+    share_roll_tick();
     ride::lift_tick();
     // A co-op guest's loot and items follow the host's (single player) rules for as long as it is a guest, also
     // while it leaves (the area unload on the way home must clean up the same way the items were made).

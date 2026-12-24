@@ -1528,6 +1528,14 @@ is not in the table.
   second player came in), Laurentius and Lautrec freed on this visit, the Painted World's ambush, the Hellkite gone
   from its bridge, and, while a teammate fights there, the intros of the Gaping Dragon, Pinwheel and Nito. With nobody
   in the map the start clears them as ever.
+- **A spot one game chose is everybody's.** PTDE's "set a random flag" (0xD6C9C0) writes past the flag setter, so the
+  spot of Dusk's golden light a PTDE game chose (event 11200533) never reached the others, and the next player there
+  chose a second one. It is told to them in the tick after the choice (rules.cpp `share_roll_tick`), and no game
+  chooses while one is on. Remastered's goes through the setter.
+- **An enemy is made only once its model is there.** Both games take "all files loaded" for the model being there and
+  read from it without a look (PTDE `0xE5AEFD`, Remastered `0x34A16C`). It ended a Remastered guest's game once, on a
+  load of Darkroot (2026-12-24); why the model was missing is not known. Such an enemy now waits as for any file, and
+  every 2 s its files are let go and asked for again (modelwait.cpp; the log says "has no model").
 - **A guest's own warp starts empty maps over.** A load at home clears every map's temporary flags (xxxx5xxx); a guest's
   warp in the host's world left them, and an ambush sprung before stood awake on the way back. Now they start over for
   every map no other co-op player's game runs. A death's reload clears all of them, as before.

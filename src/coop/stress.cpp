@@ -29,6 +29,7 @@
 #include "knell.h"
 #include "log.h"
 #include "netlog.h"
+#include "modelwait.h"
 #include "partylist.h"
 #include "players.h"
 #include "ride.h"
@@ -825,6 +826,14 @@ bool remote(const char* line, char* reply, size_t size) {
         sscanf_s(line, "%*s %d", &rate);
         coop_test_net_rate(rate);
         std::snprintf(reply, size, "netrate %d", rate);
+        return true;
+    }
+    if (std::strcmp(cmd, "modelgap") == 0) {
+        // modelgap MS: every enemy about to be made counts as having no model for that long (modelwait.cpp).
+        int ms = 0;
+        sscanf_s(line, "%*s %d", &ms);
+        modelwait::test_gap(ms);
+        std::snprintf(reply, size, "modelgap %d", ms);
         return true;
     }
     if (std::strcmp(cmd, "chrstate") == 0) {

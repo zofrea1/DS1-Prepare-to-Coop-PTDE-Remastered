@@ -46,6 +46,7 @@
 #include "visible.h"
 #include "../shared/levelcap.h"
 #include "farenemies.h"
+#include "modelwait.h"
 #include "floors.h"
 #include "world.h"
 #include "netlog.h"
@@ -1003,6 +1004,7 @@ void coop_install(const CoopConfig& config) {
     coop::motion::set_bonfire_animations(g_cfg.bonfire_animations);
     coop::spectate::set_streaming(g_cfg.spectate_streaming);
     coop::farenemies::set_enabled(g_cfg.enemies_near_others);
+    coop::modelwait::install();
     LOG_INFO("[coop] Bonfire animations are shown to the other players: %s", g_cfg.bonfire_animations ? "yes" : "no");
     coop::jolly::set_enabled(g_cfg.jolly_cooperation);
     coop::jolly::set_test(g_cfg.jolly_test);

@@ -46,6 +46,7 @@ src\coop\netsafe.cpp
 src\coop\visible.cpp
 src\coop\floors.cpp
 src\coop\farenemies.cpp
+src\coop\modelwait.cpp
 src\coop\stress.cpp
 src\coop\handout.cpp
 src\coop\aimsync.cpp

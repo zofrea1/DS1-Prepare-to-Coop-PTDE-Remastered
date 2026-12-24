@@ -341,6 +341,9 @@ void set_invader_lift_caller(int event, bool ours);
 // An invader's game: its player pulled a lever of such a lift (ObjAct id), for the session to pass on. The co-op game
 // that calls the lift: an invader pulled that lever (the message from their game).
 void set_lever_listener(void (*fn)(int objact));
+// Asks the session for a co-op player whose game runs that map's scripts now (the map id's high 16 bits; `fight`: one
+// fighting a boss there): their name for the log, null when nobody does (rules.cpp kStartClears).
+void set_map_run_query(const char* (*fn)(uint32_t map, bool fight));
 // Called as the ending begins in our own game (flag 20 or 21 on), before the game takes its first step of it.
 void set_ending_listener(void (*fn)());
 void invader_pulled_lever(int objact);

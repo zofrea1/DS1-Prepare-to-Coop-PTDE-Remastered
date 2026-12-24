@@ -1583,6 +1583,56 @@ bool script_cleared_flag(int id) {
     return std::binary_search(std::begin(kScriptClearedFlags), std::end(kScriptClearedFlags), id);
 }
 
+// ---------------------------------------------------------------- a map's start leaves alone what already runs there
+// A map's scripts put some of the world's state back as they start: event 0 and 50, behind "SKIP IF client", so in the
+// game's co-op only the host's load does it, and the host's load ends the session. Here every game answers "not a client"
+// (hk_multiplay_test) and may load a map a teammate is in, and the flags it cleared went to every game. Found by reading
+// all start scripts (2026-12-23), after the Elden Ring port met the same in its own. Darkroot's (m12_00 event 50): the
+// spot of Dusk's golden light (11200210-11200213) is cleared and rolled again (event 11200533), so the light the first
+// player sees has no trigger any more and the trigger stands where they see no light; and Dusk, freed and talking to
+// someone (1123, 1130), is put back a step. The Depths' Laurentius and the Parish's Lautrec, freed on this visit
+// (11000580, 11010584); the Painted World's ambush (11100410); the Hellkite gone from its bridge (11010782). And the
+// intros of the Gaping Dragon, Pinwheel and Nito (11000000, 11300000, 11310000), which play at every visit: a player who
+// came into the map during the fight saw it again, their boss hidden until its end. While another co-op player's game
+// runs the map (for the bosses: fights there), our start keeps these, as a client's does; with nobody there it clears
+// them as ever. Each map's other start flags are its xxxx5xxx working state, which a load empties here anyway.
+struct StartClear {
+    int event, lo, hi;
+    uint32_t map;
+    bool fight;  // only while someone fights a boss there: after a lost fight the next try has its intro again
+};
+constexpr StartClear kStartClears[] = {
+    {0, 11000000, 11000000, 0x0A000000, true},   {0, 11300000, 11300000, 0x0D000000, true},
+    {0, 11310000, 11310000, 0x0D010000, true},   {0, 11100410, 11100410, 0x0B000000, false},
+    {50, 11000580, 11000580, 0x0A000000, false}, {50, 11010584, 11010584, 0x0A010000, false},
+    {50, 11200210, 11200215, 0x0C000000, false}, {50, 1120, 1139, 0x0C000000, false},
+    {11010899, 11010782, 11010782, 0x0A010000, false},
+};
+const char* (*g_map_run_fn)(uint32_t map, bool fight) = nullptr;
+
+bool __stdcall keeps_running_state(int id, uint32_t value) {
+    if (!g_cur_event || g_applying_remote || g_flag_quiet || !g_map_run_fn || !seamless_rules() ||
+        GetCurrentThreadId() != g_main_thread) {
+        return false;
+    }
+    uint32_t event = 0;
+    if (!read32(g_cur_event + 0x28, &event)) return false;
+    for (const StartClear& c : kStartClears) {
+        if (static_cast<int>(event) != c.event || id < c.lo || id > c.hi) continue;
+        const bool on = (value & 0xFF) != 0;
+        if (game::flag(id) == on) return false;
+        const char* who = g_map_run_fn(c.map, c.fight);
+        if (!who) return false;
+        static int lines = 0;
+        if (++lines <= 60) {
+            LOG_INFO("[coop] Flag %d stays %s: %s is %s that map already, our start of its scripts (event %d) changes nothing "
+                     "there", id, on ? "off" : "on", who, c.fight ? "fighting in" : "in", c.event);
+        }
+        return true;
+    }
+    return false;
+}
+
 void __stdcall before_set_flag(int id) {
     g_old_value = -1;
     g_lift_old = -1;
@@ -1823,6 +1873,11 @@ __declspec(naked) void hk_set_flag() {
         push ebp
         mov ebp, esp
         pushad
+        push dword ptr [ebp + 12]
+        push dword ptr [ebp + 8]
+        call keeps_running_state
+        test al, al
+        jnz kept
         push dword ptr [ebp + 8]
         call before_set_flag
         push dword ptr [ebp + 12]
@@ -1834,6 +1889,7 @@ __declspec(naked) void hk_set_flag() {
         push dword ptr [ebp + 8]
         push dword ptr [ebp - 4]
         call after_set_flag
+    kept:
         popad
         pop ebp
         ret 8
@@ -4806,6 +4862,11 @@ uint32_t g_random_flag = kRandomFlag;
 // session his presence in every game follows the state the games share (lautrec_tick).
 constexpr int kLautrecRoll = 11020588;
 
+// Dusk's golden light in Darkroot: event 11200533 rolls its spot once a load, after event 50 cleared the last one. A spot
+// that a teammate's game rolled and our start kept (keeps_running_state) is the world's: a second would be a trigger
+// without a light there, and a light without a trigger here.
+constexpr int kDuskLightRoll = 11200533;
+
 bool guest_in_hosts_world() { return g_state.active && g_state.guest && !g_state.invader && !game::own_world(); }
 
 bool __stdcall random_pick_here(uint32_t ev, int first, int last) {
@@ -4819,6 +4880,14 @@ bool __stdcall random_pick_here(uint32_t ev, int first, int last) {
                      kLautrecRoll, first, last);
         }
         return false;
+    }
+    if (static_cast<int>(id) == kDuskLightRoll) {
+        for (int f = first; f <= last; ++f) {
+            if (!game::flag(f)) continue;
+            LOG_INFO("[coop] Event %d: Dusk's light has its spot already (flag %d, a teammate's game chose it): no second one",
+                     kDuskLightRoll, f);
+            return false;
+        }
     }
     if (!read32(ev + 0x44, &by) || !remote_run_player(static_cast<int>(by))) return true;
     static int lines = 0;
@@ -11566,6 +11635,7 @@ bool lift_place_flag(int id) {
 }
 
 void set_lever_listener(void (*fn)(int objact)) { g_lever_listener = fn; }
+void set_map_run_query(const char* (*fn)(uint32_t map, bool fight)) { g_map_run_fn = fn; }
 void set_ending_listener(void (*fn)()) { g_ending_listener = fn; }
 
 void invader_pulled_lever(int objact) {

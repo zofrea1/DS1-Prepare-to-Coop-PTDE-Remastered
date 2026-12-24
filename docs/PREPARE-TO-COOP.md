@@ -1520,6 +1520,14 @@ is not in the table.
   (`session::trip_slot_busy`). A trip whose guest is no longer admitted is called off before any cost. A host who is
   down when a guest's Darksign, or a guest's bone or miracle in a boss fight, goes is not warped: its held death is
   let go (`spectate::trip_release`, `world::trip_release`), and that respawn is at the trip's bonfire, its own last.
+- **A map someone is in keeps its state.** A map's scripts put some of the world's state back as they start (events 0
+  and 50, behind "SKIP IF client"). In the game's co-op only the host's load does that, and it ends the session; here
+  every game's load does it, and the cleared flags reached a teammate already in the map. While another co-op player's
+  game runs the map, our start leaves these alone (rules.cpp `kStartClears`), as a client's does: the spot of Dusk's
+  golden light in Darkroot and her step while she is freed (the light seen and its trigger were in two places after a
+  second player came in), Laurentius and Lautrec freed on this visit, the Painted World's ambush, the Hellkite gone
+  from its bridge, and, while a teammate fights there, the intros of the Gaping Dragon, Pinwheel and Nito. With nobody
+  in the map the start clears them as ever.
 - **Teams:** who may hit whom comes from the team relation table (`0x12DF268`, 19 x 19, row attacker,
   column target) and each character's team (`chr+0x74`), mostly read inline, so the mod writes the team on the
   players' characters every frame (and answers the getter `0xE68C80` the same way). ds1sc

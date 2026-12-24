@@ -15137,6 +15137,19 @@ void cutscene_tick() {
     }
 }
 
+// A co-op player whose game runs that map's scripts (rules.cpp kStartClears): alive there, neither loading nor in a
+// cutscene as last heard. Not one lying dead: their own load comes. Asked while our own game loads, too.
+const char* map_run_by_mate(uint32_t map, bool fight) {
+    if (g_role == Role::None || g_invade || !session_on()) return nullptr;
+    const std::vector<party::Remote> members = party::remotes();
+    for (const auto& p : g_peers) {
+        if (!coop_member(p, members) || p.protector || g_blade_ids.count(p.id) != 0) continue;
+        if (p.dead || p.away_since > 0 || peer_away(p) || (fight && !p.boss_fight)) continue;
+        if ((static_cast<uint32_t>(p.map) & 0xFFFF0000u) == map) return p.name.c_str();
+    }
+    return nullptr;
+}
+
 // rules.cpp: our player (an invader) pulled a lever of a lift a co-op game calls for us.
 void send_lift_lever(int objact) {
     if (!g_invade || g_role != Role::Guest) return;
@@ -15154,6 +15167,7 @@ void set_callbacks() {
     rules::set_flag_listener(&queue_flag);
     rules::set_join_copy_listener(&after_game_join_copy);
     rules::set_lever_listener(&send_lift_lever);
+    rules::set_map_run_query(&map_run_by_mate);
     rules::set_ending_listener(&our_ending_began);
     world::set_boss_souls_listener(&send_boss_souls);
     rules::set_bonfire_warp_listener(&send_bonfire_warp);

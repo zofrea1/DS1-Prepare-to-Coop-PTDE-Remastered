@@ -715,6 +715,7 @@ bool kick_prepare(bool dead) {
 }
 
 int clear_visited_temporary_flags();  // the death reload's reset of the maps' xxxx5xxx flags (below)
+int clear_left_maps_flags();  // the same for our plain warp: only the maps no other co-op player's game runs (below)
 constexpr int kDeathLatch = 4000;     // OnEvent_4000 starts a death only while it is off; a load at home clears it
 // The bosses whose fight began in this game since its last load (mark_awake); every load puts them back to sleep.
 std::set<int> g_awake_bosses;
@@ -726,6 +727,7 @@ std::set<int> g_awake_bosses;
 // Death at the guest's first event frame after the join, and the one-time drop rolled his axe for the guest: his
 // disable (Change Character Enable State) had not taken effect at his drop.
 std::map<uint32_t, const char*> g_died_before;
+std::map<const uint8_t*, bool> g_taken_before;  // a script -> we had taken its item at home (taken_at_home), since the load
 std::map<uint32_t, uint32_t> g_zeroed_by;  // diagnostics: character -> the caller that last put it at 0, since the load
 std::map<uint32_t, int> g_boss_of_chr;  // character -> its gauge boss entity, until the next load
 bool g_reset_reload = false;  // this load is a living guest's reload after a lost boss fight (arm_reset_reload)
@@ -740,6 +742,7 @@ void __cdecl before_map_load() {
     g_awake_bosses.clear();
     g_boss_of_chr.clear();
     g_died_before.clear();
+    g_taken_before.clear();
     g_zeroed_by.clear();
     // A walk, a follow, or the trip home did not come from the death warp. Drop a stale request so the
     // next placement is not pulled onto the bonfire. The death load itself still has the flag, because
@@ -777,6 +780,14 @@ void __cdecl before_map_load() {
             const int n = clear_visited_temporary_flags();
             LOG_INFO("[coop] Following the host's trip: the host's world's temporary flags (xxxx5xxx) start over, as "
                      "the host's load did (%d block(s))", n);
+        }
+        if (!g_place_bonfire && !g_trip_reload && !g_state.invader) {
+            // Our own warp from a bonfire (or a walk through a loading screen). At home it would start every map's
+            // temporary flags over; here they stayed, and an ambush we had sprung before stood awake when we came back.
+            // A map another co-op player's game runs keeps them: its fight goes on (the DS3 port's finding, 2026-12-24).
+            const int n = clear_left_maps_flags();
+            LOG_INFO("[coop] Our warp in the host's world: the temporary flags (xxxx5xxx) of the maps no other co-op player "
+                     "is in start over, as a load at home does (%d map(s))", n);
         }
         if (g_place_bonfire) {
             const int n = clear_visited_temporary_flags();
@@ -4250,6 +4261,38 @@ int followed_run(uint32_t ev, double* age = nullptr) {
     return it->second.by;
 }
 
+// The map events that ask whether the player has taken an item of theirs (its lot's flag) and then change the world's
+// enemies: the guard asleep with the Archive Tower's cell key (11700130 puts him down once the key is taken), and the
+// enemies that wait for a treasure to be taken (Tomb of the Giants, Darkroot, Oolacile, the Painted World). An
+// item's flag is each player's own (hk_flag_store): a guest who took the item at home had these enemies down or awake as
+// soon as they came. The scripts keep a client out of it (SKIP IF or END IF client), and for such a guest the test
+// answers so: the world's own game decides, and our copy follows its run. An item taken on this visit counts as ever.
+struct OwnTaking {
+    int event, flag;
+};
+constexpr OwnTaking kOwnTakings[] = {
+    {11700130, 51700990}, {11315060, 51310100}, {11205290, 51200170}, {11215120, 51210030}, {11105190, 51100260},
+};
+bool own_flag(int id, bool* out);
+
+bool taken_at_home(const uint8_t* event, int eid) {
+    if (!g_state.guest || g_state.invader || !event) return false;
+    for (const OwnTaking& t : kOwnTakings) {
+        if (t.event != eid) continue;
+        const auto it = g_taken_before.find(event);
+        if (it != g_taken_before.end()) return it->second;
+        bool on = false;
+        if (!own_flag(t.flag, &on)) return false;
+        g_taken_before[event] = on;
+        static int lines = 0;
+        if (on && ++lines <= 20) {
+            LOG_INFO("[coop] Event %d: we took its item at home (flag %d); in this world its own game decides", eid, t.flag);
+        }
+        return on;
+    }
+    return false;
+}
+
 void __fastcall hk_multiplay_test(uint8_t* cond, void* edx, float dt, uint8_t* event) {
     g_multiplay_orig(cond, edx, dt, event);
     if (!g_world_events || !cond || !g_state.active) return;
@@ -4299,6 +4342,11 @@ void __fastcall hk_multiplay_test(uint8_t* cond, void* edx, float dt, uint8_t* e
                           : "no co-op player in its maps: our game calls it itself");
         }
         if (coop_near) return;
+    }
+    if (cond[0x18] <= 1 && taken_at_home(event, eid)) {
+        const bool client = cond[0x18] == 1;
+        cond[8] = static_cast<uint8_t>((cond[8] & 0xFE) | (client ? 1 : 0));
+        return;
     }
     bool pass;
     if (in_list(kEventsNoMultiplay, eid)) {
@@ -6899,6 +6947,31 @@ int clear_visited_temporary_flags() {
     for (uint32_t a = 0; a < count; ++a) {
         uint32_t block = 0, size = 0;
         const uint32_t at = areas + a * kAreaStride + kTemporary * 8;
+        if (!read32(at, &block) || !read32(at + 4, &size) || !block || size != kBlockBytes) continue;
+        if (copy_to_game(block, nullptr, kBlockBytes)) ++cleared;
+    }
+    return cleared;
+}
+
+// As above, but only the maps no other co-op player's game runs: for our own warp in the host's world. A store's area is
+// the map's place in the game's order, plus one (0xD38740).
+int clear_left_maps_flags() {
+    static constexpr uint32_t kMaps[] = {0x0A00, 0x0A01, 0x0A02, 0x0B00, 0x0C00, 0x0C01, 0x0D00, 0x0D01, 0x0D02,
+                                         0x0E00, 0x0E01, 0x0F00, 0x0F01, 0x1000, 0x1100, 0x1200, 0x1201};
+    if (!g_map_run_fn || GetCurrentThreadId() != g_main_thread) return 0;
+    const uint32_t efm = game::event_flag_man();
+    if (!efm) return 0;
+    constexpr int kGroup = 1, kTemporary = 5;
+    uint32_t areas = 0, count = 0;
+    if (!read32(efm + kStoreVisited + kGroup * 0xC, &areas) || !read32(efm + kStoreVisited + kGroup * 0xC + 4, &count) ||
+        !areas || count != std::size(kMaps) + 1) {
+        return 0;
+    }
+    int cleared = 0;
+    for (uint32_t m = 0; m < std::size(kMaps); ++m) {
+        if (g_map_run_fn(kMaps[m] << 16, false)) continue;
+        uint32_t block = 0, size = 0;
+        const uint32_t at = areas + (m + 1) * kAreaStride + kTemporary * 8;
         if (!read32(at, &block) || !read32(at + 4, &size) || !block || size != kBlockBytes) continue;
         if (copy_to_game(block, nullptr, kBlockBytes)) ++cleared;
     }

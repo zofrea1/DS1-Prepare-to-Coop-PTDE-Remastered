@@ -1528,6 +1528,12 @@ is not in the table.
   second player came in), Laurentius and Lautrec freed on this visit, the Painted World's ambush, the Hellkite gone
   from its bridge, and, while a teammate fights there, the intros of the Gaping Dragon, Pinwheel and Nito. With nobody
   in the map the start clears them as ever.
+- **A guest's own warp starts empty maps over.** A load at home clears every map's temporary flags (xxxx5xxx); a guest's
+  warp in the host's world left them, and an ambush sprung before stood awake on the way back. Now they start over for
+  every map no other co-op player's game runs. A death's reload clears all of them, as before.
+- **A guest's items from home leave the host's enemies alone.** Five scripts ask whether the player has taken an item and
+  then change enemies: the guard with the Archive Tower's cell key, and four ambushes that wait for a treasure. A guest who
+  took it at home is answered as a client there (rules.cpp `kOwnTakings`), so the host's world decides.
 - **Teams:** who may hit whom comes from the team relation table (`0x12DF268`, 19 x 19, row attacker,
   column target) and each character's team (`chr+0x74`), mostly read inline, so the mod writes the team on the
   players' characters every frame (and answers the getter `0xE68C80` the same way). ds1sc

@@ -1517,6 +1517,19 @@ void note_boss_brought(int id, bool from_run) {
     }
 }
 
+// What changed in the host's world since our copy of it came (the join's copies do not pass the setter), by anyone's
+// doing. Only that is progress: our game's own events also play a world's standing state again at every load of its map
+// and set the flags that are on already, and those went home too until 3.8.0 (2026-12-23: a guest who loaded a Firelink
+// whose Firekeeper was long dead had their own say "she looks dead" and "the bonfire is out", though she lived there).
+std::set<int> g_changed_here;
+int g_visit_old = -1;  // a guest's game: the flag in the host's world before the set in progress (-1: does not count)
+
+// A flag of the world's, not of a player's (those go home as each game sets them).
+bool world_flag(int id) {
+    return id >= 0 && !(id >= 4000 && id <= 4999) && !personal_flag(id) && !player_flag_group(id) && !talk_flag(id) &&
+           !shop_flag(id);
+}
+
 int npc_alignment(int id) {
     if (id < 1000 || id > 1999 || !g_state.guest || g_state.invader || !seamless_rules()) return -1;
     const uint32_t efm = game::event_flag_man();
@@ -1575,8 +1588,16 @@ void __stdcall before_set_flag(int id) {
     g_lift_old = -1;
     g_drop_old = -1;
     g_npc_aligned = -1;
+    g_visit_old = -1;
     if (g_flag_quiet) return;
     if (GetCurrentThreadId() == g_main_thread) g_npc_aligned = npc_alignment(id);
+    if (GetCurrentThreadId() == g_main_thread && g_state.guest && seamless_rules() && world_flag(id)) {
+        const uint32_t efm = game::event_flag_man();
+        uint32_t active = 0;
+        if (efm && read32(efm + 0x10C, &active) && active == efm + 0x90) {
+            g_visit_old = game::flag(id) ? 1 : 0;
+        }
+    }
     if (GetCurrentThreadId() == g_main_thread && drops::watched(id)) g_drop_old = game::flag(id) ? 1 : 0;
     if (GetCurrentThreadId() != g_main_thread || !g_flag_listener || g_applying_remote) return;
     // An invader's game sends no flags, but where a lift stands after a trip its own game started (2026-12-08: an
@@ -1589,6 +1610,17 @@ void __stdcall before_set_flag(int id) {
     }
     if (!seamless_rules() || !shared_flag(id) || local_working_flag(id)) return;
     g_old_value = game::flag(id) ? 1 : 0;
+}
+
+// A change in the host's world that our own world's story cannot take (world::fits_at_home): it stays there, and so does
+// the end of the event that made it.
+void does_not_fit(int id, bool on) {
+    static int lines = 0;
+    if (++lines <= 40) {
+        LOG_INFO("[coop] Flag %d %s in the host's world does not fit our own (Firelink's Firekeeper and Lautrec stand "
+                 "elsewhere in their story there): not taken home", id, on ? "on" : "off");
+    }
+    if (g_cur_event && g_unaligned_events.size() < 4096) g_unaligned_events.insert(g_cur_event);
 }
 
 void __stdcall after_set_flag(uint32_t efm, int id, uint32_t value) {
@@ -1639,6 +1671,23 @@ void __stdcall after_set_flag(uint32_t efm, int id, uint32_t value) {
     const bool from_run = !g_applying_remote && GetCurrentThreadId() == g_main_thread && taken_run(g_cur_event);
     const bool witnessed = g_applying_remote || from_run;
     const char* from = from_run ? "a run another player's game started" : "another player's game";
+    // A flag set to what it was in the host's world, and that nobody changed since we came, is that world's standing
+    // state played again (g_changed_here), by our game's events or in a run of another's: no progress. A change sent to
+    // us is one, whatever our copy held.
+    const int was = g_visit_old;
+    g_visit_old = -1;
+    if (was >= 0) {
+        if (g_applying_remote || was != (on ? 1 : 0)) {
+            if (!g_hold_runs && g_changed_here.size() < 8192) g_changed_here.insert(id);
+        } else if (!g_changed_here.count(id)) {
+            static int lines = 0;
+            if (!g_hold_runs && ++lines <= 40) {
+                LOG_INFO("[coop] Flag %d %s: the host's world had it so before we came; not taken home", id,
+                         on ? "on" : "off");
+            }
+            return;
+        }
+    }
     if (witnessed) {
         const bool boss = world::boss_defeat_flag(id);
         const bool npc_step = id >= 1000 && id <= 1999 && g_npc_aligned == 1;
@@ -1656,8 +1705,9 @@ void __stdcall after_set_flag(uint32_t efm, int id, uint32_t value) {
         }
     }
     // An NPC's step that does not line up with their state at home (npc_alignment): not an NPC's death or another
-    // named world event, which go home whatever the NPC's state there (the death clears the NPC's other states).
-    if (g_npc_aligned == 0 && !world::world_event_flag(id) && !world::npc_death_flag(id, nullptr, nullptr)) {
+    // named world event, which go home whatever the NPC's state there (the death clears the NPC's other states). Their
+    // off is only the clear before a step.
+    if (g_npc_aligned == 0 && (!on || (!world::world_event_flag(id) && !world::npc_death_flag(id, nullptr, nullptr)))) {
         static int lines = 0;
         if (++lines <= 40) {
             LOG_INFO("[coop] Flag %d %s: an NPC's step in the host's world that does not line up with ours at home; "
@@ -1672,6 +1722,11 @@ void __stdcall after_set_flag(uint32_t efm, int id, uint32_t value) {
     uint32_t active = 0;
     if (!read32(efm + 0x10C, &active) || active != efm + 0x90) return;
     *ptr<uint32_t>(efm + 0x10C) = efm + 0x14;
+    if (!world::fits_at_home(id, on)) {
+        *ptr<uint32_t>(efm + 0x10C) = active;
+        does_not_fit(id, on);
+        return;
+    }
     int clear_lo = 0, clear_hi = 0;
     if ((value & 0xFF) && world::world_event_clears(id, &clear_lo, &clear_hi)) {
         ++g_flag_quiet;
@@ -2900,10 +2955,14 @@ void mirror_event_done(uint32_t ev, bool was_on) {
     const int slot = static_cast<int16_t>(slot_word & 0xFFFF);
     ++g_flag_quiet;
     *ptr<uint32_t>(efm + 0x10C) = efm + 0x14;
-    call_set_flag(efm, flag, 1);
-    set_home_needs(efm, flag);
+    const bool fits = world::fits_at_home(flag, true);
+    if (fits) {
+        call_set_flag(efm, flag, 1);
+        set_home_needs(efm, flag);
+    }
     *ptr<uint32_t>(efm + 0x10C) = active;
     --g_flag_quiet;
+    if (!fits) return;
     if (++g_done_lines <= 40) {
         LOG_INFO("[coop] Event %d (slot %d) finished in the host's world: done in our own world too%s", id, slot,
                  !witnessed || mirrored          ? ""
@@ -7189,7 +7248,10 @@ const char* died_before(uint32_t chr) {
     return it == g_died_before.end() ? nullptr : it->second;
 }
 
-void hold_event_runs(bool on) { g_hold_runs = on ? 1 : 0; }
+void hold_event_runs(bool on) {
+    g_hold_runs = on ? 1 : 0;
+    g_changed_here.clear();  // a new copy of the host's world: what changes from here on
+}
 
 uint32_t take_held_runs() {
     const uint32_t n = g_held_runs;
@@ -11596,6 +11658,29 @@ void lautrec_tick() {
     }
 }
 
+// A home whose Firekeeper lives (1140, which the game sets once, in a world where she has no state yet, and never again)
+// and yet looks dead with her bonfire out (11020100, 102): no world of the game's own comes to that. Guests of 1.4.0 to
+// 3.8.0 brought it home from a world where she had been murdered (after_set_flag), and it would have stayed for good: her
+// soul, which brings her back, is Lautrec's to carry off, and at home he had not. Put right while our own world loads,
+// before Firelink's events read the flags.
+void firekeeper_repair_tick() {
+    if (!game::loading()) return;
+    const uint32_t efm = game::event_flag_man();
+    uint32_t active = 0;
+    if (!efm || !read32(efm + 0x10C, &active) || active != efm + 0x14) return;
+    if (!game::flag(1140) || !game::flag(11020100)) return;
+    for (int f = 1141; f <= 1169; ++f) {
+        if (game::flag(f)) return;
+    }
+    ++g_flag_quiet;
+    for (const int f : {11020100, 11020101, 11020105, 11020110, 11020111, 11020609, 102}) {
+        if (game::flag(f)) call_set_flag(efm, f, 0);
+    }
+    --g_flag_quiet;
+    LOG_INFO("[coop] Our own world had Firelink Shrine's Firekeeper alive (1140) and looking dead (11020100): put right, "
+             "with her bonfire (a world we had been a guest in left that here before 3.8.1)");
+}
+
 }  // namespace
 
 void tick() {
@@ -11608,6 +11693,8 @@ void tick() {
     npc_sign_watch();
     lautrec_sign_watch();
     lautrec_tick();
+    firekeeper_repair_tick();
+    ride::lift_tick();
     // A co-op guest's loot and items follow the host's (single player) rules for as long as it is a guest, also
     // while it leaves (the area unload on the way home must clean up the same way the items were made).
     g_strict = (g_state.active && g_state.guest && !g_state.invader) ? 0 : 1;
@@ -11624,6 +11711,7 @@ void tick() {
     // The same for the events whose NPC step did not line up: a load frees them, and a later run at the same address
     // would be taken for one (its end not marked done at home; Grok d6d05cb9). Nor are they kept past the session.
     if ((game::loading() || !g_state.guest) && !g_unaligned_events.empty()) g_unaligned_events.clear();
+    if (!g_state.guest && !g_changed_here.empty()) g_changed_here.clear();
     if (!g_state.active && !g_flag_churn.empty()) {
         g_flag_churn.clear();
         g_contested.clear();

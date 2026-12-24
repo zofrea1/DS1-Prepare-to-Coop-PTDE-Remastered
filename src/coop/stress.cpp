@@ -31,6 +31,7 @@
 #include "netlog.h"
 #include "partylist.h"
 #include "players.h"
+#include "ride.h"
 #include "session.h"
 #include "steam.h"
 #include "talk.h"
@@ -1026,6 +1027,23 @@ bool remote(const char* line, char* reply, size_t size) {
     if (std::strcmp(cmd, "barlist") == 0) {
         InterlockedExchange(&g_barlist_req, 1);
         std::snprintf(reply, size, "barlist: in the log");
+        return true;
+    }
+    if (std::strcmp(cmd, "liftwall") == 0) {
+        // liftwall 0|1: the block that stands up through the turning lift's stairs, as the game has it or cut (ride.cpp).
+        int on = 1;
+        sscanf_s(line, "%*s %d", &on);
+        ride::set_lift_cut(on != 0);
+        std::snprintf(reply, size, "liftwall %d", on != 0);
+        return true;
+    }
+    if (std::strcmp(cmd, "liftclimb") == 0) {
+        // liftclimb ANGLE RADIUS HEIGHT MS: up the turning lift's stairs (ride.cpp climb_tick; positions in the log).
+        float a = -15, r = 5, h = 26.0f;
+        int ms = 3000;
+        sscanf_s(line, "%*s %f %f %f %d", &a, &r, &h, &ms);
+        ride::climb(a, r, h, ms);
+        std::snprintf(reply, size, "liftclimb %.1f %.2f %.2f %d: in the log", a, r, h, ms);
         return true;
     }
     if (std::strcmp(cmd, "objsync") == 0) {

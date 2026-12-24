@@ -1454,6 +1454,40 @@ bool goes_home_witnessed(int id) {
     return boss_defeat_flag(id) || world_event_flag(id) || world_progress_flag(id) || npc_death_flag(id, nullptr, nullptr);
 }
 
+// Anastacia at home (2026-12-23, a player's report: Lautrec killed long ago at home, and the Firekeeper lay dead with
+// her bonfire out). Her murder (m10_02 event 11020555) asks for her alive (1140) and Lautrec neither hostile (1574) nor
+// dead (1575), so it comes home only to such a world; and it is two steps, the range's clear (1140 off) and 1141, which
+// come together or not at all. How she looks (event 11020110: 11020100 dead, 11020111 and 11020101 back) and the
+// bonfire (event 11020105: 102, out) are flags of their own that the scripts never check against her state again: they
+// come home only when her state there says the same. 11020609 is her soul given back to her.
+bool fits_at_home(int id, bool on) {
+    const auto any = [](int lo, int hi) {
+        for (int f = lo; f <= hi; ++f) {
+            if (game::flag(f)) return true;
+        }
+        return false;
+    };
+    switch (id) {
+        case 1140:
+            return on || (!game::flag(1574) && !game::flag(1575));
+        case 1141:
+            return !on || (!game::flag(1574) && !game::flag(1575) && !any(1141, 1169));
+        case 102:
+            return any(on ? 1141 : 1142, 1169);
+        case 11020100:
+        case 11020555:
+            return !on || any(1141, 1169);
+        case 11020101:
+        case 11020105:
+        case 11020110:
+        case 11020111:
+        case 11020609:
+            return !on || any(1142, 1169);
+        default:
+            return true;
+    }
+}
+
 // What a world event stands on in a world that takes it home: set there too when still off, and only that (the user's
 // rule: nothing that leaves that world inconsistent, nothing taken in bulk). Sen's Fortress's gate opens on both bells,
 // so a guest who saw the second bell gets the first at home, even rung before they came, but not the Bell Gargoyles or

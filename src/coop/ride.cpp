@@ -2,9 +2,11 @@
 // Copyright (C) 2026 zofrea1. Prepare to Co-op Edition; see LICENSE and NOTICE.md.
 #include "ride.h"
 
+#include "fpsu_buildcfg.h"
 #include "game.h"
 #include "hook.h"
 #include "log.h"
+#include "remote.h"
 
 #include <windows.h>
 
@@ -287,6 +289,156 @@ void line(Rider& r, double now, bool ended) {
     r.their_sum = r.their_max = r.drawn_sum = r.drawn_max = 0;
 }
 
+// Anor Londo's turning lift (object 1511300, lever and all) carries its collision twice: standing, three still pieces of
+// the map (1513301-1513303, one for each of its stops), one mesh with the stairs in it; turning, object 1511310, 68
+// solid blocks, which its events (m15_01 11515320, 11515330) put in for the trip and take out after it. One of those,
+// o5610_78 (part 66 of 68, the filling below the stairs), is too tall: it stands up through the stairs a third of a turn
+// up, from the column to all but the outer 1.5 m, 1.7 m high at the column and 0.2 m at its far end. The still pieces
+// have nothing there. So nobody climbs past it while the lift turns, and everybody does once it stands (2026-12-23, a
+// player's report; the same block in both editions' o5611.hkx, read there). It is cut off just below the stairs here.
+constexpr int32_t kTurningLift = 1511310;
+constexpr int kTallPart = 66;
+constexpr float kTallTop = 31.1f;  // in the lift's own frame; the stairs above the block are at 31.33 at the lowest
+constexpr uint32_t kTallVerts = 16, kTallPlanes = 21;
+// hkpRigidBody's shape at +0x10; the shape's half extents, centre, vertices, planes.
+constexpr uint32_t kBodyShape = 0x10, kShapeHalf = 0x20, kShapeCenter = 0x30, kShapeFour = 0x40, kShapeFours = 0x44,
+                   kShapeVerts = 0x4C, kShapePlanes = 0x58, kShapePlaneCount = 0x5C;
+
+struct TallBlock {
+    float four[4][12];  // hkpConvexVerticesShape's vertices, four at a time: x x x x, y y y y, z z z z
+    float planes[kTallPlanes][4];
+    float half[4], center[4];
+};
+bool g_cut_tall = true;
+uint32_t g_tall_shape = 0;
+TallBlock g_tall_was;
+
+bool tall_block_at(uint32_t body, uint32_t* shape, float** four, float** planes) {
+    __try {
+        if (!body || *ptr<uint32_t>(body) != kRigidBody) return false;
+        const uint32_t s = *ptr<uint32_t>(body + kBodyShape);
+        if (!s || *ptr<uint32_t>(s + kShapeFours) != kTallVerts / 4 || *ptr<uint32_t>(s + kShapeVerts) != kTallVerts ||
+            *ptr<uint32_t>(s + kShapePlaneCount) != kTallPlanes) {
+            return false;
+        }
+        *shape = s;
+        *four = *ptr<float*>(s + kShapeFour);
+        *planes = *ptr<float*>(s + kShapePlanes);
+        // The block itself: its far lower corner and its foot, which the cut leaves alone.
+        const float* f = *four;
+        return std::fabs(f[36 + 2] + 7.394f) < 0.01f && std::fabs(f[36 + 4 + 3] - 25.33f) < 0.01f &&
+               std::fabs(f[4] - 25.597f) < 0.01f;
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        return false;
+    }
+}
+
+void cut_tall_block(uint32_t shape, float* four, float* planes) {
+    TallBlock b;
+    __try {
+        std::memcpy(b.four, four, sizeof(b.four));
+        std::memcpy(b.planes, planes, sizeof(b.planes));
+        std::memcpy(b.half, ptr<void>(shape + kShapeHalf), sizeof(b.half));
+        std::memcpy(b.center, ptr<void>(shape + kShapeCenter), sizeof(b.center));
+        float low = 1e9f, high = -1e9f;
+        for (const auto& f : b.four) {
+            for (int i = 4; i < 8; ++i) {
+                low = f[i] < low ? f[i] : low;
+                high = f[i] > high ? f[i] : high;
+            }
+        }
+        if (high <= kTallTop + 0.001f) return;  // cut already
+        g_tall_was = b;
+        g_tall_shape = shape;
+        for (auto& f : b.four) {
+            for (int i = 4; i < 8; ++i) f[i] = f[i] < kTallTop ? f[i] : kTallTop;
+        }
+        for (auto& p : b.planes) {
+            if (p[1] < 0.5f) continue;
+            p[0] = p[2] = 0.0f;
+            p[1] = 1.0f;
+            p[3] = -kTallTop;
+        }
+        b.half[1] = (kTallTop - low) / 2;
+        b.center[1] = (kTallTop + low) / 2;
+        std::memcpy(four, b.four, sizeof(b.four));
+        std::memcpy(planes, b.planes, sizeof(b.planes));
+        std::memcpy(ptr<void>(shape + kShapeHalf), b.half, sizeof(b.half));
+        std::memcpy(ptr<void>(shape + kShapeCenter), b.center, sizeof(b.center));
+        static int lines = 0;
+        if (++lines <= 5) {
+            LOG_INFO("[coop] Anor Londo's turning lift: the block that stands up through its stairs while it turns "
+                     "(part %d, up to %.2f) ends below them now (%.2f)", kTallPart, high, kTallTop);
+        }
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+    }
+}
+
+#if FPSU_DIAGNOSTICS
+int own_part_now() {
+    uint32_t idx = 0xFFFFFFFFu;
+    const uint32_t chr = game::player();
+    return chr && read32(chr + kRidePart, &idx) ? static_cast<int>(idx) : -1;
+}
+
+// The test command "liftclimb ANGLE RADIUS HEIGHT MS": our character is put on the turning lift's stairs (its own frame:
+// degrees about its axis, the stairs rise as they fall from -24) and walks up them for MS ms; where it is in that frame
+// goes to the log ten times a second.
+struct Climb {
+    float angle = 0, radius = 0, height = 0;
+    int ms = 0;
+    volatile bool start = false;
+    ULONGLONG from = 0, next = 0;
+};
+Climb g_climb;
+
+void climb_tick() {
+    const ULONGLONG t = GetTickCount64();
+    if (!g_climb.start && !g_climb.from) return;
+    Pose p{};
+    float here[3];
+    if (!read_pose(part_body(object_of(kTurningLift), kTallPart), &p) || !chr_pos(game::player(), here)) {
+        if (g_climb.start || g_climb.from) LOG_INFO("[coop] liftclimb: the turning lift's blocks or our character are not here");
+        g_climb.start = false;
+        g_climb.from = 0;
+        return;
+    }
+    char cmd[96];
+    if (g_climb.start) {
+        g_climb.start = false;
+        g_climb.from = t;
+        g_climb.next = t + 300;
+        const float a = g_climb.angle * 0.01745329f;
+        const float local[4] = {g_climb.radius * std::cos(a), g_climb.height, g_climb.radius * std::sin(a), 0};
+        float to[3];
+        to_world(p, local, to);
+        std::snprintf(cmd, sizeof(cmd), "tp %.3f %.3f %.3f 0", to[0], to[1], to[2]);
+        remote_queue(cmd);
+        return;
+    }
+    if (t < g_climb.next) return;
+    g_climb.next = t + 100;
+    const float d[3] = {here[0] - p.t[0], here[1] - p.t[1], here[2] - p.t[2]};
+    float l[3];
+    for (int i = 0; i < 3; ++i) l[i] = p.axis[i][0] * d[0] + p.axis[i][1] * d[1] + p.axis[i][2] * d[2];
+    const float r = std::sqrt(l[0] * l[0] + l[2] * l[2]), a = std::atan2(l[2], l[0]);
+    LOG_INFO("[coop] liftclimb %.1f s: angle %.1f, radius %.2f, height %.2f; the lift %.2f m/s up, %.1f degrees/s; part %d",
+             (t - g_climb.from) / 1000.0, a / 0.01745329f, r, l[1], p.v[1], p.w[1] / 0.01745329f, own_part_now());
+    if (t - g_climb.from > static_cast<ULONGLONG>(g_climb.ms)) {
+        g_climb.from = 0;
+        return;
+    }
+    const float b = a - 0.25f;
+    const float local[4] = {g_climb.radius * std::cos(b), l[1], g_climb.radius * std::sin(b), 0};
+    float to[3];
+    to_world(p, local, to);
+    std::snprintf(cmd, sizeof(cmd), "walkto %.3f %.3f 300", to[0], to[2]);
+    remote_queue(cmd);
+}
+#else
+void climb_tick() {}
+#endif
+
 }  // namespace
 
 bool own(int32_t* entity, int32_t* part) {
@@ -471,6 +623,44 @@ void tick() {
         if (now - r.since >= kLinePeriod && (r.updates > 0 || r.frames > 0)) line(r, now, false);
     }
 }
+
+void lift_tick() {
+    static ULONGLONG next = 0;
+    const ULONGLONG t = GetTickCount64();
+    climb_tick();
+    if (t < next || game::loading() || !game::player()) return;
+    next = t + 250;
+    if ((static_cast<uint32_t>(game::map_id()) & 0xFFFF0000u) != 0x0F010000u) return;
+    uint32_t shape = 0;
+    float *four = nullptr, *planes = nullptr;
+    if (!tall_block_at(part_body(object_of(kTurningLift), kTallPart), &shape, &four, &planes)) return;
+    if (g_cut_tall) {
+        cut_tall_block(shape, four, planes);
+    } else if (shape == g_tall_shape) {
+        __try {
+            std::memcpy(four, g_tall_was.four, sizeof(g_tall_was.four));
+            std::memcpy(planes, g_tall_was.planes, sizeof(g_tall_was.planes));
+            std::memcpy(ptr<void>(shape + kShapeHalf), g_tall_was.half, sizeof(g_tall_was.half));
+            std::memcpy(ptr<void>(shape + kShapeCenter), g_tall_was.center, sizeof(g_tall_was.center));
+        } __except (EXCEPTION_EXECUTE_HANDLER) {
+        }
+        g_tall_shape = 0;
+    }
+}
+
+void set_lift_cut(bool on) { g_cut_tall = on; }
+
+#if FPSU_DIAGNOSTICS
+void climb(float angle, float radius, float height, int ms) {
+    g_climb.angle = angle;
+    g_climb.radius = radius;
+    g_climb.height = height;
+    g_climb.ms = ms;
+    g_climb.start = true;
+}
+#else
+void climb(float, float, float, int) {}
+#endif
 
 void set_enabled(bool on) { g_enabled = on; }
 bool enabled() { return g_enabled; }

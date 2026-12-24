@@ -34,6 +34,9 @@ bool boss_defeat_flag(int id);
 // What goes home with a co-op guest who was in the session when it happened (world.cpp: bosses, the named world
 // events, a map's world flags; not the Firelink Altar and the Kiln, the NPCs' questlines or event state).
 bool goes_home_witnessed(int id);
+// Whether a change of `id` in the host's world fits the guest's own world, called with that world's store active: Firelink
+// Shrine's Firekeeper is murdered, looks dead and comes back only as her own story there allows (world.cpp).
+bool fits_at_home(int id, bool on);
 // A map's own world flag that goes home when witnessed (doors, gates, lifts, shortcuts, one-time enemies).
 bool world_progress_flag(int id);
 // A named world event (the bells, Sen's gate, New Londo's drain, Anor Londo's darkness, the Firekeepers' deaths), and

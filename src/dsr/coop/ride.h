@@ -35,6 +35,12 @@ void tick();
 // Test command rideparts ENTITY: that map object's collision parts here (their place, motion and centre of mass).
 void describe(int32_t entity, char* reply, size_t size);
 
+// Each frame (game thread), in a session or not: Anor Londo's turning lift, whose stairs a block of its moving collision
+// closes while it turns (ride.cpp).
+void lift_tick();
+void set_lift_cut(bool on);                                      // the test command "liftwall 0|1"
+void climb(float angle, float radius, float height, int ms);     // the test command "liftclimb"
+
 // RideSync (hidden test key, on by default): off leaves the updates as the game sent them and only measures.
 void set_enabled(bool on);
 bool enabled();

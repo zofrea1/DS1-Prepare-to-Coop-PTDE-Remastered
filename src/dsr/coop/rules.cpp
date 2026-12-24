@@ -1749,6 +1749,23 @@ void before_set_flag(int id) {
     g_old_value = game::flag(id) ? 1 : 0;
 }
 
+// The map flags that go with an NPC's step and that the run of the script does not tell (after_set_flag): set before the
+// step or a run ahead of it, or world progress by number, which another player's game sends without its script. A flag of
+// that NPC's states, -1 for any other flag. From a list of every event of every map that sets a lasting map flag and
+// makes a step.
+int npc_step_flag(int id) {
+    switch (id) {
+        case 11010599: return 1175;  // m10_01 11010537: Siegmeyer
+        case 11020690:               // m10_02 11020587, 11020589
+        case 11020691: return 1571;  // m10_02 11020587
+        case 11020692: return 1192;  // m10_02 11020564
+        case 11020693: return 1171;  // m10_02 11020560, m13_01 11310530
+        case 11020694: return 1093;  // m10_02 11020551, m17_00 11700530
+        case 11100300: return 1608;  // m11_00 11100535
+        default: return -1;
+    }
+}
+
 // A change in the host's world that our own world's story cannot take (world::fits_at_home): it stays there, and so does
 // the end of the event that made it.
 void does_not_fit(int id, bool on) {
@@ -1855,6 +1872,20 @@ void after_set_flag(uintptr_t efm, int id, uint32_t value) {
         }
         if (g_cur_event && g_unaligned_events.size() < 4096) g_unaligned_events.insert(g_cur_event);
         return;
+    }
+    // Nor a map flag that goes with an NPC's step which stayed there: beside the step in the same run of the script, or
+    // before it (npc_step_flag). At home it would say that the step was made (11000580: the script that makes it is
+    // skipped for good, and the NPC's story stands still).
+    if (id >= 10000000 && !world::world_event_flag(id) && !world::boss_defeat_flag(id)) {
+        const int step = npc_step_flag(id);
+        if ((g_cur_event && g_unaligned_events.count(g_cur_event) != 0) || (step >= 0 && npc_alignment(step) == 0)) {
+            static int lines = 0;
+            if (++lines <= 40) {
+                LOG_INFO("[coop] Flag %d %s: goes with an NPC's step that does not line up with ours at home; not taken "
+                         "home", id, on ? "on" : "off");
+            }
+            return;
+        }
     }
     // Nor what our game did while its copy of the host's world was not the host's yet (hold_event_runs): judged on
     // what we brought, it is neither the host's world's progress nor ours.
@@ -3204,6 +3235,19 @@ int event_done_flag(uintptr_t ev) {
     return event_end_flag(ev);
 }
 
+// A map's scripts all start in its event 0, and one whose condition the world met long ago ends in its first pass, a frame
+// later ("END IF the boss is dead"). That end is no progress anybody saw, only the world's standing state: a guest took the
+// Undead Asylum's 11810310 and 11810320 home from a world past them, and there they stay on for good (2026-12-23). The
+// flags such a script stands on went home as they changed, and our own world's scripts judge them there.
+uint32_t g_tick_no = 0;
+uint32_t g_maps_began = 0;  // the tick a map's event 0 ended last
+void note_map_began(int event_id) {
+    if (event_id == 0 && GetCurrentThreadId() == g_main_thread) g_maps_began = g_tick_no;
+}
+bool ended_at_once(int flag) {
+    return g_maps_began && g_tick_no - g_maps_began <= 3 && !world::boss_defeat_flag(flag) && !drops::watched(flag);
+}
+
 // A boss whose defeat flag is its own event's end (the Stray Demon's 11810900: IF dead, Handle Boss Defeat, END)
 // never went home through the flag setter, not even for the player who killed it. One our game saw die here (the
 // flag was off when the event ended: not a boss the host's world had killed before we came) goes home as well, and so
@@ -3211,11 +3255,22 @@ int event_done_flag(uintptr_t ev) {
 void mirror_event_done(uintptr_t ev, bool was_on) {
     const int flag = event_done_flag(ev);
     if (flag < 0) return;
+    // The end is written past the setter: a change in the host's world all the same, so a script that sets the flag
+    // once more is not taken for that world's standing state (after_set_flag; the DS3 port's finding, 2026-12-23).
+    const bool at_once = ended_at_once(flag);
+    if (!was_on && !at_once && g_state.guest && !g_hold_runs && g_changed_here.size() < 8192) g_changed_here.insert(flag);
     const bool mirrored = g_mirroring_events.erase(ev) != 0;
     // The end of a run another player's game started comes home only as progress (after_set_flag): not a state the
     // maps' scripts clear again (an event that others re-arm, 11010782).
     const bool witnessed =
-        !was_on && world::goes_home_witnessed(flag) && !(taken_run(ev) && script_cleared_flag(flag));
+        !was_on && !at_once && world::goes_home_witnessed(flag) && !(taken_run(ev) && script_cleared_flag(flag));
+    if (at_once && !was_on && !mirrored && !g_hold_runs && world::goes_home_witnessed(flag)) {
+        static int lines = 0;
+        if (++lines <= 40) {
+            LOG_INFO("[coop] Event flag %d: ended as its map's scripts began (the host's world was past it); not taken home",
+                     flag);
+        }
+    }
     // A step of an NPC's that did not line up was not taken home: the event stays undone there, so its step can
     // still come at home.
     if (g_unaligned_events.erase(ev) != 0 && !witnessed) return;
@@ -3257,7 +3312,8 @@ void share_event_end(int flag, bool was_on) {
     const bool boss = world::boss_defeat_flag(flag);
     // World progress a game made by ending its event (many doors and lifts set no flag of their own): the others learn
     // of it, so a guest anywhere in the session takes it home (goes_home_witnessed).
-    const bool world_event = !g_state.invader && (world::world_event_flag(flag) || world::world_progress_flag(flag));
+    const bool world_event = !g_state.invader && !ended_at_once(flag) &&
+                             (world::world_event_flag(flag) || world::world_progress_flag(flag));
     if (!boss && !world_event && !drops::watched(flag)) return;
     if (!game::flag(flag) || g_contested.count(flag) || !shared_flag(flag)) return;
     LOG_INFO("[coop] %s flag %d came on as its event ended: shared with the others",
@@ -3266,6 +3322,8 @@ void share_event_end(int flag, bool was_on) {
 }
 
 uintptr_t hk_event_finish(uintptr_t ev, uintptr_t restart, uintptr_t c, uintptr_t d) {
+    int event_id = 1, event_slot = 0;
+    if (event_id_slot(ev, &event_id, &event_slot)) note_map_began(event_id);
     const uintptr_t outer = t_finishing_event;
     t_finishing_event = ev;
     const uintptr_t r = reinterpret_cast<FinishFn>(g_event_finish_orig)(ev, restart, c, d);
@@ -11756,6 +11814,7 @@ void firekeeper_repair_tick() {
 }  // namespace
 
 void tick() {
+    ++g_tick_no;
     beaten_boss_tick();
     g_main_thread = GetCurrentThreadId();
     static bool was_loading = false;

@@ -1195,12 +1195,72 @@ void join_lobby(uint64_t lobby, LobbyResult done) {
     });
 }
 
+// What we last wrote into each lobby we are in, by key, and how often it was written again.
+struct WrittenData {
+    std::string value;
+    ULONGLONG at = 0;  // GetTickCount64 of our write
+    int again = 0;
+};
+std::map<uint64_t, std::map<std::string, WrittenData>> g_written_data;
+
+// An entry's value for the log, which players share: not the password's key.
+std::string logged_entry(const std::string& key, const char* value) {
+    return key == "ptdesc_key" ? "(not shown)" : "\"" + std::string(value ? value : "") + "\"";
+}
+
 void leave_lobby(uint64_t lobby) {
+    g_written_data.erase(lobby);
     if (g_mm && lobby) g_mm->LeaveLobby(CSteamID(lobby));
 }
 
 bool set_lobby_data(uint64_t lobby, const char* key, const char* value) {
     Timed timed("SetLobbyData");
+    Bypass bypass;
+    if (!g_mm || !lobby) return false;
+    g_written_data[lobby][key] = {value, GetTickCount64(), 0};
+    const bool taken = g_mm->SetLobbyData(CSteamID(lobby), key, value);
+    static int refused = 0;
+    if (!taken && ++refused <= 20) {
+        LOG_INFO("[coop] Steam refused our lobby's entry %s = %s", key, logged_entry(key, value).c_str());
+    }
+    return taken;
+}
+
+// A host's newest entries are now and then lost as a player comes in: the activity census saw 23 worlds from 12-14 to
+// 12-24 (3.1.0 to 3.8.0) whose ptdesc_counts stayed one short for up to two hours, while the entries written again a
+// moment later (that player's level and covenant) were there. We write an entry only when it changes, so a lost one
+// stayed lost until its next change; ptdesc_invade or ptdesc_map would be lost the same way.
+// Steam's servers take each write as the lobby's whole set of entries (measured 2026-12-25: writing one alone removed
+// the others), and our Steam sends the set it holds. So an old entry beside newer ones was gone from our own Steam's
+// set, which we can read: the write was refused (nobody looked at the answer), or an older set told by the servers
+// took its place. Not caught at it yet: about 125 changes between two PCs, seen by the owner, a member and a search
+// from outside, lost none. The lines below say which it was, and how long after our write.
+int mend_lobby_data(uint64_t lobby) {
+    constexpr int kMostAgain = 5;  // one value; a value Steam never keeps must not be written for ever
+    const auto it = g_written_data.find(lobby);
+    if (!g_mm || !lobby || it == g_written_data.end()) return 0;
+    Timed timed("mend_lobby_data");
+    Bypass bypass;
+    int mended = 0;
+    std::string keys;
+    for (auto& [key, w] : it->second) {
+        const char* has = g_mm->GetLobbyData(CSteamID(lobby), key.c_str());
+        if (w.value == (has ? has : "") || w.again >= kMostAgain) continue;
+        if (mended == 0 && lobby_owner(lobby) != self()) return 0;  // not ours to write
+        ++w.again;
+        ++mended;
+        keys += (keys.empty() ? "" : ", ") + key + " " + logged_entry(key, has) + " for " +
+                logged_entry(key, w.value.c_str()) + ", " +
+                std::to_string((GetTickCount64() - w.at) / 1000) + " s after our write";
+        g_mm->SetLobbyData(CSteamID(lobby), key.c_str(), w.value.c_str());
+    }
+    if (mended) {
+        LOG_INFO("[coop] Our Steam no longer had %d of our lobby's newest entries (%s): written again", mended, keys.c_str());
+    }
+    return mended;
+}
+
+bool test_lose_lobby_data(uint64_t lobby, const char* key, const char* value) {
     Bypass bypass;
     return g_mm && lobby && g_mm->SetLobbyData(CSteamID(lobby), key, value);
 }

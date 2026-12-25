@@ -5799,6 +5799,7 @@ void host_invasions_open() {
     publish_world_levels();
     publish_covenant_data();
     publish_world_census();
+    steam::mend_lobby_data(g_lobby);
     {
         // 3.5.0: whether our Steam friends come in without the password (FriendsJoin), for their friends lines.
         static uint64_t lobby = 0;
@@ -16355,6 +16356,13 @@ void test_nan_copy() {
         return;
     }
     LOG_INFO("[diag] nancopy: no other player's character here");
+}
+
+void test_lobby_lose(const char* key, const char* value) {
+    const std::string was = steam::lobby_data(g_lobby, key);
+    const bool ok = steam::test_lose_lobby_data(g_lobby, key, value);
+    LOG_INFO("[diag] lobbylose: %s was \"%s\", now \"%s\"%s", key, was.c_str(), steam::lobby_data(g_lobby, key).c_str(),
+             ok ? "" : " (Steam refused)");
 }
 
 void test_invader(int n) {

@@ -151,6 +151,7 @@ void test_deed(int deed, int units, bool forest);
 void test_curse(int seconds);
 void test_indicted();  // as if a co-op player we killed had indicted us
 void test_invader(int n);
+void test_lobby_lose(const char* key, const char* value);  // our world's lobby entry `key` as if Steam had lost our newest
 void test_nan_copy();  // diagnostics: an other player's character here put at (nan, nan, nan)
 
 // 3.5.0, Steam friends (friends.h). friend_world: what our friends may read of where we play (false: in no world a

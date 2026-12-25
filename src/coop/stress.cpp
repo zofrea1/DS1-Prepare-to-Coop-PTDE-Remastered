@@ -1129,6 +1129,18 @@ bool remote(const char* line, char* reply, size_t size) {
         std::snprintf(reply, size, "msgtrace: the next %d in the log", n);
         return true;
     }
+    if (std::strcmp(cmd, "lobbylose") == 0) {
+        // lobbylose KEY [VALUE]: our world's lobby entry KEY changed as if Steam had lost our newest one ("_" for a
+        // space in VALUE); steam::mend_lobby_data must write ours again within a second (the log says both).
+        char key[32] = "", value[64] = "";
+        sscanf_s(line, "%*s %31s %63s", key, static_cast<unsigned>(sizeof(key)), value, static_cast<unsigned>(sizeof(value)));
+        for (char* c = value; *c; ++c) {
+            if (*c == '_') *c = ' ';
+        }
+        std::snprintf(reply, size, "lobbylose %s (see the log)", key);
+        if (key[0]) session::test_lobby_lose(key, value);
+        return true;
+    }
     if (std::strcmp(cmd, "lobbydump") == 0) {
         // lobbydump [N] [all]: the game's own lobby search on Spacewar (keys 1000000c = I46, 1000000d = I7; no tag)
         // asking for up to N (50) results; the log has each owner's lobby count and tag, or with "all" every lobby's

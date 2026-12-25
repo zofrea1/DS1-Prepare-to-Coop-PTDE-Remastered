@@ -80,6 +80,11 @@ void find_lobbies(const std::vector<std::pair<std::string, std::string>>& equal,
 void join_lobby(uint64_t lobby, LobbyResult done);
 void leave_lobby(uint64_t lobby);
 bool set_lobby_data(uint64_t lobby, const char* key, const char* value);
+// Our own lobby's data against what we last wrote into it: what is no longer there is written again (steam.cpp). Returns how
+// many entries that were. Once a second, as the lobby's host.
+int mend_lobby_data(uint64_t lobby);
+// Test: an entry changed behind mend_lobby_data's back, as if Steam had lost our newest one.
+bool test_lose_lobby_data(uint64_t lobby, const char* key, const char* value);
 std::string lobby_data(uint64_t lobby, const char* key);
 // Every key and value of a lobby (one from a search result, or one we are in).
 std::vector<std::pair<std::string, std::string>> lobby_all_data(uint64_t lobby);

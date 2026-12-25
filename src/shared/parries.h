@@ -68,13 +68,19 @@ public:
         e.seen = now;
         if (m.number < 0) return;
         if (!e.count || !goes_on(e.last().at, m)) {
-            e.last_ = (e.last_ + 1) % kKept;
-            e.count += e.count < kKept;
+            // (In a chained blow's first frame the number is new and the second still the old blow's: that was no
+            // swing, and the next frame puts it right.)
+            const bool stale = e.count && e.last().frames == 1 && e.last().at.number == m.number;
+            if (!stale) {
+                e.last_ = (e.last_ + 1) % kKept;
+                e.count += e.count < kKept;
+            }
             e.last() = Swing{};
             e.last().begun = now - m.second;
         }
         Swing& s = e.last();
         s.at = m;
+        ++s.frames;
         if (open) {
             if (!s.open && s.windows < s.window.size()) s.window[s.windows++] = {m.second, m.second};
             s.window[s.windows - 1].to = m.second;
@@ -104,6 +110,7 @@ private:
     };
     struct Swing {
         Motion at;         // as last seen
+        unsigned frames = 0;
         double begun = 0;  // when its second 0 was
         bool parried = false, open = false;
         std::array<Window, 6> window{};
@@ -126,6 +133,10 @@ private:
             if (s.at.number != m.number) {
                 staggered = staggered || stagger(s.at.number);
                 hit = hit || struck(s.at.number);
+                continue;
+            }
+            if (!i && s.frames == 1 && s.at.second > kOff) {  // its second may be the old blow's: ask again
+                best = Say::Wait;
                 continue;
             }
             if (s.at.second < m.second - kOff) {  // it has not come so far: it has just begun, or was cut short
@@ -163,7 +174,7 @@ public:
     static constexpr double kPatience = 0.3;  // for a swing that has not come so far, or an enemy just changing hands
 
     struct Parry {
-        uint64_t from = 0;
+        uint64_t from = 0;  // 0: our own player
         uint16_t enemy = 0xFFFF;
         Motion motion;
         double came = 0;
@@ -209,6 +220,15 @@ public:
     void add(uint16_t enemy, const Motion& m, double now) {
         last_ = {enemy, m, now};
         on_ = true;
+    }
+    // One enemy, once a frame: when the blow is over, the next is another, also the same one begun anew.
+    void see(uint16_t enemy, const Motion& m) {
+        if (!on_ || enemy != last_.enemy) return;
+        if (goes_on(last_.motion, m)) {
+            last_.motion = m;
+        } else {
+            on_ = false;
+        }
     }
     // Its blow that meets us at `m`: the one we have parried.
     bool holds(uint16_t enemy, const Motion& m, double now) const {

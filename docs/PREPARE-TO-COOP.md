@@ -1101,8 +1101,8 @@ remembers the last four animations of the enemies here and when in them a blow c
 that could not be parried, of one that something else interrupted, or one that comes more than 0.6 s late is refused.
 Until the runner's answer the parrier's own picture of the enemy swings on; a blow its player has parried does no harm
 then. An invader's word is not taken. Ripostes and backstabs need nothing: a throw begins in the striker's own game,
-and the game tells it. Both editions do this, also across them; with 3.8.0 or older on either side a parry works as
-before. Code: `src/shared/parries.h` (test: `tests/build_parries_test.bat`), `src/coop/parries.cpp`,
+and the game tells it. Both editions do this, also across them. With 3.8.0 or older in the game that runs the enemy a
+parry staggers it only as before; the blow a guest with 3.9.0 has parried does them no harm all the same. Code: `src/shared/parries.h` (test: `tests/build_parries_test.bat`), `src/coop/parries.cpp`,
 `src/dsr/coop/parries.cpp`. Diagnostics builds have `parries 0|1`, `parry log 0|1`, `parry auto MS N`, `parry now` and
 `parry alone 0|1`.
 

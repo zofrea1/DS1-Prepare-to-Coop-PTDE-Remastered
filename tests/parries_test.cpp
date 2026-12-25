@@ -127,8 +127,12 @@ Came play(const Duel& d, unsigned seed) {
             Game& me = game[g];
             const double late = g == runner ? 0 : d.way + d.lag;
             size_t part = 0;
-            const Motion m = at(now - late, &part);
+            Motion m = at(now - late, &part);
             const bool can = m.number >= 0 && open(part, m.second);
+            // the first frame of a motion that follows another: its number, and the old one's second
+            if (part && parts[part].begun > now - late - dt) {
+                m.second += static_cast<float>(parts[part].begun - parts[part - 1].begun);
+            }
             // our player parries on this screen
             if (m.number > 0 && can && g != 0 && (g == 1 || d.both) && random(0, 1) < d.rate &&
                 std::none_of(me.done.begin(), me.done.end(), [&](const auto& x) { return x.first == part; })) {
@@ -251,6 +255,18 @@ int run() {
         l.motion(3001, 0.3, 0.6, 0.733);
         check(l.ask(3000, 0.61) == Say::Late, "too long ago");
     }
+    {  // a chained blow's first frame has the old blow's second
+        Line l;
+        l.motion(3000, 0, 1.08, 0.84);
+        l.s.see(kFoe, {3001, 1.08f}, false, l.now);
+        check(l.ask(3001, 0.96) == Say::Wait && l.ask(3000, 0.85) == Say::Parried,
+              "in that frame: wait, and the old blow is known");
+        l.now += dt;
+        l.motion(3001, 0.01, 0.8, 0.733);
+        check(l.ask(3001, 0.74) == Say::Parried, "that frame was no swing");
+        l.motion(3002, 0, 0.1), l.motion(3003, 0, 0.1);
+        check(l.ask(3000, 0.85) == Say::Late, "... and takes no other's place");  // (Unknown: it is forgotten)
+    }
     {
         Line l;
         l.motion(3000, 0, 0.7, 0.6), l.motion(3000, 0, 0.2, 0.6);
@@ -327,6 +343,13 @@ int numbers() {
     check(!w.holds(kFoe, {3000, 2.2f}, 101.1), "no longer than a second");
     w.clear();
     check(!w.holds(kFoe, {3000, 0.95f}, 100), "forgotten");
+    w.add(kFoe, {3000, 0.3f}, 100);
+    w.see(kFoe, {3000, 0.45f}), w.see(static_cast<uint16_t>(kFoe + 1), {3001, 0.1f});
+    check(w.holds(kFoe, {3000, 0.46f}, 100.2), "the blow goes on");
+    w.see(kFoe, {3000, 0.1f});
+    check(!w.holds(kFoe, {3000, 0.35f}, 100.5), "the same short blow, begun anew, is another");
+    w.add(kFoe, {3000, 0.3f}, 100), w.see(kFoe, {-1, 0});
+    check(!w.holds(kFoe, {3000, 0.35f}, 100.5), "... also with a rest between");
     return failed;
 }
 }  // namespace

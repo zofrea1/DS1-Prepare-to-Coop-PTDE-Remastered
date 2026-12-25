@@ -271,7 +271,14 @@ void tick(bool active, void (*send)(uint16_t enemy, const Motion& motion), uint3
     if (!active) return;
     const double t = now();
     const std::vector<world::EnemyHere> here = world::enemies_here();
-    for (const world::EnemyHere& e : here) g_swings.see(e.handle, motion_of(e.chr), open_to_parry(e.chr), t);
+    {
+        const std::lock_guard lock(g_lock);
+        for (const world::EnemyHere& e : here) {
+            const Motion m = motion_of(e.chr);
+            g_swings.see(e.handle, m, open_to_parry(e.chr), t);
+            g_warded.see(e.handle, m);
+        }
+    }
     g_swings.looked(t);
 #if FPSU_DIAGNOSTICS
     test_tick(here, t);
@@ -285,11 +292,14 @@ void tick(bool active, void (*send)(uint16_t enemy, const Motion& motion), uint3
     }
     if (shut_out) LOG_INFO("[coop] Parry: the blow we had parried met us after all: no harm");
     for (const Seen& s : seen) {
-        g_swings.done(s.enemy, s.motion, t);
         if (s.ours && !s.runs && g_on) {
             send(s.enemy, s.motion);
+            g_asked.add({0, s.enemy, s.motion, t});  // (it may come to us while the word is on its way)
             LOG_INFO("[coop] Parry: ours of %s; another game runs it, and is told", text(s.enemy, s.motion).c_str());
-        } else if (g_log) {
+            continue;
+        }
+        g_swings.done(s.enemy, s.motion, t);
+        if (g_log) {
             LOG_INFO("[coop] Parry: %s of %s, which %s", s.ours ? "ours" : "another player's, seen here,",
                      text(s.enemy, s.motion).c_str(), s.runs ? "this game runs" : "another game runs");
         }
@@ -304,13 +314,14 @@ void tick(bool active, void (*send)(uint16_t enemy, const Motion& motion), uint3
     for (const Asked::Answer& a : g_asked.settle(&g_swings, [&](uint16_t h) { return runs(chr_by(h)); }, t)) {
         const uint32_t chr = chr_by(a.parry.enemy);
         const Motion m = motion_of(chr);
-        const char* name = "?";
+        const bool own = a.parry.from == 0;
+        const char* name = own ? "our player" : "?";
         for (const Who& w : g_who) {
-            if (w.id == a.parry.from) name = w.name.c_str();
+            if (!own && w.id == a.parry.from) name = w.name.c_str();
         }
         // (Whose character it is, asked now: since the word came they may have left, and it with them.)
         const bool good = a.say == Swings::Say::Parried;
-        const bool done = good && g_chr_of && carry_out(chr, g_chr_of(a.parry.from));
+        const bool done = good && g_chr_of && carry_out(chr, own ? game::player() : g_chr_of(a.parry.from));
         LOG_INFO("[coop] Parry: %s parried %s; here it is in %d at %.2f s: %s", name,
                  text(a.parry.enemy, a.parry.motion).c_str(), m.number, m.second,
                  good && !done ? "it has fallen, or they are not here" : parries::text(a.say));
@@ -318,7 +329,7 @@ void tick(bool active, void (*send)(uint16_t enemy, const Motion& motion), uint3
 }
 
 void told(uint64_t from, const char* name, uint16_t enemy, const Motion& motion) {
-    if (!g_active || !g_on || enemy == 0xFFFF || motion.number < 0 || !(motion.second >= 0 && motion.second < 1000))
+    if (!g_active || !g_on || !from || enemy == 0xFFFF || motion.number < 0 || !(motion.second >= 0 && motion.second < 1000))
         return;
     Who* who = nullptr;
     for (Who& w : g_who) {

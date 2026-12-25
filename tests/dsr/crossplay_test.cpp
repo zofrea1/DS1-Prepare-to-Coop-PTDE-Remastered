@@ -877,6 +877,22 @@ void test_ptc_messages() {
     std::vector<uint8_t> l3 = msg_of(lead), l4 = l3;
     check(plain.t.ptc_message(l3, false, nullptr) == Verdict::Ok && l3 == l4, "kEventLead without remaps: as it was");
 
+    // kParry: the enemy, its animation and second kept.
+    protocol::ParryMsg parry{};
+    parry.h = protocol::Header{protocol::kMagic, protocol::kParry};
+    parry.handle = ptde6;
+    parry.anim = 3000;
+    parry.second = 0.95f;
+    std::vector<uint8_t> y1 = msg_of(parry);
+    check(r.t.ptc_message(y1, true, nullptr) == Verdict::Ok && msg_as<protocol::ParryMsg>(y1).handle == dsr7 &&
+              msg_as<protocol::ParryMsg>(y1).anim == 3000 && msg_as<protocol::ParryMsg>(y1).second == 0.95f,
+          "kParry from PTDE: 6 -> 7, animation and second kept");
+    check(r.t.ptc_message(y1, false, nullptr) == Verdict::Ok && msg_as<protocol::ParryMsg>(y1).handle == ptde6,
+          "kParry to PTDE: 7 -> 6");
+    parry.handle = dsr4;
+    std::vector<uint8_t> y2 = msg_of(parry);
+    check(r.t.ptc_message(y2, false, nullptr) == Verdict::Drop, "kParry of a Remastered-only enemy dropped to PTDE");
+
     // kBulletAim: the target's handle (kind 1) and the caster's (caster 1).
     aimsync::Aim aim{};
     aim.param = 5000;

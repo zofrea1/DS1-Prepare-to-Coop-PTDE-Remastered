@@ -100,8 +100,8 @@ public:
     static Sp35From sp35_source(uint32_t id);
 
     // PTC's own messages that name enemies by their place in their block or floors by their place among its
-    // collisions (crossplay-design.md section 8): kNear, kHurtList, kDeadList, kEventLead, kNpcPhantoms, kNpcSummons,
-    // kBulletAim, the floor of kInfo (InfoMore5), kSign (SignFloorMsg) and kItemDrop (its entry's), and the ones that
+    // collisions (crossplay-design.md section 8): kNear, kHurtList, kDeadList, kEventLead, kParry, kNpcPhantoms,
+    // kNpcSummons, kBulletAim, the floor of kInfo (InfoMore5), kSign (SignFloorMsg) and kItemDrop (its entry's), and the ones that
     // name a part or a bullet only Remastered has (kAnimDone, kEventLead, the NPC lists, kBulletAim), and those that
     // name a bonfire or the warp list (kState: ptde_bonfire; kBonfireLit, kBonfireKindle and kBonfires by its object:
     // left out; kHostWorld: its warp list's 21st entry left out; kWelcome, kHomeward, kCutFollow, kBonfireWarp and

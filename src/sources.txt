@@ -25,6 +25,7 @@ src\coop\deathtext.cpp
 src\coop\summons.cpp
 src\coop\netrate.cpp
 src\coop\ride.cpp
+src\coop\parries.cpp
 src\coop\players.cpp
 src\coop\partylist.cpp
 src\coop\updates.cpp

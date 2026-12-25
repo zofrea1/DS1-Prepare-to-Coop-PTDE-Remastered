@@ -138,6 +138,7 @@ enum MsgType : uint8_t {
     kLobbyMoved = 68,    // 3.7.0, host -> the players with it not in its lobby: our world goes on in this new lobby
                          // (LobbyMovedMsg; the lobby carryover, host_lobby_watch and carry_start)
     kRide = 69,          // 3.8.0, a player -> all: the map object their character stands on (RideMsg; ride.cpp)
+    kParry = 70,         // 3.9.0, a player -> all: I parried this enemy, which another game runs (ParryMsg; parries.cpp)
 };
 // Older games ignore message types they do not know: a 1.1.0 host never answers a travel request (the guest is
 // told after kTravelWait), and a 1.1.0 guest neither gets the host's keys nor asks to travel.
@@ -653,6 +654,14 @@ struct RideMsg {
     int32_t entity;
     int32_t part;
 };
+// kParry (3.9.0): the enemy, and where its blow stood on the parrier's screen: the game that runs the enemy looks the swing
+// up among the last ones it played and carries the parry out.
+struct ParryMsg {
+    Header h;
+    uint32_t handle;  // the enemy's net handle (chr+0x78), renumbered for the other edition as kEventLead's
+    int32_t anim;     // the animation it was in
+    float second;     // and the second in it
+};
 // kLiftLever (2.8.0): the ObjAct id of the lever (rules.cpp kInvaderLevers).
 struct LiftLeverMsg {
     Header h;
@@ -982,6 +991,7 @@ static_assert(kGaitMsgOldSize == 6, "GaitMsg before 2026-11-21");
 static_assert(sizeof(AnimMsg) == 11, "AnimMsg");
 static_assert(sizeof(AnimDoneMsg) == 13, "AnimDoneMsg");
 static_assert(sizeof(EventLeadMsg) == 26, "EventLeadMsg");
+static_assert(sizeof(ParryMsg) == 17, "ParryMsg");
 static_assert(sizeof(ItemDropMsg) == 165, "ItemDropMsg");
 static_assert(sizeof(ItemKeyMsg) == 17, "ItemKeyMsg");
 static_assert(sizeof(ItemTakenMsg) == 25, "ItemTakenMsg");

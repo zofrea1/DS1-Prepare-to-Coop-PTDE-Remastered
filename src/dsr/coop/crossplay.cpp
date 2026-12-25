@@ -1003,6 +1003,8 @@ constexpr size_t kNpcHandle = 4;
 static_assert(kNpcStride == 20, "NpcPhantomsMsg entry: entity, handle, kind, f1, f2");
 // kEventLead: EventLeadMsg.handle, a net handle.
 constexpr size_t kLeadHandle = offsetof(protocol::EventLeadMsg, handle);
+// kParry: ParryMsg.handle, a net handle.
+constexpr size_t kParryHandle = offsetof(protocol::ParryMsg, handle);
 // kBulletAim: Header, aimsync::Aim (packed): the target's net handle when kind is 1, the caster's when caster is 1.
 constexpr size_t kAimKind = kPtcHead + offsetof(aimsync::Aim, kind);
 constexpr size_t kAimNet = kPtcHead + offsetof(aimsync::Aim, net);
@@ -1078,6 +1080,7 @@ bool Translator::ptc_remaps(uint8_t type) {
     case protocol::kNpcPhantoms:
     case protocol::kHurtList:
     case protocol::kEventLead:
+    case protocol::kParry:
     case protocol::kNpcSummons:
     case protocol::kSign:
     case protocol::kNear:
@@ -1152,6 +1155,14 @@ Verdict Translator::ptc_message(std::vector<uint8_t>& m, bool to_dsr, const char
             return drop(why, "kEventLead: a character PTDE lacks");
         }
         wr32(m, kLeadHandle, h);
+        break;
+    }
+    case protocol::kParry: {
+        // The animation and its second pass as they are: the enemies' animations are the same in both games.
+        if (m.size() < kParryHandle + 4) return drop(why, "kParry too short");
+        uint32_t h = rd32(m, kParryHandle);
+        if (!remap_net(&h, to_dsr)) return drop(why, "kParry: an enemy the other game lacks");
+        wr32(m, kParryHandle, h);
         break;
     }
     case protocol::kAnimDone:

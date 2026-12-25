@@ -41,6 +41,7 @@
 #include "talk.h"
 #include "world.h"
 #include "remote.h"
+#include "parries.h"
 #include "ride.h"
 
 #define WIN32_LEAN_AND_MEAN
@@ -880,6 +881,7 @@ bool remote(const char* line, char* reply, size_t size) {
         std::snprintf(reply, size, "chrstate %d: in the log", entity);
         return true;
     }
+    if (parries::command(line, reply, size)) return true;
     if (std::strcmp(cmd, "hitlog") == 0) {
         // hitlog on|off: each of our player's hits on an enemy in the log, with the game's gate that stopped it.
         const bool on = !std::strstr(line, " off");

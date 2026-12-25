@@ -62,3 +62,4 @@ src\dsr\coop\crossplay.cpp
 src\dsr\coop\pulldb.cpp
 src\dsr\coop\freeplay.cpp
 src\dsr\coop\ride.cpp
+src\dsr\coop\parries.cpp

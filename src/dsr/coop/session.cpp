@@ -24,6 +24,7 @@
 #include "party.h"
 #include "partylist.h"
 #include "pulldb.h"
+#include "parries.h"
 #include "ride.h"
 #include "rules.h"
 #include "spectate.h"
@@ -13798,6 +13799,14 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             ride::heard(from, m.entity, m.part, (by ? by->name : steam::persona(from)).c_str());
             break;
         }
+        case kParry: {
+            ParryMsg m{};
+            if (!as(&m) || m.handle > 0xFFFF) return;
+            const PeerInfo* by = find_peer(from);
+            if (!by || by->invader) return;
+            parries::told(from, by->name.c_str(), static_cast<uint16_t>(m.handle), {m.anim, m.second});
+            break;
+        }
         case kLiftLever: {
             LiftLeverMsg m{};
             if (!as(&m) || g_invade || !peer_is_invader(from)) return;
@@ -14824,6 +14833,23 @@ void ride_tick() {
     ride::tick();
 }
 
+// Parries of enemies that another player's game runs (parries.cpp): ours go to everyone, and the game that runs the enemy
+// carries them out.
+void send_parry(uint16_t enemy, const parries::Motion& motion) {
+    ParryMsg m{};
+    fill_header(&m, kParry);
+    m.handle = enemy;
+    m.anim = motion.number;
+    m.second = motion.second;
+    broadcast(m);
+}
+
+void parry_tick() {
+    const bool on = g_role != Role::None && (g_step == Step::Hosting || g_step == Step::InWorld) && !g_peers.empty() &&
+                    game::in_game() && !game::loading();
+    parries::tick(on, &send_parry, &chr_of_peer);
+}
+
 void lift_driver_tick() {
     static double last = 0;
     if (now() - last < 0.25) return;
@@ -15721,6 +15747,7 @@ void tick() {
     lift_driver_tick();
     loop_phase_tick();
     ride_tick();
+    parry_tick();
     looks_tick();
     free_notice_tick();
     home_line_tick();

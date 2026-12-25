@@ -82,6 +82,12 @@ void set_vicinity(bool on);
 // while our death waits (spectate::holding), the ones it ran when the view began. Sorted. Empty while we load, invade,
 // or play outside a session.
 void near_handles(std::vector<uint16_t>* out);
+// The enemies in this world now, with their net handles (parries.cpp).
+struct EnemyHere {
+    uintptr_t chr;
+    uint16_t handle;
+};
+std::vector<EnemyHere> enemies_here();
 void set_everyone_dead(bool all_dead);    // every other player is dead too
 // A local rest at a bonfire: `before` runs before the game's own rest (items), `fn` after it (tell the others).
 void set_rest_handler(void (*fn)());

@@ -23,9 +23,11 @@ struct Motion {
 
 // An animation's number without the set it was taken from (a01_3000 is 13000).
 constexpr int plain(int number) { return number < 0 ? -1 : number % 10000; }
-// The stagger of a parry: 2510 to 2512 (every enemy that can be parried has them, Gwyn too), 2520 to 2522 in six.
-constexpr bool stagger(int number) { return plain(number) >= 2510 && plain(number) < 2530; }
-// Something else has struck it: the other damage animations, but not a blow on its guard (22xx), and a throw (90xx).
+// The stagger of a parry: 2100 for every enemy (chr/enemyCommon.esd, the same in both games: damage type 5 leads to
+// state 55, which plays it; its first 1.83 s take a riposte).
+constexpr bool stagger(int number) { return plain(number) == 2100; }
+// Something else has struck it: the other damage animations, but not a blow on its guard (22xx), and a throw (90xx;
+// 2500 a backstab, 2510 to 2512 the riposte, 2520 to 2522).
 constexpr bool struck(int number) {
     const int p = plain(number);
     return (p >= 2000 && p < 3000 && !(p >= 2200 && p < 2300) && !stagger(number)) || (p >= 9000 && p < 9060);

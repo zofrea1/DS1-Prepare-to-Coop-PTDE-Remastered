@@ -1087,6 +1087,25 @@ left at a walk (2026-10-25 test: worse at sixty than at thirty, on a fast, low-l
 own rate the time in the test is at least the game's own gap (stubs at `0xE1F370` and `0xE2162B`), so a copy jumps
 only when it is as far off as it would have to be at the game's own rate (players 3.3 m, most enemies 4.8 m).
 
+### Parries (3.9.0)
+
+One player's game runs an enemy, the others show a copy. Each game judges the parries on its own screen, and no packet
+carries one: the stagger is made by the enemy's own script (`chr/enemyCommon.esd`: damage type 5, state 55, animation
+2100), in the game that runs the enemy. In the unmodified game a guest's parry of a host's enemy therefore counts only
+when the host's game sees the guest's copy parry too, at the right moment of the blow. Most blows can be parried for a
+thirtieth of a second, and the guest's copy is late by the way to the host and back.
+
+Now the parrier's game tells the others (packet 70: the enemy, its animation, the second in it), and the one that runs
+the enemy carries the parry out with the game's own functions, once for each swing. The runner checks it: each game
+remembers the last four animations of the enemies here and when in them a blow could be parried, so a parry of a blow
+that could not be parried, of one that something else interrupted, or one that comes more than 0.6 s late is refused.
+Until the runner's answer the parrier's own picture of the enemy swings on; a blow its player has parried does no harm
+then. An invader's word is not taken. Ripostes and backstabs need nothing: a throw begins in the striker's own game,
+and the game tells it. Both editions do this, also across them; with 3.8.0 or older on either side a parry works as
+before. Code: `src/shared/parries.h` (test: `tests/build_parries_test.bat`), `src/coop/parries.cpp`,
+`src/dsr/coop/parries.cpp`. Diagnostics builds have `parries 0|1`, `parry log 0|1`, `parry auto MS N`, `parry now` and
+`parry alone 0|1`.
+
 ### Enemy scaling by vicinity
 
 With `VicinityScaling` (1.5.0, on by default; the host's decides, sent behind the State as `StateMore6`) an enemy is

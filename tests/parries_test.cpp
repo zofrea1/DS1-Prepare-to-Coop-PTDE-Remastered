@@ -113,7 +113,7 @@ Came play(const Duel& d, unsigned seed) {
     for (double now = 0; now < d.end; now += dt) {
         if (now >= next) {
             if (stagger_next) {
-                parts.push_back({now, 2510, 1.5f, {}});
+                parts.push_back({now, 2100, 1.5f, {}});
                 stagger_next = false;
             } else if (!parts.empty() && parts.back().number != 0 && random(0, 1) < 0.3) {
                 parts.push_back({now, 0, static_cast<float>(random(0.1, 1.0)), {}});
@@ -260,10 +260,10 @@ int run() {
     }
     {
         Line l;
-        l.motion(3000, 0, 0.7, 0.6), l.motion(2510, 0, 0.2);
+        l.motion(3000, 0, 0.7, 0.6), l.motion(2100, 0, 0.2);
         check(l.ask(3000, 0.61) == Say::Already, "it staggers of a parry already");
         l = Line{};
-        l.motion(3000, 0, 0.7, 0.6), l.motion(3001, 0, 0.2, 0.733), l.motion(2510, 0, 0.1);
+        l.motion(3000, 0, 0.7, 0.6), l.motion(3001, 0, 0.2, 0.733), l.motion(2100, 0, 0.1);
         check(l.ask(3000, 0.61) == Say::Already, "... also when it was the next blow that was parried");
         l = Line{};
         l.motion(3000, 0, 0.62, 0.6);
@@ -309,13 +309,13 @@ int numbers() {
         std::printf("  PARRIES: %s\n", what);
     };
     check(plain(13000) == 3000 && plain(3000) == 3000 && plain(-1) == -1, "a number without its set");
-    check(stagger(2510) && stagger(2512) && stagger(2522) && !stagger(2500) && !stagger(3000),
+    check(stagger(2100) && stagger(12100) && !stagger(2510) && !stagger(2500) && !stagger(3000),
           "the stagger of a parry");
-    check(struck(2000) && struck(2300) && struck(2500) && struck(9001) && !struck(2200) && !struck(2511) &&
+    check(struck(2000) && struck(2300) && struck(2500) && struck(9001) && !struck(2200) && !struck(2100) && struck(2511) &&
               !struck(3000) && !struck(200) && !struck(9061),
           "what else strikes an enemy");
     check(blow(3000) && blow(13004) && blow(4105) && blow(500) && blow(29061) && !blow(0) && !blow(200) &&
-              !blow(2510) && !blow(9001),
+              !blow(2100) && !blow(9001),
           "the animations that hold a blow");
     Warded w;
     check(!w.holds(kFoe, {3000, 0.97f}, 100), "nothing parried yet");

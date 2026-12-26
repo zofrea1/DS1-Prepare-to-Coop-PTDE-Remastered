@@ -855,7 +855,7 @@ const SettingsMenuRow kMenuRows[] = {
     {"Password", L"Password", L"Optional. Players with the same password find each other, Steam friends or not. Leave it "
      L"empty for a world of your Steam friends alone. Press A or Enter, type it, then Enter. Avoid #.", nullptr, 0, menu_password, true, kMenuNext},
     {"MaxPlayers", L"Players in a session", L"How many players your world holds as host: you, your guests and invaders "
-     L"together.", kMenuPlayers, _countof(kMenuPlayers), menu_max_players, false, kMenuHost},
+     L"together.", kMenuPlayers, _countof(kMenuPlayers), menu_max_players, false, kMenuFree},
     {"DarkSouls10", L"Dark Souls 1.0", L"The true Dark Souls starts here. The game's rules as they were on its first "
      L"release: enemy souls, toughness and AI, weapon, armour and spell balance, drops and prices, equip load. Its "
      L"bugs and data mistakes stay fixed. As host, your world plays by your choice; in another player's world, by "

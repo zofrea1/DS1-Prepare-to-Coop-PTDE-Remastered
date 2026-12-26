@@ -105,8 +105,8 @@ struct CoopConfig {
     // Each player's own: the smoothing follows each other player's (and each enemy copy's) connection, from 25 ms on
     // an even one up to 200 ms on a poor one, starting at NetworkSmoothing. false = NetworkSmoothing for all.
     bool dynamic_smoothing = true;
-    // Players in a session, the host and every guest and invader together (2 to 8, 8 by default since 1.4.0). The
-    // game holds 4; above that the co-op makes room for more (players.cpp). NPC summons do not count.
+    // Players in a session, the host and every guest and invader together (2 to 64): the host's number, also when it is
+    // changed while the world is open. Every game starts with room for 64 (players.cpp). NPC summons do not count.
     int max_players = 64;
     // 3.1.0 (docs/FREE-PLAY.md): with no Password, the Pilgrim's Lantern and the Hearth Bell mean free play, the one
     // world without a password, with fixed rules and room for 64, where nothing is saved. On, the game makes room for

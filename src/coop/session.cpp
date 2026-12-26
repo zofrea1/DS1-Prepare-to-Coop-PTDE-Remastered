@@ -4180,7 +4180,8 @@ void publish_world_levels();
 
 void host_open_lobby() {
     set_step(Step::HostLobby);
-    const int room = std::min(250, std::max(kLobbyRoom, g_cfg.max_players + kLobbySpare));
+    // (Room for the most a world can hold: MaxPlayers can be raised while it is open.)
+    const int room = std::min(250, std::max(kLobbyRoom, kMaxSessionPlayers + kLobbySpare));
     steam::create_lobby(room, [](bool ok, uint64_t lobby) {
         if (!ok) {
             finish(kMsgHostTimeout);
@@ -14823,7 +14824,10 @@ void reconfigure(const Config& cfg) {
 // again). The lobby follows AllowInvaders within a second (host_invasions_open), the knock and a group's ask read
 // the limits as they come, the state message carries the rest to the guests, and a change of what the world is open
 // to is said to everyone (host_tell_open, guest_tell_open). An invader already here stays until the invasion ends.
-// The password, MaxPlayers, the Crimson Blossoms and shared drops are part of the session as it was opened, and wait.
+// The password, the Crimson Blossoms and shared drops are part of the session as it was opened, and wait.
+// 3.9.0: MaxPlayers too (the user: "players can always raise their limit up live or lower it down live too"). Every knock
+// asks for the room (session_room), the lobby says the new number within a second, and the game itself always has room for
+// 64. Who is here already stays, also above a lower number: only nobody more comes in.
 void live_settings(const Config& cfg) {
     Config was = g_cfg;
     g_cfg.allow_invaders = cfg.allow_invaders;
@@ -14833,6 +14837,7 @@ void live_settings(const Config& cfg) {
     g_cfg.invasion_cooldown_s = std::max(0, std::min(10 * 60, cfg.invasion_cooldown_s));
     g_cfg.invader_level_gap = levelcap::clamp_gap(cfg.invader_level_gap);
     g_cfg.extra_invaders = std::max(1, std::min(kMaxSessionPlayers, cfg.extra_invaders));
+    g_cfg.max_players = std::max(2, std::min(kMaxSessionPlayers, cfg.max_players));
     g_cfg.darkmoon_protectors = cfg.darkmoon_protectors;
     g_cfg.seal_boss_fogs = cfg.seal_boss_fogs;
     g_cfg.vicinity_scaling = cfg.vicinity_scaling;
@@ -14845,16 +14850,16 @@ void live_settings(const Config& cfg) {
         was.invader_level_gap != g_cfg.invader_level_gap || was.extra_invaders != g_cfg.extra_invaders ||
         was.darkmoon_protectors != g_cfg.darkmoon_protectors || was.seal_boss_fogs != g_cfg.seal_boss_fogs ||
         was.vicinity_scaling != g_cfg.vicinity_scaling || was.bloody_mary != g_cfg.bloody_mary ||
-        was.net_rate != g_cfg.net_rate;
+        was.net_rate != g_cfg.net_rate || was.max_players != g_cfg.max_players;
     if (!changed) return;
     // A cooldown turned off, or shortened, opens the world to invaders no later than the new one would.
     if (g_cfg.invasion_cooldown_s < was.invasion_cooldown_s && g_invade_open_at > now() + g_cfg.invasion_cooldown_s) {
         g_invade_open_at = now() + g_cfg.invasion_cooldown_s;
     }
     LOG_INFO("[coop] Settings page: in use at once in this session (invaders %s, invasion bonus %s, cooldown %d s, "
-             "level gap %s, %d extra invader(s), %d blade(s), Bloody Mary %s, vicinity scaling %s, %d updates a second)",
+             "level gap %s, max %d players, %d extra invader(s), %d blade(s), Bloody Mary %s, vicinity scaling %s, %d updates a second)",
              g_cfg.allow_invaders ? "allowed" : "off", g_cfg.invasion_bonus ? "on" : "off", g_cfg.invasion_cooldown_s,
-             levelcap::gap_text(g_cfg.invader_level_gap).c_str(), g_cfg.extra_invaders, g_cfg.darkmoon_protectors,
+             levelcap::gap_text(g_cfg.invader_level_gap).c_str(), g_cfg.max_players, g_cfg.extra_invaders, g_cfg.darkmoon_protectors,
              g_cfg.bloody_mary ? "on" : "off", g_cfg.vicinity_scaling ? "on" : "off", g_cfg.net_rate);
 }
 

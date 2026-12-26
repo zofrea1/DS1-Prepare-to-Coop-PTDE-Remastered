@@ -1200,6 +1200,7 @@ std::atomic<bool> g_test_carry_tell{true};
 // them (a host before 1.4.0 sends them only then, after 1.2.0 always) 10 s after arrival. The bulk goes one way:
 // the host's world into the guest's copy, never the guest's into the host's (2026-11-02, Darksim's arrival).
 double g_copy_settles_at = 0;  // when our copy is the host's (0: not yet known)
+std::vector<std::pair<int, bool>> g_early_flags;  // the host's, from before our load into its world (take_early_flags)
 bool g_copy_hold = false;      // our game's runs and flags are held back now
 int g_held_flags = 0;
 constexpr double kCopySettle = 2.0;
@@ -4097,6 +4098,7 @@ void finish(const std::wstring& why) {
     g_forest = false;
     g_forest_quiet = false;
     g_test_target.clear();
+    g_early_flags.clear();
     g_pending.clear();
     g_peers.clear();
     g_peer_game.clear();  // each player's game is heard again in the next session (Hello, Welcome, Info, frames)
@@ -7909,6 +7911,18 @@ void send_world_globals(uint64_t to) {
 std::vector<uint8_t> g_kept_flags, g_kept_globals;
 uint64_t g_kept_from = 0;
 
+// The host's flags reach a joiner from the lobby on. Until the load into the host's world the flags in use are those of the
+// joiner's own world, and what the host's world did in those seconds was set there for good (all versions to 3.8.0). Now those
+// before the welcome are left, as the welcome brings a whole copy, and those after it go into our copy of the host's world as
+// soon as that one is in use.
+void take_early_flags() {
+    if (g_early_flags.empty() || (g_step != Step::Loading && g_step != Step::InWorld) || !rules::in_visited_store()) return;
+    LOG_INFO("[coop] %zu flag change(s) of the host's came while our own world was in use: now in our copy of its world",
+             g_early_flags.size());
+    for (const auto& [id, on] : g_early_flags) rules::apply_early_flag(id, on);
+    g_early_flags.clear();
+}
+
 void on_world_globals(const uint8_t* data, uint32_t size);
 void on_world_flags(const uint8_t* data, uint32_t size);
 
@@ -8063,6 +8077,7 @@ void guest_tick() {
     const double in_step = now() - g_step_since;
     const double ran_in_step = run_clock() - g_step_ran_since;  // the time the game ran in this step
     say_arrival_lines();
+    take_early_flags();
     // A player who falls in their own world while joining (before the game's move into the host's world) never gets
     // there: the death's reload replaces that move. Aimed at the host's bonfire as a guest's death is, it stood them
     // at that bonfire of their OWN world, half in the session, until they left (2026-10-19 19:56). The join is called
@@ -12434,6 +12449,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             // With the welcome (before the load) and on arrival; an invader's too (2.8.0: see host_answer).
             if (from != g_host || g_role != Role::Guest) return;
             if (g_step != Step::InWorld && g_step != Step::Joining && g_step != Step::Loading) return;
+            g_early_flags.clear();  // older than this copy
             g_kept_flags.assign(data + sizeof(Header), data + size);
             g_kept_from = from;
             on_world_flags(data + sizeof(Header), size - static_cast<uint32_t>(sizeof(Header)));
@@ -12514,6 +12530,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             int n = std::min<int>(m.count, kFlagsPerMsg);
             const bool from_guest = g_role == Role::Host;
             if (!from_guest && from != g_host) return;
+            if (!from_guest) take_early_flags();  // before this newer word
             // The world's progress is the co-op players': an invader's game sends none (queue_flag), and one that does
             // is not heard. A blade of the Darkmoon rides the lifts as a co-op player does, and where a lift stands is
             // a flag: with all of a blade's flags dropped, the lift it rode in a map we were not in stood at one end
@@ -12567,6 +12584,11 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
                 if (++flag_lines <= 300) {
                     LOG_INFO("[coop] flag %d %s: from %s", m.f[i].id, m.f[i].on ? "on" : "off",
                              steam::persona(from).c_str());
+                }
+                if (!from_guest && !rules::in_visited_store()) {
+                    const bool let_in = g_step == Step::Joining || g_step == Step::Loading || g_step == Step::InWorld;
+                    if (let_in && g_early_flags.size() < 2048) g_early_flags.push_back({m.f[i].id, m.f[i].on != 0});
+                    continue;
                 }
                 // A bell rung or a boss defeated in another player's game while we are in the session: its
                 // achievement for us too, wherever we stand (not as an invader: achievements.cpp witnessed).

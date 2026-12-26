@@ -95,6 +95,8 @@ bool cutscene_playing();
 int world_map();
 // Sets a flag another player changed, without reporting it back.
 void apply_remote_flag(int id, bool on);
+// ... that the host's world set before we were in it: for our copy of that world, and nothing we witnessed.
+void apply_early_flag(int id, bool on);
 // Whether another player's game may set this flag in the shared world at all (what apply_remote_flag goes by).
 bool flag_from_others(int id);
 // Host: the world's map flags (groups 1 and 6 of every map) for a co-op guest who arrived; empty if unreadable.
@@ -106,6 +108,8 @@ int apply_world_flag_snapshot(const uint8_t* data, size_t size);
 // and how many flags of those groups the visited world's store holds now (-1 unreadable), with its first block.
 void last_snapshot_change(int* on, int* off, std::string* examples);
 int visited_flag_count(uint32_t* first_block);
+// The flags in use are our copy of another player's world, not our own world's.
+bool in_visited_store();
 // Host: the world's state below the map flags (flags 0-1999: bosses, bells, NPCs) for a co-op guest; empty if
 // unreadable.
 std::vector<uint8_t> world_global_snapshot();

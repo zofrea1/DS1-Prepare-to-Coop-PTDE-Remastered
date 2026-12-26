@@ -377,6 +377,7 @@ int notices(const std::map<uint64_t, Friend>& all, bool entry) {
     int found = 0;
     for (const auto& kv : all) {
         const Friend& f = kv.second;
+        if (hosting && f.lobby && f.lobby == mine.lobby) continue;  // here with us already
         session::FriendLobby facts;
         const State state = state_of(f, mine, hosting, &facts);
         const bool invite = state == State::CanInvite || state == State::OpenInvite;

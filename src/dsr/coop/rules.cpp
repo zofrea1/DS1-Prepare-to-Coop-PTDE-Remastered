@@ -1336,6 +1336,7 @@ uint8_t g_hold_runs = 0;          // a co-op guest's copy of the host's world is
 // Shared progress: flags changed in the host's world travel to the other players (guest -> host -> guests).
 void (*g_flag_listener)(int id, bool on) = nullptr;
 bool g_applying_remote = false;
+bool g_before_we_came = false;  // ... a flag from before our load into the host's world (apply_early_flag)
 DWORD g_main_thread = 0;
 
 namespace {
@@ -1950,8 +1951,8 @@ void after_set_flag(uintptr_t efm, int id, uint32_t value) {
         }
     }
     // Nor what our game did while its copy of the host's world was not the host's yet (hold_event_runs): judged on
-    // what we brought, it is neither the host's world's progress nor ours.
-    if (g_hold_runs) return;
+    // what we brought, it is neither the host's world's progress nor ours. Nor what the host's world did before we came.
+    if (g_hold_runs || g_before_we_came) return;
     uintptr_t active = 0;
     if (!read_ptr(efm + kEfmActive, &active) || active != efm + kEfmVisitedStore) return;
     bool fits = true;
@@ -7788,6 +7789,12 @@ void apply_remote_flag(int id, bool on) {
     g_applying_remote = false;
 }
 
+void apply_early_flag(int id, bool on) {
+    g_before_we_came = true;
+    apply_remote_flag(id, on);
+    g_before_we_came = false;
+}
+
 int g_snap_on = 0, g_snap_off = 0;  // the last snapshot's changes to our copy (diagnostics)
 std::string g_snap_examples;
 
@@ -7881,6 +7888,12 @@ void last_snapshot_change(int* on, int* off, std::string* examples) {
     if (on) *on = g_snap_on;
     if (off) *off = g_snap_off;
     if (examples) *examples = g_snap_examples;
+}
+
+bool in_visited_store() {
+    const uintptr_t efm = game::event_flag_man();
+    uintptr_t active = 0;
+    return efm && read_ptr(efm + kEfmActive, &active) && active == efm + kEfmVisitedStore;
 }
 
 int visited_flag_count(uintptr_t* first_block) {

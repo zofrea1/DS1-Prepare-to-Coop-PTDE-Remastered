@@ -361,7 +361,7 @@ void test_tick(const std::vector<world::EnemyHere>& here, double) {
     uint16_t handle = 0xFFFF;
     for (const world::EnemyHere& e : here) {
         const Motion m = motion_of(e.chr);
-        if (m.number >= 0 && open_to_parry(e.chr)) g_auto.opens.emplace(m.number, m.second);
+        if (m.number >= 0 && m.number != 2100 && open_to_parry(e.chr)) g_auto.opens.emplace(m.number, m.second);  // (2100: the stagger)
         if (!game::chr_position(e.chr, &p)) continue;
         const float d = (p.x - at.x) * (p.x - at.x) + (p.y - at.y) * (p.y - at.y) + (p.z - at.z) * (p.z - at.z);
         if (d < least) least = d, nearest = e.chr, handle = e.handle;

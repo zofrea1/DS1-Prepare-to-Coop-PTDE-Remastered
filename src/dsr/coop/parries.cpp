@@ -226,6 +226,7 @@ void forget() {
 
 #if FPSU_DIAGNOSTICS
 std::atomic<bool> g_alone{false}, g_parry_now{false};  // "parry alone 1", "parry now"
+std::atomic<bool> g_heal{false};                       // "parry heal 1": our health is filled up at every look (tests of many blows)
 void test_tick(const std::vector<world::EnemyHere>& here, double t);
 #endif
 
@@ -328,12 +329,16 @@ void test_tick(const std::vector<world::EnemyHere>& here, double) {
     const uintptr_t me = game::player();
     game::Vec3 at{}, p{};
     if (!me || !game::chr_position(me, &at)) return;
+    if (g_heal) {
+        int* hp = reinterpret_cast<int*>(me + 0x3E8);  // and the most behind it
+        if (hp[0] > 0 && hp[0] < hp[1]) hp[0] = hp[1];
+    }
     uintptr_t nearest = 0;
     float least = 36.0f;  // 6 m
     uint16_t handle = 0xFFFF;
     for (const world::EnemyHere& e : here) {
         const Motion m = motion_of(e.chr);
-        if (m.number >= 0 && open_to_parry(e.chr)) g_auto.opens.emplace(m.number, m.second);
+        if (m.number >= 0 && m.number != 2100 && open_to_parry(e.chr)) g_auto.opens.emplace(m.number, m.second);  // (2100: the stagger)
         if (!game::chr_position(e.chr, &p)) continue;
         const float d = (p.x - at.x) * (p.x - at.x) + (p.y - at.y) * (p.y - at.y) + (p.z - at.z) * (p.z - at.z);
         if (d < least) least = d, nearest = e.chr, handle = e.handle;
@@ -377,6 +382,11 @@ bool command(const char* line, char* reply, size_t size) {
     if (sscanf_s(line, "parry alone %d", &a) == 1) {
         g_alone = a != 0;
         std::snprintf(reply, size, "parry alone %d", a != 0);
+        return true;
+    }
+    if (sscanf_s(line, "parry heal %d", &a) == 1) {
+        g_heal = a != 0;
+        std::snprintf(reply, size, "parry heal %d", a != 0);
         return true;
     }
     if (std::strcmp(line, "parry now") == 0) {

@@ -80,7 +80,9 @@ What made 1.0 harder, in order of how much a player feels it:
    - Absolution cost 2,000 souls per level instead of 500.
    - Joining the Warriors of Sunlight needed Faith + 5 × co-op wins of at least 50, instead of 25.
 7. **Thinner shops and drops.**
-   - The Giant Blacksmith, Andre and the merchants sold no arrows, bolts or titanite shards.
+   - Andre sold no arrows or bolts, the female merchant and Domhnall no ordinary ones, the Giant Blacksmith only his
+     special ones and no titanite or smithboxes. The Burg's male merchant, the Crestfallen Merchant and Andre's
+     Titanite Shards were the same as in final.
    - Vamos had no shop.
    - Drops were rarer, and luck (item discovery) mattered for many more of them.
    - No drop was guaranteed after repeated kills.
@@ -268,7 +270,7 @@ folder.
 | No pity counters: no guaranteed drop after N kills (Titanite Catch Pole, Gargoyle Halberd, Symbol of Avarice, Fang Boar Helm, Sack); the Necromancer drops no Skull Lantern, Egg Carriers no Egg Vermifuge | ItemLotParam | Restore |
 | Bell Gargoyles' drop lot holds halberd, shield and helm (3% each) | ItemLotParam | Restore |
 | Drops from lizards, tails, Black Knights, Gargoyles and the Blighttown snipers fall on the ground where the enemy died; final puts them straight into the host's inventory | NpcParam + event scripts | Your call: 1.0 design, but drops can fall into lava or off ledges |
-| Shops: no arrows or bolts from the merchants, Andre or the Giant Blacksmith; no smithboxes or titanite from the Giant Blacksmith; no Bottomless Box from the male merchant; Vamos has no shop; the female merchant's Purging Stone, Domhnall's Master Key, Ingward's Transient Curse and Oswald's Homeward Bone are final's additions too | ShopLineupParam, talk ESD | Restore (decided 12-16, call 15) |
+| Shops: no arrows or bolts from Andre, no ordinary ones from the female merchant (Fire and Poison Arrow stay), Domhnall or the Giant Blacksmith (Moonlight and Dragonslayer Arrow, Lightning Bolt stay); the male merchant's six kinds (rows 1123 to 1128) and the Crestfallen Merchant's are 1.0's own; no smithboxes or titanite from the Giant Blacksmith; no Bottomless Box from the male merchant; Vamos has no shop; the female merchant's Purging Stone, Domhnall's Master Key, Ingward's Transient Curse and Oswald's Homeward Bone are final's additions too | ShopLineupParam, talk ESD | Restore (decided 12-16, call 15) |
 | Prices: Homeward Bone 800 (500); Oswald's Indictment 2000 (200), Purging Stone 4000 (3000) | ShopLineupParam | Restore, but Oswald's Indictment stays 200 (decided 12-16) |
 | Absolution 2000 x level (500) | talk ESD | Restore |
 | Warriors of Sunlight: Faith + 5 × co-op wins >= 50 (25) | talk ESD | Restore |

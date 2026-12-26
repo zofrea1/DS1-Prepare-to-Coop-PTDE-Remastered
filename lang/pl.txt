@@ -229,8 +229,8 @@
 > Invaders
 = Najeźdźcy
 
-> Others may invade your session as evil spirits.
-= Inni mogą atakować twoją sesję jako złe duchy.
+> Others may invade your session as evil spirits. Free play is always open to invaders.
+= Inni mogą atakować twoją sesję jako złe duchy. Wolna gra jest zawsze otwarta dla najeźdźców.
 
 > Invasion bonus
 = Premia za inwazje

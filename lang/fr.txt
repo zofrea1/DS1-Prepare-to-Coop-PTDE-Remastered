@@ -232,8 +232,8 @@
 > Invaders
 = Envahisseurs
 
-> Others may invade your session as evil spirits.
-= D'autres peuvent envahir votre session en tant qu'Esprits maudits.
+> Others may invade your session as evil spirits. Free play is always open to invaders.
+= D'autres peuvent envahir votre session en tant qu'Esprits maudits. Le jeu libre est toujours ouvert aux envahisseurs.
 
 > Invasion bonus
 = Bonus d'invasion

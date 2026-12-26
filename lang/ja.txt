@@ -229,8 +229,8 @@
 > Invaders
 = 侵入者
 
-> Others may invade your session as evil spirits.
-= 他のプレイヤーが、悪霊としてあなたのセッションに侵入できます。
+> Others may invade your session as evil spirits. Free play is always open to invaders.
+= 他のプレイヤーが、悪霊としてあなたのセッションに侵入できます。フリープレイには常に侵入できます。
 
 > Invasion bonus
 = 侵入ボーナス

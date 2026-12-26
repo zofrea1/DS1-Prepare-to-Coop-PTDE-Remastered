@@ -3377,10 +3377,10 @@ bool lobby_fill(uint64_t lobby, int* in_session, int* room) {
     return true;
 }
 
-// The players our game says it holds, in a hello and in our status: MaxPlayers (what our own worlds take), and in the
-// free play world, or knocking on it as an invader or a blade, what the game was started with room for (players.cpp;
-// 64 with FreePlay on), since that world takes only games with room for everyone it holds.
-int own_room() { return free_lobby(g_lobby) ? std::min(kMaxSessionPlayers, players::max_players()) : g_cfg.max_players; }
+// The players our game holds, in a hello and in our status: what it was started with room for (players.cpp; always 64).
+// MaxPlayers is the number of our own worlds and our own business: a guest's lower one no longer keeps the host's world
+// down (up to 3.8.0 it did, and with the default gone from 8 to 64 every old INI would have).
+int own_room() { return std::min(kMaxSessionPlayers, players::max_players()); }
 
 // The free play world's rules, whatever its host's settings say. Each game's own choices stay (how it draws the
 // others, its covenant summons, cross-play, the test keys).
@@ -9819,7 +9819,7 @@ std::wstring group_refusal(std::vector<uint64_t>* guests) {
 // with FreePlay on whatever MaxPlayers says), so the ask says that too: with the INI's MaxPlayers (8 by default) every
 // default group was answered full while a lone invader walked in (Grok review, 2026-12-07).
 int group_max_players(bool to_free) {
-    int least = to_free ? std::min(kMaxSessionPlayers, players::max_players()) : g_cfg.max_players;
+    int least = own_room();
     for (uint64_t id : g_group.members) {
         if (id == steam::self()) continue;
         const PeerInfo* p = find_peer(id);

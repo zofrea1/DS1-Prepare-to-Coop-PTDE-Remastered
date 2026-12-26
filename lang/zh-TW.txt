@@ -229,8 +229,8 @@
 > Invaders
 = 侵入者
 
-> Others may invade your session as evil spirits.
-= 其他人可化身為闇靈侵入您的連線。
+> Others may invade your session as evil spirits. Free play is always open to invaders.
+= 其他人可化身為闇靈侵入您的連線。自由遊玩始終允許入侵。
 
 > Invasion bonus
 = 侵入加成

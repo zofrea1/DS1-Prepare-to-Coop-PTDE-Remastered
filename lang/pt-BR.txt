@@ -229,8 +229,8 @@
 > Invaders
 = Invasores
 
-> Others may invade your session as evil spirits.
-= Outros podem invadir sua sessão como espíritos sombrios.
+> Others may invade your session as evil spirits. Free play is always open to invaders.
+= Outros podem invadir sua sessão como espíritos sombrios. O jogo livre está sempre aberto a invasores.
 
 > Invasion bonus
 = Bônus de invasão

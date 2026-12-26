@@ -374,8 +374,8 @@
 = Invaders
 
 # src/coop/coop.cpp:867, src/dsr/coop/coop.cpp:907
-> Others may invade your session as evil spirits.
-= Others may invade your session as evil spirits.
+> Others may invade your session as evil spirits. Free play is always open to invaders.
+= Others may invade your session as evil spirits. Free play is always open to invaders.
 
 # src/coop/coop.cpp:869, src/dsr/coop/coop.cpp:909
 > Invasion bonus

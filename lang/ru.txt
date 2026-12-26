@@ -229,8 +229,8 @@
 > Invaders
 = Захватчики
 
-> Others may invade your session as evil spirits.
-= Другие игроки могут вторгаться в ваш сеанс в обличии злых духов.
+> Others may invade your session as evil spirits. Free play is always open to invaders.
+= Другие игроки могут вторгаться в ваш сеанс в обличии злых духов. Свободная игра всегда открыта для вторжений.
 
 > Invasion bonus
 = Бонус за вторжения

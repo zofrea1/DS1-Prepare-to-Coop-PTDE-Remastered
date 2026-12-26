@@ -828,8 +828,8 @@ void menu_covenant_summons(const char* v) {
     menu_apply();  // at once, in or out of a session (session::reconfigure_tick)
 }
 
-const SettingsMenuChoice kMenuPlayers[] = {{"8", L"8"},   {"12", L"12"}, {"16", L"16"}, {"24", L"24"},
-                                           {"32", L"32"}, {"48", L"48"}, {"64", L"64"}, {"7", L"7"},
+const SettingsMenuChoice kMenuPlayers[] = {{"64", L"64"}, {"48", L"48"}, {"32", L"32"}, {"24", L"24"},
+                                           {"16", L"16"}, {"12", L"12"}, {"8", L"8"},   {"7", L"7"},
                                            {"6", L"6"},   {"5", L"5"},   {"4", L"4 (the game's)"},
                                            {"3", L"3"},   {"2", L"2"}};
 const SettingsMenuChoice kMenuOnOff[] = {{"true", L"On"}, {"false", L"Off"}};
@@ -906,7 +906,7 @@ const SettingsMenuRow kMenuRows[] = {
      L"bonfire.", kMenuOnOff, _countof(kMenuOnOff), menu_blossoms, false, kMenuHost},
     {"BloodyMary", L"Bloody Mary", L"Each co-op death makes the world's enemies hardier until someone rests at a "
      L"bonfire.", kMenuOnOff, _countof(kMenuOnOff), menu_bloody, false, kMenuHost},
-    {"AllowInvaders", L"Invaders", L"Others may invade your session as evil spirits.", kMenuOnOff, _countof(kMenuOnOff),
+    {"AllowInvaders", L"Invaders", L"Others may invade your session as evil spirits. Free play is always open to invaders.", kMenuOnOff, _countof(kMenuOnOff),
      menu_invaders, false, kMenuHost},
     {"InvasionDiscoveryBonus", L"Invasion bonus", L"While your world is open to invaders, you and your co-op players "
      L"have +50 item discovery.", kMenuOnOff, _countof(kMenuOnOff), menu_invasion_bonus, false, kMenuHost},

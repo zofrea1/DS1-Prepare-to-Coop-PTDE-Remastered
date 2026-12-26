@@ -107,7 +107,7 @@ struct CoopConfig {
     bool dynamic_smoothing = true;
     // Players in a session, the host and every guest and invader together (2 to 8, 8 by default since 1.4.0). The
     // game holds 4; above that the co-op makes room for more (players.cpp). NPC summons do not count.
-    int max_players = 8;
+    int max_players = 64;
     // 3.1.0 (docs/FREE-PLAY.md): with no Password, the Pilgrim's Lantern and the Hearth Bell mean free play, the one
     // world without a password, with fixed rules and room for 64, where nothing is saved. On, the game makes room for
     // 64 players when it starts whatever MaxPlayers says (every game in the free play world needs it); MaxPlayers

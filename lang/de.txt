@@ -232,8 +232,8 @@
 > Invaders
 = Eindringlinge
 
-> Others may invade your session as evil spirits.
-= Andere dürfen als Ungeister in deine Spielsitzung eindringen.
+> Others may invade your session as evil spirits. Free play is always open to invaders.
+= Andere dürfen als Ungeister in deine Spielsitzung eindringen. Das Freie Spiel steht Eindringlingen immer offen.
 
 > Invasion bonus
 = Invasionsbonus

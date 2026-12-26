@@ -2,7 +2,7 @@
 
 ![Eight players on the Bell Gargoyles' roof under the DARK SOULS logo, with "Prepare to Co-op Edition" beneath it](assets/README-title-card.jpg)
 
-Play all of **Dark Souls: Prepare to Die Edition** or **Dark Souls: Remastered** together with up to seven friends, from the Undead Asylum to the Kiln, without the limits of the game's own co-op. Since 2.9.0 the two editions play together too (cross-play). Guests keep their own body and progress, deaths respawn at a bonfire without bringing back the enemies the team has killed, a player who falls during a boss fight or an invasion spectates the others until the team wins or wipes (a wipe respawns everyone together in a world that starts over), boss kills and area changes no longer end the session, multiplayer fog walls are gone, a bonfire rest resets everyone's world (never in the middle of a teammate's boss fight), progress made together carries home, and enemies scale with the number of players. Evil spirits can invade a session too.
+Play all of **Dark Souls: Prepare to Die Edition** or **Dark Souls: Remastered** together with your friends (up to 64 players in one world), from the Undead Asylum to the Kiln, without the limits of the game's own co-op. Since 2.9.0 the two editions play together too (cross-play). Guests keep their own body and progress, deaths respawn at a bonfire without bringing back the enemies the team has killed, a player who falls during a boss fight or an invasion spectates the others until the team wins or wipes (a wipe respawns everyone together in a world that starts over), boss kills and area changes no longer end the session, multiplayer fog walls are gone, a bonfire rest resets everyone's world (never in the middle of a teammate's boss fight), progress made together carries home, and enemies scale with the number of players. Evil spirits can invade a session too.
 
 It is inspired by Yui's **Seamless Co-op** for Dark Souls Remastered. Nothing of that mod is used: its behaviour was studied and written again for Prepare to Die Edition's engine, with the same items, rules and session behaviour wherever the engine allows. Since 2.9.0 Prepare to Co-op runs on Remastered too: Prepare to Die Edition's design, ported to Remastered's engine, so both editions play the same way. On Remastered it is a separate mod from Seamless Co-op; use one at a time (see [Requirements](#requirements)).
 
@@ -12,6 +12,7 @@ It is inspired by Yui's **Seamless Co-op** for Dark Souls Remastered. Nothing of
 
 | Release | Includes |
 | --- | --- |
+| Prepare to Co-op Edition 3.9.0 | DS1 PTDE FPS Unlock 3.9.0; for Remastered, DS1 Remastered FPS Unlock 3.9.0 |
 | Prepare to Co-op Edition 3.8.0 | DS1 PTDE FPS Unlock 3.8.0; for Remastered, DS1 Remastered FPS Unlock 3.8.0 |
 | Prepare to Co-op Edition 3.7.0 | DS1 PTDE FPS Unlock 3.7.0; for Remastered, DS1 Remastered FPS Unlock 3.7.0 |
 | Prepare to Co-op Edition 3.6.0 | DS1 PTDE FPS Unlock 3.6.0; for Remastered, DS1 Remastered FPS Unlock 3.6.0 |
@@ -44,6 +45,18 @@ It is inspired by Yui's **Seamless Co-op** for Dark Souls Remastered. Nothing of
 | Prepare to Co-op Edition 1.2.0 | DS1 PTDE FPS Unlock 1.8.0 |
 | Prepare to Co-op Edition 1.1.0 | DS1 PTDE FPS Unlock 1.8.0 |
 | Prepare to Co-op Edition 1.0.0 | DS1 PTDE FPS Unlock 1.7.0 |
+
+## What's new in 3.9.0
+
+- **Faster loading screens** (`FasterLoads`, on by default): while a loading screen is up, the frame rate cap no longer holds the load back.
+- **Up to 64 players by default** (`MaxPlayers`), and the host's number alone counts. It can be changed while you play.
+- **A parry counts for whoever makes it**, also when a friend stands closer to the enemy than you. Both players need 3.9.0.
+- **What stays in the host's world stays there**: a murdered Firekeeper, a story step you have not reached, and what happened there while you were still joining no longer come home with you.
+- **Coming into an area no longer resets it for the friends who are there**, and Dusk's golden light shines in the same place for everyone.
+- **Remastered**: the ambient sound comes back after a death, a warp or a summon, and a controller that did nothing in the game works.
+- **Includes the DS1 FPS Unlock 3.9.0** for each game. Plays with 3.8.0, 3.7.0, 3.6.0 and 3.5.0.
+
+The details are in the [3.9.0 release notes](release-notes/v3.9.0.md).
 
 ## What's new in 3.8.0
 
@@ -717,7 +730,7 @@ To correct a translation or add a language without a new build, put a text file 
 
 ## Known issues
 
-Still open in 3.8.0:
+Still open in 3.9.0:
 
 - Seen twice on a Steam Deck and not reproduced on a PC: the game closed as the Death Knell's view went to a teammate in another, far map. The log of such a session helps.
 - **Windows Defender may remove the mod's DLL** (`Trojan:Win32/Bearfoos.A!ml`): a false positive of Defender's machine learning on a new, unsigned DLL. See [Install](#install) to restore it and keep it.

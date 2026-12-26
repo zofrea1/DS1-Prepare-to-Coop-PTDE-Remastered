@@ -292,7 +292,7 @@ void tick(bool active, void (*send)(uint16_t enemy, const Motion& motion), uint3
     }
     if (shut_out) LOG_INFO("[coop] Parry: the blow we had parried met us after all: no harm");
     for (const Seen& s : seen) {
-        if (s.ours && !s.runs && g_on) {
+        if (s.ours && !s.runs && g_on && !parries::stagger(s.motion.number)) {
             send(s.enemy, s.motion);
             g_asked.add({0, s.enemy, s.motion, t});  // (it may come to us while the word is on its way)
             LOG_INFO("[coop] Parry: ours of %s; another game runs it, and is told", text(s.enemy, s.motion).c_str());

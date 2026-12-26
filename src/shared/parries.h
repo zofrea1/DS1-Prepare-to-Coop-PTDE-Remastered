@@ -123,6 +123,9 @@ private:
         Swing& last() { return swing[last_]; }
     };
     Say find(uint16_t enemy, const Motion& m, double now, const Swing** found) const {
+        // The stagger can be "parried" in its first frame (the swing's flag still stands): two parries of one blow, in two games. The
+        // enemy staggered anew a tenth of a second later (two PCs, 2026-12-25).
+        if (stagger(m.number)) return Say::Already;
         const auto it = all_.find(enemy);
         if (it == all_.end()) return Say::Unknown;
         const One& e = it->second;

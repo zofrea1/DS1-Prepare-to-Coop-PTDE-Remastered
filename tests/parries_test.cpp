@@ -279,6 +279,9 @@ int run() {
         l.motion(3000, 0, 0.7, 0.6), l.motion(2100, 0, 0.2);
         check(l.ask(3000, 0.61) == Say::Already, "it staggers of a parry already");
         l = Line{};
+        l.motion(3000, 0, 0.7, 0.6), l.motion(2100, 0, 0.05, 0.0);
+        check(l.ask(2100, 0.0) == Say::Already, "a parry that met the stagger itself is none");
+        l = Line{};
         l.motion(3000, 0, 0.7, 0.6), l.motion(3001, 0, 0.2, 0.733), l.motion(2100, 0, 0.1);
         check(l.ask(3000, 0.61) == Say::Already, "... also when it was the next blow that was parried");
         l = Line{};

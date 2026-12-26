@@ -1480,20 +1480,20 @@
 > No travel while a teammate is down
 = Sem viagem enquanto um companheiro estiver caído
 
-> (%ls, %ls)
-= (%ls, %ls)
+> %ls (%ls)
+= %ls (%ls)
 
-> (%ls, SL: %d)
-= (%ls, Nv. %d)
+> %ls (SL: %d)
+= %ls (Nv. %d)
 
-> (%ls, deaths: %d)
-= (%ls, mortes: %d)
+> %ls (deaths: %d)
+= %ls (mortes: %d)
 
-> (%ls, SL: %d, %ls)
-= (%ls, Nv. %d, %ls)
+> %ls (SL: %d, %ls)
+= %ls (Nv. %d, %ls)
 
-> (%ls, SL: %d, %ls, lerp %dms)
-= (%ls, Nv. %d, %ls, lerp %dms)
+> %ls (SL: %d, %ls, lerp %dms)
+= %ls (Nv. %d, %ls, lerp %dms)
 
 > Prepare to Co-op: hosting
 = Prepare to Co-op: anfitrião

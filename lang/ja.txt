@@ -1480,20 +1480,20 @@
 > No travel while a teammate is down
 = 仲間が倒れている間は転送できません
 
-> (%ls, %ls)
-= (%ls, %ls)
+> %ls (%ls)
+= %ls (%ls)
 
-> (%ls, SL: %d)
-= (%ls, SL: %d)
+> %ls (SL: %d)
+= %ls (SL: %d)
 
-> (%ls, deaths: %d)
-= (%ls, 死亡: %d)
+> %ls (deaths: %d)
+= %ls (死亡: %d)
 
-> (%ls, SL: %d, %ls)
-= (%ls, SL: %d, %ls)
+> %ls (SL: %d, %ls)
+= %ls (SL: %d, %ls)
 
-> (%ls, SL: %d, %ls, lerp %dms)
-= (%ls, SL: %d, %ls, 補間 %dms)
+> %ls (SL: %d, %ls, lerp %dms)
+= %ls (SL: %d, %ls, 補間 %dms)
 
 > Prepare to Co-op: hosting
 = Prepare to Co-op：世界の主

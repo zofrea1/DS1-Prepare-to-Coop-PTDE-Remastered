@@ -1480,20 +1480,20 @@
 > No travel while a teammate is down
 = Перемещение невозможно, пока союзник повержен
 
-> (%ls, %ls)
-= (%ls, %ls)
+> %ls (%ls)
+= %ls (%ls)
 
-> (%ls, SL: %d)
-= (%ls, ур.: %d)
+> %ls (SL: %d)
+= %ls (ур.: %d)
 
-> (%ls, deaths: %d)
-= (%ls, смертей: %d)
+> %ls (deaths: %d)
+= %ls (смертей: %d)
 
-> (%ls, SL: %d, %ls)
-= (%ls, ур.: %d, %ls)
+> %ls (SL: %d, %ls)
+= %ls (ур.: %d, %ls)
 
-> (%ls, SL: %d, %ls, lerp %dms)
-= (%ls, ур.: %d, %ls, сглаж. %dms)
+> %ls (SL: %d, %ls, lerp %dms)
+= %ls (ур.: %d, %ls, сглаж. %dms)
 
 > Prepare to Co-op: hosting
 = Prepare to Co-op: вы хозяин мира

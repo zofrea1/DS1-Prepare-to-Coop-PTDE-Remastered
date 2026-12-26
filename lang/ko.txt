@@ -1480,20 +1480,20 @@
 > No travel while a teammate is down
 = 동료가 쓰러져 있는 동안에는 이동할 수 없습니다
 
-> (%ls, %ls)
-= (%ls, %ls)
+> %ls (%ls)
+= %ls (%ls)
 
-> (%ls, SL: %d)
-= (%ls, SL: %d)
+> %ls (SL: %d)
+= %ls (SL: %d)
 
-> (%ls, deaths: %d)
-= (%ls, 사망: %d)
+> %ls (deaths: %d)
+= %ls (사망: %d)
 
-> (%ls, SL: %d, %ls)
-= (%ls, SL: %d, %ls)
+> %ls (SL: %d, %ls)
+= %ls (SL: %d, %ls)
 
-> (%ls, SL: %d, %ls, lerp %dms)
-= (%ls, SL: %d, %ls, 보간 %dms)
+> %ls (SL: %d, %ls, lerp %dms)
+= %ls (SL: %d, %ls, 보간 %dms)
 
 > Prepare to Co-op: hosting
 = Prepare to Co-op: 호스트 중

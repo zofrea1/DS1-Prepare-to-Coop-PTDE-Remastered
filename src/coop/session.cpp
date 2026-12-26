@@ -17291,17 +17291,17 @@ const wchar_t* plate_text(const PeerInfo& p, int mine, uint32_t chr) {
     constexpr size_t kCap = sizeof(g_nameplate[0][0]) / sizeof(wchar_t);
     switch (mode) {
         case 0: swprintf_s(out, kCap, L"%ls", who); break;
-        case 1: swprintf_s(out, kCap, tr(L"(%ls, %ls)"), who, ms); break;
-        case 2: swprintf_s(out, kCap, tr(L"(%ls, SL: %d)"), who, p.soul_level); break;
-        case 3: swprintf_s(out, kCap, tr(L"(%ls, deaths: %d)"), who, p.deaths); break;
-        case 4: swprintf_s(out, kCap, tr(L"(%ls, SL: %d, %ls)"), who, p.soul_level, ms); break;
+        case 1: swprintf_s(out, kCap, tr(L"%ls (%ls)"), who, ms); break;
+        case 2: swprintf_s(out, kCap, tr(L"%ls (SL: %d)"), who, p.soul_level); break;
+        case 3: swprintf_s(out, kCap, tr(L"%ls (deaths: %d)"), who, p.deaths); break;
+        case 4: swprintf_s(out, kCap, tr(L"%ls (SL: %d, %ls)"), who, p.soul_level, ms); break;
         default: {
             // The smoothing ("lerp", as the shooters' net graphs call their interpolation delay).
             const int lerp = chr_smoothing(chr);
             if (lerp >= 0) {
-                swprintf_s(out, kCap, tr(L"(%ls, SL: %d, %ls, lerp %dms)"), who, p.soul_level, ms, lerp);
+                swprintf_s(out, kCap, tr(L"%ls (SL: %d, %ls, lerp %dms)"), who, p.soul_level, ms, lerp);
             } else {
-                swprintf_s(out, kCap, tr(L"(%ls, SL: %d, %ls)"), who, p.soul_level, ms);
+                swprintf_s(out, kCap, tr(L"%ls (SL: %d, %ls)"), who, p.soul_level, ms);
             }
             break;
         }

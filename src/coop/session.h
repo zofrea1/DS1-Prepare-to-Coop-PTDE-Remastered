@@ -353,7 +353,7 @@ bool seal_boss_fogs();
 std::vector<std::wstring> panel_lines(int mode);
 const std::vector<PeerInfo>& peers();
 // The game draws a companion's name from the player-data string. This replaces that pointer, while the
-// floating bar is updated, with "(name, SL: N, Pms)".
+// floating bar is updated, with "name (SL: N, Pms)".
 bool install_nameplate();
 // An invader sees the floating health bars of the host and its guests, as they see each other's.
 bool install_invader_bars();

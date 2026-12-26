@@ -1480,20 +1480,20 @@
 > No travel while a teammate is down
 = 有队友倒下时无法传送
 
-> (%ls, %ls)
-= (%ls，%ls)
+> %ls (%ls)
+= %ls (%ls)
 
-> (%ls, SL: %d)
-= (%ls，等级：%d)
+> %ls (SL: %d)
+= %ls (等级：%d)
 
-> (%ls, deaths: %d)
-= (%ls，死亡：%d)
+> %ls (deaths: %d)
+= %ls (死亡：%d)
 
-> (%ls, SL: %d, %ls)
-= (%ls，等级：%d，%ls)
+> %ls (SL: %d, %ls)
+= %ls (等级：%d，%ls)
 
-> (%ls, SL: %d, %ls, lerp %dms)
-= (%ls，等级：%d，%ls，插值 %dms)
+> %ls (SL: %d, %ls, lerp %dms)
+= %ls (等级：%d，%ls，插值 %dms)
 
 > Prepare to Co-op: hosting
 = Prepare to Co-op：主持中

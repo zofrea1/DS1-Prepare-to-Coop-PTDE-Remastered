@@ -2250,24 +2250,24 @@
 = No travel while a teammate is down
 
 # src/coop/session.cpp:17209, src/dsr/coop/session.cpp:17709
-> (%ls, %ls)
-= (%ls, %ls)
+> %ls (%ls)
+= %ls (%ls)
 
 # src/coop/session.cpp:17210, src/dsr/coop/session.cpp:17710
-> (%ls, SL: %d)
-= (%ls, SL: %d)
+> %ls (SL: %d)
+= %ls (SL: %d)
 
 # src/coop/session.cpp:17211, src/dsr/coop/session.cpp:17711
-> (%ls, deaths: %d)
-= (%ls, deaths: %d)
+> %ls (deaths: %d)
+= %ls (deaths: %d)
 
 # src/coop/session.cpp:17212, src/coop/session.cpp:17219, src/dsr/coop/session.cpp:17712
-> (%ls, SL: %d, %ls)
-= (%ls, SL: %d, %ls)
+> %ls (SL: %d, %ls)
+= %ls (SL: %d, %ls)
 
 # src/coop/session.cpp:17217, src/dsr/coop/session.cpp:17717
-> (%ls, SL: %d, %ls, lerp %dms)
-= (%ls, SL: %d, %ls, lerp %dms)
+> %ls (SL: %d, %ls, lerp %dms)
+= %ls (SL: %d, %ls, lerp %dms)
 
 # src/coop/session.cpp:17425, src/dsr/coop/session.cpp:17879
 > Prepare to Co-op: hosting

@@ -4397,7 +4397,14 @@ void clear_death_debuff() {
     g_debuff_applied = 0;
 }
 
-void remote_rest() {
+void remote_rest(bool in_that_world) {
+    if (!in_that_world) {
+        LOG_INFO("[coop] Another player rested while our own world is in use: nothing is reset here");
+        deadlist::note_rest();  // for the load into theirs
+        forget_unheard();
+        session::report_reset_phase();
+        return;
+    }
     uintptr_t wcm = 0;
     uint32_t state = 0;
     // Not under our corpse: while we lie dead in a session our own respawn's reload is coming and starts the world over

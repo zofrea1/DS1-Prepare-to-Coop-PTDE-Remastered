@@ -110,7 +110,7 @@ int blossoms_held();
 // A bonfire rest: take off every death-debuff effect immediately. The inventory clear is separate.
 void clear_death_debuff();
 // Another player rested: reset this world (enemies respawn), wither the Crimson Blossoms, end limbo.
-void remote_rest();
+void remote_rest(bool in_that_world);  // false: a guest whose own world is still (or again) in use
 // The session is over for us (a guest back home, a host who closed the world): the Crimson Blossoms wither at once,
 // or as soon as we have a character again.
 void session_over_blossoms(const char* why);

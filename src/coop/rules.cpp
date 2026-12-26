@@ -1660,7 +1660,7 @@ void __stdcall before_set_flag(int id) {
             g_visit_old = game::flag(id) ? 1 : 0;
         }
     }
-    if (GetCurrentThreadId() == g_main_thread && drops::watched(id)) g_drop_old = game::flag(id) ? 1 : 0;
+    if (GetCurrentThreadId() == g_main_thread && !g_before_we_came && drops::watched(id)) g_drop_old = game::flag(id) ? 1 : 0;
     if (GetCurrentThreadId() != g_main_thread || !g_flag_listener || g_applying_remote) return;
     // An invader's game sends no flags, but where a lift stands after a trip its own game started (2026-12-08: an
     // invader rode Firelink's lift alone, as it may while no co-op player is in the lift's maps, and the blade who

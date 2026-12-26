@@ -378,6 +378,9 @@ int notices(const std::map<uint64_t, Friend>& all, bool entry) {
     for (const auto& kv : all) {
         const Friend& f = kv.second;
         if (hosting && f.lobby && f.lobby == mine.lobby) continue;  // here with us already
+        // ... or on the way in: their words name our world only once they stand in it.
+        const auto& peers = session::peers();
+        if (std::any_of(peers.begin(), peers.end(), [&](const session::PeerInfo& p) { return p.id == f.id; })) continue;
         session::FriendLobby facts;
         const State state = state_of(f, mine, hosting, &facts);
         const bool invite = state == State::CanInvite || state == State::OpenInvite;

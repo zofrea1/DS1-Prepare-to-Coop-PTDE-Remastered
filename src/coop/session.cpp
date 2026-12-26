@@ -7921,6 +7921,8 @@ void take_early_flags() {
              g_early_flags.size());
     for (const auto& [id, on] : g_early_flags) rules::apply_early_flag(id, on);
     g_early_flags.clear();
+    drops::flags_rewritten();  // as after a whole copy: no kill we missed, no defeat we saw
+    world::defeat_rebase();
 }
 
 void on_world_globals(const uint8_t* data, uint32_t size);
@@ -12449,7 +12451,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             // With the welcome (before the load) and on arrival; an invader's too (2.8.0: see host_answer).
             if (from != g_host || g_role != Role::Guest) return;
             if (g_step != Step::InWorld && g_step != Step::Joining && g_step != Step::Loading) return;
-            g_early_flags.clear();  // older than this copy
+            g_early_flags.clear();  // the host sent them before this copy, so it holds them
             g_kept_flags.assign(data + sizeof(Header), data + size);
             g_kept_from = from;
             on_world_flags(data + sizeof(Header), size - static_cast<uint32_t>(sizeof(Header)));
@@ -12512,7 +12514,8 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
                 say(kMsgRestSends);
             }
             g_rest_id = m.value;
-            world::remote_rest();
+            // Not in the host's world yet, or no longer: the enemies around us are our own world's and stay as they are.
+            world::remote_rest(g_role == Role::Host || rules::in_visited_store());
             break;
         }
         case kResetPhase: {
@@ -12587,7 +12590,13 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
                 }
                 if (!from_guest && !rules::in_visited_store()) {
                     const bool let_in = g_step == Step::Joining || g_step == Step::Loading || g_step == Step::InWorld;
-                    if (let_in && g_early_flags.size() < 2048) g_early_flags.push_back({m.f[i].id, m.f[i].on != 0});
+                    if (!let_in) continue;
+                    // (the last value of each: played back at once, a flag that went on and off a few times would pass
+                    // for one two games fight over, note_flag_change)
+                    const auto same = std::find_if(g_early_flags.begin(), g_early_flags.end(),
+                                                   [&](const auto& e) { return e.first == m.f[i].id; });
+                    if (same != g_early_flags.end()) g_early_flags.erase(same);
+                    if (g_early_flags.size() < 2048) g_early_flags.push_back({m.f[i].id, m.f[i].on != 0});
                     continue;
                 }
                 // A bell rung or a boss defeated in another player's game while we are in the session: its

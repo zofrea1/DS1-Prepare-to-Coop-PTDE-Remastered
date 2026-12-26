@@ -9,6 +9,9 @@ the same patches; the party list, the floating health bars, the game's network h
 enemy scaling needed more (see [64 players](#64-players-270)). Tested in the game with NPC phantoms standing in for up
 to 61 other players; not yet with more than eight real players.
 
+Status in 3.9.0: **64 is the default**, and the host's `MaxPlayers` alone counts. A guest says the room its game was started
+with (always 64 since 3.3.0), no longer its own `MaxPlayers` (`own_room`, session.cpp), which had held the host's world down.
+
 ## Is eight harder than six?
 
 No. The hard part is going past four at all; the number above it is a constant. PTDE has no limit tied to a player

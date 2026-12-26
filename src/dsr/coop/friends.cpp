@@ -891,13 +891,13 @@ bool remote(const char* line, char* reply, size_t size) {
         f.name = b;
         const std::string kind = c;
         if (kind != "idle" && kind != "invite") {
-            f.lobby = 0x0186000000000000ull + f.id;
+            f.lobby = kind == "here" ? mine.lobby : 0x0186000000000000ull + f.id;
             f.facts.host = f.id;
             f.facts.world = true;
             f.facts.map = n >= 5 ? static_cast<int>(std::strtoul(d, nullptr, 16)) : 0x0A010000;
             f.facts.players = 2;
             f.facts.free = kind == "free";
-            f.facts.lets_friends = kind == "friends";
+            f.facts.lets_friends = kind == "friends" || kind == "here";
             f.facts.key = kind == "samekey" ? mine.key : "0000000000000000";
             f.facts.compatible = kind != "old";
         }

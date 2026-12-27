@@ -3917,6 +3917,13 @@ void (*g_bonfire_kindle_fn)(int bonfire) = nullptr;
 bool g_remote_call = false;
 
 namespace {
+// Free play, and the host travels alone: the others go on where they are, so what they have killed stays dead and what they
+// have hurt stays hurt, as with a Death Knell. A boss fight that the host runs out of starts over, as in single player.
+void keep_world_for_others() {
+    if (world::boss_fight() || party::remotes().empty()) return;
+    deadlist::keep_for_load(true, "Free play, the host travels alone");
+}
+
 uintptr_t hk_bonfire_warp(uintptr_t script, int bonfire) {
     if (!g_remote_call && seamless_rules()) {
         if (session::free_world()) {
@@ -3924,6 +3931,7 @@ uintptr_t hk_bonfire_warp(uintptr_t script, int bonfire) {
             // nobody follows, and no invader in the world holds it up. A guest's goes as a followed warp does.
             LOG_INFO("[coop] Free play: our own warp to bonfire %d", bonfire);
             if (g_state.host) {
+                keep_world_for_others();
                 return g_warp_trampoline(script, bonfire);
             }
             remote_bonfire_warp(bonfire);

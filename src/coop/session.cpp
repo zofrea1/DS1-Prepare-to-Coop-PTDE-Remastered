@@ -13072,8 +13072,15 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             if (m.kind == motion::kHold || m.kind == motion::kRelease) {
                 const uint32_t chr = chr_of_peer(from);
                 const bool on = m.kind == motion::kHold;
-                if (on) p->knell_since = now();
-                else if (p->knell_since > 0) p->knell_since = 0, p->knell_closed = now();
+                if (on) {
+                    // A new ring: their game threw our list away as the last view closed (a second ring within kKnellOnItsWay
+                    // of a cancelled one got none, and whom we had killed stood there again).
+                    if (p->knell_since <= 0) p->dead_list_sent = 0;
+                    p->knell_since = now();
+                } else if (p->knell_since > 0) {
+                    p->knell_since = 0;
+                    p->knell_closed = now();
+                }
                 const bool done = chr && motion::hold_anims(chr, on);
                 const auto held = g_knell_held.find(from);
                 if (on && done) {

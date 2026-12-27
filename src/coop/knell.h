@@ -28,6 +28,8 @@ void use();
 void tick();
 // The view is open (the camera may be on a teammate).
 bool viewing();
+// The bell was rung and we are not there yet: its view, the way, the load.
+bool under_way();
 // A texture the game made from data in memory (title.cpp's D3DX hook): the icon atlas gets our nine
 // items' icons.
 void note_texture(IDirect3DTexture9* texture, const void* data, unsigned size);

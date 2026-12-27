@@ -2735,6 +2735,11 @@ uint32_t list_hash(const std::vector<uint8_t>& v) {
 }
 
 bool peer_away(const PeerInfo& p);  // below: in a load or a cutscene
+constexpr double kKnellViewMost = 130.0;  // (the view's own limit is two minutes)
+constexpr double kKnellOnItsWay = 5.0;    // from the view's end to the load: the bell's launch takes 1.5 s
+bool at_the_knell(const PeerInfo& p) {
+    return (p.knell_since > 0 && now() - p.knell_since < kKnellViewMost) || (p.knell_closed > 0 && now() - p.knell_closed < kKnellOnItsWay);
+}
 void share_dead_lists() {
     static double at = 0;
     if (now() - at < 0.5) return;
@@ -2748,9 +2753,10 @@ void share_dead_lists() {
     uint32_t hash = 0, hurt_hash = 0;
     bool built = false;
     for (auto& p : g_peers) {
-        // The fallen, and whoever is in a load: a Death Knell's keeps the world as a death's does. Guests tell each other
-        // too: two of them can be where the host is not.
-        if (!coop_member(p, members) || !(p.dead || peer_away(p))) {
+        // The fallen, and whoever rings the Death Knell or is in a load: a Knell's keeps the world as a death's does. From
+        // the bell's view on, because its load reads the list a second after it begins. Guests tell each other too: two of
+        // them can be where the host is not.
+        if (!coop_member(p, members) || !(p.dead || at_the_knell(p) || peer_away(p))) {
             p.dead_list_sent = 0;
             p.hurt_list_sent = 0;
             continue;
@@ -13612,6 +13618,8 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             if (m.kind == motion::kHold || m.kind == motion::kRelease) {
                 const uintptr_t chr = chr_of_peer(from);
                 const bool on = m.kind == motion::kHold;
+                if (on) p->knell_since = now();
+                else if (p->knell_since > 0) p->knell_since = 0, p->knell_closed = now();
                 const bool done = chr && motion::hold_anims(chr, on);
                 const auto held = g_knell_held.find(from);
                 if (on && done) {

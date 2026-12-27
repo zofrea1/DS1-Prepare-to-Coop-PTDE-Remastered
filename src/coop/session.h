@@ -98,6 +98,8 @@ struct PeerInfo {
     uint32_t reset_rest = 0;    // the rest that phase answers (kRest's id)
     bool went_kept = false;     // their respawn went (respawn) with a reload that keeps the world's dead
     double went_over_at = 0;    // when a respawn of theirs last went with a reload that starts the world over
+    // Their Death Knell's view is open since (0: it is not), and when it closed: its load is to begin with what we killed.
+    double knell_since = 0, knell_closed = 0;
     uint32_t dead_list_sent = 0;  // the list of our world's dead last sent them while they were down (0 none)
     uint32_t hurt_list_sent = 0;  // the list of our world's hurt enemies last sent them while they were down
     int bones = -1;               // the Homeward Bones they hold, as they report it (1.3.0), -1 not reported

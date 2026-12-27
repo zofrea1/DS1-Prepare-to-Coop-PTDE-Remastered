@@ -8,6 +8,7 @@
 
 #include "game.h"
 #include "hook.h"
+#include "knell.h"
 #include "log.h"
 #include "world.h"
 
@@ -769,6 +770,7 @@ bool keep_for_load(bool own_world, const char* why) {
     g_loading_seen = false;
     LOG_INFO("[coop] %s: our load keeps %d dead character(s) of this world dead (our own list, the %s copy)", why,
              dead_count(g_ours), own_world ? "own world's" : "host's");
+    if (!g_host.empty() || !g_mates.empty()) give("The others' lists from before the load");
     HurtList hurt;
     std::set<uint32_t> loaded;
     const std::vector<uint8_t> h = build_hurt(&loaded);
@@ -828,8 +830,11 @@ void tick() {
         // We stand in the world again.
         g_dead = false;
         g_rested = false;
-        g_host.clear();
-        g_mates.clear();
+        // (From the ring of the Death Knell on they are kept: the others send them for its load.)
+        if (!knell::under_way() && !(g_armed && !g_loading_seen)) {
+            g_host.clear();
+            g_mates.clear();
+        }
         if (!g_hurt_armed) {
             g_host_hurt.clear();
             g_mates_hurt.clear();

@@ -2084,6 +2084,7 @@ void tick() {
 }
 
 bool viewing() { return g_state == State::View; }
+bool under_way() { return g_state == State::Opening || g_state == State::View || g_state == State::Going || g_state == State::Loading; }
 
 void test_price(bool sign, bool blade) {
     LOG_INFO("[diag] knellprice: the Death Knell's price as if we had gone to %s%s", sign ? "a summon sign" : "a co-operator",

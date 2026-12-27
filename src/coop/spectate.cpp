@@ -172,6 +172,7 @@ uint8_t g_no_tint = 0;        // the picture keeps its colour (our death waits)
 uint32_t g_dispatch = kLuaDispatch;
 bool g_hold = false;          // our death event is held
 bool g_passed = false;        // this death went ahead; it is not held again until we live
+bool g_lost_alone = false;    // ... and with it a boss fight that nobody else was near (lost_alone)
 double g_hold_since = 0;
 double g_fight_off_since = 0;
 away::Wait g_away;         // every teammate who stands is far away and in no boss fight (away.h)
@@ -1508,6 +1509,7 @@ void view_tick() {
 // ---------------------------------------------------------------- the death event
 void start_hold() {
     g_hold = true;
+    g_lost_alone = false;
     g_no_tint = 1;
     clear_death_tint();
     g_hold_since = now();
@@ -2059,6 +2061,7 @@ void tick() {
         why = "the fight is over";
     } else if (g_away.step(nobody_near(), now())) {
         why = "nobody stands near the fight";
+        g_lost_alone = true;
     } else if (now() - g_hold_since > kHoldLimit) {
         why = "time limit";
     }
@@ -2068,6 +2071,8 @@ void tick() {
         view_tick();
     }
 }
+
+bool lost_alone() { return g_lost_alone && g_passed; }
 
 void someone_rested() {
     if (g_hold || (world::local_dead() && !g_passed)) g_rested = true;

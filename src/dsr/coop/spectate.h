@@ -49,6 +49,8 @@ void someone_rested();
 // The host's trip home (Homeward Bone, Darksign, Homeward miracle) reached us while we are down: our death goes
 // ahead now and is not held again until we live (we follow once back on our feet).
 void trip_release();
+// Our death went ahead because nobody else stands near our boss fight: that fight is lost (lostfight.h).
+bool lost_alone();
 // Our death waits (we spectate).
 bool holding();
 // The camera is on a teammate, or is to be: our death waits, or the Death Knell's view is open. While our death waits

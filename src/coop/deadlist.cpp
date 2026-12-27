@@ -6,6 +6,9 @@
 #include "hook.h"
 #include "knell.h"
 #include "log.h"
+#include "../shared/lostfight.h"
+#include "rules.h"
+#include "spectate.h"
 #include "world.h"
 
 #define WIN32_LEAN_AND_MEAN
@@ -16,6 +19,7 @@
 #include <cstdio>
 #include <cstring>
 #include <map>
+#include <set>
 #include <utility>
 #include <vector>
 
@@ -55,6 +59,9 @@ bool g_armed = false;              // a reload is still to take the list we gave
 bool g_armed_own = false;          // ... the own world's copy (we host), else the host's copy (a guest)
 bool g_loading_seen = false;       // a load began since
 List g_given;                      // the list we last handed the game (give, keep_for_load)
+// The boss fight that was lost with our death (lostfight.h): its characters are in no list of this load.
+List g_lost;
+std::set<uint32_t> g_lost_nets;    // ... by net handle
 // The sets of g_given still to apply after our reload took it (late_tick), and whether the first frame in the world
 // after it has been seen.
 List g_late;
@@ -160,6 +167,7 @@ void collect_hurt(bool own) {
         g_hurt_apply = g_host_hurt;
     }
     merge_hurt(&g_hurt_apply, g_hurt_left);
+    for (uint32_t net : g_lost_nets) g_hurt_apply.erase(net);
 }
 
 // The put-back is over (`why` null: every enemy on the list was found here): its line, and nothing left to do.
@@ -463,6 +471,7 @@ bool give(const char* why) {
             std::snprintf(from, sizeof(from), "our own list and %u of other guests: none came from the host", mates);
         }
     }
+    lostfight::take_out(&list, g_lost);
     const std::vector<uint8_t> data = serialize(list);
     const uint32_t size = static_cast<uint32_t>(data.size());
     if (!call_set(g_armed_own, data.data(), size) || game_list_size(g_armed_own) != size) {
@@ -699,6 +708,8 @@ void note_hurt(uint64_t from, bool from_host, const uint8_t* data, size_t size) 
 }
 
 void note_rest() {
+    g_lost.clear();
+    g_lost_nets.clear();
     g_host.clear();
     g_mates.clear();
     g_host_hurt.clear();
@@ -715,6 +726,49 @@ void note_rest() {
     LOG_INFO("[coop] A rest during our load: our reload starts the world over too");
 }
 
+// Our death's reload: the boss fight that nobody else is near is over with it, and its characters start over (lostfight.h).
+static void note_lost_fight() {
+    g_lost.clear();
+    g_lost_nets.clear();
+    if (!spectate::lost_alone()) return;
+    const std::set<uint32_t> whole = rules::fight_characters();
+    uint32_t wcm = 0;
+    uint32_t sets = 0;
+    if (whole.empty() || !read32(kWorldChrManVar, &wcm) || !wcm || !read32(wcm + kSetsCount, &sets) || sets < 2 || sets > 64) return;
+    int dead = 0, hurt = 0;
+    for (uint32_t i = 0; i + 2 < sets; ++i) {
+        const uint32_t at = wcm + kSetsFirst + i * kSetsStride;
+        uint32_t used = 0, set = 0, chrs = 0;
+        uint32_t n = 0;
+        if (!read32(at, &used) || !used || !read32(at + kSetPtr, &set) || !set || !read32(set + kSetCount, &n) || !n ||
+            n > 0x10000 || !read32(set + kSetChrs, &chrs) || !chrs) {
+            continue;
+        }
+        Set lost;
+        lost.key = set_key(set);
+        lost.n = n;
+        lost.dead.assign((n + 7) / 8, 0);
+        bool any = false;
+        for (uint32_t c = 0; c < n; ++c) {
+            uint32_t chr = 0;
+            if (!read32(chrs + c * kChrStride, &chr) || !chr || !whole.count(chr)) continue;
+            lost.dead[c / 8] |= static_cast<uint8_t>(1u << (c % 8));
+            any = true;
+            uint32_t hp = 0, max_hp = 0;
+            if (!read32(chr + 0x2D4, &hp) || !read32(chr + 0x2D8, &max_hp)) continue;
+            if (static_cast<int>(hp) <= 0) ++dead;
+            else if (hp < max_hp) ++hurt;
+        }
+        if (any) g_lost.push_back(std::move(lost));
+    }
+    for (uint32_t chr : whole) {
+        uint32_t net = 0;
+        if (read32(chr + 0x78, &net) && static_cast<int>(net) >= 0) g_lost_nets.insert(net);
+    }
+    LOG_INFO("[coop] Our boss fight is lost with our death (nobody else is near it): it starts over, its %u characters whole again "
+             "(%d dead, %d hurt)", static_cast<unsigned>(whole.size()), dead, hurt);
+}
+
 bool arm(bool own_world) {
     if (g_rested) {
         LOG_INFO("[coop] A rest came during our death: our reload starts the world over, as everyone's did");
@@ -726,6 +780,7 @@ bool arm(bool own_world) {
         return false;
     }
     late_end("a new load keeps the world");
+    note_lost_fight();
     g_armed_own = own_world;
     g_loading_seen = false;
     g_armed = give("Our death's respawn warp goes");
@@ -763,6 +818,8 @@ bool keep_for_load(bool own_world, const char* why) {
         LOG_ERROR("[coop] %s: the list of the world's dead could not be handed to the game", why);
         return false;
     }
+    g_lost.clear();
+    g_lost_nets.clear();
     g_ours = std::move(list);
     g_given = g_ours;
     late_end("a new load keeps the world");

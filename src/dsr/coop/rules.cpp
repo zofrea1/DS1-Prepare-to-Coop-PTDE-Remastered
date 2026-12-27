@@ -14,6 +14,7 @@
 #include "game.h"
 #include "hook.h"
 #include "log.h"
+#include "../../shared/lostfight.h"
 #include "motion.h"
 #include "netrate.h"
 #include "party.h"
@@ -7629,6 +7630,18 @@ int awake_boss() {
         if (chr && read(chr + kChrHp, &hp) && hp > 0) return entity;
     }
     return 0;
+}
+
+std::set<uintptr_t> fight_characters() {
+    std::set<int> first;
+    for (int entity : g_awake_bosses) first.insert(lostfight::first_of(entity));
+    std::set<uintptr_t> out;
+    for (int f : first) {
+        for (int e = f; f && e < f + lostfight::kBlock; ++e) {
+            if (const uintptr_t chr = chr_by_entity(e)) out.insert(chr);
+        }
+    }
+    return out;
 }
 
 State& state() { return g_state; }

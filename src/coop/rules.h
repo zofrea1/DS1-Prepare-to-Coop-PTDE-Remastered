@@ -7,6 +7,7 @@
 // Remastered Seamless Co-op's world rules (teams, world tendency, bonfire warps and lighting).
 
 #include <cstdint>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -189,6 +190,8 @@ int placements();
 // A boss with a health bar whose fight began in this game since its last load and that still lives (its entity),
 // else 0. After a rest it means the fight was lost: only a load puts it back to sleep (world.cpp).
 int awake_boss();
+// The characters of the boss fights that go on in this game, whoever of them is dead (lostfight.h): their addresses.
+std::set<uint32_t> fight_characters();
 // The boss of our boss gauge (its entity), 0 none: the player report passes it on.
 int own_gauge_boss();
 // A teammate reports this boss on their gauge: if our world holds it, its fight has begun here too.

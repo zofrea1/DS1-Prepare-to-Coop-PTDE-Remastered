@@ -27,6 +27,7 @@ struct Teammate {
     float pos[3] = {};
     double pos_at = 0;     // when map and pos came (GetTickCount64 seconds), 0 never
     bool boss_fight = false;  // a boss gauge is up in their game
+    bool no_boss_awake = false;  // their game says that no boss is awake in it (InfoMore::reset)
     bool cutscene = false;    // a cutscene plays in their game (where they stand and their map do not go together)
     bool loading = false;     // they are in a load (no character of theirs anywhere; their position is not yet theirs)
     // The floor collision their own game has them on (rules::floor_by_id), -1 unknown; as fresh as their reports.

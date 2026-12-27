@@ -9,6 +9,7 @@
 // stubs are call redirects here, and the rest mid-hooks. Addresses and offsets: ds1sc-re/remastered-port/
 // map-world.md ("spectate.cpp (ported 2026-12-02)"), read in the unwrapped image (D12/D19).
 
+#include "../../shared/away.h"
 #include "farenemies.h"
 #include "game.h"
 #include "hook.h"
@@ -251,6 +252,9 @@ bool g_hold = false;          // our death event is held
 bool g_passed = false;        // this death went ahead; it is not held again until we live
 double g_hold_since = 0;
 double g_fight_off_since = 0;
+away::Wait g_away;         // every teammate who stands is far away and in no boss fight (away.h)
+float g_fell[3] = {};      // where we fell
+bool g_fell_known = false;
 bool g_rested = false;
 std::vector<Teammate> g_team;
 std::vector<Teammate> g_targets;  // we invade: the co-op players (the Death Knell's view)
@@ -1484,6 +1488,14 @@ void start_hold() {
     clear_death_tint();
     g_hold_since = now();
     g_fight_off_since = 0;
+    g_away.begin();
+    game::Vec3 at{};
+    g_fell_known = game::position(&at, nullptr);
+    if (g_fell_known) {
+        g_fell[0] = at.x;
+        g_fell[1] = at.y;
+        g_fell[2] = at.z;
+    }
     g_view_at = now() + kViewDelay;
     g_told_waiting = false;
     const char* during = rules::state().invader             ? "our invasion"
@@ -1492,6 +1504,26 @@ void start_hold() {
                                                               : "an invasion";
     LOG_INFO("[coop] We fell during %s with %d teammate(s) still standing: our death waits", during,
              living_teammates());
+}
+
+// We fell in a boss fight, and nobody who stands is near it or in any other (away.h). An invasion goes on in the whole world.
+bool nobody_near() {
+    const auto& st = rules::state();
+    if (!g_fell_known || st.invader || st.invader_present) return false;
+    int standing = 0;
+    for (const Teammate& t : g_team) {
+        if (!t.alive) continue;
+        ++standing;
+        away::Mate m;
+        m.boss_fight = t.boss_fight;
+        m.no_boss_awake = t.no_boss_awake;
+        m.cutscene = t.cutscene;
+        m.loading = t.loading;
+        for (int i = 0; i < 3; ++i) m.pos[i] = t.pos[i];
+        m.pos_age = t.pos_at > 0 ? now() - t.pos_at : -1;
+        if (!away::is_away(m, g_fell)) return false;
+    }
+    return standing > 0;
 }
 
 void release(const char* why) {
@@ -1869,6 +1901,8 @@ void tick() {
         why = "the invasion is decided";
     } else if (g_fight_off_since && now() - g_fight_off_since >= kFightOffFor) {
         why = "the fight is over";
+    } else if (g_away.step(nobody_near(), now())) {
+        why = "nobody stands near the fight";
     } else if (now() - g_hold_since > kHoldLimit) {
         why = "time limit";
     }

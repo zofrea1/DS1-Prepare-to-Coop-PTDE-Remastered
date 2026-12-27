@@ -316,10 +316,14 @@ struct InfoMore {
     uint8_t boss_fight;    // a boss gauge is shown in this player's game (the host keeps invaders out meanwhile)
     uint8_t team_respawn;  // this player's respawn after a team wipe waits for the others' (kTeamRespawn)
     uint8_t respawn;       // where that respawn is for the death this player reports (kRespawnNone ...)
-    uint8_t reset;         // this player's world's reload after a lost boss fight (kResetNone ..., world.cpp)
+    uint8_t reset;         // this player's world's reload after a lost boss fight (kResetNone ..., world.cpp), which no version
+                           // reads here (kResetPhase carries it), and the two bits below, which older players do not set
     int32_t boss;          // the boss on this player's gauge (its entity), 0 none: its fight began in every game
                            // that holds it, also where the fight's own runs stop short (rules::note_teammate_boss)
 };
+// In InfoMore::reset: this game says whether a boss is awake in it (a rest would reload it for that boss), and one is.
+// A player who falls alone at a boss comes back at once only when no other game still has the fight going (away.h).
+constexpr uint8_t kTellsBossAwake = 0x40, kBossAwake = 0x80;
 struct InfoMore2 {
     InfoMore more;
     int32_t event_anim;  // the event animation the sender's own character holds (motion::held_event_anim), 0 none

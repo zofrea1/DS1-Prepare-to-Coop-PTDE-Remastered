@@ -8550,7 +8550,8 @@ void send_info() {
     more.team_respawn = 1;
     more.respawn = static_cast<uint8_t>(
         dead ? g_respawn | (g_respawn == kRespawnWent && g_respawn_kept ? kRespawnKept : 0) : kRespawnNone);
-    more.reset = g_reset;  // not read from 1.1.0 on: kResetPhase carries it, reliably and for its rest
+    // (The phase is not read from 1.1.0 on: kResetPhase carries it, reliably and for its rest.)
+    more.reset = static_cast<uint8_t>(g_reset | kTellsBossAwake | (rules::awake_boss() ? kBossAwake : 0));
     more.boss = rules::own_gauge_boss();
     const uintptr_t me = game::player();
     more2.event_anim = reported_event_anim();
@@ -12871,6 +12872,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
                 p->floor_at = now();
             }
             p->boss_fight = more_ok && more.boss_fight != 0;
+            p->no_boss_awake = more_ok && (more.reset & (kTellsBossAwake | kBossAwake)) == kTellsBossAwake;
             p->team_respawn = more_ok && more.team_respawn != 0;
             if (more_ok && (more.respawn & kRespawnPhase) == kRespawnWent && g_role == Role::Guest && from == g_host) {
                 g_host_went_at = now();
@@ -15938,6 +15940,7 @@ void tick() {
                     std::copy(std::begin(p.pos), std::end(p.pos), t.pos);
                     t.pos_at = p.pos_at;
                     t.boss_fight = p.boss_fight && now() - p.last_seen <= 5.0;
+                    t.no_boss_awake = p.no_boss_awake;
                     t.cutscene = p.event_anim == kReportCutscene && now() - p.last_seen <= 5.0;
                     t.loading = p.event_anim == kReportLoading && now() - p.last_seen <= 5.0;
                     if (p.floor_at > 0 && now() - p.floor_at <= 3.0) {
@@ -15957,6 +15960,7 @@ void tick() {
                     std::copy(std::begin(p.pos), std::end(p.pos), t.pos);
                     t.pos_at = p.pos_at;
                     t.boss_fight = p.boss_fight && now() - p.last_seen <= 5.0;
+                    t.no_boss_awake = p.no_boss_awake;
                     t.cutscene = p.event_anim == kReportCutscene && now() - p.last_seen <= 5.0;
                     t.loading = p.event_anim == kReportLoading && now() - p.last_seen <= 5.0;
                     if (p.floor_at > 0 && now() - p.floor_at <= 3.0) {
@@ -15985,6 +15989,7 @@ void tick() {
                     std::copy(std::begin(p.pos), std::end(p.pos), t.pos);
                     t.pos_at = p.pos_at;
                     t.boss_fight = p.boss_fight && now() - p.last_seen <= 5.0;
+                    t.no_boss_awake = p.no_boss_awake;
                     t.cutscene = p.event_anim == kReportCutscene && now() - p.last_seen <= 5.0;
                     t.loading = p.event_anim == kReportLoading && now() - p.last_seen <= 5.0;
                     if (p.floor_at > 0 && now() - p.floor_at <= 3.0) {

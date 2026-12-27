@@ -88,6 +88,7 @@ struct PeerInfo {
     int look = 0;            // how their character is drawn (rules::kLook..., InfoMore6), 0 the game's own
     int death_events = 0;    // kDead messages about them this session
     bool boss_fight = false; // a boss gauge is shown in their game (1.1.0 players report it)
+    bool no_boss_awake = false;  // their game says that no boss is awake in it (kTellsBossAwake); older ones do not tell
     bool team_respawn = false;  // their respawn after a team wipe waits for the others' (kTeamRespawn)
     uint32_t respawn = 0;       // where that respawn is for their current death (session.cpp, kRespawnNone ...)
     uint8_t reset = 0;          // their world's reload after a lost boss fight (kResetNone ...), from kResetPhase

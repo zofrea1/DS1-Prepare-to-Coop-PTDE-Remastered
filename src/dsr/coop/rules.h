@@ -152,6 +152,8 @@ void set_bonfire_lit_listener(void (*fn)(int bonfire));
 void set_bonfire_kindle_listener(void (*fn)(int bonfire));
 // The same, on behalf of another player (does not report back).
 void remote_bonfire_warp(int bonfire);
+// Free play, the host's own journey by bonfire, Homeward Bone, miracle or Darksign, right before it goes.
+void keep_world_for_others();
 void remote_bonfire_lit(int bonfire);
 // The local player used a Black Separation Crystal in a seamless session (game thread, inside the player's
 // update): `fn(true)` the host closes their world, `fn(false)` a guest goes home. The game's own separation

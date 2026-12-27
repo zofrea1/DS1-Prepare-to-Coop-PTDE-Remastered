@@ -3691,6 +3691,7 @@ bool free_homeward(HomewardKind kind) {
     } else {
         LOG_INFO("[coop] Free play: our Homeward miracle: to our bonfire %d", bonfire);
     }
+    if (g_role == Role::Host) rules::keep_world_for_others();
     if (g_role == Role::Guest) rules::arm_trip_reload();
     world::warp_now(game::bonfire_map(bonfire), -1);
     return true;

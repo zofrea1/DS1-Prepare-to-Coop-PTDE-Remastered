@@ -2734,6 +2734,7 @@ uint32_t list_hash(const std::vector<uint8_t>& v) {
     return h ? h : 1;
 }
 
+bool peer_away(const PeerInfo& p);  // below: in a load or a cutscene
 void share_dead_lists() {
     static double at = 0;
     if (now() - at < 0.5) return;
@@ -2747,7 +2748,9 @@ void share_dead_lists() {
     uint32_t hash = 0, hurt_hash = 0;
     bool built = false;
     for (auto& p : g_peers) {
-        if (!coop_member(p, members) || !p.dead || (g_role == Role::Guest && p.id != g_host)) {
+        // The fallen, and whoever is in a load: a Death Knell's keeps the world as a death's does. Guests tell each other
+        // too: two of them can be where the host is not.
+        if (!coop_member(p, members) || !(p.dead || peer_away(p))) {
             p.dead_list_sent = 0;
             p.hurt_list_sent = 0;
             continue;
@@ -2775,7 +2778,9 @@ void share_dead_lists() {
             send_msg(p.id, msg.data(), static_cast<uint32_t>(msg.size()), true)) {
             p.dead_list_sent = hash;
         }
-        if (!hurt_msg.empty() && p.hurt_list_sent != hurt_hash &&
+        // (Health comes from the game that runs an enemy; only a death's reload asks for it.)
+        const bool hurt_too = p.dead && (g_role == Role::Host || p.id == g_host);
+        if (hurt_too && !hurt_msg.empty() && p.hurt_list_sent != hurt_hash &&
             send_msg(p.id, hurt_msg.data(), static_cast<uint32_t>(hurt_msg.size()), true)) {
             p.hurt_list_sent = hurt_hash;
         }
@@ -13016,7 +13021,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
         case kDeadList: {
             if (g_invade || size <= sizeof(Header)) return;
             const bool from_host = g_role == Role::Guest && from == g_host;
-            if (from_host || (g_role == Role::Host && !peer_is_invader(from))) {
+            if (from_host || (g_role != Role::None && !peer_is_invader(from))) {
                 deadlist::note_list(from, from_host, data + sizeof(Header), size - sizeof(Header));
             }
             break;

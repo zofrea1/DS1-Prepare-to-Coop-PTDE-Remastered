@@ -449,12 +449,17 @@ bool give(const char* why) {
     if (g_armed_own) {
         for (const auto& [id, mate] : g_mates) merge_dead(&list, mate);
         std::snprintf(from, sizeof(from), "ours and %u guest list(s)", static_cast<unsigned>(g_mates.size()));
-    } else if (!g_host.empty()) {
-        list = g_host;
-        add_missing(&list, g_ours);
-        std::snprintf(from, sizeof(from), "the host's list");
     } else {
-        std::snprintf(from, sizeof(from), "our own list: none came from the host");
+        for (const auto& [id, mate] : g_mates) merge_dead(&list, mate);
+        const unsigned mates = static_cast<unsigned>(g_mates.size());
+        if (!g_host.empty()) {
+            const List others = std::move(list);
+            list = g_host;
+            add_missing(&list, others);
+            std::snprintf(from, sizeof(from), "the host's list, and %u of other guests", mates);
+        } else {
+            std::snprintf(from, sizeof(from), "our own list and %u of other guests: none came from the host", mates);
+        }
     }
     const std::vector<uint8_t> data = serialize(list);
     const uint32_t size = static_cast<uint32_t>(data.size());
@@ -611,7 +616,8 @@ void note_list(uint64_t from, bool from_host, const uint8_t* data, size_t size) 
         g_mates[from] = std::move(list);
     }
     // Kills during our load: a list our reload has not taken yet gets them.
-    if (g_armed && from_host != g_armed_own && game_list_size(g_armed_own)) give("A newer list came during our load");
+    // At a Death Knell, whose load begins with our own list alone, that is also all that they killed where we were not.
+    if (g_armed && !(from_host && g_armed_own) && game_list_size(g_armed_own)) give("A list came during our load");
 }
 
 std::vector<uint8_t> build_hurt(std::set<uint32_t>* loaded) {

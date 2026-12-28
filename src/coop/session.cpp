@@ -12220,7 +12220,10 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             m.char_name[16] = 0;
             // 1.0.0 sends its Steam name here, 1.1.0 on the character name again; PeerInfo.name is the Steam name.
             if (text::widen(m.name) != m.char_name) p->name = m.name;
-            p->soul_level = m.soul_level;
+            // Who quits through the menu reports once more from the title, without a character: the name we know stands
+            // ("... has left" showed their Steam name, 2026-12-28), and so do the level and the attributes.
+            const bool no_one = !m.char_name[0] && !p->char_name.empty();
+            if (!no_one) p->soul_level = m.soul_level;
             p->deaths = m.deaths;
             if (p->map != m.map) g_remote_refresh = true;  // the rules judge their runs by it
             p->map = m.map;
@@ -12239,7 +12242,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             else if (p->fell_at == 0) p->fell_at = now();
             p->dead = dead;
             p->light = m.light;
-            p->char_name = m.char_name;
+            if (!no_one) p->char_name = m.char_name;
             p->ceremony = motion::synced_anim(m.ceremony) ? m.ceremony : 0;
             InfoMore more{};
             const bool more_ok = as(&more);
@@ -12304,7 +12307,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             if (as(&more6)) g_peer_game[from] = more6.game == kGameRemastered ? kGameRemastered : kGamePtde;
             if (as(&more6)) p->game = more6.game == kGameRemastered ? kGameRemastered : kGamePtde;  // edition_tag
             InfoMore7 more7{};
-            if (as(&more7)) {
+            if (as(&more7) && !no_one) {
                 bool sane = true;
                 for (int k = 0; k < 8; ++k) sane = sane && more7.attrs[k] >= 1 && more7.attrs[k] <= 99;
                 sane = sane && more7.attrs[8] >= 1 && more7.attrs[8] <= 802;

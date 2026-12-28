@@ -545,7 +545,7 @@ Each game leaves a few words with Steam for its own Steam friends (that it runs 
 
 **The Ominous Tome is your duel switch** there. Use it to raise your hand for a duel, and again to lower it; everyone is told. Two co-op players who both raised theirs can lock on to and hurt each other, and nobody else is touched. The Dried Fingers, the Cursed Pendant, the Baleful Eye Orb and the Eye of Death do nothing in free play.
 
-**Getting out.** The Vesper Crystal (or Ctrl+F3), or Quit Game, takes you to the title screen, where free play ends and Continue loads your character as you left it before free play. Anyone may leave at any time, the host too.
+**Getting out.** The Vesper Crystal (or Ctrl+F3) takes you to the title screen (Quit Game too, while you are alone in the world), where free play ends and Continue loads your character as you left it before free play. Anyone may leave at any time, the host too.
 
 **When the host leaves**, the world moves on: its players go home for a moment, still in free play, and gather in the next world, which one of them opens (the game picks who). Nothing is saved in between. What the world was does not move with them: the next one starts as its new host's.
 

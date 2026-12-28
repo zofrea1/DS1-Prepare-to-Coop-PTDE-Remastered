@@ -863,7 +863,7 @@ const SettingsMenuRow kMenuRows[] = {
      _countof(kMenuOffOn), menu_v100, false,
      TR(L"Applies at once; enemies already loaded keep theirs until the next load screen")},
     {"DeathDebuffs", L"Crimson Blossoms", L"Each death in a session lowers your maximum HP until someone rests at a "
-     L"bonfire.", kMenuOnOff, _countof(kMenuOnOff), menu_blossoms, false, kMenuHost},
+     L"bonfire.", kMenuOnOff, _countof(kMenuOnOff), menu_blossoms, false, kMenuNext},
     {"BloodyMary", L"Bloody Mary", L"Each co-op death makes the world's enemies hardier until someone rests at a "
      L"bonfire.", kMenuOnOff, _countof(kMenuOnOff), menu_bloody, false, kMenuHost},
     {"AllowInvaders", L"Invaders", L"Others may invade your session as evil spirits. Free play is always open to invaders.", kMenuOnOff, _countof(kMenuOnOff),
@@ -881,7 +881,7 @@ const SettingsMenuRow kMenuRows[] = {
     {"DarkmoonProtectors", L"Blades of the Darkmoon", L"How many blades of the Darkmoon may come to your aid while "
      L"an invader is in your world.", kMenuProtectors, _countof(kMenuProtectors), menu_protectors, false, kMenuHost},
     {"InvasionRewards", L"Invasion rewards", L"Humanity for the side that wins an invasion of your world: the "
-     L"invader, or you and your co-op players.", kMenuOnOff, _countof(kMenuOnOff), menu_rewards, false, kMenuHost},
+     L"invader, or you and your co-op players.", kMenuOnOff, _countof(kMenuOnOff), menu_rewards, false, kMenuNext},
     {"SealBossFogsDuringInvasions", L"Boss fogs shut during invasions", L"While an invader is in your world, boss "
      L"fog stays shut for you and your guests, so a fight with an invader cannot be ended by walking into a boss.",
      kMenuOffOn, _countof(kMenuOffOn), menu_seal_fogs, false, kMenuHost},

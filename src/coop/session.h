@@ -371,6 +371,8 @@ void remember_rest_point();
 void note_guest_rest(int object_id);
 // The same, with an id that is already a respawn bonfire (the host's, on join or when following a Homeward Bone).
 void note_guest_respawn(int bonfire);
+// A bonfire warp to `warp_point` goes in a session: that bonfire is our respawn from here on, host or guest.
+void travelled_to(int warp_point);
 // The respawn bonfire as our game knows it (-1 unless a co-op guest): for Remastered's own bonfire, its stand-in.
 int guest_respawn_bonfire();
 // The respawn is Remastered's own bonfire (crossplay::stand_in): true, and where we stand for it.

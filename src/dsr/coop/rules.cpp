@@ -3926,6 +3926,7 @@ uintptr_t hk_bonfire_warp(uintptr_t script, int bonfire) {
             LOG_INFO("[coop] Free play: our own warp to bonfire %d", bonfire);
             if (g_state.host) {
                 keep_world_for_others();
+                session::travelled_to(bonfire);
                 return g_warp_trampoline(script, bonfire);
             }
             remote_bonfire_warp(bonfire);
@@ -3943,6 +3944,7 @@ uintptr_t hk_bonfire_warp(uintptr_t script, int bonfire) {
         }
         LOG_INFO("[coop] Host warps to bonfire %d; guests follow", bonfire);
         if (g_bonfire_warp_fn) g_bonfire_warp_fn(bonfire);
+        session::travelled_to(bonfire);
     }
     return g_warp_trampoline(script, bonfire);
 }
@@ -7778,6 +7780,7 @@ void keep_world_for_others() {
 
 void remote_bonfire_warp(int bonfire) {
     if (!g_bonfire_warp_orig || bonfire < 0) return;
+    session::travelled_to(bonfire);
     g_remote_call = true;
     world::bypass_limbo(true);
     g_bonfire_warp_orig(bonfire);

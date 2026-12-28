@@ -16953,6 +16953,32 @@ void note_guest_respawn(int bonfire) {
     if (const uint32_t gm = game::game_man()) *ptr<int>(gm + game::kGmLastBonfire) = crossplay::own_bonfire(bonfire);
 }
 
+// A bonfire warp in a session, ours or one we follow: the bonfire travelled to is where each of us gets up from here on
+// (the user, 2026-12-28), as if we had rested there. The game's own warp (WarpNextStage_Bonfire) writes the warp point
+// and map only and keeps the bonfire rested at last: after a shared journey the host got up at the one they had left
+// from and each guest at their own last rest, all of them in other maps than the party. `warp_point` is the warp's
+// argument (the bonfire's object - 980; its respawn is the object + 1000).
+void travelled_to(int warp_point) {
+    if (warp_point < 0 || g_invade) return;
+    const int bonfire = warp_point + 1980;
+    if (g_role == Role::Guest && g_step == Step::InWorld && !game::own_world()) {
+        note_guest_respawn(bonfire);
+    } else if (g_role == Role::Host && g_step == Step::Hosting && game::own_world()) {
+        // Our own save keeps it: only one that the game finds.
+        crossplay::StandIn s;
+        const bool remastered = crossplay::stand_in(bonfire, &s);
+        if (!remastered && !game::has_respawn(bonfire)) return;
+        const uint32_t gm = game::game_man();
+        if (!gm) return;
+        if (!remastered) drop_host_stand_in("we travelled to another bonfire");
+        *ptr<int>(gm + game::kGmLastBonfire) = crossplay::own_bonfire(bonfire);
+        if (remastered) g_host_stand_in = bonfire;
+    } else {
+        return;
+    }
+    LOG_INFO("[coop] Our respawn is bonfire %d now (travelled to)", bonfire);
+}
+
 void note_guest_rest(int object_id) {
     if (g_role != Role::Guest || g_invade) return;
     // Only a rest in the host's world: a rest at home while the join loads is our own world's (2026-11-01: a guest who

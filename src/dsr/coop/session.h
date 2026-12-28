@@ -361,6 +361,8 @@ void remember_rest_point();
 void note_guest_rest(int object_id);
 // The same, with an id that is already a respawn bonfire (the host's, on join or when following a Homeward Bone).
 void note_guest_respawn(int bonfire);
+// A bonfire warp to `warp_point` goes in a session: that bonfire is our respawn from here on, host or guest.
+void travelled_to(int warp_point);
 int guest_respawn_bonfire();
 // The game is taking an invader out of the session (its own leave, rules.cpp): the way home is aimed at where we stood
 // when the invasion was accepted (1.9.0). Only once we are in the invaded world.

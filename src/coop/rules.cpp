@@ -3614,6 +3614,7 @@ void __stdcall hk_bonfire_warp(int bonfire) {
             LOG_INFO("[coop] Free play: our own warp to bonfire %d", bonfire);
             if (g_state.host) {
                 keep_world_for_others();
+                session::travelled_to(bonfire);
                 g_bonfire_warp_orig(bonfire);
                 return;
             }
@@ -3632,6 +3633,7 @@ void __stdcall hk_bonfire_warp(int bonfire) {
         }
         LOG_INFO("[coop] Host warps to bonfire %d; guests follow", bonfire);
         if (g_bonfire_warp_fn) g_bonfire_warp_fn(bonfire);
+        session::travelled_to(bonfire);
     }
     g_bonfire_warp_orig(bonfire);
 }
@@ -7564,10 +7566,11 @@ void keep_world_for_others() {
 
 void remote_bonfire_warp(int bonfire) {
     if (!g_bonfire_warp_orig || bonfire < 0) return;
+    session::travelled_to(bonfire);
     crossplay::StandIn s;
     if (crossplay::stand_in(bonfire, &s)) {
         // A Remastered host's warp to its own bonfire: our game travels to the map's start, and that load stands us at
-        // the bonfire's spot (as the way home does). Our respawn stays where it was, as with any warp followed.
+        // the bonfire's spot (as the way home does).
         arm_knell_place(s.map, s.x, s.y, s.z, s.angle);
         g_knell_what = "Remastered's own bonfire";
         g_invader_knell_load = false;

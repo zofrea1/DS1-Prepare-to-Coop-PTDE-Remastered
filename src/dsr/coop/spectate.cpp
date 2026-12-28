@@ -1879,6 +1879,7 @@ void tick() {
             LOG_INFO("[coop] We live again while our death waited");
         }
         g_passed = false;
+        g_lost_alone = false;
         g_rested = false;
         g_trip_release = false;
         return;

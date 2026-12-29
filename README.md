@@ -6,6 +6,8 @@ Play all of **Dark Souls: Prepare to Die Edition** or **Dark Souls: Remastered**
 
 It is inspired by Yui's **Seamless Co-op** for Dark Souls Remastered. Nothing of that mod is used: its behaviour was studied and written again for Prepare to Die Edition's engine, with the same items, rules and session behaviour wherever the engine allows. Since 2.9.0 Prepare to Co-op runs on Remastered too: Prepare to Die Edition's design, ported to Remastered's engine, so both editions play the same way. On Remastered it is a separate mod from Seamless Co-op; use one at a time (see [Requirements](#requirements)).
 
+**Download** from NexusMods ([Prepare to Die Edition](https://www.nexusmods.com/darksouls/mods/1980), [Remastered](https://www.nexusmods.com/darksoulsremastered/mods/1607)) or from the [Releases](https://github.com/zofrea1/DS1-Prepare-to-Coop-PTDE-Remastered/releases) page here. There is also [Prepare to Co-op for Dark Souls III](https://github.com/zofrea1/DS3-Prepare-to-Coop), which does not play with these two.
+
 **Questions, bug reports, or people to play with?** Join the [Discord server](https://discord.gg/qc2KFghCkw).
 
 **See who is playing:** the [activity page](https://zors.dev/ptc/) shows the worlds open right now, by area, soul level and covenant. All of it is read from Steam's public lobby list through the Steamworks API, the same list every player's game searches; no names, Steam ids, passwords or anything else sensitive is published.

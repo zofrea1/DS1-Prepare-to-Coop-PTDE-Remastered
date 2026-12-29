@@ -60,6 +60,9 @@ int flag_answer(int id, bool event_test);
 bool keeps_flag(int id, bool on, int event);
 // An event of the fight, whose runs stay in the game that made them.
 bool own_event(int event);
+// The marks that the two events which make the fight have ended (their own numbers as flags): nobody reads them, and they
+// are taken off again when it is over.
+bool leaves_no_end(int event);
 // "Multiplayer state: host" for event `event` in a guest's game: false for the reward of a win that was not won here.
 bool may_be_paid(int event);
 // The three characters of the fight: scaled as bosses while it goes on.

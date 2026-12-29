@@ -1164,6 +1164,7 @@ bool g_bloody_on = true;
 // True when the count went up. `knell`: a Death Knell's price, counted with BloodyMary off too.
 bool bloody_add(const char* who, const char* what = "fell", bool knell = false) {
     if ((!g_bloody_on && !knell) || g_bloody >= kMaxBloody) return false;
+    if (!knell && npcfight::on()) return false;  // a fall in Lautrec's world costs nothing (npcfight.h)
     ++g_bloody;
     g_last_state = 0;  // the guests hear it now, so their enemies grow when the host's do
     LOG_INFO("[coop] Bloody Mary: %s %s; the session has %d", who, what, g_bloody);

@@ -3335,7 +3335,7 @@ bool ended_at_once(int flag) {
 // does other world progress our game saw end here (goes_home_witnessed: the Catacombs' lever wall 11300900, xplay15b).
 void mirror_event_done(uintptr_t ev, bool was_on) {
     const int flag = event_done_flag(ev);
-    if (flag < 0) return;
+    if (flag < 0 || npcfight::leaves_no_end(flag)) return;
     // The end is written past the setter: a change in the host's world all the same, so a script that sets the flag
     // once more is not taken for that world's standing state (after_set_flag; the DS3 port's finding, 2026-12-23).
     const bool at_once = ended_at_once(flag);
@@ -7759,6 +7759,12 @@ void set_chr_team(uintptr_t chr, int team) {
     if (read32(chr + kTeamOffset, &is) && static_cast<int>(is) != team) write_team(chr, team);
 }
 void take_wall_down(int id) { lower_wall(id); }
+void clear_event_end(int id) {
+    if (!game::flag(id)) return;
+    ++g_flag_quiet;
+    game::set_flag(id, false);
+    --g_flag_quiet;
+}
 
 State& state() { return g_state; }
 void set_discovery_bonus(int points) { discovery_bonus_impl(points); }
@@ -9389,14 +9395,16 @@ void note_teammate_boss(int entity) {
 
 int host_hp_report(uintptr_t chr) { return chr ? host_reported_hp(chr) : -1; }
 
-void gauge_boss_chrs(std::vector<uintptr_t>* out) {
-    if (npcfight::on()) {
-        int n = 0;
-        const int* three = npcfight::characters(&n);
-        for (int i = 0; i < n; ++i) {
-            if (const uintptr_t chr = chr_by_entity(three[i])) out->push_back(chr);
-        }
+void human_foes(std::vector<uintptr_t>* out) {
+    // Knight Lautrec's three, Kirk (in the Depths and twice in the Demon Ruins), Jeremiah, Leeroy, Mildred.
+    constexpr int kFoes[] = {6302, 6490, 6500, 6562, 6560, 6561, 6570, 6551, 6530};
+    for (int e : kFoes) {
+        if (const uintptr_t chr = chr_by_entity(e)) out->push_back(chr);
     }
+}
+
+void gauge_boss_chrs(std::vector<uintptr_t>* out) {
+    human_foes(out);  // as strong as a boss for the number of players
     for (int e : kGaugeBosses) {
         if (const uintptr_t chr = chr_by_entity(e)) out->push_back(chr);
     }

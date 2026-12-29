@@ -160,6 +160,7 @@ void over(End e) {
     }
     // Whoever has fallen in it loads the map again anyway, and sees him stand there until then.
     if (here && (e == End::Won || !world::local_dead())) take_fight_away();
+    for (int id : {kEventBegins, kEventHolds}) rules::clear_event_end(id);
     if (g_say) g_say(e == End::Won ? Line::Won : e == End::Lost ? Line::Lost : Line::Off, {});
 }
 
@@ -241,7 +242,8 @@ void keep_three() {
         int health = 0, most = 0;
         if (!chr || !read_health(chr, &health, &most)) continue;
         rules::set_chr_team(chr, kHostileTeam);
-        if (!g_awake && most > 0 && health < most - most / 100) {
+        // Not while his scaling comes: his health and his max do not belong together then.
+        if (!g_awake && world::share_known(chr) && most > 0 && health < most - most / 100) {
             g_awake = true;
             LOG_INFO("[coop] Lautrec's world: %d is hurt (%d of %d): they fight", e, health, most);
         }
@@ -282,6 +284,7 @@ bool keeps_flag(int id, bool value, int event) {
 }
 
 bool own_event(int event) { return event == kEventBegins || event == kEventHolds || event == kEventPays; }
+bool leaves_no_end(int event) { return event == kEventBegins || event == kEventHolds; }
 bool may_be_paid(int event) { return event != kEventPays || g_won_here; }
 
 const int* characters(int* count) {

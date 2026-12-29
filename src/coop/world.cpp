@@ -796,6 +796,7 @@ uint32_t g_fog_shut_at = kBossFogShut;
 bool g_fog_told = false;
 
 bool __cdecl boss_fog_sealed() {
+    if (npcfight::on()) return true;  // one fight at a time: Ornstein and Smough's fog is in Lautrec's hall
     const bool sealed = g_active && !g_invader && g_invader_present && session::seal_boss_fogs();
     if (sealed) {
         static double told = -100;
@@ -1588,6 +1589,10 @@ void give_death_blossom() {
         LOG_INFO("[coop] No Crimson Blossom for this death: the team defeated a boss while we were down");
         return;
     }
+    if (npcfight::our_death()) {
+        LOG_INFO("[coop] No Crimson Blossom for this death: we fell in Lautrec's world");
+        return;
+    }
     if (!g_blossom_give_fn()) return;
     const int n = g_blossom_count_fn ? g_blossom_count_fn() : 1;
     LOG_INFO("[coop] A Crimson Blossom for this death (%d held)", n);
@@ -1679,6 +1684,17 @@ void each_enemy(F&& fn) {
             if (vt == kEnemyVtable) fn(chr);
         }
     }
+}
+
+// Whom the scaling is for: the enemies, and the people who fight the players (rules::human_foes; until 3.9.0 they kept
+// the strength of the game for one player).
+template <typename F>
+void each_scaled(F&& fn) {
+    each_enemy(fn);
+    static std::vector<uint32_t> people;
+    people.clear();
+    rules::human_foes(&people);
+    for (uint32_t chr : people) fn(chr);
 }
 
 // An enemy's net handle (chr+0x78: block << 11 | place, the same in every game), as the kNear lists carry it.
@@ -2760,7 +2776,7 @@ bool dying(uint32_t chr) {
 // out the same max with nothing to add. Done once the effect counts at that max.
 void first_update_tick() {
     if (g_first_update.empty()) return;
-    each_enemy([&](uint32_t chr) {
+    each_scaled([&](uint32_t chr) {
         const auto it = g_first_update.find(chr);
         if (it == g_first_update.end()) return;
         FirstUpdate& w = it->second;
@@ -3345,7 +3361,7 @@ void hold_tick() {
         return;
     }
     int held = 0;
-    each_enemy([&](uint32_t chr) {
+    each_scaled([&](uint32_t chr) {
         uint16_t h = 0;
         if (!net_handle(chr, &h)) return;
         const bool ready = hp(chr) <= 0 || dying(chr) || (scale_ready(chr) && !deadlist::hurt_waits(h));
@@ -3384,7 +3400,38 @@ bool retarget(uint32_t chr, int have, int want) {
     return true;
 }
 
+// A person (rules::human_foes) can wear a ring that raises the max HP, and the growth the game adds to the health with a
+// new max leaves the ring's share of it out (its reference is the max without such rows, see the Bloody Mary above):
+// Lautrec with his Ring of Favor went from 985/985 to 2421/2709 as his scaling came, and from 2709/2709 to 2889/2924
+// with a Bloody Mary (2026-12-29). He gets the rest in the frame the new max comes, before anything takes it for a wound.
+void person_growth_tick() {
+    struct Health {
+        int hp, max;
+    };
+    static std::map<uint32_t, Health> last;
+    static std::vector<uint32_t> people;
+    people.clear();
+    if (g_active) rules::human_foes(&people);
+    for (auto it = last.begin(); it != last.end();) {
+        it = std::find(people.begin(), people.end(), it->first) != people.end() ? std::next(it) : last.erase(it);
+    }
+    for (uint32_t chr : people) {
+        const int m = max_hp(chr);
+        int h = hp(chr);
+        const auto it = last.find(chr);
+        if (it != last.end() && h > 0 && m > it->second.max && it->second.hp > 0 && h >= it->second.hp) {
+            const int whole = std::min(m, it->second.hp + (m - it->second.max));
+            if (h < whole) {
+                *ptr<int>(chr + 0x2D4) = whole;
+                h = whole;
+            }
+        }
+        last[chr] = {h, m};
+    }
+}
+
 void scale_tick() {
+    person_growth_tick();
     enemy_hp_tick();
     enemy_stall_tick();
     first_update_tick();
@@ -3392,7 +3439,7 @@ void scale_tick() {
     // half a second later: in between the game's own growth stood on it, and the host's HP report took it to the
     // other games.
     if (!g_fill_hp.empty() && now() - g_last_scale < 0.5) {
-        each_enemy([&](uint32_t chr) {
+        each_scaled([&](uint32_t chr) {
             const auto fill = g_fill_hp.find(chr);
             if (fill == g_fill_hp.end()) return;
             if (hp(chr) <= 0 || dying(chr) || keep_share(chr, fill->second)) g_fill_hp.erase(fill);
@@ -3423,7 +3470,7 @@ void scale_tick() {
     std::set<uint32_t> seen;
     std::vector<uint32_t> gauge_bosses;
     rules::gauge_boss_chrs(&gauge_bosses);
-    each_enemy([&](uint32_t chr) {
+    each_scaled([&](uint32_t chr) {
         seen.insert(chr);
         const int max_now = max_hp(chr);
         const auto max_seen = g_max_seen.find(chr);
@@ -4917,7 +4964,7 @@ void bypass_limbo(bool on) { g_bypass = on; }
 void note_reports() {
     g_reports_now.clear();
     if (!session::guest() || game::loading() || !settled()) return;
-    each_enemy([&](uint32_t chr) {
+    each_scaled([&](uint32_t chr) {
         if (hp(chr) > 0) g_reports_now[chr] = rules::host_hp_report(chr);
     });
 }

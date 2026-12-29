@@ -14377,13 +14377,16 @@ void lift_driver_tick() {
         const int here = game::map_id();
         if (here != -1 && (static_cast<uint32_t>(here) & 0xFFFF0000) == map) {
             consider(self, g_role == Role::Host ? 0 : g_invade ? 2 : 1);
+        } else if (rules::at_lift_top(here, game::player())) {
+            consider(self, g_role == Role::Host ? 3 : g_invade ? 5 : 4);  // 3.9.0: after everybody in its own map
         }
         const std::vector<party::Remote> members = party::remotes();
         for (const auto& p : g_peers) {
             if (p.id == self || p.map == -1 || now() - p.last_seen > 5.0) continue;
-            if ((static_cast<uint32_t>(p.map) & 0xFFFF0000) != map) continue;
+            const bool in_map = (static_cast<uint32_t>(p.map) & 0xFFFF0000) == map;
+            if (!in_map && !rules::at_lift_top(p.map, chr_of_peer(p.id))) continue;
             if (!coop_member(p, members) && !invader_teammate(p, members)) continue;
-            consider(p.id, g_role == Role::Guest && p.id == g_host ? 0 : p.invader ? 2 : 1);
+            consider(p.id, (g_role == Role::Guest && p.id == g_host ? 0 : p.invader ? 2 : 1) + (in_map ? 0 : 3));
         }
     }
     const bool ours = someone && best == self;
@@ -16994,6 +16997,7 @@ void note_guest_rest(int object_id) {
         return;
     }
     note_guest_respawn(object_id + 1000);
+    rules::keep_guest_rest(object_id);
     LOG_INFO("[coop] Guest respawn bonfire is now %d (rested at object %d)", object_id + 1000, object_id);
 }
 

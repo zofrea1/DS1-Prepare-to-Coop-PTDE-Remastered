@@ -11,6 +11,7 @@
 #include "hook.h"
 #include "log.h"
 #include "../shared/lostfight.h"
+#include "../shared/ruinslift.h"
 #include "motion.h"
 #include "netrate.h"
 #include "party.h"
@@ -4648,6 +4649,8 @@ constexpr int kFirstRide = 11020300;
 constexpr CrossLift kCrossLifts[] = {{kFirstRide, 0x0A010000}, {11020301, 0x0A010000}, {11600200, 0x0A020000}};
 
 bool lift_end_map(int event, int map) {
+    // The Demon Ruins lift (one game moves it, below): its top is in Quelaag's Domain (3.9.0).
+    if (event == ruinslift::kEvent) return (static_cast<uint32_t>(map) & 0xFFFF0000) == ruinslift::kUpperMap;
     for (const CrossLift& l : kCrossLifts) {
         if (l.event == event && (static_cast<uint32_t>(map) & 0xFFFF0000) == static_cast<uint32_t>(l.other_map)) {
             return true;
@@ -5444,6 +5447,9 @@ void hold_lift_run(uint32_t e, uint32_t conn, uint32_t type, uint32_t data, uint
         !read32(data + 4, &word) || !read32(e + 0x34, &mine) || wait == mine) {
         return;
     }
+    // Only a call (3.9.0): the event's other messages (its start, everyone off at the end of a trip) our copy comes to by
+    // itself. One of those, kept, was taken for the next trip's start and turned the flag (2026-12-14, ruinslift.h).
+    if (!ruinslift::call_run(wait)) return;
     g_lift_held.event = static_cast<int>(id);
     g_lift_held.wait = wait;
     g_lift_held.groups = static_cast<uint16_t>(word & 0xFFFF);
@@ -5594,6 +5600,28 @@ void rider_lift_test(uint8_t* cond, uint8_t* event) {
     }
 }
 
+// When the lift answers (3.9.0, ruinslift.h): what this game has seen of it, and the living players of its two maps.
+ruinslift::Lift g_ruins_lift;
+
+bool ruins_lift_map(int map) {
+    const uint32_t m = static_cast<uint32_t>(map) & 0xFFFF0000;
+    return map != -1 && (m == kDrivenLiftMap || m == ruinslift::kUpperMap);
+}
+
+int lift_players(ruinslift::At (&who)[players::kMaxPlayers + 1]) {
+    int n = 0;
+    uint32_t hp = 0;
+    game::Vec3 at;
+    const uint32_t me = game::player();
+    if (me && read32(me + 0x2D4, &hp) && static_cast<int>(hp) > 0 && game::chr_position(me, &at)) who[n++] = {at.x, at.y, at.z};
+    for (const RemotePlayer& r : remote_players()) {
+        if (n > players::kMaxPlayers) break;
+        if (!r.known || !r.chr || !ruins_lift_map(r.map) || !read32(r.chr + 0x2D4, &hp) || static_cast<int>(hp) <= 0) continue;
+        if (game::chr_position(r.chr, &at)) who[n++] = {at.x, at.y, at.z};
+    }
+    return n;
+}
+
 void __fastcall hk_region_side_test(uint8_t* cond, void* edx, float dt, uint8_t* event) {
     using TestFn = void(__fastcall*)(uint8_t*, void*, float, uint8_t*);
     reinterpret_cast<TestFn>(kRegionSideTest)(cond, edx, dt, event);
@@ -5616,17 +5644,18 @@ void __fastcall hk_region_side_test(uint8_t* cond, void* edx, float dt, uint8_t*
         hand_held_run(ev, lift->event);
         return;
     }
-    if (cond[8] & 1) return;  // our own player is there
+    bool inside = (cond[8] & 1) != 0;  // our own player is there
     const int area = *reinterpret_cast<int32_t*>(cond + 0x20);
     for (const RemotePlayer& r : remote_players()) {
-        if (!r.known || !r.chr || r.map == -1 || (static_cast<uint32_t>(r.map) & 0xFFFF0000) != kDrivenLiftMap) continue;
+        if (inside) break;
+        if (!r.known || !r.chr || !ruins_lift_map(r.map)) continue;
         uint32_t slot = 0, hp = 0;
         if (!read32(r.chr + 0x410, &slot) || slot >= kSlotsEnd || !read32(r.chr + 0x2D4, &hp) ||
             static_cast<int>(hp) <= 0) {
             continue;
         }
         if (!chr_in_region(10001 + static_cast<int>(slot), area)) continue;
-        cond[8] |= 1;
+        inside = true;
         static int lines = 0;
         static int last_area = 0;
         if (area != last_area && ++lines <= 40) {
@@ -5634,7 +5663,22 @@ void __fastcall hk_region_side_test(uint8_t* cond, void* edx, float dt, uint8_t*
             LOG_INFO("[coop] Event %d: another player (character %08X) is in area %d: the lift answers them", lift->event,
                      r.chr, area);
         }
+    }
+    if (!inside) return;
+    ruinslift::At who[players::kMaxPlayers + 1];
+    const int n = lift_players(who);
+    const ULONGLONG t = GetTickCount64();
+    ruinslift::look(&g_ruins_lift, game::flag(lift->flag), who, n, t);
+    if (ruinslift::answers(g_ruins_lift, area, who, n, t)) {
+        cond[8] |= 1;
         return;
+    }
+    cond[8] &= 0xFE;
+    static ULONGLONG said = 0;
+    if (t - said > 10000) {
+        said = t;
+        LOG_INFO("[coop] Event %d: a player is in area %d, and the lift stays for now (%s)", lift->event, area,
+                 !g_ruins_lift.empty ? "its last trip is not over, or somebody is still on it" : "somebody else is near it");
     }
 }
 
@@ -6742,12 +6786,19 @@ bool guest_owns_flag(int id) {
     return true;
 }
 
+// Quelana of Izalith leaves Blighttown once the Bed of Chaos is dead, if the player who met her has not become her pupil
+// (event 11400539 asks 71400061, a mark of the player's own talks). It is the only step of a character's story that asks
+// such a mark (of the 222 events that take one, 2026-12-28), and a guest's game asked its own player's: a guest who never
+// spoke to her could send the host's teacher away. The host's game alone takes that step (3.9.0).
+constexpr int kQuelanaTalked = 71400061;
+
 // The getter's answer: 0 the game's own (active store), 1 on, 2 off. The bonfire menu's warp rows for every
 // player (travel_closed); for a co-op guest also the warp list, which offers the bonfires of the host's world (a
 // guest's own rests there are not places the host's game travels to), and the guest's own flags below.
 int __stdcall guest_flag_answer(uint32_t ret, int id) {
     if (ret == kRetTalkRow && (id == kFlagLordvessel || id == kFlagWarpSpot) && travel_closed(id)) return 2;
     if (!g_state.guest || g_state.invader) return 0;
+    if (id == kQuelanaTalked && ret != kRetTalkFlag && ret != kRetTalkRow && seamless_rules()) return 1;
     if ((ret == kRetWarpList || ret == kRetWarpCount) && g_host_world_known && seamless_rules()) {
         const int i = warp_index_of_flag(id);
         if (i >= 0) return (g_host_warps >> i) & 1 ? 1 : 2;
@@ -7531,6 +7582,23 @@ void set_bonfire_warp_listener(void (*fn)(int)) { g_bonfire_warp_fn = fn; }
 void set_separation_listener(void (*fn)(bool host)) { g_separation_fn = fn; }
 void set_bonfire_lit_listener(void (*fn)(int)) { g_bonfire_lit_fn = fn; }
 void set_bonfire_kindle_listener(void (*fn)(int)) { g_bonfire_kindle_fn = fn; }
+
+// A guest's rest in the host's world opens the bonfire in the guest's own warp list too (3.9.0): the game sets its flag in the
+// world the player is in, so the bonfires a guest had rested at on their visits were missing from the list at home (a
+// player's report, 2026-12-28).
+void keep_guest_rest(int object_id) {
+    const WarpEntry* list = warp_list();
+    for (int i = 0; list && i < kWarpEntries; ++i) {
+        if (list[i].bonfire != object_id) continue;
+        if (own_flag_on(list[i].flag)) return;
+        ++g_flag_quiet;
+        game::set_own_world_flag(list[i].flag, true);
+        --g_flag_quiet;
+        LOG_INFO("[coop] Bonfire %d is in our own world's warp list from now on (flag %d; rested at in the host's world)",
+                 object_id, list[i].flag);
+        return;
+    }
+}
 
 bool own_lordvessel() { return game::flag(kFlagLordvessel); }
 
@@ -11429,6 +11497,10 @@ void set_remote_players(const std::vector<RemotePlayer>& players) {
 }
 
 uint32_t driven_lift_map() { return kDrivenLiftMap; }
+bool at_lift_top(int map, uint32_t chr) {
+    game::Vec3 at;
+    return map != -1 && chr && game::chr_position(chr, &at) && ruinslift::at_top(static_cast<uint32_t>(map), {at.x, at.y, at.z});
+}
 
 void set_looks(const std::vector<ChrLook>& looks) { set_looks_impl(looks); }
 uint8_t chr_look(uint32_t chr) { return look_of(chr); }
@@ -11804,6 +11876,14 @@ void set_lift_driver(bool someone, bool ours, uint32_t chr, const std::string& w
     g_lift_ours = ours;
     g_lift_driver_chr = someone && !ours ? chr : 0;
     if (!someone || ours) g_lift_held = {};
+    // Every game watches the lift, whichever moves it: the next one to do so knows of the trip under way.
+    if (!someone || game::loading()) {
+        g_ruins_lift = {};
+    } else {
+        ruinslift::At at[players::kMaxPlayers + 1];
+        const int n = lift_players(at);
+        ruinslift::look(&g_ruins_lift, game::flag(ruinslift::kFlag), at, n, GetTickCount64());
+    }
 }
 void set_peer_spots(const std::vector<PeerSpot>& spots) { g_peer_spots = spots; }
 uint32_t bid_for(uint32_t chr) { return chr ? net_priority(chr) : 0; }

@@ -142,6 +142,8 @@ void set_bonfire_warp_listener(void (*fn)(int bonfire));
 // Our own world's travel (the host's checks of a guest's request): we own the Lordvessel; the warp list's bonfires
 // we have rested at (bit i = entry i); the bonfire is one of them.
 bool own_lordvessel();
+// A co-op guest rested at this bonfire (its object) in the host's world: it joins the guest's own warp list too (3.9.0).
+void keep_guest_rest(int object_id);
 uint32_t own_warps();
 bool warp_destination(int bonfire);
 // A guest: what the host's world has (known: the host reported it). The bonfire menu then offers the warp only
@@ -311,6 +313,7 @@ bool set_player_chr_type(int chr_type);
 // player is there; `ours`: it is this game; `chr`: that player's character here when it is another game's (0 none
 // yet); `who`: their name, for the log.
 uint32_t driven_lift_map();  // the lift's map (the map id's high 16 bits)
+bool at_lift_top(int map, uintptr_t chr);  // this character stands at its top, in Quelaag's Domain (3.9.0)
 // Map objects that loop an animation for good (Anor Londo's lifts that run by themselves; rules.cpp kLoopObjects),
 // kept in step: the time of each such object loaded here in that map (the map id's high 16 bits), whether a map has
 // any, and our object set to another game's time (`from` names it for the log).

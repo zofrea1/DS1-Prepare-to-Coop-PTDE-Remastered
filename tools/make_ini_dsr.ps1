@@ -26,9 +26,21 @@ $template = Replace-Once $template "# The save file's extension while Prepare to
     "# The save file's extension while Prepare to Co-op is on (vanilla: sl2). On Remastered it is ptc,`n" +
     "# not co2 as on Prepare to Die Edition: DRAKS0005.co2 is Yui's Seamless Co-op's save there.`n" +
     "SaveFileExtension = ptc`n")
-$template = Replace-Once $template "#    character, copy Documents\NBGI\DarkSouls\DRAKS0005.sl2 to DRAKS0005.co2 first." (
-    "#    character, copy DRAKS0005.sl2 to DRAKS0005.ptc first, in`n" +
+# The first start asks about it (src\dsr\coop\firststart.h); Prepare to Die Edition has no such question.
+$template = Replace-Once $template (
+    "#  - Characters live in their own save file (see SaveFileExtension). To bring an existing`n" +
+    "#    character, copy Documents\NBGI\DarkSouls\DRAKS0005.sl2 to DRAKS0005.co2 first.") (
+    "#  - Characters live in their own save file (see SaveFileExtension). The first start asks`n" +
+    "#    whether it begins as a copy of your normal save or of Seamless Co-op's. By hand: with the`n" +
+    "#    game closed, copy DRAKS0005.sl2 or DRAKS0005.co2 to DRAKS0005.ptc, in`n" +
     "#    Documents\NBGI\DARK SOULS REMASTERED\<your number>.")
+# The launcher (src\shared\startmode.h); Prepare to Die Edition has none, and its co-op is on at every start.
+$template = Replace-Once $template "`nPrepareToCoop = true`n" (
+    "`n#`n# launcher = co-op when the game is started with PrepareToCoop-DSR.exe (or with PTC_COOP=1 in the`n" +
+    "# launch option, on Linux and the Steam Deck), and the FPS Unlock alone when it is started from`n" +
+    "# Steam. true = co-op at every start, from Steam too. false = always the FPS Unlock alone.`n" +
+    "# Anything else counts as a mistake: the game stays offline and says so.`n" +
+    "PrepareToCoop = launcher`n")
 # Which game it is for.
 $template = Replace-Once $template (
     "# Asylum to the Kiln. An independent co-op mod for Prepare to Die Edition, inspired by`n" +
@@ -135,13 +147,19 @@ $coopRest = $template.Substring($main + '@FPS_MAIN@'.Length, $rest - $main - '@F
 $head = @"
 # Prepare to Co-op Edition  v$coop  (Dark Souls: Remastered)
 # Includes the DS1 Remastered FPS Unlock v${fps}: this one file holds the settings of both.
-# Place dinput8.dll and this file next to DarkSoulsRemastered.exe.
+# Place dinput8.dll, PrepareToCoop-DSR.exe, PTC-Achievements.exe and this file next to
+# DarkSoulsRemastered.exe.
 #
-# PrepareToCoop = true: Arxan (the executable's protection) is neutered with dearxan so the co-op's
-# changes stay in, and FromSoftware's servers are cut off first (the game runs as Steam's Spacewar,
-# app 480, and its login to FromSoftware is blocked). If either cannot be done, the co-op stays off.
-# PrepareToCoop = false: this is the plain Remastered FPS Unlock (no cut-off). It switches Arxan off
-# itself, under its own guard, for its online play: Log In or StartOffline = false ([Online]).
+# To play co-op, start the game with PrepareToCoop-DSR.exe, while Steam runs. On Linux and the
+# Steam Deck, set this launch option in Steam instead:
+#   PTC_COOP=1 WINEDLLOVERRIDES="dinput8=n,b" %command%
+# Started from Steam, the game has the Remastered FPS Unlock alone and your normal characters, and
+# plays online as the FPS Unlock does, under its own guard (StartOffline in [Online] counts there).
+#
+# In co-op: Arxan (the executable's protection) is neutered with dearxan so the co-op's changes
+# stay in, and FromSoftware's servers are cut off first (the game runs as Steam's Spacewar, app
+# 480, and its login to FromSoftware is blocked). If either cannot be done, the co-op stays off,
+# a message says why, and the game stays offline.
 #
 # The co-op settings are Prepare to Die Edition's; where Remastered differs, the text below says so.
 

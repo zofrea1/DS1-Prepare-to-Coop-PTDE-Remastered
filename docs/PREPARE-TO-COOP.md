@@ -22,7 +22,8 @@ joining, invading, dying, resting, bosses, NPCs, area changes, cutscene travel, 
 
 ## How to play
 
-1. Everyone sets the same `Password` and `PrepareToCoop = true`. Keep the other settings the same too (the
+1. Everyone sets the same `Password` and has the co-op on: `PrepareToCoop = true`, or on Remastered a start with
+   `PrepareToCoop-DSR.exe` ([below](#the-launcher-and-the-first-start)). Keep the other settings the same too (the
    host's world rules apply, but enemy scaling is worked out on each PC).
 2. Rest at any bonfire. Each rest gives every co-op item you do not carry (as ds1sc
    does), so an existing character copied to the co-op save gets them at its first rest.
@@ -1738,11 +1739,35 @@ servers, never on Spacewar) and `GameNetLog` (Remastered's executable was built 
 only its lobby calls are logged). The Remastered FPS Unlock's own INI follows. Its `StartOffline` is left to the co-op
 while the co-op is on (`DsrExtension.runs_networking`).
 
+### The launcher and the first start
+
+Remastered only; Prepare to Die Edition's co-op is on at every start with `PrepareToCoop = true`, as before.
+`PrepareToCoop-DSR.exe` (`src/shared/launcher.cpp`) starts the game with the environment variable `PTC_COOP=1`; on Linux
+and the Steam Deck the launch option sets it. What the run is, is decided in DllMain before anything else
+(`src/shared/startmode.h`, `dsr_extension` in `src/dsr/extension.cpp`):
+
+| `PrepareToCoop` | with the variable | without it |
+| --- | --- | --- |
+| `launcher` (the shipped INI, and an INI without the key) | co-op | the FPS Unlock alone |
+| `true` | co-op | co-op |
+| `false` | refused | the FPS Unlock alone |
+| anything else, two lines that differ, no INI | refused | refused |
+
+The FPS Unlock alone (`src/dsr/alonerun.h`) is the standalone FPS Unlock with this mod's INI and one line drawn on the
+title screen; no guard, hook or thread of the co-op is in it, and the game uses its own save. A refused run says why in
+a message box and is the FPS Unlock's too, but never goes online, whatever `StartOffline` says
+(`DsrExtension.must_stay_offline`), with FromSoftware's names refused behind that.
+
+On a co-op start with no `DRAKS0005.ptc` for the Steam account (nor a `.bak` or `.copyN` of one), a box asks whether the
+co-op's save begins as a copy of `DRAKS0005.sl2` or of Seamless Co-op's `DRAKS0005.co2` (`src/dsr/coop/firststart.cpp`,
+right after the game's `SteamAPI_Init`). Only a whole save is copied (every entry of the archive matches its MD5), under a
+name of its own first, read back, and never over a file that is there.
+
 ### The cut-off from FromSoftware's servers
 
 Prepare to Die Edition's own online service was switched off in 2022, so on Prepare to Die Edition Spacewar is all
 there is. Remastered's online play still runs on FromSoftware's servers, and a game whose executable protection is
-switched off (below) must never reach them. So with `PrepareToCoop = true` (`coop/cutoff.cpp`):
+switched off (below) must never reach them. So in a co-op run (`coop/cutoff.cpp`):
 
 1. Before dearxan runs (from DllMain): the game runs as Steam's Spacewar (app 480, `SteamAppId` and `SteamGameId`);
    the process's name lookups (`getaddrinfo`, `GetAddrInfoW`, `GetAddrInfoExA/W`, `gethostbyname`) refuse every
@@ -1757,8 +1782,8 @@ switched off (below) must never reach them. So with `PrepareToCoop = true` (`coo
    stays as the backstop for a later login (the title menu's Log In).
 
 If 1 cannot go in, Arxan is left on and the co-op stays off. If dearxan fails, or 2 cannot go in after it, the co-op
-stays off for that run with the name lookups still refused, and a message box says why; the game is never closed. With
-`PrepareToCoop = false` none of this is done, and the DLL is the plain Remastered FPS Unlock.
+stays off for that run with the name lookups still refused, the game stays offline, and a message box says why; the game
+is never closed. In a run without the co-op none of this is done, and the DLL is the plain Remastered FPS Unlock.
 
 The game's own multiplayer then has nothing to reach: the vanilla summon signs and invasions are off as on Prepare to
 Die Edition (`coop/vanillamp.cpp`: the sign touch's `CreateSession` fails), and the game's network databases

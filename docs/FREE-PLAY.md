@@ -54,7 +54,7 @@ meeting place and a PvP ground, and you never quite know what you will find in i
    traffic grows with the square of the player count. The free play host lowers the rate from 60 a second to 30,
    20 and 15 as the world passes 8, 16 and 32 players.
 8. **Room for 64 by default.** A game's player capacity is fixed when it starts, and a session can only hold what
-   its smallest member can. So `FreePlay = true` (the default) makes every game start with room for 64. The
+   its smallest member can. So `FreePlay = true` (the default until 3.8.0) makes every game start with room for 64. The
    player's own worlds still obey `MaxPlayers`.
 
 ### Ideas not built (candidates for a refinement round)
@@ -72,7 +72,7 @@ meeting place and a PvP ground, and you never quite know what you will find in i
 
 ### Getting in
 
-- `FreePlay = true` in `[PrepareToCoop]` (default) and an empty `Password`: the Pilgrim's Lantern and the Hearth Bell
+- `FreePlay = true` in `[PrepareToCoop]` (the default until 3.8.0) and an empty `Password`: the Pilgrim's Lantern and the Hearth Bell
   (and Ctrl+F1 / Ctrl+F2) both mean "free play". With a password set they work as before. With
   `FreePlay = false` an empty password works as it did up to 3.0.0.
 - Either of them searches for the free play world and joins the oldest one with room.

@@ -112,7 +112,8 @@ struct CoopConfig {
     // world without a password, with fixed rules and room for 64, where nothing is saved. On, the game makes room for
     // 64 players when it starts whatever MaxPlayers says (every game in the free play world needs it); MaxPlayers
     // still limits the player's own worlds.
-    bool free_play = true;
+    // Off by default since 3.9.0: with no Password then the open world, which saves as usual.
+    bool free_play = false;
     // 3.3.0, the settings page's "Who can join": the password put by when the row leaves "Password" (LastPassword;
     // written by the page, not in the shipped INI), for when it comes back.
     char last_password[64] = {};

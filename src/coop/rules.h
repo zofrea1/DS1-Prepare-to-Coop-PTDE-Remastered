@@ -194,9 +194,6 @@ int placements();
 int awake_boss();
 // The characters of the boss fights that go on in this game, whoever of them is dead (lostfight.h): their addresses.
 std::set<uint32_t> fight_characters();
-// The people of the maps who fight the players: Lautrec and his two companions in Anor Londo and the NPC invaders, those of
-// them that are here. A person is no EnemyIns (the players' class), so whoever goes through the enemies misses them.
-void human_foes(std::vector<uint32_t>* out);
 // For the invasion of Lautrec's world (npcfight.cpp): a character by its entity id (0: not here), put away as the maps'
 // scripts disable one, its team, and a fog wall taken down.
 uint32_t chr_of_entity(int entity);

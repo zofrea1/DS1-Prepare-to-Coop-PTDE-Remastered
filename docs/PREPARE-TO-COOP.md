@@ -1103,6 +1103,8 @@ that could not be parried, of one that something else interrupted, or one that c
 Until the runner's answer the parrier's own picture of the enemy swings on; a blow its player has parried does no harm
 then. An invader's word is not taken. Ripostes and backstabs need nothing: a throw begins in the striker's own game,
 and the game tells it. Both editions do this, also across them.
+The people who fight the players (Havel, the hunters, Lautrec's three, the NPC invaders: `world::fights_players`) are of the
+players' class, whose table holds the same two functions, and are parried the same way; a real player never is.
 Two PCs on one network, a Burg hollow run by the other player's game (2026-12-25): with a PTDE host and a Remastered
 guest 4 of the guest's 22 good parries staggered it without this and 10 of 10 with it; the other way round 14 of 16 and
 15 of 15. A parry that meets the first frame of the stagger itself is none: told, it staggered the enemy anew. With 3.8.0 or older in the game that runs the enemy a
@@ -1151,23 +1153,52 @@ Code: `src/shared/npcfight.h` (test: `tests/build_npcfight_test.bat`), `src/shar
 `src/coop/npcfight.cpp`, `src/dsr/coop/npcfight.cpp`. Diagnostics builds have `npcfight`, `npcfight orb` (as if the orb were
 used) and `npcfight hurt N` (his health in this game).
 
-### The strength of the NPC invaders (3.9.0)
+### The strength of the people who fight the players (3.9.0)
 
-A person in the maps is of the players' class (PTDE vtable `0x118A5D4`, Remastered `0x13251F0`), not of the enemies'
-(`0x118979C`, `0x1322E68`), and the scaling went through the enemies alone. So up to 3.8.0 Kirk, Leeroy, Mildred and
-Jeremiah had the strength for one player in every session. `rules::human_foes` names the nine who fight the players
-(6302, 6490 and 6500 in Lautrec's world; the invaders 6530, 6551, 6560, 6561, 6562 and 6570); the scaling visits them
-too (`each_scaled`), with the bosses' row. None of the nine is ever a helper: the white signs call other characters
-(Mildred 6531, Leeroy 6550, Lautrec 6590 and 6591, Solaire 6540 to 6544).
+A person in the maps (model c0000) is of the players' class (PTDE vtable `0x118A5D4`, Remastered `0x13251F0`), not of the
+enemies' (`0x118979C`, `0x1322E68`), and the scaling went through the enemies alone. So up to 3.8.0 every one of them had
+the strength for one player in every session: the NPC invaders, and also Havel in the watchtower or the hunters of
+Darkroot Garden. Who of them is an enemy is `src/shared/foes.h`, and the scaling visits those too (`each_scaled`):
 
+- **By the game's data**: the `teamType` of the person's NpcParam row (+0x12F) is 0, the enemies' team. That is Havel
+  (6580), Ricard in Sen's Fortress (6600), the crystal knight in the Duke's Archives (6610), the Daughter of Chaos in Lost
+  Izalith (6620), the two knights of the dark Anor Londo (6640, 6650), the seven hunters (1200300 to 1200306, one of them
+  Pharis) and the NPC invaders. 7 is a helper with a white sign, 2 a person one can talk to. The row hangs on the
+  character (PlayerIns +0x610, then +4; Remastered +0x7E0, +8).
+- **By name**, because their row says 2: Lautrec and his two companions (6302, 6490, 6500), and eight people who lost
+  themselves, who are entities of their own, never talk, and are made hostile by their map's first event at every load:
+  Oscar (6024), Logan (6033), Reah (6073), Griggs (6043), Vince (6091), Nico (6101), Laurentius (6132) and the Crestfallen
+  Warrior (6271).
+- **A boss's row** for Lautrec's three and the NPC invaders (6530, 6551, 6560, 6561, 6562, 6570); the ordinary enemies' row
+  for the rest.
+- **Never a player**: a person whom the game moves has a slot number from 10,000,000 on (PlayerIns vt+0xA8, Remastered
+  +0x160).
+- **Not whoever turns hostile** (Petrus, Patches or Lautrec at Firelink once somebody struck them; Shiva and his bodyguard,
+  who are in the forest only for a member of Alvina's covenant): they keep the strength for one. The undead merchants, the
+  blacksmiths and others with a model of their own are of the enemies' class and always were scaled, friendly or not. The team a person has at the moment (`chr+0x74`) can
+  differ between two games of a session, the hunters' by the covenant of each game's own player, and two games must never
+  give one person two strengths: health goes between them as a number.
+
+- **Poise** (`poise_sum`): the share of a character's own poise that the row adds, from the class's own function (vt+0x160,
+  Remastered +0x2D0): what a person wears.
 - **A ring on a person.** The growth the game adds to the health with a new max is worked out without what a ring adds to
   the max: Lautrec with his Ring of Favor went from 985 of 985 to 2421 of 2709. He gets the rest in the same frame
   (`person_growth_tick`), or it would count as a wound.
+- **Wounds over a reload.** The lists of hurt enemies (deadlist.cpp) hold these people as well (`world::keeps_wounds`), except
+  Lautrec's three, whose fight nobody reloads into. Before, one the group had hurt stood whole again in the host's game,
+  and so in all, after the host's fall.
+- **What needed nothing**: the list of the world's dead, the drops (Havel's Ring and the others are in `drops_table.inc`),
+  the souls and the reset at a rest go through every character of the maps; so do the smoothing of the copies and the fix of
+  the fall pose.
+- **What still leaves them out**: a person's own AI and the network's are at PlayerIns +0x418 and +0x41C (an enemy's at
+  +0x410 and +0x414). So `moved_here` is never true for one, and the holds, the care for the enemies of a player whose game
+  loads and the resend to a player who arrives do not reach them: the game's own rules go. Far enemies and the parries told
+  to other games are the enemies' alone.
 - **Older versions.** Health goes between the games as a number, the host's, and every other game cuts it to its own max
   for that character. With a 3.8.0 guest a scaled Kirk would stand whole in the guest's game until he is below the 682
   he has there, and could die there of one strong blow; in a 3.8.0 host's world he would begin with a third of his
-  health. So they are scaled only while every co-op player's game says it does so (`kCapNpcFight` in `InfoMore4.caps`;
-  `npcfight::people_scaled`). A game that has not spoken yet changes nothing.
+  health. So all of these people are scaled only while every co-op player's game says it does so (`kCapNpcFight` in
+  `InfoMore4.caps`; `npcfight::people_scaled`). A game that has not spoken yet changes nothing.
 
 ### Enemy scaling by vicinity
 

@@ -108,6 +108,17 @@ int main() {
         for (; t < 8100; t += kFrame) e.frame({off(kTop, 3), off(kBottom, 6)}, t);
         check(e.trips == 0, "the five seconds begin when somebody comes to the lift, not when it came to rest");
     }
+    // Both wait a few steps from their ends (4.2 m above and 5.8 m below, seen on two PCs): it comes, and there is time to get on.
+    {
+        Event e;
+        uint64_t t = 1000;
+        for (; t < 6000 + kTripMs; t += kFrame) e.frame({off(kTop, 4.2f), off(kBottom, 5.8f)}, t);
+        check(e.trips == 1 && e.flag, "both wait a few steps from their ends: it comes down");
+        for (; t < 10000 + kTripMs; t += kFrame) e.frame({off(kTop, 4.2f), off(kBottom, 5.8f)}, t);
+        check(e.trips == 1, "and does not leave again before the one below can walk over to it");
+        for (; t < 10100 + kTripMs; t += kFrame) e.frame({off(kTop, 4.2f), kBottom}, t);
+        check(e.trips == 2 && !e.flag, "they step on: it goes up with them at once");
+    }
     // The game that moves it is far away, and its copy does not wait for the animations.
     {
         Event e;

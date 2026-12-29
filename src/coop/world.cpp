@@ -11,6 +11,7 @@
 #include "netrate.h"
 #include "motion.h"
 #include "npcfight.h"
+#include "../shared/foes.h"
 #include "rules.h"
 #include "session.h"
 #include "spectate.h"
@@ -48,9 +49,13 @@ constexpr uint32_t kWorldChrManVar = 0x0137D644;
 constexpr uint32_t kWorldReset = 0x2CC;            // WorldChrMan: 0 -> 1 respawns the world's enemies
 constexpr uint32_t kMenuManVar = 0x013786D0;       // boss gauges: handles at +0xF64 and +0xF78 (-1 none)
 constexpr uint32_t kEnemyVtable = 0x0118979C;      // EnemyIns
+constexpr uint32_t kPlayerVtable = 0x0118A5D4;     // PlayerIns: the players, and the people of the maps (foes.h)
+constexpr uint32_t kPersonSlot = 0x410, kPersonParam = 0x610, kParamRow = 4;  // PlayerIns: slot number; its NpcParam
+constexpr uint32_t kTeamType = 0x12F;              // NpcParam
 constexpr int kApplySlot = 125;                     // ChrIns::ApplySpEffect(id, source, 0, 1,1,1, own)
 constexpr uint32_t kPoiseSum = 0x00DBF700;         // eax = a character's SpecialEffect: the poise they add (xmm0)
-constexpr uint32_t kOwnPoiseSlot = 0x160;           // ChrIns vtable: own poise (EnemyIns: NpcParam +0x118), x87
+constexpr uint32_t kOwnPoiseSlot = 0x160;           // ChrIns vtable: own poise (EnemyIns: NpcParam +0x118; PlayerIns:
+                                                   // what he wears), x87
 
 // ---------------------------------------------------------------- our SpEffect rows
 // Remastered Seamless Co-op's rows and ids: enemy and boss scaling for 1..5 extra players, and the death debuff
@@ -369,8 +374,9 @@ float __stdcall poise_sum(uint32_t effects) {
         rate += posture_rate(row);
     }
     const uint32_t chr = *ptr<uint32_t>(effects + 0x10);  // set by the character when it makes its SpecialEffect
-    if (rate != 0 && chr && *ptr<uint32_t>(chr) == kEnemyVtable) {
-        const auto own = reinterpret_cast<OwnPoiseFn>(*ptr<uint32_t>(kEnemyVtable + kOwnPoiseSlot));
+    const uint32_t vt = rate != 0 && chr ? *ptr<uint32_t>(chr) : 0;
+    if (vt == kEnemyVtable || vt == kPlayerVtable) {  // a person with one of our rows on him is one we scale (scale_tick)
+        const auto own = reinterpret_cast<OwnPoiseFn>(*ptr<uint32_t>(vt + kOwnPoiseSlot));
         sum += own(chr) * rate;
     }
     return sum;
@@ -1669,8 +1675,9 @@ void __stdcall no_multi_doping(int entity) {
     }
 }
 
+// Every character of the loaded maps with its class (vtable).
 template <typename F>
-void each_enemy(F&& fn) {
+void each_set_chr(F&& fn) {
     uint32_t wcm = 0, sets_info = 0, nsets = 0;
     if (!read32(kWorldChrManVar, &wcm) || !wcm || !read32(wcm + 0x10, &sets_info) || !sets_info ||
         !read32(sets_info + 0xC, &nsets)) {
@@ -1682,9 +1689,29 @@ void each_enemy(F&& fn) {
         for (uint32_t i = 0; i < n && i < 4096; ++i) {
             uint32_t chr = 0, vt = 0;
             if (!read32(entries + i * 0x20, &chr) || !chr || !read32(chr, &vt)) continue;
-            if (vt == kEnemyVtable) fn(chr);
+            fn(chr, vt);
         }
     }
+}
+
+template <typename F>
+void each_enemy(F&& fn) {
+    each_set_chr([&](uint32_t chr, uint32_t vt) {
+        if (vt == kEnemyVtable) fn(chr);
+    });
+}
+
+// A person of the maps who fights the players (foes.h).
+bool person_foe(uint32_t chr) {
+    uint32_t vt = 0, slot = 0, entity = 0, param = 0, row = 0;
+    if (!read32(chr, &vt) || vt != kPlayerVtable || !read32(chr + kPersonSlot, &slot) || !foes::person_slot(slot) ||
+        !read32(chr + 0x208, &entity)) {
+        return false;
+    }
+    uint8_t team = 0;
+    const bool known = read32(chr + kPersonParam, &param) && param && read32(param + kParamRow, &row) && row &&
+                       read8(row + kTeamType, &team);
+    return foes::person_foe(slot, known ? team : -1, static_cast<int>(entity));
 }
 
 // A person who keeps his own strength, because a co-op player's game would not follow ours (set_people_scaled).
@@ -1693,14 +1720,13 @@ bool left_alone(uint32_t chr) {
     return !g_people_on && read32(chr, &kind) && kind != kEnemyVtable;
 }
 
-// Whom the scaling is for: the enemies, and the people who fight the players (rules::human_foes; until 3.9.0 they kept
-// the strength of the game for one player).
+// Whom the scaling is for: the enemies, and the people who fight the players (foes.h; until 3.9.0 they kept the
+// strength of the game for one player).
 template <typename F>
 void each_scaled(F&& fn) {
-    each_enemy(fn);
-    std::vector<uint32_t> people;  // its own: a hit can come from inside another pass (chr_by_handle)
-    rules::human_foes(&people);
-    for (uint32_t chr : people) fn(chr);
+    each_set_chr([&](uint32_t chr, uint32_t vt) {
+        if (vt == kEnemyVtable || (vt == kPlayerVtable && person_foe(chr))) fn(chr);
+    });
 }
 
 // An enemy's net handle (chr+0x78: block << 11 | place, the same in every game), as the kNear lists carry it.
@@ -3406,8 +3432,9 @@ bool retarget(uint32_t chr, int have, int want) {
     return true;
 }
 
-// A person (rules::human_foes) can wear a ring that raises the max HP, and the growth the game adds to the health with a
-// new max leaves the ring's share of it out (its reference is the max without such rows, see the Bloody Mary above):
+// A person who fights the players (foes.h) can wear a ring that raises the max HP, and the growth the game adds to the
+// health with a new max leaves the ring's share of it out (its reference is the max without such rows, see the Bloody
+// Mary above):
 // Lautrec with his Ring of Favor went from 985/985 to 2421/2709 as his scaling came, and from 2709/2709 to 2889/2924
 // with a Bloody Mary (2026-12-29). He gets the rest in the frame the new max comes, before anything takes it for a wound.
 void person_growth_tick() {
@@ -3417,7 +3444,11 @@ void person_growth_tick() {
     static std::map<uint32_t, Health> last;
     static std::vector<uint32_t> people;
     people.clear();
-    if (g_active) rules::human_foes(&people);
+    if (g_active) {
+        each_set_chr([](uint32_t chr, uint32_t vt) {
+            if (vt == kPlayerVtable && person_foe(chr)) people.push_back(chr);
+        });
+    }
     for (auto it = last.begin(); it != last.end();) {
         it = std::find(people.begin(), people.end(), it->first) != people.end() ? std::next(it) : last.erase(it);
     }
@@ -4760,8 +4791,9 @@ void set_players(int coop_players) { g_players = std::max(1, coop_players); }
 void set_people_scaled(bool on) {
     if (on == g_people_on) return;
     g_people_on = on;
-    LOG_INFO("[coop] Lautrec's three and the NPC invaders: %s", on ? "as strong as a boss for the number of players again" :
-             "with the strength for one player, as an older version in this session has them");
+    LOG_INFO("[coop] The people who fight the players (Lautrec's three, the NPC invaders, Havel and the like): %s",
+             on ? "scaled for the number of players again" :
+                  "with the strength for one player, as an older version in this session has them");
 }
 
 void set_vicinity(bool on) {
@@ -4771,9 +4803,14 @@ void set_vicinity(bool on) {
              "players whose games run it" : "off: every enemy for the session's co-op players");
 }
 
+bool fights_players(uint32_t chr) {
+    uint32_t vt = 0;
+    return read32(chr, &vt) && (vt == kEnemyVtable || person_foe(chr));
+}
+
 std::vector<EnemyHere> enemies_here() {
     std::vector<EnemyHere> all;
-    each_enemy([&](uint32_t chr) {
+    each_scaled([&](uint32_t chr) {
         uint16_t h = 0;
         if (net_handle(chr, &h)) all.push_back({chr, h});
     });
@@ -4859,6 +4896,14 @@ int unheard_damage(uint32_t handle) {
     std::lock_guard<std::mutex> lock(g_owed_lock);
     const auto it = g_unheard.find(static_cast<uint16_t>(handle));
     return handle <= 0xFFFF && it != g_unheard.end() ? it->second.damage : 0;
+}
+
+bool keeps_wounds(uint32_t chr) {
+    uint32_t vt = 0;
+    if (!read32(chr, &vt)) return false;
+    if (vt == kEnemyVtable) return true;
+    uint32_t entity = 0;
+    return g_people_on && person_foe(chr) && read32(chr + 0x208, &entity) && !foes::lautrecs(static_cast<int>(entity));
 }
 
 bool scale_ready(uint32_t chr) {

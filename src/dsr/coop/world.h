@@ -89,6 +89,7 @@ struct EnemyHere {
     uint16_t handle;
 };
 std::vector<EnemyHere> enemies_here();
+bool fights_players(uintptr_t chr);  // an enemy, or one of the people who fight the players (foes.h)
 void set_everyone_dead(bool all_dead);    // every other player is dead too
 // A local rest at a bonfire: `before` runs before the game's own rest (items), `fn` after it (tell the others).
 void set_rest_handler(void (*fn)());
@@ -147,6 +148,9 @@ bool boss_fight();
 // The co-op scaling of this enemy's health is in place in this game (or none is wanted): its max HP is the scaled
 // one, so health given as a share of it comes out right.
 bool scale_ready(uintptr_t chr);
+// Its wounds are in the lists for another player's reload (deadlist.h): every enemy, and the people who fight the players
+// while every game of the session knows them (set_people_scaled); not Lautrec's three, whose fight nobody reloads into.
+bool keeps_wounds(uintptr_t chr);
 // A guest: our damage to this enemy (net handle) that the host has not been sent yet (its game loads or just has).
 int unheard_damage(uint32_t handle);
 // scale_ready, and on a guest the host's last health number for it was for the max HP it has now: its share of health

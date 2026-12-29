@@ -50,6 +50,7 @@ constexpr uintptr_t kHitKind = 0x34;       // i32: 0x40 a parry
 constexpr uintptr_t kHitDirection = 0xF0;  // from who strikes to who is struck, length 1
 constexpr uintptr_t kHitParried = 0x168;   // two bytes: 1, 1 a parry that succeeded (PTDE +0x158)
 constexpr uintptr_t kChrHandle = 0x8, kChrCtrl = 0x68, kChrManip = 0x70, kChrHp = 0x3E8, kChrOwnAi = 0x570;
+constexpr uintptr_t kPersonOwnAi = 0x580;  // PTDE +0x418, a person's (PlayerIns vt+0xF8 returns it)
 constexpr uintptr_t kChrNet = 0xDC;  // PTDE +0x78
 constexpr uintptr_t kCtrlSet = 0x18, kCtrlQueue = 0x20, kCtrlAction = 0x48;
 constexpr uintptr_t kActionId = 0x80, kActionSlot = 0x84;  // the animation it is in; its place in the queue
@@ -135,9 +136,9 @@ bool open_to_parry(uintptr_t chr) {
 
 // Our game runs it: its own AI moves it here, not the network's.
 bool runs(uintptr_t chr) {
-    uintptr_t current = 0, own_ai = 0;
-    return chr && read_ptr(chr + kChrManip, &current) && read_ptr(chr + kChrOwnAi, &own_ai) && current &&
-           current == own_ai;
+    uintptr_t vt = 0, current = 0, own_ai = 0;
+    return chr && read_ptr(chr, &vt) && read_ptr(chr + kChrManip, &current) &&
+           read_ptr(chr + (vt == va(kPlayerVtable) ? kPersonOwnAi : kChrOwnAi), &own_ai) && current && current == own_ai;
 }
 
 uint16_t handle_of(uintptr_t chr) {
@@ -148,7 +149,7 @@ uint16_t handle_of(uintptr_t chr) {
 using TakesParryFn = uint8_t(uintptr_t chr, uintptr_t by, uintptr_t hit);
 uint8_t hk_takes_parry(uintptr_t chr, uintptr_t by, uintptr_t hit) {
     Seen s;
-    if (g_active) {  // before the enemy takes it: its animation is still the blow's
+    if (g_active && world::fights_players(chr)) {  // before the enemy takes it: its animation is still the blow's
         s.enemy = handle_of(chr);
         s.ours = by && by == game::player();
         s.runs = runs(chr);
@@ -165,8 +166,7 @@ uint8_t hk_takes_parry(uintptr_t chr, uintptr_t by, uintptr_t hit) {
 
 using TakesHitFn = void(uintptr_t chr, uintptr_t by, uintptr_t hit);
 void hk_player_takes_hit(uintptr_t chr, uintptr_t by, uintptr_t hit) {
-    uintptr_t vt = 0;
-    if (g_active && g_on && by && chr == game::player() && read_ptr(by, &vt) && vt == va(kEnemyVtable)) {
+    if (g_active && g_on && by && chr == game::player() && world::fights_players(by)) {
         const uint16_t enemy = handle_of(by);
         const Motion m = motion_of(by);
         const std::lock_guard lock(g_lock);
@@ -409,6 +409,8 @@ bool command(const char*, char*, size_t) { return false; }
 bool install() {
     const bool parry =
         swap_pointer(kEnemyVtable + kTakesParry, kTakesParryFn, reinterpret_cast<const void*>(&hk_takes_parry));
+    if (parry && !swap_pointer(kPlayerVtable + kTakesParry, kTakesParryFn, reinterpret_cast<const void*>(&hk_takes_parry)))
+        LOG_ERROR("[coop] Parries: the players' table did not match: those of the people who fight us stay the game's own");
     const bool blow = parry && swap_pointer(kPlayerVtable + kTakesHit, kPlayerTakesHitFn,
                                             reinterpret_cast<const void*>(&hk_player_takes_hit));
     if (!blow) {

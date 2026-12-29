@@ -83,7 +83,6 @@ double now() { return GetTickCount64() / 1000.0; }
 // ---- hurt enemies: {kHurtMagic, count}, then {net handle, HP, max HP} each. The net handle (chr+0xDC, PTDE +0x78:
 // block << 11 | place in the block) is what the game's own HP and damage sync use to name an enemy in every game.
 constexpr uint32_t kHurtMagic = 0x54525548;  // 'HURT'
-constexpr uintptr_t kEnemyVtable = 0x1322E68;  // PTDE 0x0118979C
 constexpr uintptr_t kSetHp = 0x322910;         // PTDE 0x00E688E0: (rcx chr, edx hp)
 constexpr double kHurtReport = 20.0;         // after our reload: the enemies still to put back are logged (and wait on)
 struct Hurt {
@@ -275,12 +274,11 @@ void hurt_tick() {
     static int late_lines = 0;
     for (auto it = g_hurt_apply.begin(); it != g_hurt_apply.end();) {
         const uintptr_t chr = chr_by_net(it->first);
-        uintptr_t vt = 0;
         uint32_t hp = 0, max_hp = 0;
         const char* wait = nullptr;
         if (!chr) {
             wait = "no character of ours has that handle (its map block is not loaded here)";
-        } else if (!read_ptr(chr, &vt) || vt != va(kEnemyVtable)) {
+        } else if (!world::keeps_wounds(chr)) {
             wait = "the character of that handle is not an enemy here";
         } else if (!read32(chr + 0x3E8, &hp) || !read32(chr + 0x3EC, &max_hp) || static_cast<int>(max_hp) <= 0) {
             wait = "its health does not read";
@@ -651,9 +649,9 @@ std::vector<uint8_t> build_hurt(std::set<uint32_t>* loaded) {
             continue;
         }
         for (uint32_t i = 0; i < n; ++i) {
-            uintptr_t chr = 0, vt = 0;
+            uintptr_t chr = 0;
             uint32_t net = 0, hp = 0, max_hp = 0;
-            if (!read_ptr(entries + i * 0x38, &chr) || !chr || !read_ptr(chr, &vt) || vt != va(kEnemyVtable) ||
+            if (!read_ptr(entries + i * 0x38, &chr) || !chr || !world::keeps_wounds(chr) ||
                 !read32(chr + 0xDC, &net) || static_cast<int>(net) < 0) {
                 continue;
             }

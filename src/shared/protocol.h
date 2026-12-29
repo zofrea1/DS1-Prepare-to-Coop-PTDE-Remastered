@@ -450,6 +450,14 @@ struct KnellPriceMsg {
 };
 // kRest's value is the rest's id (1.1.0: random, set by the one who rests and passed on by the host; 1.0.0: their
 // bonfire, or 0 passed on by a 1.0.0 host). Each player's reload phase is sent for the rest it answers.
+// From 3.9.0 a guest's says at which bonfire too: the host's game opens it in its own warp list. An older host reads the id alone.
+constexpr uint32_t kRestTag = 0x54534552;  // "REST"
+struct RestMsg {
+    Header h;
+    uint32_t value;
+    int32_t bonfire;  // its object, 0 unknown
+    uint32_t tag;     // kRestTag
+};
 struct ResetPhase {
     Header h;
     uint32_t rest;

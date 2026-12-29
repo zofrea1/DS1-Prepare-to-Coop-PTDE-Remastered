@@ -143,7 +143,7 @@ void set_bonfire_warp_listener(void (*fn)(int bonfire));
 // we have rested at (bit i = entry i); the bonfire is one of them.
 bool own_lordvessel();
 // A co-op guest rested at this bonfire (its object) in the host's world: it joins the guest's own warp list too (3.9.0).
-void keep_guest_rest(int object_id);
+void open_own_warp(int object_id, const char* why);
 uint32_t own_warps();
 bool warp_destination(int bonfire);
 // A guest: what the host's world has (known: the host reported it). The bonfire menu then offers the warp only

@@ -2943,6 +2943,7 @@ double g_host_went_at = -100;
 // all at once (set_reset_phase). A fallen player waits as long as a teammate who reports a pending reload is heard
 // from (coop_member: within 10 s), however long that teammate stays in the bonfire menu; that teammate is told so.
 uint8_t g_reset = kResetNone;  // our reload
+int g_rest_bonfire = 0;        // the bonfire object of our own rest as a guest, until it is sent (send_rest)
 uint32_t g_rest_id = 0;        // the last rest this game took (ours or another player's): kRest's value
 bool g_reset_hold = false;     // our respawn waits for teammates' reloads
 
@@ -13065,6 +13066,8 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
                 }
                 // a guest rested: reset here and tell the other guests (with the rest's id)
                 if (g_rest_state == kRestOpen) send_invaders_home(true);
+                RestMsg at{};
+                if (as(&at) && at.tag == kRestTag) rules::open_own_warp(at.bonfire, "a guest rested there");
                 bloody_reset("a guest rested");
                 host_lizards_back("a guest's rest");
                 Simple r{};
@@ -14043,8 +14046,14 @@ void send_rest() {
     if (g_role == Role::Host) {
         broadcast(r);
     } else if (g_host && g_step == Step::InWorld && !g_invade) {
-        send_to(g_host, r);
+        RestMsg at{};
+        fill_header(&at, kRest);
+        at.value = g_rest_id;
+        at.bonfire = g_rest_bonfire;
+        at.tag = kRestTag;
+        send_to(g_host, at);
     }
+    g_rest_bonfire = 0;
 }
 
 void send_death() {
@@ -17484,6 +17493,7 @@ void travelled_to(int warp_point) {
 }
 
 void note_guest_rest(int object_id) {
+    g_rest_bonfire = 0;
     if (g_role != Role::Guest || g_invade) return;
     // Only a rest in the host's world: a rest at home while the join loads is our own world's (2026-11-01: a guest who
     // sat down at the Undead Asylum's bonfire as the join went through had that bonfire as their respawn in the
@@ -17498,7 +17508,8 @@ void note_guest_rest(int object_id) {
         return;
     }
     note_guest_respawn(object_id + 1000);
-    rules::keep_guest_rest(object_id);
+    rules::open_own_warp(object_id, "rested at in the host's world");
+    g_rest_bonfire = object_id;
     LOG_INFO("[coop] Guest respawn bonfire is now %d (rested at object %d)", object_id + 1000, object_id);
 }
 

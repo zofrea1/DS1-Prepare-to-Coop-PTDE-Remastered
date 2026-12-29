@@ -90,6 +90,9 @@ const wchar_t* (*g_dialog_fn)() = nullptr;
 // of another mod (an icon pack), whose cells there are empty or hold Remastered's "C1" to "C9", still shows something.
 struct Def {
     int32_t ref_id;
+    // sfxVariationId: what is seen of a use is the effect 22700 plus this number, in the hand (the use animations' events 114).
+    // The game's own: 83 the Black Separation Crystal's, 84 the Orange Guidance Soapstone's, 87 the Dried Finger's, 25 the
+    // Transient Curse's; those four items showed nothing before 3.9.0.
     int32_t sfx;
     uint16_t icon;  // the game's
     uint16_t own;   // ours (the same as `icon` for an item without one)
@@ -112,18 +115,18 @@ const Def kDefs[kCount] = {
      TR(L"Kin to the Red Eye Orb, but this eye has never\nclosed. It weeps blood for every world it has looked\n"
      L"upon.\n\nUse to invade, as an evil spirit, a co-operative\nsession that welcomes invaders.\n\n"
      L"A host who uses it leads the whole party into\nanother world, and returns with them after.")},
-    {-97, 0, 2132, 2164, TR(L"Vesper Crystal"), TR(L"Leave or disband a co-operative session"),
+    {-97, 83, 2132, 2164, TR(L"Vesper Crystal"), TR(L"Leave or disband a co-operative session"),
      TR(L"A dark crystal wrapped in mourning cloth, kin to the\nBlack Separation Crystal. The last light of day is\n"
      L"caught within it.\n\nA guest or an invader uses it to return home. A host\n"
      L"uses it to disband the session, but not before an\ninvader has been in the world for three minutes.")},
-    {-96, 0, 2007, 2165, TR(L"Ominous Tome"), TR(L"Change the world rules"),
+    {-96, 84, 2007, 2165, TR(L"Ominous Tome"), TR(L"Change the world rules"),
      TR(L"Loose pages of faded writing that describe a rite to\nlay bare one's true nature before one's allies.\n\n"
      L"The host changes the rules of the world with each use.")},
-    {-95, 0, 2129, 2129, TR(L"Dried Fingers"), TR(L"Taunt invaders into joining"),
+    {-95, 87, 2129, 2129, TR(L"Dried Fingers"), TR(L"Taunt invaders into joining"),
      TR(L"Withered fingers.\n\nThe host uses them to taunt invaders into joining,\nand again to stop.\n\n"
      L"Invaders find the world more often, and may come\nagain at once after an invasion, until the world\n"
      L"is closed or the taunt is stopped.")},
-    {-94, 0, 2037, 2037, TR(L"Cursed Pendant"), TR(L"Cause disasters in one's own world"),
+    {-94, 25, 2037, 2037, TR(L"Cursed Pendant"), TR(L"Cause disasters in one's own world"),
      TR(L"An old pendant, scratched and dull. Some say it was\ntaken from the tomb of the Gravelord.\n\n"
      L"Use it in one's own world to bring disaster upon it,\nalone or as host, and again to lift the curse.\n\n"
      L"In a cursed world the dark spirits come for the\nhollow as well as for the living.")},

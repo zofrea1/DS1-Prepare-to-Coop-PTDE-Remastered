@@ -7583,10 +7583,11 @@ void set_separation_listener(void (*fn)(bool host)) { g_separation_fn = fn; }
 void set_bonfire_lit_listener(void (*fn)(int)) { g_bonfire_lit_fn = fn; }
 void set_bonfire_kindle_listener(void (*fn)(int)) { g_bonfire_kindle_fn = fn; }
 
-// A guest's rest in the host's world opens the bonfire in the guest's own warp list too (3.9.0): the game sets its flag in the
-// world the player is in, so the bonfires a guest had rested at on their visits were missing from the list at home (a
-// player's report, 2026-12-28).
-void keep_guest_rest(int object_id) {
+// A guest's rest in the host's world opens the bonfire in the guest's own warp list and in the host's (3.9.0): the game sets
+// its flag in the copy of the world that the player who rests is in, and nowhere else. So the bonfires a guest had rested at
+// on their visits were missing from the list at home (a player's report, 2026-12-28), and from the host's until the host sat
+// down there too (the user's decision of the same day: a guest's rest counts).
+void open_own_warp(int object_id, const char* why) {
     const WarpEntry* list = warp_list();
     for (int i = 0; list && i < kWarpEntries; ++i) {
         if (list[i].bonfire != object_id) continue;
@@ -7594,8 +7595,7 @@ void keep_guest_rest(int object_id) {
         ++g_flag_quiet;
         game::set_own_world_flag(list[i].flag, true);
         --g_flag_quiet;
-        LOG_INFO("[coop] Bonfire %d is in our own world's warp list from now on (flag %d; rested at in the host's world)",
-                 object_id, list[i].flag);
+        LOG_INFO("[coop] Bonfire %d is in our own world's warp list from now on (flag %d; %s)", object_id, list[i].flag, why);
         return;
     }
 }

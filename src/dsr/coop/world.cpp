@@ -4441,9 +4441,14 @@ void set_vicinity(bool on) {
              "players whose games run it" : "off: every enemy for the session's co-op players");
 }
 
+bool fights_players(uintptr_t chr) {
+    uintptr_t vt = 0;
+    return read_ptr(chr, &vt) && (vt == va(kEnemyVtable) || person_foe(chr));
+}
+
 std::vector<EnemyHere> enemies_here() {
     std::vector<EnemyHere> all;
-    each_enemy([&](uintptr_t chr) {
+    each_scaled([&](uintptr_t chr) {
         uint16_t h = 0;
         if (net_handle(chr, &h)) all.push_back({chr, h});
     });

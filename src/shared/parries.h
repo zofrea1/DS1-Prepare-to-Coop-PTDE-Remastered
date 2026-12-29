@@ -33,10 +33,10 @@ constexpr bool struck(int number) {
     return (p >= 2000 && p < 3000 && !(p >= 2200 && p < 2300) && !stagger(number)) || (p >= 9000 && p < 9060);
 }
 // An animation that may hold a blow to parry (the 35 enemies' TAE event 0, type 5: 3000 to 4105, a few at 500 and
-// 9061).
+// 9061); the people's left hand and running blows are 5000 to 5130.
 constexpr bool blow(int number) {
     const int p = plain(number);
-    return (p >= 3000 && p < 5000) || (p >= 500 && p < 600) || (p >= 9060 && p < 9100);
+    return (p >= 3000 && p < 5200) || (p >= 500 && p < 600) || (p >= 9060 && p < 9100);
 }
 // The same motion goes on; else it is another, or the same begun anew.
 constexpr bool goes_on(const Motion& before, const Motion& now) {

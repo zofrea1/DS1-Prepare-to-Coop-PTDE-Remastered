@@ -89,6 +89,7 @@ struct EnemyHere {
     uint16_t handle;
 };
 std::vector<EnemyHere> enemies_here();
+bool fights_players(uintptr_t chr);  // an enemy, or one of the people who fight the players (foes.h)
 void set_everyone_dead(bool all_dead);    // every other player is dead too
 // A local rest at a bonfire: `before` runs before the game's own rest (items), `fn` after it (tell the others).
 void set_rest_handler(void (*fn)());

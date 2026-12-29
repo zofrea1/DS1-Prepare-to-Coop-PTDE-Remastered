@@ -1103,6 +1103,8 @@ that could not be parried, of one that something else interrupted, or one that c
 Until the runner's answer the parrier's own picture of the enemy swings on; a blow its player has parried does no harm
 then. An invader's word is not taken. Ripostes and backstabs need nothing: a throw begins in the striker's own game,
 and the game tells it. Both editions do this, also across them.
+The people who fight the players (Havel, the hunters, Lautrec's three, the NPC invaders: `world::fights_players`) are of the
+players' class, whose table holds the same two functions, and are parried the same way; a real player never is.
 Two PCs on one network, a Burg hollow run by the other player's game (2026-12-25): with a PTDE host and a Remastered
 guest 4 of the guest's 22 good parries staggered it without this and 10 of 10 with it; the other way round 14 of 16 and
 15 of 15. A parry that meets the first frame of the stagger itself is none: told, it staggered the enemy anew. With 3.8.0 or older in the game that runs the enemy a

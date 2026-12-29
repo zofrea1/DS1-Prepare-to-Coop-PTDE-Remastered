@@ -333,7 +333,7 @@ int numbers() {
     check(struck(2000) && struck(2300) && struck(2500) && struck(9001) && !struck(2200) && !struck(2100) && struck(2511) &&
               !struck(3000) && !struck(200) && !struck(9061),
           "what else strikes an enemy");
-    check(blow(3000) && blow(13004) && blow(4105) && blow(500) && blow(29061) && !blow(0) && !blow(200) &&
+    check(blow(3000) && blow(13004) && blow(4105) && blow(500) && blow(29061) && blow(353000) && blow(355003) && !blow(0) && !blow(200) &&
               !blow(2100) && !blow(9001),
           "the animations that hold a blow");
     Warded w;

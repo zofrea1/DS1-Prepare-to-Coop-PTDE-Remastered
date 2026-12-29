@@ -4732,6 +4732,12 @@ bool (*g_sleeper_event)(int id) = nullptr;  // sleeper_event, below
 // `*unmatched`: the member has a character here that no session player is matched to yet.
 const RemotePlayer* (*g_run_sender)(uint32_t member, bool* unmatched) = nullptr;
 
+// Common events that wait until "the player" dies cursed (757) or in one of two other ways (758, 759), end, and show their
+// message at that player's next load, by their own flag. Unlike the other events about the player's state they do not turn
+// their sync off (the game runs them on the host alone), so a teammate's run ended ours too: a user was told "You have been
+// cursed" for a fellow guest's curse (2026-12-28). A run taken here would also watch that player from then on, not ours.
+constexpr int kRunnersOwnMessages[] = {757, 758, 759};
+
 bool kept_from_invaders(int id) {
     return in_list(kCrossMapWarps, id) || in_list(kCrossMapWarpParts, id) ||
            std::binary_search(std::begin(kChrFateEvents), std::end(kChrFateEvents), id);
@@ -4815,6 +4821,14 @@ void __fastcall hk_event_sync(uint8_t* ev, void* edx, uint32_t conn, uint32_t ty
     }
     if (!g_world_events) return;
     const int map = event_map(id);
+    if (map == -1 && in_list(kRunnersOwnMessages, id)) {
+        *ptr<uint16_t>(pc) = at;
+        *ptr<uint32_t>(e + 0x44) = who;
+        *ptr<uint32_t>(e + 0x38) = seq;
+        static int told = 0;
+        if (told++ < 5) LOG_INFO("[coop] Event %d: player %d's run is not taken here: it tells its own player what has befallen them", id, by);
+        return;
+    }
     if (map == -1) {
         note_taken_run(e, type, who);  // not a map's event: taken wherever its player is
         return;

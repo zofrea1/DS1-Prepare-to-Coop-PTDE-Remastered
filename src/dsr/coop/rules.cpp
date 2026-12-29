@@ -4375,8 +4375,10 @@ constexpr uintptr_t kEventWait = 0x40, kEventPassedWait = 0x44, kEventPlayer = 0
 constexpr uintptr_t kChrSlot = 0x570;
 // Every multiplayer test of these events fails (they act as neither host nor client, single nor multi):
 // e.g. the crow that carries the player out of the Undead Asylum (11810150). Ids PTDE does not have are kept.
+// 11410402 (3.9.0): the lever by the Demon Ruins' lift, which moves by itself: in multiplayer it went on answering "The
+// contraption does not move" after the Centipede Demon, though the lift runs for a group too.
 constexpr int kEventsNoMultiplay[] = {11005844, 11015846, 11105846, 11205846, 11215846, 11305846,
-                                      11315846, 11405846, 11415846, 11505846, 11510460, 11515846,
+                                      11315846, 11405846, 11410402, 11415846, 11505846, 11510460, 11515846,
                                       11605846, 11600250, 11705846, 11810150};
 // The map events whose cutscene moves the player into another map (Play Cutscene and Warp Player, 2002[04], to another
 // area or block; every one in the maps' scripts, the same fifteen as PTDE's): they are the co-op players' (2026-12-06,
@@ -4393,7 +4395,10 @@ constexpr int kCrossMapWarps[] = {11020021, 11020351, 11026200, 11100710, 112000
 // came, and pressing the prompt curled the host again. The host could not stand up until the invader left.
 constexpr int kCrossMapWarpParts[] = {11020020};
 // These act as in single player (lifts and warps the game keeps from multiplayer, e.g. 11020301, 11600200).
-constexpr int kEventsSinglePlayer[] = {11020301, 11200005, 11200006, 11305000, 11510230, 11600200};
+// 11510240 (3.9.0): the winged demons that fly back from Anor Londo to Sen's Fortress. The way in (11500210) asks for no
+// one alone, this one does ("SKIP IF single player", else "The contraption does not move", 10010170): a group could
+// come but not leave (the user's session, 2026-12-29: the host's party tried twice).
+constexpr int kEventsSinglePlayer[] = {11020301, 11200005, 11200006, 11305000, 11510230, 11510240, 11600200};
 }  // namespace
 // The lifts an invader may call (2.8.0). An invader's game keeps the vanilla answers (seamless_rules), and these two
 // lifts start only for "single player": an invader could ride them but never call them, and waited at Firelink's for

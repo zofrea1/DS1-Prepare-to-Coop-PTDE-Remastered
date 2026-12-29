@@ -69,13 +69,15 @@ constexpr int kScaleBoss2 = 2147418012;   // + (players - 7), 0..1
 constexpr int kScaleEnemy3 = 2147418100;  // + (players - 9), 0..55
 constexpr int kScaleBoss3 = 2147418200;   // + (players - 9), 0..55
 constexpr int kLevels3 = 56;              // extra players 8 .. 63
+constexpr int kScalePerson = 2147418300;  // + extra players, 0..63: who is met as an invader (foes::duellist)
 constexpr int kDebuff = 2147419000;       // + (blossoms - 1), 0..4
 // 1.5.0: no other co-op player in the world but Bloody Marys held (only their part of the health).
 constexpr int kScaleEnemy0 = 2147418014;
 constexpr int kScaleBoss0 = 2147418015;
 constexpr int kRow = 0x170;               // SP_EFFECT_PARAM_ST
 constexpr int kMaxLevel = 63;             // extra players (players::kMaxPlayers - 1)
-constexpr int kRows = 21 + 2 * kLevels3;  // 21..76 enemies at 8..63 extra players, 77..132 bosses
+constexpr int kPersonRows = 21 + 2 * kLevels3;  // 21..76 enemies at 8..63 extra players, 77..132 bosses; from here on people
+constexpr int kRows = kPersonRows + kMaxLevel + 1;
 constexpr int kMaxBloody = 5;
 
 Config g_cfg;
@@ -93,11 +95,16 @@ int row_index(int id) {
     if (id == kScaleBoss0) return 20;
     if (id >= kScaleEnemy3 && id < kScaleEnemy3 + kLevels3) return 21 + (id - kScaleEnemy3);
     if (id >= kScaleBoss3 && id < kScaleBoss3 + kLevels3) return 21 + kLevels3 + (id - kScaleBoss3);
+    if (id >= kScalePerson && id <= kScalePerson + kMaxLevel) return kPersonRows + (id - kScalePerson);
     return -1;
 }
 
-// The scaling effect for `level` extra players (1..kMaxLevel).
-int scale_id(int level, bool boss) {
+// The scaling effect for `level` extra players (0..kMaxLevel).
+enum class Kind { Enemy, Boss, Person };
+int scale_id(int level, Kind kind) {
+    if (kind == Kind::Person) return kScalePerson + level;
+    const bool boss = kind == Kind::Boss;
+    if (!level) return boss ? kScaleBoss0 : kScaleEnemy0;
     if (level <= 5) return (boss ? kScaleBoss : kScaleEnemy) + level - 1;
     if (level <= 7) return (boss ? kScaleBoss2 : kScaleEnemy2) + level - 6;
     return (boss ? kScaleBoss3 : kScaleEnemy3) + level - 8;
@@ -285,10 +292,12 @@ void base_row(uint8_t* r) {
     put_s(r, 0x163, -1);
 }
 
-void scale_row(uint8_t* r, int n, int health, int damage, int posture, int bloody, int bloody_share) {
+// The Bloody Marys' part of a health rate: `share` is the divisor of the per-player health percent (3 enemies, 8 bosses).
+float mary_rate(int health, int bloody, int share) { return bloody * (health / 100.0f) / share; }
+
+void scale_row(uint8_t* r, int n, float health, float damage, float posture, float mary) {
     base_row(r);
-    // The Bloody Marys' part: `bloody_share` is the divisor of the per-player health percent (3 enemies, 8 bosses).
-    const float hp = n * (health / 100.0f) + 1.0f + bloody * (health / 100.0f) / bloody_share;
+    const float hp = n * (health / 100.0f) + 1.0f + mary;
     const float dmg = n * (damage / 100.0f) + 1.0f;
     put_f(r, 0x10, hp);                                  // maxHpRate
     for (int off = 0x38; off <= 0x44; off += 4) put_f(r, off, dmg);   // physics/magic/fire/thunder attack rate
@@ -310,20 +319,35 @@ void debuff_row(uint8_t* r, int n) {
 void build_rows() {
     for (int b = 0; b <= kMaxBloody; ++b) {
         auto& rows = g_row_sets[b];
+        const Config& c = g_cfg;
+        const float enemy_mary = mary_rate(c.enemy_health, b, 3), boss_mary = mary_rate(c.boss_health, b, 8);
+        const auto enemy = [&](uint8_t* r, int n) {
+            scale_row(r, n, static_cast<float>(c.enemy_health), static_cast<float>(c.enemy_damage),
+                      static_cast<float>(c.enemy_posture), enemy_mary);
+        };
+        const auto boss = [&](uint8_t* r, int n) {
+            scale_row(r, n, static_cast<float>(c.boss_health), static_cast<float>(c.boss_damage),
+                      static_cast<float>(c.boss_posture), boss_mary);
+        };
         for (int k = 0; k < 5; ++k) {
-            scale_row(rows[k], k + 1, g_cfg.enemy_health, g_cfg.enemy_damage, g_cfg.enemy_posture, b, 3);
-            scale_row(rows[5 + k], k + 1, g_cfg.boss_health, g_cfg.boss_damage, g_cfg.boss_posture, b, 8);
+            enemy(rows[k], k + 1);
+            boss(rows[5 + k], k + 1);
             debuff_row(rows[10 + k], k + 1);
         }
         for (int k = 0; k < 2; ++k) {
-            scale_row(rows[15 + k], 6 + k, g_cfg.enemy_health, g_cfg.enemy_damage, g_cfg.enemy_posture, b, 3);
-            scale_row(rows[17 + k], 6 + k, g_cfg.boss_health, g_cfg.boss_damage, g_cfg.boss_posture, b, 8);
+            enemy(rows[15 + k], 6 + k);
+            boss(rows[17 + k], 6 + k);
         }
-        scale_row(rows[19], 0, g_cfg.enemy_health, 0, 0, b, 3);
-        scale_row(rows[20], 0, g_cfg.boss_health, 0, 0, b, 8);
+        enemy(rows[19], 0);
+        boss(rows[20], 0);
         for (int k = 0; k < kLevels3; ++k) {
-            scale_row(rows[21 + k], 8 + k, g_cfg.enemy_health, g_cfg.enemy_damage, g_cfg.enemy_posture, b, 3);
-            scale_row(rows[21 + kLevels3 + k], 8 + k, g_cfg.boss_health, g_cfg.boss_damage, g_cfg.boss_posture, b, 8);
+            enemy(rows[21 + k], 8 + k);
+            boss(rows[21 + kLevels3 + k], 8 + k);
+        }
+        // Who is met as an invader: half of what an enemy's and a boss's settings together give.
+        for (int n = 0; n <= kMaxLevel; ++n) {
+            scale_row(rows[kPersonRows + n], n, (c.enemy_health + c.boss_health) / 2.0f, (c.enemy_damage + c.boss_damage) / 2.0f,
+                      (c.enemy_posture + c.boss_posture) / 2.0f, (enemy_mary + boss_mary) / 2);
         }
     }
     g_rows_ready = true;
@@ -356,9 +380,10 @@ float posture_rate(uint32_t row) {
     // The enemy rows 0..4 (levels 1..5), 15..16 (6..7) and 21..76 (8..63), the boss rows 5..9, 17..18 and 77..132;
     // 10..14 are the debuff's, 19..20 the Bloody Marys' alone (no extra player: no posture).
     if ((i >= 10 && i < 15) || i == 19 || i == 20) return 0;
-    const bool boss = (i >= 5 && i < 10) || (i >= 17 && i < 19) || i >= 21 + kLevels3;
-    const int level = i < 10 ? i % 5 + 1 : i < 19 ? 6 + (i - 15) % 2 : 8 + (i - 21) % kLevels3;
-    const int percent = boss ? g_cfg.boss_posture : g_cfg.enemy_posture;
+    const bool person = i >= kPersonRows, boss = (i >= 5 && i < 10) || (i >= 17 && i < 19) || i >= 21 + kLevels3;
+    const int level = person ? i - kPersonRows : i < 10 ? i % 5 + 1 : i < 19 ? 6 + (i - 15) % 2 : 8 + (i - 21) % kLevels3;
+    const float percent = person ? (g_cfg.enemy_posture + g_cfg.boss_posture) / 2.0f
+                                 : static_cast<float>(boss ? g_cfg.boss_posture : g_cfg.enemy_posture);
     const float rate = level * (percent / 100.0f);
     return rate < -1.0f ? -1.0f : rate;
 }
@@ -1720,6 +1745,12 @@ bool left_alone(uint32_t chr) {
     return !g_people_on && read32(chr, &kind) && kind != kEnemyVtable;
 }
 
+// Who is met as an invader (foes.h): between an enemy and a boss.
+bool duellist(uint32_t chr) {
+    uint32_t entity = 0;
+    return read32(chr + 0x208, &entity) && foes::duellist(static_cast<int>(entity));
+}
+
 // Whom the scaling is for: the enemies, and the people who fight the players (foes.h; until 3.9.0 they kept the
 // strength of the game for one player).
 template <typename F>
@@ -2615,6 +2646,13 @@ bool other_level_max(int base, int m, int except) {
     static const int kFirst[8] = {kScaleEnemy, kScaleBoss,   kScaleEnemy2, kScaleBoss2,
                                   kScaleEnemy0, kScaleBoss0, kScaleEnemy3, kScaleBoss3};
     static const int kCount[8] = {5, 5, 2, 2, 1, 1, kLevels3, kLevels3};
+    if (!except || except >= kScalePerson) {  // (a person has no other rows, and nobody else has these)
+        for (int n = 0; n <= kMaxLevel; ++n) {
+            const int id = kScalePerson + n;
+            if (id != except && std::abs(scaled_max(base, id) - m) <= 1) return true;
+        }
+        if (except) return false;
+    }
     for (int k = 0; k < 8; ++k) {
         for (int n = 0; n < kCount[k]; ++n) {
             const int id = kFirst[k] + n;
@@ -3487,9 +3525,11 @@ void scale_tick() {
     int level = g_active ? g_players - 1 : 0;
     level = std::max(0, std::min(kMaxLevel, level));
     if (level != g_logged_level) {
-        LOG_INFO("[coop] Enemy scaling level %d (%d co-op player(s)): health x%.2f, bosses x%.2f%s", level, level + 1,
+        LOG_INFO("[coop] Enemy scaling level %d (%d co-op player(s)): health x%.2f, bosses x%.2f, invading NPCs x%.2f%s", level, level + 1,
                  level * (g_cfg.enemy_health / 100.0f) + 1.0f + g_bloody * (g_cfg.enemy_health / 100.0f) / 3,
                  level * (g_cfg.boss_health / 100.0f) + 1.0f + g_bloody * (g_cfg.boss_health / 100.0f) / 8,
+                 level * ((g_cfg.enemy_health + g_cfg.boss_health) / 200.0f) + 1.0f +
+                     (mary_rate(g_cfg.enemy_health, g_bloody, 3) + mary_rate(g_cfg.boss_health, g_bloody, 8)) / 2,
                  g_vicinity && level ? " at most: by vicinity, each enemy for the co-op players whose games run it" : "");
         g_logged_level = level;
     }
@@ -3534,7 +3574,8 @@ void scale_tick() {
         // with no other co-op player for it, the rows of no extra player (health x1 until a Bloody Mary comes): a Mary
         // then only points the enemy at another count's row, as with more players.
         const int lv = enemy_level(chr);
-        const int want = left_alone(chr) ? 0 : !lv ? (g_active ? (boss ? kScaleBoss0 : kScaleEnemy0) : 0) : scale_id(lv, boss);
+        const Kind kind = duellist(chr) ? Kind::Person : boss ? Kind::Boss : Kind::Enemy;
+        const int want = left_alone(chr) || (!lv && !g_active) ? 0 : scale_id(lv, kind);
         if (!down) ++levels[lv];
         auto it = g_scaled.find(chr);
         const int have = it == g_scaled.end() ? 0 : it->second;

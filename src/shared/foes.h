@@ -28,7 +28,7 @@ constexpr int kEnemyTeamType = 0;
 // people one can talk to; the orb's script turns them hostile.
 constexpr int kLautrecsThree[] = {6302, 6490, 6500};
 // The NPC invaders: Kirk (in the Depths and twice in the Demon Ruins), Jeremiah, Leeroy, Mildred. Type 0 as the others;
-// named here because they get a boss's rows.
+// named here because an enemy's strength would be too little for them.
 constexpr int kInvaders[] = {6562, 6560, 6561, 6570, 6551, 6530};
 
 // People who lost themselves, each an entity of its own beside the one players talked to: Oscar in the Undead Asylum,
@@ -45,6 +45,9 @@ constexpr bool among(const int (&list)[N], int entity) {
     return false;
 }
 constexpr bool lautrecs(int entity) { return among(kLautrecsThree, entity); }
+// Who is met as an invader, in our world or in his own: stronger with more players than an enemy and less than a boss, half
+// way between the two settings (world.cpp).
+constexpr bool duellist(int entity) { return lautrecs(entity) || among(kInvaders, entity); }
 
 // `slot`: PlayerIns' slot number; `team_type`: the NpcParam row's, -1 when there is no row to read.
 inline bool person_foe(uint32_t slot, int team_type, int entity) {

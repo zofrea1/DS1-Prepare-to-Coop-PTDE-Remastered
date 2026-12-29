@@ -390,6 +390,11 @@ void who_of_the_people_is_scaled() {
     CHECK(person_foe(npc, 0, 6580) && person_foe(npc, 0, 1200300) && person_foe(npc, 0, 6560));  // Havel, a hunter, Kirk
     for (int e : kLautrecsThree) CHECK(person_foe(npc, 2, e) && person_foe(npc, -1, e) && lautrecs(e));
     for (int e : kInvaders) CHECK(person_foe(npc, 0, e) && person_foe(npc, -1, e) && !lautrecs(e));
+    // Between an enemy's strength and a boss's: who is met as an invader. Not Havel, a hunter, the Hollowed Griggs, nobody.
+    for (int e : kLautrecsThree) CHECK(duellist(e));
+    for (int e : kInvaders) CHECK(duellist(e));
+    for (int e : kHollows) CHECK(!duellist(e));
+    CHECK(!duellist(0) && !duellist(-1) && !duellist(6000));
     for (int e : kHollows) CHECK(person_foe(npc, 2, e) && !lautrecs(e));
     CHECK(!person_foe(npc, 2, 6042) && !person_foe(npc, 2, 6288));  // Griggs as one knows him; Siegmeyer at Ash Lake
     CHECK(!person_foe(npc, 2, 6300) && !person_foe(npc, 2, 6320));  // Lautrec at Firelink, Patches: turned hostile or not

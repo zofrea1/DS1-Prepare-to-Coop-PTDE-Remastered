@@ -9397,7 +9397,8 @@ void note_teammate_boss(int entity) {
 int host_hp_report(uintptr_t chr) { return chr ? host_reported_hp(chr) : -1; }
 
 void gauge_boss_chrs(std::vector<uintptr_t>* out) {
-    // As strong as a boss for the number of players: Lautrec's three and the NPC invaders (foes.h).
+    // Lautrec's three and the NPC invaders (foes.h): each one of a kind and never made again, as a boss. (Their strength for
+    // more players is one of its own: world.cpp, Kind::Person.)
     for (int e : foes::kLautrecsThree) {
         if (const uintptr_t chr = chr_by_entity(e)) out->push_back(chr);
     }

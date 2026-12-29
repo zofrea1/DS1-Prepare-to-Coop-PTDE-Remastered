@@ -431,6 +431,8 @@ bool command(const char* line, char* reply, size_t size) {
                   g_table.standing(now()));
     return true;
 }
+#else
+bool command(const char*, char*, size_t) { return false; }
 #endif
 
 }  // namespace coop::npcfight

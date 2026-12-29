@@ -15,6 +15,7 @@
 
 #include <cstdint>
 #include <map>
+#include <vector>
 
 namespace coop::npcfight {
 
@@ -86,6 +87,26 @@ private:
 };
 
 // What a game sees of its own player and of him, each frame.
+// What a co-op player's game has told of itself (InfoMore4.caps).
+struct Word {
+    bool heard = false;  // it has spoken at all
+    bool knows = false;  // it says kCapNpcFight
+};
+
+// Whether the people who fight the players (rules::human_foes) are scaled, `now` being the answer so far. Health goes
+// between the games as a number: the host's, which every other game cuts to its own max for that character. Up to 3.8.0
+// no game scaled a person. With one such game in the session he would stand whole there until he is below his own max,
+// and could die there of one strong blow while he lives in the host's; in a 3.8.0 host's world he would begin with a
+// third of his health. So all co-op players' games scale him, or none. A game not heard yet changes nothing.
+inline bool people_scaled(bool now, const std::vector<Word>& mates) {
+    bool waits = false;
+    for (const Word& w : mates) {
+        if (w.heard && !w.knows) return false;
+        waits |= !w.heard;
+    }
+    return waits ? now : true;
+}
+
 struct Sight {
     bool loading = false;   // a load, or no character
     bool in_map = false;    // our player is in the fight's map

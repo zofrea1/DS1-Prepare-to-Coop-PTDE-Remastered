@@ -143,6 +143,7 @@ std::map<uint32_t, int> g_reports_now, g_reports_before;
 // ---------------------------------------------------------------- state
 bool g_active = false, g_invader = false, g_invader_present = false;
 int g_players = 1;
+bool g_people_on = true;  // set_people_scaled
 
 // ---------------------------------------------------------------- scaling by vicinity (1.5.0)
 // With the host's VicinityScaling an enemy is scaled for the co-op players whose games run it, not for everyone in the
@@ -1686,13 +1687,18 @@ void each_enemy(F&& fn) {
     }
 }
 
+// A person who keeps his own strength, because a co-op player's game would not follow ours (set_people_scaled).
+bool left_alone(uint32_t chr) {
+    uint32_t kind = 0;
+    return !g_people_on && read32(chr, &kind) && kind != kEnemyVtable;
+}
+
 // Whom the scaling is for: the enemies, and the people who fight the players (rules::human_foes; until 3.9.0 they kept
 // the strength of the game for one player).
 template <typename F>
 void each_scaled(F&& fn) {
     each_enemy(fn);
-    static std::vector<uint32_t> people;
-    people.clear();
+    std::vector<uint32_t> people;  // its own: a hit can come from inside another pass (chr_by_handle)
     rules::human_foes(&people);
     for (uint32_t chr : people) fn(chr);
 }
@@ -2973,7 +2979,7 @@ double report_age(uint16_t handle, double* changed) {
 
 uint32_t chr_by_handle(uint16_t handle) {
     uint32_t found = 0;
-    each_enemy([&](uint32_t chr) {
+    each_scaled([&](uint32_t chr) {
         uint16_t h = 0;
         if (!found && net_handle(chr, &h) && h == handle) found = chr;
     });
@@ -3497,7 +3503,7 @@ void scale_tick() {
         // with no other co-op player for it, the rows of no extra player (health x1 until a Bloody Mary comes): a Mary
         // then only points the enemy at another count's row, as with more players.
         const int lv = enemy_level(chr);
-        const int want = !lv ? (g_active ? (boss ? kScaleBoss0 : kScaleEnemy0) : 0) : scale_id(lv, boss);
+        const int want = left_alone(chr) ? 0 : !lv ? (g_active ? (boss ? kScaleBoss0 : kScaleEnemy0) : 0) : scale_id(lv, boss);
         if (!down) ++levels[lv];
         auto it = g_scaled.find(chr);
         const int have = it == g_scaled.end() ? 0 : it->second;
@@ -4751,6 +4757,12 @@ void set_session(bool active, bool invader, bool invader_present) {
 }
 
 void set_players(int coop_players) { g_players = std::max(1, coop_players); }
+void set_people_scaled(bool on) {
+    if (on == g_people_on) return;
+    g_people_on = on;
+    LOG_INFO("[coop] Lautrec's three and the NPC invaders: %s", on ? "as strong as a boss for the number of players again" :
+             "with the strength for one player, as an older version in this session has them");
+}
 
 void set_vicinity(bool on) {
     if (on == g_vicinity) return;
@@ -4855,6 +4867,7 @@ bool scale_ready(uint32_t chr) {
     // top in points: a Burg hollow at 57/123 in the guest's game came back at 25/53 and then 42/70 in the host's
     // (2026-12-02 cross-play test).
     if (!g_active || (!g_bloody && !enemy_level(chr))) return true;
+    if (left_alone(chr)) return !g_scaled.count(chr) && !g_fill_hp.count(chr);
     const auto it = g_scaled.find(chr);
     if (it == g_scaled.end() || g_fill_hp.count(chr)) return false;
     const auto b = g_base_max.find(chr);

@@ -1998,11 +1998,16 @@ const PeerInfo* peer_by_chr(uint32_t chr);
 // party::remotes; the game's record holds the Steam name, cut to 16 characters).
 bool in_member_records(const PeerInfo& p, const std::vector<party::Remote>& members);
 
-bool coop_member(const PeerInfo& p, const std::vector<party::Remote>& members) {
-    if (p.invader || now() - p.last_seen > 10.0) return false;
+// ... also one whose game says nothing for the moment (a long load).
+bool in_our_party(const PeerInfo& p, const std::vector<party::Remote>& members) {
+    if (p.invader) return false;
     if (g_role == Role::Host) return admitted(p.id);
     if (p.id == g_host || chr_of_peer(p.id)) return true;
     return in_member_records(p, members);
+}
+
+bool coop_member(const PeerInfo& p, const std::vector<party::Remote>& members) {
+    return now() - p.last_seen <= 10.0 && in_our_party(p, members);
 }
 
 // The game lists the player among the session's members: by the member's Steam id, else by name (its records hold
@@ -15484,6 +15489,16 @@ void tick() {
         int coop = 1;
         if (g_role == Role::Host || (g_role == Role::Guest && g_step == Step::InWorld)) coop = g_host_coop_players;
         world::set_players(coop);
+        static bool people = true;
+        std::vector<npcfight::Word> words;
+        if (g_role != Role::None) {
+            const std::vector<party::Remote> members = party::remotes();
+            for (const auto& p : g_peers) {
+                if (!p.protector && in_our_party(p, members)) words.push_back({p.caps_heard, (p.caps & kCapNpcFight) != 0});
+            }
+        }
+        people = npcfight::people_scaled(people, words);
+        world::set_people_scaled(people);
         bool vicinity = false;
         if (g_role == Role::Host) vicinity = host_vicinity();
         if (g_role == Role::Guest && g_step == Step::InWorld) vicinity = g_host_vicinity;

@@ -75,6 +75,7 @@ void defeat_rebase();
 // Session state the rules depend on.
 void set_session(bool active, bool invader, bool invader_present);
 void set_players(int coop_players);       // players sharing the host's world, invaders not counted
+void set_people_scaled(bool on);          // rules::human_foes too (npcfight::people_scaled); off: as up to 3.8.0
 // VicinityScaling (1.5.0, the host's decides): each enemy is scaled for the co-op players whose games run it (the
 // others' lists, session::near_count, and ours), not for everyone in the session.
 void set_vicinity(bool on);

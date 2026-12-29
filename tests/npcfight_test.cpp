@@ -374,6 +374,15 @@ void at_random() {
     }
 }
 
+void older_games_and_the_scaling() {
+    const Word quiet{}, old{true, false}, knows{true, true};
+    CHECK(people_scaled(true, {}) && people_scaled(false, {}));  // alone, or the last older game has left
+    CHECK(people_scaled(false, {knows, knows}));
+    CHECK(!people_scaled(true, {knows, old}) && !people_scaled(true, {old, quiet}) && !people_scaled(true, {quiet, old}));
+    // somebody comes in: nothing changes before their game has spoken, either way
+    CHECK(people_scaled(true, {knows, quiet}) && !people_scaled(false, {knows, quiet}));
+}
+
 void places() {
     for (int a = 0; a < 20; ++a) {
         for (int b = 0; b < a; ++b) {
@@ -397,6 +406,7 @@ int main() {
     drop_outs_leave_no_trace();
     late_words_begin_nothing();
     at_random();
+    older_games_and_the_scaling();
     places();
     std::printf(g_failed ? "npcfight: %d check(s) FAILED\n" : "npcfight: all checks passed\n", g_failed);
     return g_failed ? 1 : 0;

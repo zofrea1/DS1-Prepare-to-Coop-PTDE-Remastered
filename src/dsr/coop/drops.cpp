@@ -686,7 +686,8 @@ bool allow_award(int lot, int event, int slot) {
             }
         }
     } else if (event > 0) {
-        const int flag = event + slot;
+        // The win over Lautrec is known by 8102, a flag of the player's own, and paid by an event of another number.
+        const int flag = event == 11510544 ? 8102 : event + slot;
         for (int i = 0; i < kRowCount && row < 0; ++i) {
             if (gift(kRows[i]) || kRows[i].flag != flag) continue;
             for (int k = 0; k < 3; ++k) {

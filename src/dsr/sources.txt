@@ -63,3 +63,4 @@ src\dsr\coop\pulldb.cpp
 src\dsr\coop\freeplay.cpp
 src\dsr\coop\ride.cpp
 src\dsr\coop\parries.cpp
+src\dsr\coop\npcfight.cpp

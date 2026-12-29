@@ -139,6 +139,8 @@ enum MsgType : uint8_t {
                          // (LobbyMovedMsg; the lobby carryover, host_lobby_watch and carry_start)
     kRide = 69,          // 3.8.0, a player -> all: the map object their character stands on (RideMsg; ride.cpp)
     kParry = 70,         // 3.9.0, a player -> all: I parried this enemy, which another game runs (ParryMsg; parries.cpp)
+    kNpcFight = 71,      // 3.9.0, the co-op players among each other: the invasion of Lautrec's world (NpcFightMsg;
+                         // npcfight.cpp); it only begins when every co-op player's game says kCapNpcFight
 };
 // Older games ignore message types they do not know: a 1.1.0 host never answers a travel request (the guest is
 // told after kTravelWait), and a 1.1.0 guest neither gets the host's keys nor asks to travel.
@@ -359,6 +361,10 @@ constexpr uint8_t kCapInvaderFriendlyFire = 0x01;
 // both say so can harm and lock on to each other (rules.cpp wanted_team); nobody else can harm a co-op player there
 // but an invader. An older game never sets it, and takes no notice of it.
 constexpr uint8_t kCapDuel = 0x02;
+// 3.9.0, the Black Eye Orb in a session (npcfight.h): the sender's game knows the fight, and: its Anor Londo has run the
+// fight's scripts in this load without a win, so that only a load (a rest) makes a new try.
+constexpr uint8_t kCapNpcFight = 0x04;
+constexpr uint8_t kCapNpcFightStale = 0x08;
 // 1.5.0, behind InfoMore4 the same way: the floor collision the sender's game has them on, as its map and its place
 // among that map's collisions (rules::floor_id; the same in every game, which loads the same map file). A game that
 // spectates them across a map boundary has no floor of its own for their character there (its physics never touched
@@ -673,6 +679,23 @@ struct ParryMsg {
     uint32_t handle;  // the enemy's net handle (chr+0x78), renumbered for the other edition as kEventLead's
     int32_t anim;     // the animation it was in
     float second;     // and the second in it
+};
+// kNpcFight (3.9.0): the invasion of Lautrec's world with the Black Eye Orb (src/shared/npcfight.h).
+enum NpcFightWhat : uint8_t {
+    kFightAsk = 1,    // guest -> host: I used the orb; pos: where it lets us arrive
+    kFightNo = 2,     // host -> that guest: not now (arg: npcfight::No; by: whose game is too old)
+    kFightOn = 3,     // host -> all, as it begins and every second: it goes on (arg 1: it has only begun; by; pos)
+    kFightPart = 4,   // guest -> host, on a change and every second: how I stand in it (arg: npcfight::Tells)
+    kFightAwake = 5,  // a player -> all: his words are over in my game, he fights
+    kFightOver = 6,   // host -> all (arg: npcfight::End)
+};
+struct NpcFightMsg {
+    Header h;
+    uint8_t what;
+    uint8_t arg;
+    uint16_t fight;  // its number, the host's; 0 none
+    uint64_t by;     // who used the orb
+    float pos[3];
 };
 // kLiftLever (2.8.0): the ObjAct id of the lever (rules.cpp kInvaderLevers).
 struct LiftLeverMsg {
@@ -1004,6 +1027,7 @@ static_assert(sizeof(AnimMsg) == 11, "AnimMsg");
 static_assert(sizeof(AnimDoneMsg) == 13, "AnimDoneMsg");
 static_assert(sizeof(EventLeadMsg) == 26, "EventLeadMsg");
 static_assert(sizeof(ParryMsg) == 17, "ParryMsg");
+static_assert(sizeof(NpcFightMsg) == 29, "NpcFightMsg");
 static_assert(sizeof(ItemDropMsg) == 165, "ItemDropMsg");
 static_assert(sizeof(ItemKeyMsg) == 17, "ItemKeyMsg");
 static_assert(sizeof(ItemTakenMsg) == 25, "ItemTakenMsg");

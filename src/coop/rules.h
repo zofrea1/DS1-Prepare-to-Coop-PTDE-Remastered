@@ -194,6 +194,12 @@ int placements();
 int awake_boss();
 // The characters of the boss fights that go on in this game, whoever of them is dead (lostfight.h): their addresses.
 std::set<uint32_t> fight_characters();
+// For the invasion of Lautrec's world (npcfight.cpp): a character by its entity id (0: not here), put away as the maps'
+// scripts disable one, its team, and a fog wall taken down.
+uint32_t chr_of_entity(int entity);
+void put_chr_away(uint32_t chr);
+void set_chr_team(uint32_t chr, int team);
+void take_wall_down(int id);
 // The boss of our boss gauge (its entity), 0 none: the player report passes it on.
 int own_gauge_boss();
 // A teammate reports this boss on their gauge: if our world holds it, its fight has begun here too.

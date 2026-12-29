@@ -10,6 +10,7 @@
 #include "log.h"
 #include "netrate.h"
 #include "motion.h"
+#include "npcfight.h"
 #include "rules.h"
 #include "session.h"
 #include "spectate.h"
@@ -4836,7 +4837,9 @@ bool share_known(uint32_t chr) {
 }
 
 // A gauge counts unless its boss is here and dead (a gauge left up after its fight: rules::own_gauge_tick).
+// The invasion of Lautrec's world (npcfight.h) has no gauge and is one all the same, for whoever takes part.
 bool boss_fight() {
+    if (npcfight::in()) return true;
     for (int slot = 0; slot < 2; ++slot) {
         const uint32_t h = boss_handle(slot);
         if (h != 0xFFFFFFFF && !rules::gauge_boss_dead(h)) return true;

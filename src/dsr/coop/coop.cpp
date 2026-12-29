@@ -22,6 +22,7 @@
 #include "items.h"
 #include "indict.h"
 #include "jolly.h"
+#include "npcfight.h"
 #include "parries.h"
 #include "ride.h"
 #include "knell.h"
@@ -263,8 +264,12 @@ int can_use(int32_t id) {
                    // for everyone; the way out of a boss fight or an invasion too (invaders are sent home)
             if (!in_session) return -1;
             return session::homeward_open() && !session::darksign_held() ? 1 : 0;
-        case 115:  // Black Eye Orb
-        case 116:
+        case 115:  // Black Eye Orb: in a session the fight comes to the shared world (npcfight.h), for the host and for a
+                   // co-op guest who holds one, where the game's own rule allows it; why not is said on use
+            if (!in_session) return -1;
+            if (!session::free_world()) return invader || session::protecting() ? 0 : 4;
+            return host && !invader_present ? 2 : 0;
+        case 116:  // the Painted World's, which the finished game does not hand out
             if (!in_session) return -1;
             return host && !invader_present ? 2 : 0;
         // D64: the game runs offline, and its rule refuses these rows' disable_offline items there (items.cpp), while
@@ -350,6 +355,11 @@ bool use_item(int32_t id) {
             // The Eye of Death (2.8.0): in a session it curses the session's world for everyone, for the host's
             // ten minutes; out of one, up to three other worlds, ten minutes each (session.cpp).
             return session::gravelord_curse();
+        case npcfight::kOrb:
+            // Out of a session the game's own way goes on: a world of Lautrec's own (free play: as before).
+            if (!session::in_session() || session::free_world()) return false;
+            if (!npcfight::use_orb()) LOG_INFO("[coop] Black Eye Orb: not now, we are on our way");
+            return true;
         case 330:
             // In a session the bone takes everyone to the host's last bonfire (session tick), whoever used it.
             if (!session::in_session()) return false;

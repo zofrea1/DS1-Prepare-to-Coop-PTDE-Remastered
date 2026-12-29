@@ -1,0 +1,78 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 zofrea1. Prepare to Co-op Edition; see LICENSE and NOTICE.md.
+#include "npcfight.h"
+
+#include "fpsu_buildcfg.h"
+#include "game.h"
+#include "hook.h"
+#include "items.h"
+#include "knell.h"
+#include "log.h"
+#include "motion.h"
+#include "rules.h"
+#include "spectate.h"
+#include "world.h"
+
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstring>
+#include <iterator>
+#include <string>
+#include <vector>
+
+// The invasion of Lautrec's world with others in the session: the code of it is src/shared/npcfight_play.inc, the same in
+// both editions. Here is what differs.
+
+namespace coop::npcfight {
+
+namespace {
+
+using Chr = uint32_t;
+constexpr uint32_t kHealth = 0x2D4, kMostHealth = 0x2D8;
+// A character put at a place: what the maps' scripts do for "Warp Character" (0xD71A90): ChrIns vt+0x30C (0xE690D0),
+// thiscall(position, rotation in radians, 1), then the bit 2 of +0x1FD.
+constexpr uint32_t kPutAt = 0x30C, kPutFlags = 0x1FD;
+
+bool read_health(Chr chr, int* health, int* most) {
+    uint32_t a = 0, b = 0;
+    if (!read32(chr + kHealth, &a) || !read32(chr + kMostHealth, &b)) return false;
+    *health = static_cast<int>(a);
+    *most = static_cast<int>(b);
+    return true;
+}
+
+#if FPSU_DIAGNOSTICS
+void set_health(Chr chr, int health) {
+    __try {
+        *ptr<int>(chr + kHealth) = health;
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+    }
+}
+#endif
+
+bool move_player(const game::Vec3& to, float angle) {
+    using PutFn = void(__thiscall*)(uint32_t, const float*, const float*, int);
+    const Chr me = game::player();
+    uint32_t vt = 0, fn = 0;
+    if (!me || !read32(me, &vt) || !read32(vt + kPutAt, &fn) || !fn) return false;
+    alignas(16) const float at[4] = {to.x, to.y, to.z, 1.0f};
+    alignas(16) const float turn[4] = {0.0f, angle, 0.0f, 0.0f};
+    __try {
+        reinterpret_cast<PutFn>(fn)(me, at, turn, 1);
+        *ptr<uint8_t>(me + kPutFlags) |= 2;
+    } __except (EXCEPTION_EXECUTE_HANDLER) {
+        return false;
+    }
+    return true;
+}
+
+}  // namespace
+
+}  // namespace coop::npcfight
+
+#include "../shared/npcfight_play.inc"

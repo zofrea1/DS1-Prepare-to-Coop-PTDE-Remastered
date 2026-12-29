@@ -1141,6 +1141,36 @@
 > Not while the party travels
 = 一行の転送中はできません
 
+> You invade the world of Knight Lautrec
+= 騎士ロートレクの世界に侵入します
+
+> {} invades the world of Knight Lautrec
+= {} が騎士ロートレクの世界に侵入します
+
+> Knight Lautrec is dead
+= 騎士ロートレクは死にました
+
+> All have fallen. Knight Lautrec still lives
+= 全員が倒れました。騎士ロートレクはまだ生きています
+
+> The invasion has ended. Knight Lautrec still lives
+= 侵入は終わりました。騎士ロートレクはまだ生きています
+
+> In this world, Knight Lautrec cannot be invaded now
+= この世界では、今は騎士ロートレクに侵入できません
+
+> {} needs a newer Prepare to Co-op for the Black Eye Orb
+= 黒い瞳のオーブを使うには、{} に新しい Prepare to Co-op が必要です
+
+> Rest at a bonfire before you use the Black Eye Orb again
+= もう一度黒い瞳のオーブを使う前に、篝火で休息してください
+
+> The invasion has already begun
+= 侵入はすでに始まっています
+
+> No answer from the host. Use the Black Eye Orb again
+= 世界の主から返答がありません。もう一度黒い瞳のオーブを使ってください
+
 > Not while you are fallen
 = 倒れている間はできません
 

@@ -1141,6 +1141,36 @@
 > Not while the party travels
 = Nie podczas podróży drużyny
 
+> You invade the world of Knight Lautrec
+= Atakujesz świat rycerza Lautreca
+
+> {} invades the world of Knight Lautrec
+= {} atakuje świat rycerza Lautreca
+
+> Knight Lautrec is dead
+= Rycerz Lautrec nie żyje
+
+> All have fallen. Knight Lautrec still lives
+= Wszyscy polegli. Rycerz Lautrec wciąż żyje
+
+> The invasion has ended. Knight Lautrec still lives
+= Inwazja dobiegła końca. Rycerz Lautrec wciąż żyje
+
+> In this world, Knight Lautrec cannot be invaded now
+= W tym świecie nie można teraz zaatakować rycerza Lautreca
+
+> {} needs a newer Prepare to Co-op for the Black Eye Orb
+= {} potrzebuje nowszego Prepare to Co-op do użycia Czarnej Sfery Oka
+
+> Rest at a bonfire before you use the Black Eye Orb again
+= Odpocznij przy ognisku, zanim ponownie użyjesz Czarnej Sfery Oka
+
+> The invasion has already begun
+= Inwazja już się rozpoczęła
+
+> No answer from the host. Use the Black Eye Orb again
+= Brak odpowiedzi od gospodarza. Użyj ponownie Czarnej Sfery Oka
+
 > Not while you are fallen
 = Nie po twojej śmierci
 

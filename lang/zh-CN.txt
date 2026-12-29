@@ -1141,6 +1141,36 @@
 > Not while the party travels
 = 队伍传送期间无法使用
 
+> You invade the world of Knight Lautrec
+= 您侵入了骑士罗特雷克的世界
+
+> {} invades the world of Knight Lautrec
+= {} 侵入了骑士罗特雷克的世界
+
+> Knight Lautrec is dead
+= 骑士罗特雷克已死
+
+> All have fallen. Knight Lautrec still lives
+= 所有人都已倒下，骑士罗特雷克仍然活着
+
+> The invasion has ended. Knight Lautrec still lives
+= 侵入已结束，骑士罗特雷克仍然活着
+
+> In this world, Knight Lautrec cannot be invaded now
+= 在这个世界中，现在无法侵入骑士罗特雷克的世界
+
+> {} needs a newer Prepare to Co-op for the Black Eye Orb
+= {} 需要更新版本的 Prepare to Co-op 才能使用漆黑眼眸宝珠
+
+> Rest at a bonfire before you use the Black Eye Orb again
+= 再次使用漆黑眼眸宝珠之前，请先在营火处休息
+
+> The invasion has already begun
+= 侵入已经开始
+
+> No answer from the host. Use the Black Eye Orb again
+= 世界主人没有回应，请再次使用漆黑眼眸宝珠
+
 > Not while you are fallen
 = 倒下期间无法使用
 

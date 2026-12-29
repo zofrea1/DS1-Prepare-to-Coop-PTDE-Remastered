@@ -1141,6 +1141,36 @@
 > Not while the party travels
 = Недоступно, пока группа перемещается
 
+> You invade the world of Knight Lautrec
+= Вы вторгаетесь в мир рыцаря Лотрека
+
+> {} invades the world of Knight Lautrec
+= {} вторгается в мир рыцаря Лотрека
+
+> Knight Lautrec is dead
+= Рыцарь Лотрек мертв
+
+> All have fallen. Knight Lautrec still lives
+= Все пали. Рыцарь Лотрек все еще жив
+
+> The invasion has ended. Knight Lautrec still lives
+= Вторжение окончено. Рыцарь Лотрек все еще жив
+
+> In this world, Knight Lautrec cannot be invaded now
+= В этом мире сейчас нельзя вторгнуться к рыцарю Лотреку
+
+> {} needs a newer Prepare to Co-op for the Black Eye Orb
+= {}: для Черного ока нужна более новая версия Prepare to Co-op
+
+> Rest at a bonfire before you use the Black Eye Orb again
+= Отдохните у костра, прежде чем снова использовать Черное око
+
+> The invasion has already begun
+= Вторжение уже началось
+
+> No answer from the host. Use the Black Eye Orb again
+= Хозяин мира не отвечает. Используйте Черное око снова
+
 > Not while you are fallen
 = Недоступно, пока вы повержены
 

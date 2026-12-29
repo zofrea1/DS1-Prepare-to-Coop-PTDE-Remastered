@@ -1141,6 +1141,36 @@
 > Not while the party travels
 = Non mentre il gruppo è in viaggio
 
+> You invade the world of Knight Lautrec
+= Invadi il mondo del cavaliere Lautrec
+
+> {} invades the world of Knight Lautrec
+= {} invade il mondo del cavaliere Lautrec
+
+> Knight Lautrec is dead
+= Il cavaliere Lautrec è morto
+
+> All have fallen. Knight Lautrec still lives
+= Sono caduti tutti. Il cavaliere Lautrec è ancora vivo
+
+> The invasion has ended. Knight Lautrec still lives
+= L'invasione è finita. Il cavaliere Lautrec è ancora vivo
+
+> In this world, Knight Lautrec cannot be invaded now
+= In questo mondo, al momento il cavaliere Lautrec non può essere invaso
+
+> {} needs a newer Prepare to Co-op for the Black Eye Orb
+= {} deve avere un Prepare to Co-op più recente per il Globo dell'occhio nero
+
+> Rest at a bonfire before you use the Black Eye Orb again
+= Riposa a un falò prima di usare di nuovo il Globo dell'occhio nero
+
+> The invasion has already begun
+= L'invasione è già iniziata
+
+> No answer from the host. Use the Black Eye Orb again
+= Nessuna risposta dall'host. Usa di nuovo il Globo dell'occhio nero
+
 > Not while you are fallen
 = Non mentre sei caduto
 

@@ -25,6 +25,7 @@
 #include "party.h"
 #include "partylist.h"
 #include "pulldb.h"
+#include "npcfight.h"
 #include "parries.h"
 #include "ride.h"
 #include "rules.h"
@@ -357,6 +358,17 @@ constexpr const wchar_t* kMsgGroupNotNow = TR(L"You cannot invade from your worl
 constexpr const wchar_t* kMsgGroupInvader = TR(L"Not while an invader is in your world");
 constexpr const wchar_t* kMsgGroupBoss = TR(L"Not during a boss fight");
 constexpr const wchar_t* kMsgGroupTravel = TR(L"Not while the party travels");
+// 3.9.0, the Black Eye Orb in a session: Knight Lautrec's world (npcfight.h).
+constexpr const wchar_t* kMsgFightYou = TR(L"You invade the world of Knight Lautrec");
+constexpr const wchar_t* kMsgFightBy = TR(L"{} invades the world of Knight Lautrec");
+constexpr const wchar_t* kMsgFightWon = TR(L"Knight Lautrec is dead");
+constexpr const wchar_t* kMsgFightLost = TR(L"All have fallen. Knight Lautrec still lives");
+constexpr const wchar_t* kMsgFightOff = TR(L"The invasion has ended. Knight Lautrec still lives");
+constexpr const wchar_t* kMsgFightNotHere = TR(L"In this world, Knight Lautrec cannot be invaded now");
+constexpr const wchar_t* kMsgFightOld = TR(L"{} needs a newer Prepare to Co-op for the Black Eye Orb");
+constexpr const wchar_t* kMsgFightRest = TR(L"Rest at a bonfire before you use the Black Eye Orb again");
+constexpr const wchar_t* kMsgFightAlready = TR(L"The invasion has already begun");
+constexpr const wchar_t* kMsgFightNoAnswer = TR(L"No answer from the host. Use the Black Eye Orb again");
 constexpr const wchar_t* kMsgGroupFallen = TR(L"Not while you are fallen");
 constexpr const wchar_t* kMsgGroupOld = TR(L"{} needs Prepare to Co-op 1.6.0 to invade together");
 constexpr const wchar_t* kMsgGroupWait = TR(L"Wait until {} stands in your world");
@@ -1330,6 +1342,11 @@ const Importance kImportance[] = {
     {kMsgHostLost, 3},
     // Twice: the session's news, about the others or about to move the player.
     {kMsgJoined, 2},
+    {kMsgFightYou, 2},
+    {kMsgFightBy, 2},
+    {kMsgFightWon, 2},
+    {kMsgFightLost, 2},
+    {kMsgFightOff, 2},
     {kMsgBladeCame, 2},
     {kMsgLost, 2},
     {kMsgInvaderLost, 2},
@@ -4622,7 +4639,7 @@ void drop_quiet_players() {
 
 // A boss gauge is shown in our game or in a co-op guest's (1.1.0 guests report it).
 bool boss_fight_in_world() {
-    if (world::boss_fight()) return true;
+    if (world::boss_fight() || npcfight::on()) return true;
     for (const auto& p : g_peers) {
         if (!p.invader && p.boss_fight && admitted(p.id) && now() - p.last_seen <= 5.0) return true;
     }
@@ -8626,7 +8643,8 @@ void send_info() {
     more3.bones = items::count(kHomewardBone);
     more4.disguised = me && !game::loading() && world::has_effect(me, kChameleonEffect) ? 1 : 0;
     more4.max_players = static_cast<uint8_t>(own_room());
-    more4.caps = kCapInvaderFriendlyFire | (g_free.duel && free_world_now() ? kCapDuel : 0);
+    more4.caps = static_cast<uint8_t>(kCapInvaderFriendlyFire | (g_free.duel && free_world_now() ? kCapDuel : 0) | kCapNpcFight |
+                                      (npcfight::stale() ? kCapNpcFightStale : 0));
     more4.vow = static_cast<uint8_t>(covenant::vow());
     own_floor_id(&g_info_floor_map, &g_info_floor_index);
     more5.floor_map = g_info_floor_map;
@@ -13319,6 +13337,13 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             parries::told(from, by->name.c_str(), static_cast<uint16_t>(m.handle), {m.anim, m.second});
             break;
         }
+        case kNpcFight: {
+            NpcFightMsg m{};
+            const PeerInfo* by = find_peer(from);
+            if (!as(&m) || !by || by->invader || by->protector) return;
+            npcfight::told(from, m);
+            break;
+        }
         case kLiftLever: {
             LiftLeverMsg m{};
             if (!as(&m) || g_invade || !peer_is_invader(from)) return;
@@ -14366,6 +14391,61 @@ void parry_tick() {
     parries::tick(on, &send_parry, &chr_of_peer);
 }
 
+// The invasion of Lautrec's world with the Black Eye Orb (npcfight.h). Its messages go to the co-op players only.
+void send_npc_fight(NpcFightMsg& m, uint64_t to) {
+    if (to) steam::send(to, &m, sizeof(m), true);
+    else broadcast_coop(m);
+}
+
+void say_npc_fight(npcfight::Line line, const std::wstring& name) {
+    using npcfight::Line;
+    switch (line) {
+        case Line::Begins: say(name.empty() ? tr(kMsgFightYou) : fmt(kMsgFightBy, name)); break;
+        case Line::Won: say(tr(kMsgFightWon)); break;
+        case Line::Lost: say(tr(kMsgFightLost)); break;
+        case Line::Off: say(tr(kMsgFightOff)); break;
+        case Line::Invader: say(tr(kMsgGroupInvader)); break;
+        case Line::Boss: say(tr(kMsgGroupBoss)); break;
+        case Line::NotHere: say(tr(kMsgFightNotHere)); break;
+        case Line::Old: say(fmt(kMsgFightOld, name)); break;
+        case Line::Stale: say(tr(kMsgFightRest)); break;
+        case Line::Travel: say(tr(kMsgGroupTravel)); break;
+        case Line::Already: say(tr(kMsgFightAlready)); break;
+        case Line::NoAnswer: say(tr(kMsgFightNoAnswer)); break;
+    }
+}
+
+// The host: why the fight cannot begin now. As for a boss fight, no invader is in the world or on the way.
+npcfight::No npc_fight_hold(bool someone_new) {
+    const auto& st = rules::state();
+    if (st.invader_present || st.invader_about) return npcfight::No::Invader;
+    for (const Pending& p : g_pending) {
+        if (p.invade || p.protector) return npcfight::No::Invader;
+    }
+    if (boss_fight_in_world()) return npcfight::No::Boss;
+    if (someone_new || reload_hold() || trip_slot_busy()) return npcfight::No::Travel;
+    return npcfight::No::None;
+}
+
+void npc_fight_tick() {
+    npcfight::Session s;
+    s.on = g_role != Role::None && (g_step == Step::Hosting || g_step == Step::InWorld) && !g_invade && !g_protect && !g_free.world;
+    s.host = g_role == Role::Host;
+    s.self = steam::self();
+    s.host_id = s.host ? s.self : g_host;
+    bool someone_new = false;  // let in, and nothing heard of their game yet
+    if (s.on) {
+        const std::vector<party::Remote> members = party::remotes();
+        for (const auto& p : g_peers) {
+            if (p.protector || !coop_member(p, members)) continue;
+            someone_new |= !p.caps_heard;
+            s.mates.push_back({p.id, shown_name(p), (p.caps & kCapNpcFight) != 0, (p.caps & kCapNpcFightStale) != 0});
+        }
+        if (s.host) s.hold = npc_fight_hold(someone_new);
+    }
+    npcfight::tick(s, &send_npc_fight, &say_npc_fight);
+}
+
 void lift_driver_tick() {
     static double last = 0;
     if (now() - last < 0.25) return;
@@ -15294,6 +15374,7 @@ void tick() {
     loop_phase_tick();
     ride_tick();
     parry_tick();
+    npc_fight_tick();
     looks_tick();
     free_notice_tick();
     home_line_tick();

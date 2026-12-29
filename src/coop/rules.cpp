@@ -13,6 +13,7 @@
 #include "../shared/lostfight.h"
 #include "../shared/ruinslift.h"
 #include "motion.h"
+#include "npcfight.h"
 #include "netrate.h"
 #include "party.h"
 #include "partylist.h"
@@ -444,6 +445,15 @@ bool local_alive() {
 }
 
 bool __cdecl stain_allowed() {
+    if (npcfight::our_death()) {
+        // The game writes no bloodstain for a death in this invasion either (PartyGhostDeath_2: only for its other two
+        // kinds): the player keeps souls and humanity, and an older bloodstain stays.
+        if (!g_stain_this_death) {
+            LOG_INFO("[coop] We fell in Lautrec's world: no bloodstain, our %d souls and %d humanity stay", game::souls(), game::humanity());
+        }
+        g_stain_this_death = game::player() != 0 && !local_alive();
+        return false;
+    }
     if (!g_stain_this_death) {
         g_stain_this_death = game::player() != 0 && !local_alive();
         return true;
@@ -1625,6 +1635,11 @@ constexpr StartClear kStartClears[] = {
 const char* (*g_map_run_fn)(uint32_t map, bool fight) = nullptr;
 
 bool __stdcall keeps_running_state(int id, uint32_t value) {
+    if (npcfight::on() && !g_applying_remote && !g_flag_quiet && GetCurrentThreadId() == g_main_thread) {
+        uint32_t by = 0;
+        if (g_cur_event) read32(g_cur_event + 0x28, &by);
+        if (npcfight::keeps_flag(id, (value & 0xFF) != 0, static_cast<int>(by))) return true;
+    }
     if (!g_cur_event || g_applying_remote || g_flag_quiet || !g_map_run_fn || !seamless_rules() ||
         GetCurrentThreadId() != g_main_thread) {
         return false;
@@ -4357,6 +4372,11 @@ void __fastcall hk_multiplay_test(uint8_t* cond, void* edx, float dt, uint8_t* e
     bool pass;
     if (in_list(kEventsNoMultiplay, eid)) {
         pass = false;
+    } else if (g_state.guest && !npcfight::may_be_paid(eid)) {
+        // Anor Londo's 11510544 pays for the win over Lautrec and lays his body there, by a flag of the player's own
+        // (8102). A guest who had won at home ran it in the host's world, where he may still be alive: dead there from
+        // then on (1575, sent to the host), and no orb of the host's led anywhere any more (3.9.0).
+        pass = false;
     } else {
         switch (cond[0x18]) {
             case 0: pass = true; break;   // host
@@ -4821,6 +4841,12 @@ void __fastcall hk_event_sync(uint8_t* ev, void* edx, uint32_t conn, uint32_t ty
     }
     if (!g_world_events) return;
     const int map = event_map(id);
+    if (npcfight::own_event(id)) {  // each game runs these by its own flag (npcfight.h)
+        *ptr<uint16_t>(pc) = at;
+        *ptr<uint32_t>(e + 0x44) = who;
+        *ptr<uint32_t>(e + 0x38) = seq;
+        return;
+    }
     if (map == -1 && in_list(kRunnersOwnMessages, id)) {
         *ptr<uint16_t>(pc) = at;
         *ptr<uint32_t>(e + 0x44) = who;
@@ -4889,9 +4915,13 @@ constexpr uint32_t kRunSend = 0x00BC42D0;
 void* g_run_send_orig = nullptr;
 uint32_t g_held_runs = 0;
 
+uint8_t g_own_run = 0;  // a run that stays in our game: Lautrec's world, which each game begins and ends by its own flag
+
 // Our own run of the event starts here: what it writes is ours again (g_taken_runs).
 void __stdcall run_is_ours(uint32_t ev) {
     if (!g_taken_runs.empty()) g_taken_runs.erase(ev);
+    uint32_t id = 0;
+    g_own_run = ev && read32(ev + 0x28, &id) && npcfight::own_event(static_cast<int>(id)) ? 1 : 0;
 }
 
 __declspec(naked) void hk_run_send() {
@@ -4900,11 +4930,14 @@ __declspec(naked) void hk_run_send() {
         push eax
         call run_is_ours
         popad
+        cmp byte ptr [g_own_run], 0
+        jne own
         cmp byte ptr [g_hold_runs], 0
         jne held
         jmp dword ptr [g_run_send_orig]
     held:
         inc dword ptr [g_held_runs]
+    own:
         ret
     }
 }
@@ -6697,6 +6730,8 @@ constexpr uint32_t kItemLists[] = {0x1C, 0x24, 0x2C, 0x34};
 // state), a guest gets their own world's value of these. The two talk reads of the flag getter:
 constexpr uint32_t kRetTalkRow = 0x00FCF7D6;   // AddTalkListData (talk command 1:19, 0xFCF69A), row flag
 constexpr uint32_t kRetTalkFlag = 0x00D4966C;  // GetEventFlag (talk function 15, 0xD495EC)
+// A map event that waits for a flag ("IF Event Flag": EcTestEventFlagState, 0xBB6410).
+constexpr uint32_t kRetEventTest = 0x00BB6423;
 // The shop's read of a row's stock (0xC51A20, eight flags from the row's eventFlag: shop_flag), the only one.
 constexpr uint32_t kRetShopStock = 0x00C51A51;
 constexpr int kCharacterFlags[] = {11810000, 250, 251, 252, 257, 258, 719};
@@ -6811,6 +6846,7 @@ constexpr int kQuelanaTalked = 71400061;
 // guest's own rests there are not places the host's game travels to), and the guest's own flags below.
 int __stdcall guest_flag_answer(uint32_t ret, int id) {
     if (ret == kRetTalkRow && (id == kFlagLordvessel || id == kFlagWarpSpot) && travel_closed(id)) return 2;
+    if (const int answer = npcfight::flag_answer(id, ret == kRetEventTest)) return answer;
     if (!g_state.guest || g_state.invader) return 0;
     if (id == kQuelanaTalked && ret != kRetTalkFlag && ret != kRetTalkRow && seamless_rules()) return 1;
     if ((ret == kRetWarpList || ret == kRetWarpCount) && g_host_world_known && seamless_rules()) {
@@ -7476,6 +7512,8 @@ void arm_trip_reload() {
 }
 
 int awake_boss() {
+    int n = 0;
+    if (npcfight::stale() || npcfight::in()) return npcfight::characters(&n)[0];
     for (int entity : g_awake_bosses) {
         const uint32_t chr = chr_by_entity(entity);
         uint32_t hp = 0;
@@ -7488,6 +7526,13 @@ std::set<uint32_t> fight_characters() {
     std::set<int> first;
     for (int entity : g_awake_bosses) first.insert(lostfight::first_of(entity));
     std::set<uint32_t> out;
+    if (npcfight::lost_with_us()) {
+        int n = 0;
+        const int* three = npcfight::characters(&n);
+        for (int i = 0; i < n; ++i) {
+            if (const uint32_t chr = chr_by_entity(three[i])) out.insert(chr);
+        }
+    }
     for (int f : first) {
         for (int e = f; f && e < f + lostfight::kBlock; ++e) {
             if (const uint32_t chr = chr_by_entity(e)) out.insert(chr);
@@ -7495,6 +7540,14 @@ std::set<uint32_t> fight_characters() {
     }
     return out;
 }
+
+uint32_t chr_of_entity(int entity) { return chr_by_entity(entity); }
+void put_chr_away(uint32_t chr) { set_chr_disabled(chr, 1); }
+void set_chr_team(uint32_t chr, int team) {
+    uint32_t is = 0;
+    if (read32(chr + kTeamOffset, &is) && static_cast<int>(is) != team) write_team(chr, team);
+}
+void take_wall_down(int id) { lower_wall(id); }
 
 State& state() { return g_state; }
 void set_discovery_bonus(int points) { g_discovery_add = static_cast<float>(points) / 100.0f; }
@@ -9103,6 +9156,13 @@ void note_teammate_boss(int entity) {
 int host_hp_report(uint32_t chr) { return chr ? host_reported_hp(chr) : -1; }
 
 void gauge_boss_chrs(std::vector<uint32_t>* out) {
+    if (npcfight::on()) {
+        int n = 0;
+        const int* three = npcfight::characters(&n);
+        for (int i = 0; i < n; ++i) {
+            if (const uint32_t chr = chr_by_entity(three[i])) out->push_back(chr);
+        }
+    }
     for (int e : kGaugeBosses) {
         if (const uint32_t chr = chr_by_entity(e)) out->push_back(chr);
     }

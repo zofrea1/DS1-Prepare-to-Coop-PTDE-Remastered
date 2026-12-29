@@ -6,6 +6,7 @@
 #include "hook.h"
 #include "knell.h"
 #include "log.h"
+#include "npcfight.h"
 #include "../shared/lostfight.h"
 #include "rules.h"
 #include "spectate.h"
@@ -730,7 +731,7 @@ void note_rest() {
 static void note_lost_fight() {
     g_lost.clear();
     g_lost_nets.clear();
-    if (!spectate::lost_alone()) return;
+    if (!spectate::lost_alone() && !npcfight::lost_with_us()) return;
     const std::set<uint32_t> whole = rules::fight_characters();
     uint32_t wcm = 0;
     uint32_t sets = 0;

@@ -1141,6 +1141,36 @@
 > Not while the party travels
 = 일행이 이동하는 동안에는 할 수 없습니다
 
+> You invade the world of Knight Lautrec
+= 기사 로트렉의 세계에 침입합니다
+
+> {} invades the world of Knight Lautrec
+= {}이(가) 기사 로트렉의 세계에 침입합니다
+
+> Knight Lautrec is dead
+= 기사 로트렉이 죽었습니다
+
+> All have fallen. Knight Lautrec still lives
+= 모두 쓰러졌습니다. 기사 로트렉은 아직 살아 있습니다
+
+> The invasion has ended. Knight Lautrec still lives
+= 침입이 끝났습니다. 기사 로트렉은 아직 살아 있습니다
+
+> In this world, Knight Lautrec cannot be invaded now
+= 이 세계에서는 지금 기사 로트렉에게 침입할 수 없습니다
+
+> {} needs a newer Prepare to Co-op for the Black Eye Orb
+= 흑안구를 사용하려면 {}에게 더 새로운 Prepare to Co-op이 필요합니다
+
+> Rest at a bonfire before you use the Black Eye Orb again
+= 흑안구를 다시 사용하기 전에 화톳불에서 휴식하십시오
+
+> The invasion has already begun
+= 침입이 이미 시작되었습니다
+
+> No answer from the host. Use the Black Eye Orb again
+= 호스트의 응답이 없습니다. 흑안구를 다시 사용하십시오
+
 > Not while you are fallen
 = 쓰러져 있는 동안에는 할 수 없습니다
 

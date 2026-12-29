@@ -103,6 +103,7 @@
 {11510860, 1510250, 23000400, {0, 0, 0}, -1, 0},  // m15_01 c2300: Titanite Catch Pole, Demon Titanite
 {11510861, 1510450, 0, {53500000, 0, 0}, -1, 0},  // m15_01 c5351: Gargoyle's Halberd, Gargoyle's Shield, Gargoyle Helm
 {11510862, 1510452, 0, {53500000, 0, 0}, -1, 0},  // m15_01 c5351: Gargoyle's Halberd, Gargoyle's Shield, Gargoyle Helm
+{8102, 6302, 6300, {2060, 6300, 0}, -1, 0},  // m15_01 Knight Lautrec in his own world (npcfight.h; added by hand): Fire Keeper Soul, Ring of Favor and Protection
 {11600810, 1600500, 0, {34200200, 0, 0}, -1, 0},  // m16_00 c3420: Dragon Scale
 {11700900, 1700400, 27802000, {0, 0, 0}, -1, 0},  // m17_00 c2780: Symbol of Avarice, Enchanted Falchion
 {11700901, 1700401, 27802010, {0, 0, 0}, -1, 0},  // m17_00 c2780: Symbol of Avarice, Crystal Knight Shield

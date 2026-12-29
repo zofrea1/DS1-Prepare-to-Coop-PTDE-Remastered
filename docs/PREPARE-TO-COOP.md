@@ -128,6 +128,7 @@ it is encoded as WMV9 with Windows' own encoder, like the original, then built i
 | Giving items | An item a co-op player drops from the inventory (anything the game lets them drop for other players: weapons, shields, armor, rings, souls) lies on every co-op player's floor, host's and guests' alike; the first to pick it up has it, and it is gone from every other floor (`ShareDroppedItems`, the host's decides). A player elsewhere in the world finds it on arrival. Invaders share them too: they see these drops and can take them, and what they drop lies on everyone's floor. See Items: shared drops. |
 | Bonfires | Lighting a bonfire for the first time lights it for every player. In the host's world a guest's bonfires are the host's: lit where the host's are lit, kindled as far as the host's are (the same Estus at a rest), and a guest's Kindle kindles the host's bonfire. Back home the guest's own bonfires are as they left them, plus any they lit on the way (unkindled), and a bonfire of the warp list that they rested at on the way is in their own list too, as it is in the host's from that rest on (3.9.0; both need it, for the older version's rest does not say where). When anyone rests, every player's world resets (enemies respawn), and a teammate who fell and is spectating respawns. While a living teammate is in a boss fight nobody can rest (the bonfire is out of use, as with enemies nearby), so the boss is not reset in the middle of their fight. A player who sat down before the fight began stays seated with the bonfire menu (level up, attunement, the Bottomless Box, kindling, Reverse Hollowing): the rest that resets the world is behind them. Only the warp waits for the fight. If everyone in a boss fight fell while others waited outside, the rest that brings them back also reloads the world of every living player whose game had the boss awake, together with the fallen, so the boss starts over for everyone: the one who rested stays at that bonfire, another player in the area goes to their last bonfire. The reload waits until the one who rested leaves the bonfire menu (a load is not started from a menu); while the others wait, that player is told so at the bottom of the screen. The others see you sit down, rest, kindle, reverse hollowing and stand up (`BonfireAnimations`). |
 | Key items | Entering another world, your key items stay at home (the game's own rule), so a guest cannot open what the host's world has not opened yet. A guest carries there the key items of their own that the host holds too, and one the host gets while you are there joins you at once if you have it at home (a 1.2.0 host). Only items that open the way and that no event takes back are carried: the keys, the Master Key, the Peculiar Doll, the boxes and the Rite of Kindling (not Embers, Lord Souls or the Lordvessel). Key items gained in the host's world come home with you, and stay with you through deaths and travel there. |
+| Black Eye Orb | The invasion of Knight Lautrec's world is fought together, in the shared world (3.9.0; see Knight Lautrec's world below). |
 | Bloodstains | A guest who dies leaves their bloodstain where they fell, in the host's world, and finds the same stain at the same place when they are back in their own. |
 | Progress | The host's world goes one way: into a joining guest's game (its state with the welcome, before the load, and again on arrival), never the guest's world into the host's: until its copy is the host's, a guest's game sends the others no flag and no run of a map event. From then on event flags changed in the session's world are shared with everyone, NPCs' included. What a guest's own game did there (its events, its talks, its pickups) is written to their own world too; a change another player's game made and only sent is not. A boss that dies while a guest is in the world counts for them wherever they stood: dead in their world too, its souls (the clear bonus, from the game that paid it) and items theirs. An NPC's step goes home only when that NPC stood at the same point in the guest's world before it (their whole range of state flags alike). A disaster of the host's world (the black phantoms of black World Tendency or the Cursed Pendant) stays there. |
 | World rules | The Ominous Tome makes co-op allies hostile to each other (everyone can hurt everyone, but nobody locks on to an ally), splits them into teams (the host against the guests), or makes it free for all (everyone fights everyone and locks on to anyone, 1.4.0: a guest of an older version takes it for no rules, so the Tome skips it while one is in the world, and it ends when one arrives); invaders are always hostile. The Cursed Pendant makes the host's world pure black World Tendency (a player can also curse their own world without a session), and lifts the curse when used again: every map's disaster flag is cleared and the black phantoms of the current map die, as when the game's own events end a disaster. Each area with black phantoms starts its own disaster when a player enters it; the game checks every 600 s whether the world is still black and ends the disaster only if not, so in a cursed world the phantoms stay. The curse lasts through sessions but is not saved: after the game is restarted, or another character is loaded, the world is no longer cursed and disasters left from the curse end; otherwise white tendency events never happen and black ones only in a cursed world (with Prepare to Co-op on, world tendency is replaced in every world, as in ds1sc). In a cursed world the NPC invasions (Kirk, Paladin Leeroy, Maneater Mildred, Xanthous King Jeremiah) also come for a hollow player, whatever their covenant (the game has no covenant condition on them: their only tests are human form and the area's boss still alive); without the curse they need human form, as in the game. |
@@ -1108,6 +1109,44 @@ guest 4 of the guest's 22 good parries staggered it without this and 10 of 10 wi
 parry staggers it only as before; the blow a guest with 3.9.0 has parried does them no harm all the same. Code: `src/shared/parries.h` (test: `tests/build_parries_test.bat`), `src/coop/parries.cpp`,
 `src/dsr/coop/parries.cpp`. Diagnostics builds have `parries 0|1`, `parry log 0|1`, `parry auto MS N`, `parry now` and
 `parry alone 0|1`.
+
+### Knight Lautrec's world (3.9.0)
+
+Anor Londo holds the only "world of an NPC" of the finished game (map event type 12: goods 115, flag 11510700; the
+Painted World's, goods 116, was cut and stays refused). The game's own way there is a lone one: the player loads the map
+as a phantom with a second set of flags and with their own world off, and no other game is told. A session uses the same
+fields, so in a session (free play excepted, which saves nothing) the fight comes to the shared world instead:
+
+- The map's own events make it: 11510543 (fogs 1511750, 1511752 and 1511754, the hall's three knights gone, 6302, 6490 and
+  6500 there), 11510541 (the three wait for the end of his words or the first blow) and 11510542 (his death: 1575 and
+  8102). They wait for flag 11510700. **That flag is never written**: while the fight is on, each game's flag getter answers
+  "on" when it is asked, and 1572 for the event test that wants it. What the first two events write of his story (1570 to
+  1599) and 11510598 is left out. So nothing of the fight can be saved, sent or taken home, whatever interrupts it. Each
+  game runs these events by itself: their runs are neither sent nor taken.
+- The host's game decides. A player's orb asks it (packet 71, `NpcFightMsg`), and it begins, or says why not: an invader in
+  the world or on the way, a boss fight, a journey or a player who has just come, Lautrec not at his post in the host's
+  world (1578), a co-op player whose game does not know the fight (bit 0x04 of `InfoMore4.caps`), a load that is needed first
+  (bit 0x08, below). While it goes on the host says so once a second, and each player says once a second how they stand
+  in it.
+- Who is in Anor Londo and at rest is put at the map's black invasion point, side by side. Whoever is busy for more than
+  2.5 s stays; whoever stands in the hall takes part.
+- For the ones who take part it is a boss fight (`world::boss_fight`): the fallen watch, no rest, no travel. The three have
+  the boss's scaling row and team 9, the scripts' own for an NPC who turned on the player. Joins and invasions are refused as
+  in a boss fight. Players do not harm each other: only the Ominous Tome changes that.
+- His death in any game wins for all, and it counts for the fallen. Event 11510544 pays the players who are there, the
+  one-time drops the others (row 8102): lots 2060 and 6300, whose flags keep them from coming twice. Nobody standing for
+  1.5 s loses it. A player nobody has heard of for 6 s does not count as standing. A game that hears nothing of the host for
+  15 s ends it for itself, and so does the end of the session.
+- A loss costs nothing, as in the game itself, which writes no bloodstain for this kind of invasion.
+- The events run once in a load of the map. After a fight that was not won, a game that has not loaded since needs a rest,
+  and until then the orb says so.
+
+A guest who had won at home (their own 8102) had their game run 11510544 in the host's world on arrival. It set 1575 there,
+so he was dead for the host too. It now runs in a guest's game only after a win in that session.
+
+Code: `src/shared/npcfight.h` (test: `tests/build_npcfight_test.bat`), `src/shared/npcfight_play.inc`,
+`src/coop/npcfight.cpp`, `src/dsr/coop/npcfight.cpp`. Diagnostics builds have `npcfight`, `npcfight orb` (as if the orb were
+used) and `npcfight hurt N` (his health in this game).
 
 ### Enemy scaling by vicinity
 

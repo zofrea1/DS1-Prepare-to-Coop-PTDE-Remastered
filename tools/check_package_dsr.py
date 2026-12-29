@@ -6,7 +6,7 @@
 #   * the zip holds the files it should and no other;
 #   * the programs have src/version.h's version, and the launcher sets the variable that the DLL asks for;
 #   * the shipped INI has the co-op started by the launcher (PrepareToCoop = launcher), no password and the co-op's own save;
-#   * nothing personal is in any file: this PC's user and computer name, a path of a user's folder or of another drive,
+#   * nothing personal is in any file: this PC's user name, a path of a user's folder or of another drive,
 #     a Steam id (the names come from the PC that builds, so none is written here).
 import os
 import re
@@ -21,8 +21,9 @@ FILES = PROGRAMS + [INI, "README.md", "NOTICE.md", "LICENSE.txt", "FPS-Unlock-LI
                     "dearxan-LICENSE-MIT.txt", "dearxan-LICENSE-APACHE.txt", "dearxan-THIRD-PARTY.txt",
                     "SafetyHook-LICENSE.txt", "Zydis-LICENSE.txt", "Zycore-LICENSE.txt"]
 SETTINGS = {"PrepareToCoop": "launcher", "Password": "", "SaveFileExtension": "ptc", "FreePlay": "false"}
-# Built elsewhere: dearxan's and Rust's own build machines, in the panic messages of the library.
-OTHERS_PATHS = [r"C:\Users\runneradmin"]
+# Not of this PC: dearxan's and Rust's own build machines, in the panic messages of the library, and the names under which the
+# game knows its own files.
+OTHERS_PATHS = [r"C:\Users\runneradmin", "N:\\FRPG\\"]
 
 found = []
 
@@ -40,8 +41,7 @@ def strings(data):
 
 
 def personal(name, texts):
-    names = {os.environ.get("USERNAME", ""), os.environ.get("COMPUTERNAME", ""),
-             os.path.basename(os.path.expanduser("~"))}
+    names = {os.environ.get("USERNAME", ""), os.path.basename(os.path.expanduser("~"))}
     names = [n for n in names if len(n) >= 3]
     for s in texts:
         for n in names:

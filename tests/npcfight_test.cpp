@@ -3,6 +3,7 @@
 // The invasion of Lautrec's world with several players (src/shared/npcfight.h): games that hear each other late, one of
 // them the host, and players who come along, stay away, fall, load, leave or crash. Whatever happens, no game may keep
 // the fight, and the next try starts clean.
+#include "../src/shared/foes.h"
 #include "../src/shared/npcfight.h"
 
 #include <cstdint>
@@ -383,6 +384,23 @@ void older_games_and_the_scaling() {
     CHECK(people_scaled(true, {knows, quiet}) && !people_scaled(false, {knows, quiet}));
 }
 
+void who_of_the_people_is_scaled() {
+    using namespace coop::foes;
+    const uint32_t npc = kPersonSlot + 3;
+    CHECK(person_foe(npc, 0, 6580) && person_foe(npc, 0, 1200300) && person_foe(npc, 0, 6560));  // Havel, a hunter, Kirk
+    for (int e : kLautrecsThree) CHECK(person_foe(npc, 2, e) && person_foe(npc, -1, e) && lautrecs(e));
+    for (int e : kInvaders) CHECK(person_foe(npc, 0, e) && person_foe(npc, -1, e) && !lautrecs(e));
+    for (int e : kHollows) CHECK(person_foe(npc, 2, e) && !lautrecs(e));
+    CHECK(!person_foe(npc, 2, 6042) && !person_foe(npc, 2, 6288));  // Griggs as one knows him; Siegmeyer at Ash Lake
+    CHECK(!person_foe(npc, 2, 6300) && !person_foe(npc, 2, 6320));  // Lautrec at Firelink, Patches: turned hostile or not
+    CHECK(!person_foe(npc, 7, 6540) && !person_foe(npc, -1, 6580));  // a white sign's helper; no row to read
+    // the players' characters, ours and the others', whatever their data say
+    for (uint32_t slot : {0u, 1u, 3u, 63u, kPersonSlot - 1, kPersonSlot + kPersonSlots, 0xFFFFFFFFu}) {
+        CHECK(!person_foe(slot, 0, 6580) && !person_foe(slot, 0, -1) && !person_foe(slot, 2, 6302));
+    }
+    CHECK(person_slot(kPersonSlot) && person_slot(kPersonSlot + kPersonSlots - 1));
+}
+
 void places() {
     for (int a = 0; a < 20; ++a) {
         for (int b = 0; b < a; ++b) {
@@ -407,6 +425,7 @@ int main() {
     late_words_begin_nothing();
     at_random();
     older_games_and_the_scaling();
+    who_of_the_people_is_scaled();
     places();
     std::printf(g_failed ? "npcfight: %d check(s) FAILED\n" : "npcfight: all checks passed\n", g_failed);
     return g_failed ? 1 : 0;

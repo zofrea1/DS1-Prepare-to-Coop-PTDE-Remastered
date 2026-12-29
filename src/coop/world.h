@@ -147,6 +147,9 @@ bool boss_fight();
 // The co-op scaling of this enemy's health is in place in this game (or none is wanted): its max HP is the scaled
 // one, so health given as a share of it comes out right.
 bool scale_ready(uint32_t chr);
+// Its wounds are in the lists for another player's reload (deadlist.h): every enemy, and the people who fight the players
+// while every game of the session knows them (set_people_scaled); not Lautrec's three, whose fight nobody reloads into.
+bool keeps_wounds(uint32_t chr);
 // A guest: our damage to this enemy (net handle) that the host has not been sent yet (its game loads or just has).
 int unheard_damage(uint32_t handle);
 // scale_ready, and on a guest the host's last health number for it was for the max HP it has now: its share of health

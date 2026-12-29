@@ -14,6 +14,7 @@
 #include "game.h"
 #include "hook.h"
 #include "log.h"
+#include "../../shared/foes.h"
 #include "../../shared/lostfight.h"
 #include "../../shared/ruinslift.h"
 #include "motion.h"
@@ -9395,16 +9396,14 @@ void note_teammate_boss(int entity) {
 
 int host_hp_report(uintptr_t chr) { return chr ? host_reported_hp(chr) : -1; }
 
-void human_foes(std::vector<uintptr_t>* out) {
-    // Knight Lautrec's three, Kirk (in the Depths and twice in the Demon Ruins), Jeremiah, Leeroy, Mildred.
-    constexpr int kFoes[] = {6302, 6490, 6500, 6562, 6560, 6561, 6570, 6551, 6530};
-    for (int e : kFoes) {
+void gauge_boss_chrs(std::vector<uintptr_t>* out) {
+    // As strong as a boss for the number of players: Lautrec's three and the NPC invaders (foes.h).
+    for (int e : foes::kLautrecsThree) {
         if (const uintptr_t chr = chr_by_entity(e)) out->push_back(chr);
     }
-}
-
-void gauge_boss_chrs(std::vector<uintptr_t>* out) {
-    human_foes(out);  // as strong as a boss for the number of players
+    for (int e : foes::kInvaders) {
+        if (const uintptr_t chr = chr_by_entity(e)) out->push_back(chr);
+    }
     for (int e : kGaugeBosses) {
         if (const uintptr_t chr = chr_by_entity(e)) out->push_back(chr);
     }

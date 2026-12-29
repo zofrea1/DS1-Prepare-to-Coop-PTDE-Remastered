@@ -2,6 +2,10 @@
 // Copyright (C) 2026 zofrea1. Prepare to Co-op Edition; see LICENSE and NOTICE.md.
 #pragma once
 
+#include "../shared/startmode.h"
+
+#include <string>
+
 // Remastered: the twin of src/config.h, the same keys. The [PrepareToCoop] settings live in DSR-Coop-FPS-Unlock.ini
 // (or DSR-FPS-Unlock.ini when there is none) beside the Remastered FPS Unlock's own, which ignores
 // them; this reads them through the FPS Unlock's INI reader (settings_read_keys). Section headers carry no
@@ -15,7 +19,11 @@
 constexpr bool kCrossPlaySetting = false;
 
 struct CoopConfig {
-    bool enabled = false;
+    // Remastered only: what this run is, by the launcher (PrepareToCoop-DSR.exe) and PrepareToCoop (src/shared/startmode.h).
+    // Run::nothing is not used: PrepareToCoop = false is the FPS Unlock alone, as it has always been here.
+    startmode::Choice start{startmode::Run::refused, false};
+    std::string start_problem;  // Run::refused: why, for the message box
+    bool enabled = false;       // the co-op is asked for: it runs, or it is refused and the game stays offline
     // Players with the same password find each other.
     char password[64] = {};
     // Steam app id the game runs as. PTDE's own (211420) has had its lobbies switched off since 2022,
@@ -199,8 +207,11 @@ struct CoopConfig {
     // cannot be brought about otherwise. "late": the co-op's install fails after its early hooks (coop_install, RC
     // review platform #4); "entry": dearxan's callback counts as not at the game's entry point (platform suggestion 2).
     char test_refusal[16] = {};
+    // Remastered, hidden test key TestImport (diagnostics builds only, coop/firststart.cpp): normal, seamless or fresh answers a
+    // first start's question without its box, box shows it although RemoteControl is on.
+    char test_import[16] = {};
 };
 
 // Reads the keys from DSR-Coop-FPS-Unlock.ini next to the DLL, or DSR-FPS-Unlock.ini when there is none (any
-// letter case; missing keys keep their defaults).
-CoopConfig coop_config_load(const wchar_t* dll_path);
+// letter case; missing keys keep their defaults). `launched`: the launcher started the game.
+CoopConfig coop_config_load(const wchar_t* dll_path, bool launched);

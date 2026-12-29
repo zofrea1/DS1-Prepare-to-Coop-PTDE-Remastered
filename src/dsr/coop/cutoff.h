@@ -25,6 +25,9 @@ namespace coop::cutoff {
 
 // DllMain, before dearxan. False when a part could not go in (why()).
 bool install_before_neuter(uint32_t app_id);
+// A run whose co-op is refused before that is the FPS Unlock's, held offline by it (DsrExtension::must_stay_offline). Behind
+// that, FromSoftware's names are refused here as far as they can be: 2. alone, with the game on its own Steam app. DllMain.
+void refuse_names();
 // dearxan's callback, before any other hook. False when it could not go in (why()).
 bool install_after_neuter();
 // 5. The start-up thread, once the co-op is on: waits (on a thread of its own, up to 60 s) for the game's boot-flow

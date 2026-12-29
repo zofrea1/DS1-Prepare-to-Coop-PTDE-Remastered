@@ -11,11 +11,63 @@
 #include <cstring>
 #include <string>
 
-CoopConfig coop_config_load(const wchar_t* dll_path) {
+namespace {
+
+using startmode::Word;
+
+Word word_of(std::string v) {
+    for (char& ch : v) ch = static_cast<char>(std::tolower(static_cast<unsigned char>(ch)));
+    if (v == startmode::kLauncherWord) return Word::launcher;
+    if (v == "1" || v == "true" || v == "yes" || v == "on") return Word::on;
+    if (v == "0" || v == "false" || v == "no" || v == "off") return Word::off;
+    return Word::unclear;
+}
+
+// What PrepareToCoop said, line by line: two lines that differ are a mistake, as is a word of its own.
+struct Switch {
+    Word word = Word::launcher;  // an INI without the key
+    bool named = false;
+    std::string problem;
+
+    void take(const std::string& val) {
+        const Word w = word_of(val);
+        if (w == Word::unclear) {
+            std::string said;
+            for (char ch : val.substr(0, 40)) said += ch >= 0x20 && ch < 0x7F ? ch : '?';
+            problem = "the INI (DSR-Coop-FPS-Unlock.ini) says PrepareToCoop = " + said +
+                      ", and it can only be launcher, true or false. Write PrepareToCoop = launcher and start the game again.";
+        } else if (named && w != word && problem.empty()) {
+            problem = "the INI (DSR-Coop-FPS-Unlock.ini) says PrepareToCoop more than once, and not the same. Leave one line of "
+                      "them, PrepareToCoop = launcher, and start the game again.";
+        }
+        word = problem.empty() ? w : Word::unclear;
+        named = true;
+    }
+};
+
+void take_start(bool read, Switch s, bool launched, CoopConfig* c) {
+    if (!read) {
+        s.word = Word::unclear;
+        s.problem = "DSR-Coop-FPS-Unlock.ini is not next to dinput8.dll, or cannot be read. Put the one of the download there, set "
+                    "your Password in it and start the game again.";
+    } else if (launched && s.word == Word::off) {
+        s.problem = "the game was started to play co-op, and the INI (DSR-Coop-FPS-Unlock.ini) says PrepareToCoop = false. Write "
+                    "PrepareToCoop = launcher and start the game again.";
+    }
+    c->start = startmode::choose(launched, s.word);
+    if (c->start.run == startmode::Run::nothing) c->start.run = startmode::Run::alone;  // (config.h)
+    c->enabled = c->start.run == startmode::Run::coop || c->start.run == startmode::Run::refused;
+    if (c->start.run == startmode::Run::refused) c->start_problem = s.problem;
+}
+
+}  // namespace
+
+CoopConfig coop_config_load(const wchar_t* dll_path, bool launched) {
     CoopConfig c;
-    settings_read_keys(dll_path, [&c](const std::string& key, const std::string& val) {
+    Switch mod;
+    const bool read = settings_read_keys(dll_path, [&c, &mod](const std::string& key, const std::string& val) {
         if (key == "preparetocoop" || key == "seamlesscoop") {  // old name kept
-            c.enabled = settings_parse_bool(val);
+            mod.take(val);
         } else if (key == "password" || key == "cooppassword") {
             std::strncpy(c.password, val.c_str(), sizeof(c.password) - 1);
         } else if (key == "steamappid") {
@@ -181,7 +233,12 @@ CoopConfig coop_config_load(const wchar_t* dll_path) {
             for (size_t i = 0; i < val.size() && i + 1 < sizeof(c.test_refusal); ++i) {
                 c.test_refusal[i] = static_cast<char>(std::tolower(static_cast<unsigned char>(val[i])));
             }
+        } else if (key == "testimport") {  // Remastered only (config.h)
+            for (size_t i = 0; i < val.size() && i + 1 < sizeof(c.test_import); ++i) {
+                c.test_import[i] = static_cast<char>(std::tolower(static_cast<unsigned char>(val[i])));
+            }
         }
     });
+    take_start(read, mod, launched, &c);
     return c;
 }

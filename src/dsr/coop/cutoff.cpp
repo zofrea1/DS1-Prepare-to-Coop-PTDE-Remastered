@@ -334,20 +334,9 @@ DWORD WINAPI launch_step_thread(void*) {
     return 0;
 }
 
-}  // namespace
-
-void install_launch_step() {
-    if (HANDLE t = CreateThread(nullptr, 0, &launch_step_thread, nullptr, 0, nullptr)) CloseHandle(t);
-}
-
-bool install_before_neuter(uint32_t app_id) {
-    g_why = "";
-    // 1. The Steam app, checked here and set last (4.): before the game starts Steam (SteamAPI_Init in WinMain).
-    if (app_id == 0 || app_id == 570940) {
-        g_why = "SteamAppId must be another app than Dark Souls Remastered's own (480, Spacewar)";
-        return false;
-    }
-    // 2. Name lookups (refusing nothing until g_armed, below). ws2_32.dll is one of the game's imports and one of this
+// The five name lookups, once a run (asked again: the first answer). They refuse nothing until g_armed.
+bool hook_names_now() {
+    // ws2_32.dll is one of the game's imports and one of this
     // DLL's (WSASetLastError, above), so the loader has it in before any DllMain runs. This runs on the loader lock
     // (attach, from DllMain), where LoadLibrary must not be called (RC review, platform suggestion 1): not loaded,
     // the cut-off refuses as for any other failure.
@@ -374,6 +363,37 @@ bool install_before_neuter(uint32_t app_id) {
                        "can call it, so there is nothing to refuse there",
                        g_absent);
     }
+    return true;
+}
+
+bool hook_names() {
+    static const bool all = hook_names_now();
+    return all;
+}
+
+}  // namespace
+
+void refuse_names() {
+    const char* why = g_why;
+    const bool all = hook_names();
+    if (!all) startlog::error("[coop] FromSoftware server cut-off: %s", g_why);
+    g_why = why;
+    g_armed = true;
+}
+
+void install_launch_step() {
+    if (HANDLE t = CreateThread(nullptr, 0, &launch_step_thread, nullptr, 0, nullptr)) CloseHandle(t);
+}
+
+bool install_before_neuter(uint32_t app_id) {
+    g_why = "";
+    // 1. The Steam app, checked here and set last (4.): before the game starts Steam (SteamAPI_Init in WinMain).
+    if (app_id == 0 || app_id == 570940) {
+        g_why = "SteamAppId must be another app than Dark Souls Remastered's own (480, Spacewar)";
+        return false;
+    }
+    // 2. Name lookups (refusing nothing until g_armed, below).
+    if (!hook_names()) return false;
     // 3. The game's login code, read only (Arxan is still on).
     if (!login_code_matches()) {
         g_why = "the game's login code (0x7F67C0) is not the expected one: this is not the 1.03.1 executable";

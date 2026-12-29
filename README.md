@@ -6,6 +6,8 @@ Play all of **Dark Souls: Prepare to Die Edition** or **Dark Souls: Remastered**
 
 It is inspired by Yui's **Seamless Co-op** for Dark Souls Remastered. Nothing of that mod is used: its behaviour was studied and written again for Prepare to Die Edition's engine, with the same items, rules and session behaviour wherever the engine allows. Since 2.9.0 Prepare to Co-op runs on Remastered too: Prepare to Die Edition's design, ported to Remastered's engine, so both editions play the same way. On Remastered it is a separate mod from Seamless Co-op; use one at a time (see [Requirements](#requirements)).
 
+**Questions, bug reports, or people to play with?** Join the [Discord server](https://discord.gg/qc2KFghCkw).
+
 **See who is playing:** the [activity page](https://zors.dev/ptc/) shows the worlds open right now, by area, soul level and covenant. All of it is read from Steam's public lobby list through the Steamworks API, the same list every player's game searches; no names, Steam ids, passwords or anything else sensitive is published.
 
 **Prepare to Co-op includes the DS1 FPS Unlock.** For Prepare to Die Edition, its `xinput1_3.dll` is the [DS1 FPS Unlock](https://github.com/zofrea1/DS1-FPS-Unlock-PTDE-Remastered) for Prepare to Die Edition plus the co-op, built into one file, and its `PTDE-Coop-FPS-Unlock.ini` holds the settings of both. For Remastered, its `dinput8.dll` is the Remastered FPS Unlock plus the co-op, with `DSR-Coop-FPS-Unlock.ini`. If you have Prepare to Co-op, you have the FPS Unlock: do not install both. The co-op works with the FPS unlock on or off (`FPSUnlock`).

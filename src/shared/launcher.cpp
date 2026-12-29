@@ -39,9 +39,13 @@ struct Game {
     const wchar_t* app;        // the Steam app
     const wchar_t* launcher;   // this file
     const wchar_t* dll_is;     // the InternalName in the resources of the co-op's dinput8.dll
+    // SteamGameId is set as well. Not where the co-op reads from it whose the Steam overlay in the game is: one that Steam itself
+    // gave (this launcher added to the library) is passed on, and without one the overlay is the co-op's own.
+    bool game_id;
 };
 constexpr Game kGames[] = {
-    {L"DS3", L"Dark Souls III", L"DarkSoulsIII.exe", L"Game", L"374320", L"PrepareToCoop-DS3.exe", L"Prepare-to-Coop-DS3"},
+    {L"DS3", L"Dark Souls III", L"DarkSoulsIII.exe", L"Game", L"374320", L"PrepareToCoop-DS3.exe", L"Prepare-to-Coop-DS3", true},
+    {L"DSR", L"Dark Souls: Remastered", L"DarkSoulsRemastered.exe", L"", L"570940", L"PrepareToCoop-DSR.exe", L"Prepare-to-Coop-Remastered", false},
 };
 
 #ifndef PTC_LAUNCH_GAME
@@ -170,7 +174,7 @@ int start(const std::wstring& game) {
     // As Steam would have it. SteamAppId also keeps the game's SteamAPI_RestartAppIfNecessary from asking Steam to start it
     // anew: that start would come from Steam, without the variable.
     SetEnvironmentVariableW(L"SteamAppId", kGame.app);
-    SetEnvironmentVariableW(L"SteamGameId", kGame.app);
+    if (kGame.game_id) SetEnvironmentVariableW(L"SteamGameId", kGame.app);
     std::wstring command = L"\"" + game + L"\"";
     STARTUPINFOW si{};
     si.cb = sizeof(si);

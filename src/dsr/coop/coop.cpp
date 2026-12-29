@@ -16,6 +16,7 @@
 #include "startlog.h"
 #include "deathtext.h"
 #include "drops.h"
+#include "firststart.h"
 #include "game.h"
 #include "handout.h"
 #include "hook.h"
@@ -137,20 +138,22 @@ void on_save_format(coop::Regs& r) {
     coop::startlog::info("[coop] Save file: the game's save is DRAKS0005.%s now", g_ext_name.c_str());
 }
 
-void patch_save_extension(const char* ext) {
+// True: the co-op has a save file of its own.
+bool patch_save_extension(const char* ext) {
     if (!ext[0] || _stricmp(ext, "sl2") == 0) {
         g_save_report = "Save file: DRAKS0005.sl2 (shared with vanilla play; SaveFileExtension = sl2).";
-        return;
+        return false;
     }
     swprintf_s(g_ext, L".%hs", ext);
     g_ext_len = wcslen(g_ext);
     g_ext_name = ext;
     if (coop::mid_hook(kSaveFormatSite, kSaveFormatExpect, sizeof(kSaveFormatExpect), &on_save_format)) {
         g_save_report = std::string("Save file: DRAKS0005.") + ext + " (co-op characters are kept apart from DRAKS0005.sl2).";
-    } else {
-        g_save_report = std::string("Save file: the save name code does not match this build (") + coop::last_error() +
-                        "); using DRAKS0005.sl2.";
+        return true;
     }
+    g_save_report = std::string("Save file: the save name code does not match this build (") + coop::last_error() +
+                    "); using DRAKS0005.sl2.";
+    return false;
 }
 
 // ---------------------------------------------------------------- items
@@ -975,7 +978,7 @@ void coop_install_early(const CoopConfig& config) {
     coop::netsafe::install();
     if (!g_enabled) return;
     title_install_early();  // the game's menu textures and title movie (title.cpp), before it makes its device
-    patch_save_extension(g_cfg.save_extension);
+    const bool own_save = patch_save_extension(g_cfg.save_extension);
     coop::crterror::install();
     // Before the game makes its session and character managers.
     // 3.3.0: always room for as many players as a session can hold (the free play world's 64), whatever FreePlay
@@ -985,6 +988,8 @@ void coop_install_early(const CoopConfig& config) {
     coop::players::install_early(coop::players::kMaxPlayers);
     g_steam_hooked = coop::steam::install_early(static_cast<uint32_t>(g_cfg.app_id), &tick, coop::session::game_tag(),
                                                 g_cfg.game_net_log);
+    // The first start's question (firststart.h). Without this import there is none, and the co-op's save begins empty.
+    if (own_save) coop::steam::when_started([] { coop::firststart::ask(g_cfg.save_extension, g_cfg.test_import); });
 }
 
 // Remastered: why a late failure leaves the co-op off, for the shell's refusal box (RC review, platform #4). What

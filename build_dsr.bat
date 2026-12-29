@@ -1,7 +1,8 @@
 @echo off
 rem SPDX-License-Identifier: GPL-3.0-or-later
 rem Builds Prepare to Co-op Edition for Dark Souls: Remastered: one x64 dinput8.dll with the Remastered FPS Unlock (the
-rem fps-unlock submodule) and the co-op, and the shipped DSR-Coop-FPS-Unlock.ini, in build\dsr\.
+rem fps-unlock submodule) and the co-op, the launcher PrepareToCoop-DSR.exe (src\shared\launcher.cpp) and the shipped
+rem DSR-Coop-FPS-Unlock.ini, in build\dsr\.
 rem   build_dsr.bat            diagnostics build (the FPS Unlock's [Diagnostics] tools built in), as the FPS Unlock's own
 rem   build_dsr.bat release    without them
 rem The co-op's sources are listed in src\dsr\sources.txt; a listed file that does not exist yet is compiled from its
@@ -81,8 +82,13 @@ if not exist %OBJ%\helper mkdir %OBJ%\helper
 cmd /c "call %VCVARS% x64 >nul && rc /nologo /DPTC_REMASTERED /Isrc /I%OBJ% /fo %OBJ%\helper.res src\helper\helper.rc && cl /nologo /std:c++17 /O2 /MT /EHsc /W3 /DPTC_REMASTERED /Isrc\dsr /Isrc src\helper\ptc_achievements.cpp %OBJ%\helper.res /Fo%OBJ%\helper\ /Fe%OUT%\PTC-Achievements.exe /link /OPT:REF"
 if errorlevel 1 exit /b 1
 
+rem PrepareToCoop-DSR.exe, which starts the game with the co-op.
+if not exist %OBJ%\launcher mkdir %OBJ%\launcher
+cmd /c "call %VCVARS% x64 >nul && rc /nologo /Isrc /I%OBJ% /fo %OBJ%\launcher.res src\dsr\launcher.rc && cl /nologo /O2 /MT /EHsc /W4 /WX /std:c++17 /DPTC_LAUNCH_GAME=L\"DSR\" src\shared\launcher.cpp /Fo%OBJ%\launcher\ /Fe%OUT%\PrepareToCoop-DSR.exe /link /INCREMENTAL:NO /SUBSYSTEM:WINDOWS %OBJ%\launcher.res"
+if errorlevel 1 exit /b 1
+
 powershell -NoProfile -ExecutionPolicy Bypass -File tools\make_ini_dsr.ps1 -Out %OUT%\DSR-Coop-FPS-Unlock.ini
 if errorlevel 1 exit /b 1
 
-echo Built %OUT%\dinput8.dll (%KIND%, commit %COMMIT%), %OUT%\PTC-Achievements.exe and %OUT%\DSR-Coop-FPS-Unlock.ini
+echo Built %OUT%\dinput8.dll (%KIND%, commit %COMMIT%), %OUT%\PTC-Achievements.exe, %OUT%\PrepareToCoop-DSR.exe and %OUT%\DSR-Coop-FPS-Unlock.ini
 if %STUB_COUNT% gtr 0 echo Stubs (%STUB_COUNT%, not ported yet):%STUBS%

@@ -1848,3 +1848,42 @@
 
 > {} of your friends have worlds open to you
 = 您有 {} 位好友的世界可供加入
+
+> Prepare to Co-op: to play co-op, set the launch option from its README
+= Prepare to Co-op：要連線合作，請設定 README 中的啟動選項
+
+> Prepare to Co-op: to play co-op, start PrepareToCoop-DSR.exe in the game's folder
+= Prepare to Co-op：要連線合作，請啟動遊戲資料夾中的 PrepareToCoop-DSR.exe
+
+> Bring your characters along?
+= 要帶上您的角色嗎？
+
+> Characters you play co-op with are kept in a save of their own, and there is none yet. It can begin as a copy of one of your saves, with every character in it. The save that is copied stays as it is.
+= 連線合作的角色存放在獨立的存檔中，目前還沒有這個存檔。它可以從您某個存檔的複本開始，包含其中的所有角色。被複製的存檔維持不變。
+
+> The copy could not be made, and nothing was changed. The log says why.
+= 未能完成複製，沒有任何變更。原因請見記錄檔。
+
+> Copy my normal characters
+= 複製我的一般角色
+
+> No normal save was found.
+= 找不到一般存檔。
+
+> The normal save cannot be used: it is damaged, or another program holds it.
+= 無法使用一般存檔：存檔已損毀，或被其他程式占用。
+
+> Copy my Seamless Co-op characters
+= 複製我的 Seamless Co-op 角色
+
+> No Seamless Co-op save was found.
+= 找不到 Seamless Co-op 存檔。
+
+> The Seamless Co-op save cannot be used: it is damaged, or another program holds it.
+= 無法使用 Seamless Co-op 存檔：存檔已損毀，或被其他程式占用。
+
+> Start fresh
+= 重新開始
+
+> This question comes back only when there is no Prepare to Co-op save ({}).
+= 只有在沒有 Prepare to Co-op 存檔（{}）時，才會再次詢問。

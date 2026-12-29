@@ -78,11 +78,16 @@ Save state_of(const std::wstring& path, WholeFn whole, std::string* why, std::ve
     return whole(*bytes, why) ? Save::whole : Save::unusable;
 }
 
+// The co-op shares one of the other two (SaveFileExtension = sl2): there is nothing to bring along, and copy() would refuse.
+bool shares(const Place& p) {
+    return p.own.empty() || _wcsicmp(p.own.c_str(), kNormal) == 0 || _wcsicmp(p.own.c_str(), kSeamless) == 0;
+}
+
 }  // namespace
 
 Found look(const Place& place, WholeFn whole) {
     Found f;
-    f.own = own_there(place);
+    f.own = shares(place) || own_there(place);
     if (f.own) return f;
     std::vector<uint8_t> bytes;
     f.normal = state_of(path_of(place, kNormal), whole, &f.normal_why, &bytes);
@@ -91,9 +96,7 @@ Found look(const Place& place, WholeFn whole) {
 }
 
 bool copy(const Place& place, Kind kind, WholeFn whole, std::string* why) {
-    if (place.own.empty() || _wcsicmp(place.own.c_str(), kNormal) == 0 || _wcsicmp(place.own.c_str(), kSeamless) == 0) {
-        return *why = "the co-op's save has no ending of its own", false;
-    }
+    if (shares(place)) return *why = "the co-op's save has no ending of its own", false;
     if (own_there(place)) return *why = "the co-op has a save already", false;
     std::vector<uint8_t> bytes, back;
     std::string what;

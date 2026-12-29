@@ -1848,3 +1848,42 @@
 
 > {} of your friends have worlds open to you
 = {} deiner Freunde haben Welten, die dir offenstehen
+
+> Prepare to Co-op: to play co-op, set the launch option from its README
+= Prepare to Co-op: Um im Koop zu spielen, setze die Startoption aus der README
+
+> Prepare to Co-op: to play co-op, start PrepareToCoop-DSR.exe in the game's folder
+= Prepare to Co-op: Um im Koop zu spielen, starte PrepareToCoop-DSR.exe im Spielordner
+
+> Bring your characters along?
+= Deine Charaktere mitnehmen?
+
+> Characters you play co-op with are kept in a save of their own, and there is none yet. It can begin as a copy of one of your saves, with every character in it. The save that is copied stays as it is.
+= Charaktere, mit denen du im Koop spielst, liegen in einem eigenen Spielstand, und den gibt es noch nicht. Er kann als Kopie eines deiner Spielstände beginnen, mit allen Charakteren darin. Der kopierte Spielstand bleibt, wie er ist.
+
+> The copy could not be made, and nothing was changed. The log says why.
+= Die Kopie ist nicht gelungen, und nichts wurde geändert. Der Grund steht im Log.
+
+> Copy my normal characters
+= Meine normalen Charaktere kopieren
+
+> No normal save was found.
+= Kein normaler Spielstand gefunden.
+
+> The normal save cannot be used: it is damaged, or another program holds it.
+= Der normale Spielstand kann nicht verwendet werden: Er ist beschädigt, oder ein anderes Programm hält ihn offen.
+
+> Copy my Seamless Co-op characters
+= Meine Charaktere aus Seamless Co-op kopieren
+
+> No Seamless Co-op save was found.
+= Kein Spielstand von Seamless Co-op gefunden.
+
+> The Seamless Co-op save cannot be used: it is damaged, or another program holds it.
+= Der Spielstand von Seamless Co-op kann nicht verwendet werden: Er ist beschädigt, oder ein anderes Programm hält ihn offen.
+
+> Start fresh
+= Neu anfangen
+
+> This question comes back only when there is no Prepare to Co-op save ({}).
+= Diese Frage kommt nur wieder, wenn es keinen Spielstand von Prepare to Co-op gibt ({}).

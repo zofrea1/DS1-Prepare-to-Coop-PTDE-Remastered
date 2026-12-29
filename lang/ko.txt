@@ -1848,3 +1848,42 @@
 
 > {} of your friends have worlds open to you
 = 친구 {}명의 세계에 참가할 수 있습니다
+
+> Prepare to Co-op: to play co-op, set the launch option from its README
+= Prepare to Co-op: 협력 플레이를 하려면 README에 있는 시작 옵션을 설정하세요
+
+> Prepare to Co-op: to play co-op, start PrepareToCoop-DSR.exe in the game's folder
+= Prepare to Co-op: 협력 플레이를 하려면 게임 폴더의 PrepareToCoop-DSR.exe를 실행하세요
+
+> Bring your characters along?
+= 캐릭터를 가져올까요?
+
+> Characters you play co-op with are kept in a save of their own, and there is none yet. It can begin as a copy of one of your saves, with every character in it. The save that is copied stays as it is.
+= 협력 플레이용 캐릭터는 별도의 세이브에 보관되며, 아직 그 세이브가 없습니다. 기존 세이브 중 하나를 모든 캐릭터와 함께 복사해서 시작할 수 있습니다. 복사한 원본 세이브는 그대로 남습니다.
+
+> The copy could not be made, and nothing was changed. The log says why.
+= 복사하지 못했으며, 아무것도 바뀌지 않았습니다. 이유는 로그에 있습니다.
+
+> Copy my normal characters
+= 일반 캐릭터 복사
+
+> No normal save was found.
+= 일반 세이브를 찾지 못했습니다.
+
+> The normal save cannot be used: it is damaged, or another program holds it.
+= 일반 세이브를 사용할 수 없습니다. 손상되었거나 다른 프로그램이 사용 중입니다.
+
+> Copy my Seamless Co-op characters
+= Seamless Co-op 캐릭터 복사
+
+> No Seamless Co-op save was found.
+= Seamless Co-op 세이브를 찾지 못했습니다.
+
+> The Seamless Co-op save cannot be used: it is damaged, or another program holds it.
+= Seamless Co-op 세이브를 사용할 수 없습니다. 손상되었거나 다른 프로그램이 사용 중입니다.
+
+> Start fresh
+= 새로 시작
+
+> This question comes back only when there is no Prepare to Co-op save ({}).
+= 이 질문은 Prepare to Co-op 세이브({})가 없을 때만 다시 나타납니다.

@@ -11,9 +11,14 @@ src\dsr\extension.cpp
 src\coop_lang_data.cpp
 src\dsr\config.cpp
 src\dsr\title.cpp
+src\dsr\alonerun.cpp
+src\shared\saveimport.cpp
+src\shared\savewhole.cpp
+src\shared\importbox.cpp
 src\dsr\coop\arxan.cpp
 src\dsr\coop\cutoff.cpp
 src\dsr\coop\startlog.cpp
+src\dsr\coop\firststart.cpp
 src\dsr\coop\coop.cpp
 src\dsr\coop\game.cpp
 src\dsr\coop\steam.cpp

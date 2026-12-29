@@ -83,6 +83,11 @@ void on_join_request(std::function<void(uint64_t from, uint64_t lobby)> fn);
 // is ours: asked of Steam's own window (the game started by Steam as itself, no helper), a modal page once closed
 // did not open again (the user, 2026-12-12), so that request is made without it.
 bool open_web(const char* url, bool modal = true);
+// `fn` runs once, on the game's main thread, right after its SteamAPI_Init has said yes: Steam knows whose account it is, and
+// the game has no window yet. From install_early on, before the game starts Steam. False: the import could not be hooked.
+bool when_started(void (*fn)());
+// The account's Steam ID, from then on (0: Steam gave no answer).
+uint64_t account();
 // The SteamGameId the game was started with (0: none, the game started alone), before we set Spacewar's.
 uint64_t given_game_id();
 // Steam's clock (Unix seconds), the same in every game; 0 when Steam cannot say.

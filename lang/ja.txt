@@ -1848,3 +1848,42 @@
 
 > {} of your friends have worlds open to you
 = フレンド {} 人の世界に参加できます
+
+> Prepare to Co-op: to play co-op, set the launch option from its README
+= Prepare to Co-op: 協力プレイをするには、READMEにある起動オプションを設定してください
+
+> Prepare to Co-op: to play co-op, start PrepareToCoop-DSR.exe in the game's folder
+= Prepare to Co-op: 協力プレイをするには、ゲームのフォルダーにあるPrepareToCoop-DSR.exeを起動してください
+
+> Bring your characters along?
+= キャラクターを引き継ぎますか？
+
+> Characters you play co-op with are kept in a save of their own, and there is none yet. It can begin as a copy of one of your saves, with every character in it. The save that is copied stays as it is.
+= 協力プレイ用のキャラクターは専用のセーブデータに保存されますが、まだありません。お持ちのセーブデータの一つを、全キャラクターごとコピーして始めることができます。コピー元のセーブデータはそのまま残ります。
+
+> The copy could not be made, and nothing was changed. The log says why.
+= コピーできませんでした。何も変更されていません。理由はログに書かれています。
+
+> Copy my normal characters
+= 通常のキャラクターをコピーする
+
+> No normal save was found.
+= 通常のセーブデータは見つかりませんでした。
+
+> The normal save cannot be used: it is damaged, or another program holds it.
+= 通常のセーブデータは使えません。破損しているか、ほかのプログラムが使用中です。
+
+> Copy my Seamless Co-op characters
+= Seamless Co-opのキャラクターをコピーする
+
+> No Seamless Co-op save was found.
+= Seamless Co-opのセーブデータは見つかりませんでした。
+
+> The Seamless Co-op save cannot be used: it is damaged, or another program holds it.
+= Seamless Co-opのセーブデータは使えません。破損しているか、ほかのプログラムが使用中です。
+
+> Start fresh
+= 最初から始める
+
+> This question comes back only when there is no Prepare to Co-op save ({}).
+= この質問は、Prepare to Co-opのセーブデータ ({}) がないときにだけ再び表示されます。

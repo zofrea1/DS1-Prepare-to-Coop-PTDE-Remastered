@@ -41,6 +41,8 @@ void install_launch_step();
 // (UserConfig, "language"); without either Steam's answer stands. After install_after_neuter. False when the hook
 // could not go in (the game then runs in English, as before).
 bool install_language(const char* override);
+// The name that answer gives, as Steam writes it ("italian"); "" where Steam's own stands.
+const char* game_language();
 const char* why();
 // The attempts blocked so far: name lookups, and the game's logins.
 int lookups_blocked();

@@ -5,13 +5,17 @@
 // its own start-up (fps-unlock/src/dsr/extension.h). This file takes the place of its extension_none.cpp. The Remastered
 // twin of src/extension.cpp.
 //
+// What the run is, is decided in DllMain before anything else (dsr_extension, shared/startmode.h), by the launcher's
+// environment variable and the INI's PrepareToCoop:
+//   without the co-op         the FPS Unlock alone, as its own download (alonerun.h): nothing of this file runs.
+//   the co-op, or refused     as below. A refused run is the FPS Unlock's too, but held offline (must_stay_offline).
+//
 // Order (Remastered's Arxan rules it):
-//   DllMain (attach): the INI. PrepareToCoop = false: nothing else, and the DLL is the plain FPS Unlock (no cut-off;
-//     it starts dearxan itself under its online guard, as attach returned false). true: the start-up order's event,
-//     then the FromSoftware server cut-off's first part (cutoff.h: Steam app 480, FromSoftware's names refused, the
-//     login code checked); only when all of it is in, dearxan is started. When either is not, nothing of the cut-off
-//     is armed, the co-op stays off, the log and a message box say why, and the DLL goes on as the plain FPS Unlock
-//     (attach returned false).
+//   DllMain (attach): the start-up order's event, then the FromSoftware server cut-off's first part (cutoff.h: Steam app
+//     480, FromSoftware's names refused, the login code checked); only when all of it is in, dearxan is started. When
+//     either is not, or the INI does not say what to do, the co-op stays off, the log and a message box say why, and the
+//     DLL goes on as the FPS Unlock (attach returned false: it starts dearxan itself under its online guard), offline
+//     whatever StartOffline says, with FromSoftware's names refused behind that (cutoff::refuse_names).
 //   dearxan's callback (the game's entry point): the login blocked in the game's code first, then the co-op's early
 //     hooks (coop_install_early), then the FPS Unlock's own DllMain work (`early`); then the FPS Unlock's start-up
 //     thread may patch (wait_patching).
@@ -19,12 +23,14 @@
 //     the co-op is off from there as for any refusal, with the same box; the early hooks' Steam calls pass through.
 #include "extension.h"
 
+#include "alonerun.h"
 #include "config.h"
 #include "fpsu_buildcfg.h"
 #include "remote.h"
 #include "coop/arxan.h"
 #include "coop/coop.h"
 #include "coop/cutoff.h"
+#include "coop/firststart.h"
 #include "coop/logupload.h"
 #include "coop/overlay.h"
 #include "coop/startlog.h"
@@ -52,12 +58,21 @@ std::string g_refusal;             // why the co-op is off although PrepareToCoo
 HANDLE g_patch_ok = nullptr;       // set once the FPS Unlock may patch (dearxan's callback has finished)
 void (*g_early)() = nullptr;
 
+// This DLL. (dsr_extension() is asked before the FPS Unlock hands it over.)
+HMODULE self() {
+    HMODULE dll = nullptr;
+    GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT,
+                       reinterpret_cast<const wchar_t*>(&self), &dll);
+    return dll;
+}
+
 void load(HMODULE dll) {
     if (g_loaded) return;
     g_loaded = true;
-    wchar_t path[MAX_PATH];
+    wchar_t path[MAX_PATH], asked[16] = L"";
     GetModuleFileNameW(dll, path, MAX_PATH);
-    g_config = coop_config_load(path);
+    const DWORD n = GetEnvironmentVariableW(startmode::kVariable, asked, 16);
+    g_config = coop_config_load(path, n >= 16 || startmode::launched(asked));
 }
 
 // Diagnostics (RemoteControl): "coopbox notice|panel|prompt [TEXT]" shows TEXT ('|' starts a new line) in the co-op's
@@ -129,21 +144,27 @@ void on_neutered(const coop::arxan::Status& s) {
 
 bool attach(HMODULE dll, void (*early)()) {
     load(dll);
-    if (!g_config.enabled) return false;  // the plain FPS Unlock: it runs `early` itself
+    if (g_config.start.run == startmode::Run::refused) {
+        refuse(g_config.start_problem);
+        coop::cutoff::refuse_names();
+        return false;  // the FPS Unlock runs `early` itself
+    }
     g_early = early;
     // The event before the cut-off: install_before_neuter arms it (the Steam app, the names refused) as its last
     // step, and a false return after that would leave a run that is not the FPS Unlock on its own.
     g_patch_ok = CreateEventW(nullptr, TRUE, FALSE, nullptr);
     if (!g_patch_ok) {
         refuse("no event for the start-up order. The co-op does not start dearxan.");
-        return false;  // nothing armed: the FPS Unlock goes on as on its own (its online guard, onlineguard.h)
+        coop::cutoff::refuse_names();
+        return false;  // the FPS Unlock goes on as on its own (its online guard, onlineguard.h), offline
     }
     if (!coop::cutoff::install_before_neuter(static_cast<uint32_t>(g_config.app_id))) {
         refuse(std::string("the FromSoftware server cut-off could not be put in place: ") + coop::cutoff::why() +
                ". The co-op does not start dearxan.");
         CloseHandle(g_patch_ok);
         g_patch_ok = nullptr;
-        return false;  // the FPS Unlock goes on as on its own (its online guard, onlineguard.h)
+        coop::cutoff::refuse_names();
+        return false;  // the FPS Unlock goes on as on its own (its online guard, onlineguard.h), offline
     }
     g_coop_mode = true;
     coop::startlog::info("[coop] Arxan: starting dearxan 0.5.8 (it calls back at the game's entry point)");
@@ -164,7 +185,7 @@ bool wait_patching() {
 
 DWORD WINAPI refusal_box(void*) {
     std::string text = "Prepare to Co-op is off for this run:\n\n" + g_refusal +
-                       "\n\nThe game runs as with the FPS Unlock alone. See DSR-FPS-Unlock.log next to the game.";
+                       "\n\nThe game runs offline, with the FPS Unlock alone. See DSR-FPS-Unlock.log next to the game.";
     // MB_TOPMOST: the game's window comes up over a box from this thread and keeps the foreground, so without it the
     // box opened behind the game where the player never saw it (RC6 test, xa F1).
     MessageBoxA(nullptr, text.c_str(), "Prepare to Co-op Edition",
@@ -222,6 +243,12 @@ bool arxan_neutered() { return coop::arxan::neutered(); }
 // leaves the launch setting alone.
 bool runs_networking() { return g_coop_on; }
 
+// Whoever started the co-op and did not get it is not to go online with the game in its place, and one whose INI cannot
+// be understood may have wanted it.
+const char* must_stay_offline() {
+    return g_coop_on ? nullptr : "Prepare to Co-op was asked for and is off in this run (see above)";
+}
+
 // D33: the input a co-op view hides from the game (coop_set_input_mask).
 std::atomic<const DsrInputMask* (*)()> g_input_mask{nullptr};
 const DsrInputMask* input_mask() {
@@ -239,10 +266,23 @@ const DsrExtension kExtension = {"Prepare to Co-op Edition v" PREPARE_TO_COOP_VE
                                  &hooks_steam_imports,
                                  &arxan_neutered,
                                  &runs_networking,
-                                 &input_mask};
+                                 &input_mask,
+                                 &must_stay_offline,
+                                 &coop::firststart::asking,
+                                 false};
+
+const DsrExtension* g_run = nullptr;  // what this run is
 
 }  // namespace
 
-const DsrExtension* dsr_extension() { return &kExtension; }
+// Asked first in DllMain, before the FPS Unlock does anything; from then on it talks to that one alone.
+const DsrExtension* dsr_extension() {
+    if (!g_run) {
+        g_run = &kExtension;  // (load asks here too, for the INI's name: the same for both)
+        load(self());
+        if (g_config.start.run == startmode::Run::alone) g_run = alone_run();
+    }
+    return g_run;
+}
 
 void coop_set_input_mask(const DsrInputMask* (*fn)()) { g_input_mask.store(fn, std::memory_order_release); }

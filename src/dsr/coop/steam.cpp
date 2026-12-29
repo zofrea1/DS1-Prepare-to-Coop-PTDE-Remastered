@@ -72,6 +72,7 @@ struct Api {
 } g_api;
 
 // The game's import slots in DarkSoulsRemastered.exe (steam_api64.dll's IAT; RVAs).
+constexpr uintptr_t kInitSlot = 0x201895C;          // SteamAPI_Init (called once, 0x137DBA in WinMain)
 constexpr uintptr_t kRunCallbacksSlot = 0x2018994;  // PTDE: steam_api.dll's SteamAPI_RunCallbacks import
 constexpr uintptr_t kContextInitSlot = 0x201896C;   // PTDE: the SteamMatchmaking import (no twin)
 constexpr uintptr_t kShutdownSlot = 0x2018964;      // SteamAPI_Shutdown (PTDE's game never calls it: no twin)
@@ -1117,6 +1118,36 @@ bool install_early(uint32_t app_id, void (*tick)(), const std::string& game_tag,
                               "call Steam as the game closes", coop::last_error());
     }
     return ok;
+}
+
+namespace {
+bool (*g_init)() = nullptr;
+void (*g_started)() = nullptr;
+
+bool hk_init() {
+    const bool up = g_init();
+    if (up && g_started) {
+        void (*fn)() = g_started;
+        g_started = nullptr;
+        fn();
+    }
+    return up;
+}
+}  // namespace
+
+bool when_started(void (*fn)()) {
+    g_started = fn;
+    if (hook_import(kInitSlot, "SteamAPI_Init", reinterpret_cast<const void*>(&hk_init), reinterpret_cast<void**>(&g_init))) return true;
+    coop::startlog::error("[coop] Steam: the game's SteamAPI_Init import: %s", coop::last_error());
+    return false;
+}
+
+uint64_t account() {
+    void* client = g_api.client ? g_api.client() : nullptr;
+    const int pipe = g_api.pipe ? g_api.pipe() : 0;
+    if (!client || !pipe || !g_api.user_handle || !g_api.user) return 0;
+    auto* user = static_cast<ISteamUser017*>(g_api.user(client, g_api.user_handle(), pipe, "SteamUser019"));
+    return user ? user->GetSteamID().ConvertToUint64() : 0;
 }
 
 void activate() {

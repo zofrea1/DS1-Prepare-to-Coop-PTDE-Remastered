@@ -1848,3 +1848,42 @@
 
 > {} of your friends have worlds open to you
 = {} dei tuoi amici hanno mondi aperti per te
+
+> Prepare to Co-op: to play co-op, set the launch option from its README
+= Prepare to Co-op: per giocare in co-op, imposta l'opzione di avvio indicata nel README
+
+> Prepare to Co-op: to play co-op, start PrepareToCoop-DSR.exe in the game's folder
+= Prepare to Co-op: per giocare in co-op, avvia PrepareToCoop-DSR.exe nella cartella del gioco
+
+> Bring your characters along?
+= Portare con te i tuoi personaggi?
+
+> Characters you play co-op with are kept in a save of their own, and there is none yet. It can begin as a copy of one of your saves, with every character in it. The save that is copied stays as it is.
+= I personaggi con cui giochi in co-op stanno in un salvataggio a parte, che ancora non c'è. Può iniziare come copia di uno dei tuoi salvataggi, con tutti i suoi personaggi. Il salvataggio copiato resta com'è.
+
+> The copy could not be made, and nothing was changed. The log says why.
+= Non è stato possibile fare la copia, e nulla è stato cambiato. Il log dice perché.
+
+> Copy my normal characters
+= Copia i miei personaggi normali
+
+> No normal save was found.
+= Nessun salvataggio normale trovato.
+
+> The normal save cannot be used: it is damaged, or another program holds it.
+= Il salvataggio normale non si può usare: è danneggiato, oppure un altro programma lo tiene aperto.
+
+> Copy my Seamless Co-op characters
+= Copia i miei personaggi di Seamless Co-op
+
+> No Seamless Co-op save was found.
+= Nessun salvataggio di Seamless Co-op trovato.
+
+> The Seamless Co-op save cannot be used: it is damaged, or another program holds it.
+= Il salvataggio di Seamless Co-op non si può usare: è danneggiato, oppure un altro programma lo tiene aperto.
+
+> Start fresh
+= Inizia da zero
+
+> This question comes back only when there is no Prepare to Co-op save ({}).
+= Questa domanda torna solo quando non c'è un salvataggio di Prepare to Co-op ({}).

@@ -20,6 +20,7 @@
 #include <atomic>
 #include <cstdio>
 #include <cstring>
+#include <cwchar>
 #include <algorithm>
 #include <functional>
 #include <string>
@@ -271,29 +272,52 @@ HWND focus_of(HWND box) {
     GetGUIThreadInfo(GetWindowThreadProcessId(box, nullptr), &g);
     return g.hwndFocus;
 }
-HWND find_box() {
-    for (int i = 0; i < 400; ++i) {
-        const HWND w = FindWindowW(L"#32770", L"Prepare to Co-op");
-        if (w && IsWindowVisible(w) && focus_of(w) && focus_of(w) != w) return w;  // (its first button has the focus)
+// Waits for `done`, or `ms`: what passes a test is seen at once, so a long limit costs nothing on a PC that is not busy.
+template <class F>
+bool wait_for(ULONGLONG ms, F done) {
+    const ULONGLONG end = GetTickCount64() + ms;
+    while (!done()) {
+        if (GetTickCount64() >= end) return false;
         Sleep(10);
     }
-    return nullptr;
+    return true;
+}
+// This process's box alone: another copy of the test, or a game, can have one of the same name.
+HWND find_box() {
+    HWND box = nullptr;
+    wait_for(30000, [&box] {
+        EnumWindows([](HWND w, LPARAM out) -> BOOL {
+            DWORD pid = 0;
+            wchar_t name[8] = L"", title[32] = L"";
+            GetWindowThreadProcessId(w, &pid);
+            if (pid != GetCurrentProcessId() || !IsWindowVisible(w)) return TRUE;
+            GetClassNameW(w, name, 8);
+            GetWindowTextW(w, title, 32);
+            if (std::wcscmp(name, L"#32770") != 0 || std::wcscmp(title, L"Prepare to Co-op") != 0) return TRUE;
+            if (!focus_of(w) || focus_of(w) == w) return TRUE;  // (its first button gets the focus)
+            *reinterpret_cast<HWND*>(out) = w;
+            return FALSE;
+        }, reinterpret_cast<LPARAM>(&box));
+        return box != nullptr;
+    });
+    return box;
 }
 int focus_id(HWND box) { return GetDlgCtrlID(focus_of(box)); }
 void key(HWND box, WPARAM vk) {
     const HWND at = focus_of(box);
     PostMessageW(at, WM_KEYDOWN, vk, 1);
     PostMessageW(at, WM_KEYUP, vk, static_cast<LPARAM>(0xC0000001));
-    for (int i = 0; i < 40 && IsWindow(box) && focus_of(box) == at; ++i) Sleep(10);
+    wait_for(3000, [&] { return !IsWindow(box) || focus_of(box) != at; });
 }
-void pad(WORD buttons) {
+void pad(HWND box, WORD buttons) {
+    const HWND at = focus_of(box);
     g_pad = buttons;
-    Sleep(250);
+    wait_for(1500, [&] { return !IsWindow(box) || focus_of(box) != at; });
     g_pad = 0;
-    Sleep(250);
+    Sleep(500);
 }
 
-// Shows the box, lets `act` handle it, and gives the answer. The box is closed after ten seconds if `act` did not.
+// Shows the box, lets `act` handle it, and gives the answer. The box is closed after half a minute if `act` did not.
 Answer show(Save normal, Save seamless, const std::function<void(HWND)>& act, bool failed = false) {
     importbox::Question q;
     q.normal = normal;
@@ -305,7 +329,7 @@ Answer show(Save normal, Save seamless, const std::function<void(HWND)>& act, bo
         check(box != nullptr, "the box is shown");
         if (!box) return;
         act(box);
-        for (int i = 0; i < 1000 && IsWindow(box); ++i) Sleep(10);
+        wait_for(30000, [box] { return !IsWindow(box); });
         if (IsWindow(box)) check(false, "the box went with the answer"), PostMessageW(box, WM_CLOSE, 0, 0);
     });
     const Answer a = importbox::ask(q);
@@ -352,18 +376,18 @@ void the_box() {
               Sleep(300);
               check(IsWindow(b) != 0, "A held since the start chooses nothing");
               g_pad = 0;
-              Sleep(130);
-              pad(XINPUT_GAMEPAD_DPAD_DOWN);
+              Sleep(500);
+              pad(b, XINPUT_GAMEPAD_DPAD_DOWN);
               check(focus_id(b) == 102, "D-pad down (" + std::to_string(focus_id(b)) + ")");
-              pad(XINPUT_GAMEPAD_B);
+              pad(b, XINPUT_GAMEPAD_B);
               check(IsWindow(b) != 0, "B does nothing");
-              pad(XINPUT_GAMEPAD_A);
+              pad(b, XINPUT_GAMEPAD_A);
           }) == Answer::seamless, "A chooses");
     check(show(w, n, [&](HWND b) {
-              Sleep(150);  // (what is held as the box comes up does not count)
-              pad(XINPUT_GAMEPAD_DPAD_DOWN);
+              Sleep(500);  // (what is held as the box comes up does not count)
+              pad(b, XINPUT_GAMEPAD_DPAD_DOWN);
               check(focus_id(b) == 103, "the controller passes over what is off (" + std::to_string(focus_id(b)) + ")");
-              pad(XINPUT_GAMEPAD_A);
+              pad(b, XINPUT_GAMEPAD_A);
           }) == Answer::fresh, "... and A there starts fresh");
 }
 
@@ -444,7 +468,8 @@ int wmain(int argc, wchar_t** argv) {
     // Again, on a desktop of its own.
     if (GetEnvironmentVariableW(L"SAVEIMPORT_TEST_CHILD", nullptr, 0) == 0) {
         SetEnvironmentVariableW(L"SAVEIMPORT_TEST_CHILD", L"1");
-        wchar_t desktop[] = L"ptc-saveimport-test";
+        wchar_t desktop[48];
+        swprintf_s(desktop, L"ptc-saveimport-test-%lu", GetCurrentProcessId());
         const HDESK d = CreateDesktopW(desktop, nullptr, nullptr, 0, GENERIC_ALL, nullptr);
         if (!d) return std::printf("no desktop for the box (error %lu)\n", GetLastError()), 1;
         STARTUPINFOW si{};

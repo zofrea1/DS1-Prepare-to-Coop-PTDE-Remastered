@@ -40,12 +40,12 @@ struct At {
 };
 constexpr At kTop{122.7f, -251.6f, 125.8f}, kBottom{122.7f, -318.3f, 125.8f};
 constexpr float kNear = 50.0f;    // the script's own call areas
-constexpr float kAtShaft = 8.0f;  // who stands at their end and wants the lift
-constexpr float kAtLift = 4.0f;   // who may be about to step on
+constexpr float kAtShaft = 8.0f;  // who stands at their end: they want the lift, and may be about to step on
 constexpr float kOnLift = 0.8f;   // the script's own middle of the lift, and a little
 
 constexpr uint64_t kTripMs = 10000;  // measured in that log: 10.0 s from end to end
-constexpr uint64_t kBoardMs = 5000;  // the moment to step on
+constexpr uint64_t kBoardMs = 5000;  // the moment to step on. (Up to 97d5c4e8 only for who stood within 4 m, and one of two players
+                                    // who waited 4 to 8 m from their ends could not get on: it left 0.2 s after it came, 2026-12-29.)
 
 inline bool within(const At& a, const At& b, float r) {
     const float x = a.x - b.x, y = a.y - b.y, z = a.z - b.z;
@@ -65,7 +65,7 @@ struct Lift {
     int flag = -1;       // the flag at the last look, -1 none yet
     uint64_t began = 0;  // the trip under way or the last one, 0 none seen
     bool empty = true;   // everybody has been off the lift since that trip
-    uint64_t near_since = 0;  // somebody stands close to the resting lift since then, 0 nobody
+    uint64_t near_since = 0;  // somebody stands at the shaft of the resting lift since then, 0 nobody
 };
 
 // Every game looks, from its tick and before each answer: the flag turns as a trip begins. `who`: the living players.
@@ -81,7 +81,7 @@ inline void look(Lift* l, bool flag, const At* who, int n, uint64_t now) {
     }
     if (l->began && now - l->began < kTripMs) return;
     if (!l->empty) l->empty = !anyone(who, n, kTop, kOnLift) && !anyone(who, n, kBottom, kOnLift);
-    if (!l->empty || !anyone(who, n, flag ? kBottom : kTop, kAtLift)) {
+    if (!l->empty || !anyone(who, n, flag ? kBottom : kTop, kAtShaft)) {
         l->near_since = 0;
     } else if (!l->near_since) {
         l->near_since = now;

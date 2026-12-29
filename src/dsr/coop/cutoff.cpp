@@ -337,8 +337,8 @@ DWORD WINAPI launch_step_thread(void*) {
 // The five name lookups, once a run (asked again: the first answer). They refuse nothing until g_armed.
 bool hook_names_now() {
     // ws2_32.dll is one of the game's imports and one of this DLL's (WSASetLastError, above), so the loader has it in
-    // before any DllMain runs. This runs on the loader lock (attach, from DllMain), where LoadLibrary must not be called (RC review, platform suggestion 1): not loaded,
-    // the cut-off refuses as for any other failure.
+    // before any DllMain runs. This runs on the loader lock (attach, from DllMain), where LoadLibrary must not be called
+    // (RC review, platform suggestion 1): not loaded, the cut-off refuses as for any other failure.
     HMODULE ws2 = GetModuleHandleW(L"ws2_32.dll");
     if (!ws2) {
         g_why = "ws2_32.dll is not loaded (the game and this DLL import it, so something is wrong with this install)";

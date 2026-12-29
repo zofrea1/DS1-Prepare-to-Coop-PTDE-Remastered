@@ -6,9 +6,11 @@ rem   package_release_dsr.bat <folder>   into that folder
 rem It runs build_dsr.bat first, so the zip always holds a build of this tree, of the same kind as the PTDE zip's
 rem (the FPS Unlock's diagnostics compiled in, as fps-unlock\src\common\fpsu_buildcfg.h has a bundling build keep, and
 rem the INI with its [Diagnostics] section).
-rem The zip holds dinput8.dll, PTC-Achievements.exe, DSR-Coop-FPS-Unlock.ini and the same documents as the PTDE zip,
+rem The zip holds dinput8.dll, PrepareToCoop-DSR.exe (the launcher), PTC-Achievements.exe, DSR-Coop-FPS-Unlock.ini and
+rem the same documents as the PTDE zip,
 rem with the notices of what the Remastered dinput8.dll has built in (NOTICE.md): dearxan and the Rust code compiled
-rem into its library (third_party\dearxan\THIRD-PARTY.txt), SafetyHook, Zydis and Zycore.
+rem into its library (third_party\dearxan\THIRD-PARTY.txt), SafetyHook, Zydis and Zycore. tools\check_package_dsr.py
+rem looks through the finished zip; one it does not pass is deleted.
 setlocal
 cd /d "%~dp0"
 set PSModulePath=
@@ -28,6 +30,7 @@ if exist %FILES% rmdir /s /q %FILES%
 mkdir %FILES%
 if not exist "%OUTDIR%" mkdir "%OUTDIR%"
 copy /y build\dsr\dinput8.dll %FILES% >nul
+copy /y build\dsr\PrepareToCoop-DSR.exe %FILES% >nul
 copy /y build\dsr\PTC-Achievements.exe %FILES% >nul
 copy /y build\dsr\DSR-Coop-FPS-Unlock.ini %FILES% >nul
 copy /y README.md %FILES% >nul
@@ -41,6 +44,14 @@ copy /y third_party\dearxan\THIRD-PARTY.txt %FILES%\dearxan-THIRD-PARTY.txt >nul
 copy /y third_party\safetyhook\LICENSE %FILES%\SafetyHook-LICENSE.txt >nul
 copy /y third_party\zydis\LICENSE %FILES%\Zydis-LICENSE.txt >nul
 copy /y third_party\zydis\LICENSE-zycore %FILES%\Zycore-LICENSE.txt >nul
-powershell -NoProfile -Command "Compress-Archive -Force -Path %FILES%\* -DestinationPath '%OUTDIR%\Prepare-to-Coop-v%VERSION%-REMASTERED.zip'"
+set ZIP=%OUTDIR%\Prepare-to-Coop-v%VERSION%-REMASTERED.zip
+if exist "%ZIP%" del /q "%ZIP%"
+powershell -NoProfile -Command "Compress-Archive -Force -Path %FILES%\* -DestinationPath '%ZIP%'"
 if errorlevel 1 exit /b 1
-echo Made %OUTDIR%\Prepare-to-Coop-v%VERSION%-REMASTERED.zip
+python -I tools\check_package_dsr.py "%ZIP%"
+if errorlevel 1 (
+    del /q "%ZIP%"
+    echo The zip did not pass tools\check_package_dsr.py and was deleted.
+    exit /b 1
+)
+echo Made %ZIP%

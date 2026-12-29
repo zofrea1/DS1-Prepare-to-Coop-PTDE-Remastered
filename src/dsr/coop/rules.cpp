@@ -8977,7 +8977,10 @@ int entity_of_chr(uintptr_t chr) {
 // ours below): its new controller keeps the animation elsewhere, and that field stood at a stale value ("animation
 // 500" through a burrowing), so the escapes of every lizard a rest had made again went unseen. An escape now is a
 // disable that came without that call.
-// Remastered: 0x325B20(rcx chr, dl disabled), the same toggle of [chr+0x18]+0x20 bit 0.
+// Remastered: 0x325B20(rcx chr, dl disabled), the same toggle of [chr+0x18]+0x20 bit 0. Here the burrowing calls it as well,
+// from one place of its own (its return address; the event command's is 0x489206): until 3.8.0 every escape in a Remastered
+// game was taken for the event's, and the others were not told (measured 2026-12-28, 4 of 4).
+constexpr uintptr_t kBurrowedReturn = 0x44344B;
 constexpr uintptr_t kSetDisabledFn = 0x325B20;  // PTDE 0x00E69A40
 using SetDisabledDetourFn = uintptr_t (*)(uintptr_t chr, uintptr_t disabled, uintptr_t r8, uintptr_t r9);
 SetDisabledDetourFn g_set_disabled_orig = nullptr;
@@ -9022,7 +9025,7 @@ const Lizard* crystal_lizard(int entity) {
 }
 
 void note_disable(uintptr_t chr, uint32_t disabled, uintptr_t ret) {
-    if (!(disabled & 0xFF) || !chr) return;
+    if (!(disabled & 0xFF) || !chr || ret == va(kBurrowedReturn)) return;
     const int e = entity_of_chr(chr);
     if (!crystal_lizard(e)) return;
     int32_t hp = 0;
@@ -9173,10 +9176,22 @@ void clear_escaped_lizards(const char* why) {
 
 namespace {
 
+// It stands at its place already: nothing to make again. A rest starts the Great Hollow's event over (11320300), which can
+// switch a burrowed one on again right where it is (measured 2026-12-28): on, but in its hole, up to 4 m off or right beside
+// its place, and burrowing once more (3000). The other games have it standing on the ledge by then.
+constexpr int kBurrowing = 3000;
+bool stands_at_its_place(uintptr_t chr, int entity) {
+    const Lizard* const l = crystal_lizard(entity);
+    game::Vec3 at{};
+    if (chr_disabled(chr) || action_of(chr) == kBurrowing || !l || !game::chr_position(chr, &at)) return false;
+    const float x = at.x - l->x, y = at.y - l->y, z = at.z - l->z;
+    return x * x + y * y + z * z < 0.5f * 0.5f;  // (all ten there stood within 0.08 m)
+}
+
 void make_returned_lizards() {
     for (int e : g_lizards_to_make) {
         const uintptr_t chr = chr_by_entity(e);
-        if (!chr || chr_dead(chr) || !chr_disabled(chr)) continue;  // not loaded here, or it stands already
+        if (!chr || chr_dead(chr) || stands_at_its_place(chr, e)) continue;  // (or not loaded here)
         const uintptr_t made = make_chr_again(chr);
         game::Vec3 at{};
         if (made) game::chr_position(made, &at);

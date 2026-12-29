@@ -8940,10 +8940,22 @@ void clear_escaped_lizards(const char* why) {
     g_escaped_lizards.clear();
 }
 
+// It stands at its place already: nothing to make again. A rest starts the Great Hollow's event over (11320300), which can
+// switch a burrowed one on again right where it is (measured 2026-12-28): on, but in its hole, up to 4 m off or right beside
+// its place, and burrowing once more (3000). The other games have it standing on the ledge by then.
+constexpr int kBurrowing = 3000;
+bool stands_at_its_place(uint32_t chr, int entity) {
+    const Lizard* const l = crystal_lizard(entity);
+    game::Vec3 at{};
+    if (chr_disabled(chr) || action_of(chr) == kBurrowing || !l || !game::chr_position(chr, &at)) return false;
+    const float x = at.x - l->x, y = at.y - l->y, z = at.z - l->z;
+    return x * x + y * y + z * z < 0.5f * 0.5f;  // (all ten there stood within 0.08 m)
+}
+
 void make_returned_lizards() {
     for (int e : g_lizards_to_make) {
         const uint32_t chr = chr_by_entity(e);
-        if (!chr || chr_dead(chr) || !chr_disabled(chr)) continue;  // not loaded here, or it stands already
+        if (!chr || chr_dead(chr) || stands_at_its_place(chr, e)) continue;  // (or not loaded here)
         const uint32_t made = make_chr_again(chr);
         game::Vec3 at{};
         if (made) game::chr_position(made, &at);

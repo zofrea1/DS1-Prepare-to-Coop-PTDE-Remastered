@@ -12,6 +12,7 @@
 #include "../../shared/importbox.h"
 #include "../../shared/saveimport.h"
 #include "../../shared/savewhole.h"
+#include "../../shared/savewrite.h"
 
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
@@ -84,6 +85,21 @@ void ask_now(const char* save_extension, const char* test_answer) {
         startlog::error("[coop] First start: the save's folder is not known (Steam or Windows gave no answer): nothing is asked");
         return;
     }
+    const bool scripted = FPSU_DIAGNOSTICS && (*test_answer || ini.remote_control) && std::strcmp(test_answer, "box") != 0;
+    const savewrite::Verdict may = savewrite::test(place.folder);
+    if (may.ok) {
+        startlog::info("[coop] Saves: %s", savewrite::why(may).c_str());
+    } else {
+        startlog::error("[coop] Saves: THE GAME CANNOT SAVE: %s%s", may.folder == place.folder ? "" : "(the save's own folder is not there yet) ",
+                        savewrite::why(may).c_str());
+        if (!scripted) {
+            choose_language(dll_path, ini.language);
+            const LangPage own_text;  // (a Windows font: the INI's Language)
+            MessageBoxW(nullptr, savewrite::message(may, L"DarkSoulsRemastered.exe").c_str(), L"Prepare to Co-op",
+                        MB_OK | MB_ICONWARNING | MB_SETFOREGROUND | MB_TOPMOST);
+        }
+        return;  // (no copy could be written either: the next start asks)
+    }
     place.name = L"DRAKS0005";
     place.own.assign(save_extension, save_extension + std::strlen(save_extension));
     const std::string file = std::string("DRAKS0005.") + save_extension;
@@ -97,7 +113,6 @@ void ask_now(const char* save_extension, const char* test_answer) {
     q.normal = found.normal;
     q.seamless = found.seamless;
     q.file.assign(file.begin(), file.end());
-    const bool scripted = FPSU_DIAGNOSTICS && (*test_answer || ini.remote_control) && std::strcmp(test_answer, "box") != 0;
     if (!scripted) choose_language(dll_path, ini.language);
     for (;;) {
         Answer a;

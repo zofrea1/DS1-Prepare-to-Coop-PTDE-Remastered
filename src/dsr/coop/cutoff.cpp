@@ -14,6 +14,7 @@
 #include <cstdio>
 #include <cstring>
 #include <cwchar>
+#include <string>
 
 namespace coop::cutoff {
 
@@ -384,6 +385,49 @@ void install_launch_step() {
     if (HANDLE t = CreateThread(nullptr, 0, &launch_step_thread, nullptr, 0, nullptr)) CloseHandle(t);
 }
 
+// Steam's overlay reads the game's id once, as it is loaded, and Steam puts the controller layout of that game on the pad. In a
+// start by Steam it is in the process before us and has Remastered's. Started by our launcher, or by the program itself, it came
+// with SteamAPI_Init, after we had said Spacewar: the pad got Spacewar's layout, which has nothing but Spacewar's own actions, and
+// was dead in the game (players' reports on 3.9.0; seen with a PS4 pad on 2027-01-01). So it is loaded here, as in Steam's start.
+// Returns what was done, for the log.
+const char* overlay_first(const wchar_t* given) {
+    constexpr wchar_t kOverlay[] = L"GameOverlayRenderer64.dll";
+    constexpr wchar_t kRemastered[] = L"570940";
+    if (GetModuleHandleW(kOverlay)) return "Steam had loaded it";
+    if (given[0] && std::wcscmp(given, kRemastered) != 0) return "not loaded yet, left to Steam: the game was started under another id";
+    constexpr wchar_t kActive[] = L"Software\\Valve\\Steam\\ActiveProcess";
+    wchar_t path[MAX_PATH] = L"";
+    DWORD size = sizeof(path), user = 0, user_size = sizeof(user);
+    if (RegGetValueW(HKEY_CURRENT_USER, kActive, L"SteamClientDll64", RRF_RT_REG_SZ, nullptr, path, &size) != ERROR_SUCCESS ||
+        RegGetValueW(HKEY_CURRENT_USER, kActive, L"ActiveUser", RRF_RT_REG_DWORD, nullptr, &user, &user_size) != ERROR_SUCCESS || !user) {
+        return "left to Steam: Steam does not run";
+    }
+    wchar_t* name = std::wcsrchr(path, L'\\');
+    if (!name) return "left to Steam: its folder is not known";
+    *name = 0;
+    const std::wstring steam = path;
+    // Who has turned the overlay off in Steam's settings gets none from us.
+    if (HANDLE f = CreateFileW((steam + L"\\userdata\\" + std::to_wstring(user) + L"\\config\\localconfig.vdf").c_str(), GENERIC_READ,
+                               FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, nullptr, OPEN_EXISTING, 0, nullptr);
+        f != INVALID_HANDLE_VALUE) {
+        std::string text(GetFileSize(f, nullptr) & 0xFFFFFF, '\0');
+        DWORD read = 0;
+        if (!ReadFile(f, &text[0], static_cast<DWORD>(text.size()), &read, nullptr)) read = 0;
+        CloseHandle(f);
+        text.resize(read);
+        constexpr char kSwitch[] = "\"EnableGameOverlay\"";
+        size_t at = text.find(kSwitch);
+        if (at != text.npos) at = text.find_first_not_of(" \t", at + sizeof(kSwitch) - 1);
+        if (at != text.npos && text.compare(at, 3, "\"0\"") == 0) return "left to Steam: the overlay is off in Steam's settings";
+    }
+    SetEnvironmentVariableW(L"SteamGameId", kRemastered);
+    SetEnvironmentVariableW(L"SteamOverlayGameId", kRemastered);
+    if (LoadLibraryW((steam + L"\\" + kOverlay).c_str())) return "loaded by us, before the game goes on as Spacewar";
+    SetEnvironmentVariableW(L"SteamGameId", given[0] ? given : nullptr);
+    SetEnvironmentVariableW(L"SteamOverlayGameId", nullptr);
+    return "left to Steam: it could not be loaded";
+}
+
 bool install_before_neuter(uint32_t app_id) {
     g_why = "";
     // 1. The Steam app, checked here and set last (4.): before the game starts Steam (SteamAPI_Init in WinMain).
@@ -407,6 +451,10 @@ bool install_before_neuter(uint32_t app_id) {
         wchar_t given[32] = L"";
         GetEnvironmentVariableW(L"SteamGameId", given, 32);
         SetEnvironmentVariableW(L"PtcGivenGameId", given[0] ? given : L"0");
+        const char* overlay = overlay_first(given);
+        GetEnvironmentVariableW(L"SteamGameId", given, 32);  // the game's own now, when we loaded the overlay
+        if (given[0]) SetEnvironmentVariableW(L"PtcGivenGameId", given);
+        startlog::info("[coop] Steam's overlay, and with it the controller layout: %s (game id %ls)", overlay, given[0] ? given : L"none");
     }
     if (!SetEnvironmentVariableW(L"SteamAppId", id) || !SetEnvironmentVariableW(L"SteamGameId", id)) {
         SetEnvironmentVariableW(L"SteamAppId", nullptr);

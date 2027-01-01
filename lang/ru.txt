@@ -1887,3 +1887,18 @@
 
 > This question comes back only when there is no Prepare to Co-op save ({}).
 = Этот вопрос появится снова, только если нет сохранения Prepare to Co-op ({}).
+
+> Windows does not let the game save. Nothing you play now would be kept. The characters you have are safe.
+= Windows не даёт игре сохраняться. Ничего из того, что вы сейчас сыграете, не сохранится. Ваши нынешние персонажи в безопасности.
+
+> This is usually Windows' Controlled folder access. Open Windows Security, then Virus & threat protection, Ransomware protection, Allow an app through Controlled folder access. Add this file from the game's folder, then start the game again:
+= Обычно это контролируемый доступ к папкам Windows (Controlled folder access). Откройте «Безопасность Windows», затем «Защита от вирусов и угроз», «Защита от программ-шантажистов», «Разрешить работу приложения». Добавьте этот файл из папки игры и запустите игру снова:
+
+> Another antivirus program can do the same.
+= То же самое может делать другой антивирус.
+
+> Is the drive full, or is your Documents folder on a drive that is not connected?
+= Диск заполнен, или папка «Документы» находится на диске, который не подключён?
+
+> Windows error
+= Ошибка Windows

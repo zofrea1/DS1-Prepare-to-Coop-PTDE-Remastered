@@ -485,6 +485,21 @@ The title screen reads PREPARE TO CO-OP EDITION where it read REMASTERED, in its
 - Messages, bloodstains, ghosts, curse statues, vagrants and bell tolls come from other Prepare to Co-op players instead of FromSoftware's servers. The mod carries them between Prepare to Co-op games: your game links with up to three others, with your world open (Hearth Bell) or closed, and in a session the other players' games too. As on the servers, another player's messages, bloodstains and curse statues stay after that player goes offline, until their own changes (an erased message, a newer bloodstain), the game's limits or their expiry take them away.
 - Nothing of your game or your character reaches FromSoftware. Your co-op character lives in its own save file (`DRAKS0005.ptc`); started without the co-op, the game uses its own save, with the FPS Unlock alone.
 
+**If the game cannot save.** Windows can keep a program from writing to your Documents folder, where Dark Souls saves: the game then says that save data could not be created, or stays at "Checking save data". Prepare to Co-op tests this at the start and says so in a box. Your characters are safe; nothing was written.
+
+1. Open Windows Security, then *Virus & threat protection* > *Ransomware protection*. If *Controlled folder access* is on, choose *Allow an app through Controlled folder access* > *Add an allowed app*, and add `DARKSOULS.exe` (Remastered: `DarkSoulsRemastered.exe`) from the game's folder. *Protection history* shows what was blocked.
+2. With another antivirus program, allow the same file there: many have a protection of this kind for documents.
+3. If neither is on, see whether the drive is full, and whether Documents lies on a drive or in a cloud folder that is not connected.
+
+**If a controller does nothing in the game.** Steam's own controller support (Steam Input) stands between the controller and the game, with a layout for each game. Turn the controller off and on and restart the game after each change.
+
+1. Start Prepare to Die Edition from Steam, not with `DARKSOULS.exe`: otherwise Steam uses the layout of Spacewar, which does nothing in Dark Souls. Remastered may be started either way.
+2. Xbox and PlayStation controllers, and DS4Windows: in Steam's library, right-click the game > *Properties* > *Controller* > *Disable Steam Input*. If that changes nothing, do the same for *Spacewar*, which the game runs as.
+3. Nintendo Switch controllers, and others that are neither: they need Steam Input. Leave it on and choose the *Gamepad* template as the layout. Connect a Switch 2 controller by USB.
+4. With DS4Windows or a similar program, turn Steam Input off as in 2: only one of the two can have the controller.
+
+If it still does nothing, send the log with the name of the controller and how it is connected (see [Logs and bug reports](#logs-and-bug-reports)).
+
 **If Windows Defender removes the mod.** On some PCs Windows Defender reports `xinput1_3.dll` (Remastered: `dinput8.dll` or `PrepareToCoop-DSR.exe`, or either game's `PTC-Achievements.exe`) as `Trojan:Win32/Bearfoos.A!ml` and quarantines it, and the game then starts without the co-op. This is a false positive: `!ml` marks a guess by Defender's machine learning, which a new, unsigned DLL that changes the game in memory can set off. The source of every release is on this page, and this release was reported to Microsoft as a false positive. To get the file back:
 
 1. Open Windows Security, then *Virus & threat protection* > *Protection history*. Select the `Bearfoos.A!ml` entry and choose *Actions* > *Restore* (or *Allow on device*).

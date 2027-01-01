@@ -60,14 +60,18 @@
 #include "overlay.h"
 #include "settingsmenu.h"
 #include "v100.h"
+#include "../shared/savewrite.h"
 
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>
+#include <shlobj.h>
+#pragma comment(lib, "shell32.lib")
 
 #include <algorithm>
 #include <atomic>
 #include <random>
+#include <thread>
 #include <cstdlib>
 #include <cstring>
 #include <cwchar>
@@ -105,6 +109,19 @@ ULONGLONG g_emu_notice_at = 0;
 std::string g_save_report;
 
 // ---------------------------------------------------------------- the co-op save file
+// Dark Souls keeps its saves in Documents\NBGI\DarkSouls\<name> (in Japan FromSoftware in the place of NBGI): savewrite.h.
+void tell_if_it_cannot_save() {
+    wchar_t documents[MAX_PATH] = L"";
+    if (FAILED(SHGetFolderPathW(nullptr, CSIDL_PERSONAL, nullptr, SHGFP_TYPE_CURRENT, documents))) return;
+    const savewrite::Verdict may = savewrite::test(std::wstring(documents) + L"\\NBGI\\DarkSouls");
+    if (may.ok) {
+        LOG_INFO("[coop] Saves: %s", savewrite::why(may).c_str());
+        return;
+    }
+    LOG_ERROR("[coop] Saves: THE GAME CANNOT SAVE: %s", savewrite::why(may).c_str());
+    MessageBoxW(nullptr, savewrite::message(may, L"DARKSOULS.exe").c_str(), L"Prepare to Co-op", MB_OK | MB_ICONWARNING | MB_SETFOREGROUND | MB_TOPMOST);
+}
+
 // The save manager's constructor (0x733E00) names the file DRAKS0005 + ".sl2": `push 4 ; push L".sl2"` at
 // 0x733FC0 (the extension and its length). Co-op characters use their own extension instead.
 wchar_t g_ext[20] = {};
@@ -955,6 +972,7 @@ void coop_install(const CoopConfig& config) {
              std::min(std::max(2, g_cfg.max_players), coop::players::max_players()));
     coop::players::log_status();
     LOG_INFO("[coop] %s", g_save_report.c_str());
+    std::thread(tell_if_it_cannot_save).detach();  // (its box must not hold up the game)
     if (!g_steam_hooked) {
         LOG_ERROR("[coop] Could not hook the game's Steam calls; Prepare to Co-op is unavailable.");
         return;

@@ -1887,3 +1887,18 @@
 
 > This question comes back only when there is no Prepare to Co-op save ({}).
 = 이 질문은 Prepare to Co-op 세이브({})가 없을 때만 다시 나타납니다.
+
+> Windows does not let the game save. Nothing you play now would be kept. The characters you have are safe.
+= Windows가 게임의 저장을 막고 있습니다. 지금 플레이하는 내용은 저장되지 않습니다. 기존 캐릭터는 안전합니다.
+
+> This is usually Windows' Controlled folder access. Open Windows Security, then Virus & threat protection, Ransomware protection, Allow an app through Controlled folder access. Add this file from the game's folder, then start the game again:
+= 대개 Windows의 제어된 폴더 액세스(Controlled folder access) 때문입니다. Windows 보안, 바이러스 및 위협 방지, 랜섬웨어 방지, 제어된 폴더 액세스를 통해 앱 허용을 차례로 여세요. 게임 폴더에 있는 다음 파일을 추가한 뒤 게임을 다시 시작하세요:
+
+> Another antivirus program can do the same.
+= 다른 백신 프로그램도 같은 일을 할 수 있습니다.
+
+> Is the drive full, or is your Documents folder on a drive that is not connected?
+= 드라이브가 가득 찼거나, 문서 폴더가 연결되지 않은 드라이브에 있지 않나요?
+
+> Windows error
+= Windows 오류

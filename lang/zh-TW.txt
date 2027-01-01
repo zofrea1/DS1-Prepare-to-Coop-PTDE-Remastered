@@ -1887,3 +1887,18 @@
 
 > This question comes back only when there is no Prepare to Co-op save ({}).
 = 只有在沒有 Prepare to Co-op 存檔（{}）時，才會再次詢問。
+
+> Windows does not let the game save. Nothing you play now would be kept. The characters you have are safe.
+= Windows 不允許遊戲存檔。你現在玩的內容都不會被保存。你已有的角色是安全的。
+
+> This is usually Windows' Controlled folder access. Open Windows Security, then Virus & threat protection, Ransomware protection, Allow an app through Controlled folder access. Add this file from the game's folder, then start the game again:
+= 原因通常是 Windows 的「受控資料夾存取權」(Controlled folder access)。請依序開啟「Windows 安全性」、「病毒與威脅防護」、「勒索軟體防護」、「允許應用程式通過受控資料夾存取權」，加入遊戲資料夾中的以下檔案，然後重新啟動遊戲：
+
+> Another antivirus program can do the same.
+= 其他防毒軟體也可能造成同樣的情況。
+
+> Is the drive full, or is your Documents folder on a drive that is not connected?
+= 磁碟是否已滿，或者「文件」資料夾位於未連接的磁碟機上？
+
+> Windows error
+= Windows 錯誤

@@ -1887,3 +1887,18 @@
 
 > This question comes back only when there is no Prepare to Co-op save ({}).
 = この質問は、Prepare to Co-opのセーブデータ ({}) がないときにだけ再び表示されます。
+
+> Windows does not let the game save. Nothing you play now would be kept. The characters you have are safe.
+= Windows によってゲームのセーブが妨げられています。今プレイしても何も保存されません。今あるキャラクターは無事です。
+
+> This is usually Windows' Controlled folder access. Open Windows Security, then Virus & threat protection, Ransomware protection, Allow an app through Controlled folder access. Add this file from the game's folder, then start the game again:
+= 多くの場合、原因は Windows の「コントロールされたフォルダー アクセス」(Controlled folder access) です。「Windows セキュリティ」、「ウイルスと脅威の防止」、「ランサムウェアの防止」、「アプリをコントロールされたフォルダー アクセスで許可する」の順に開き、ゲームのフォルダーにある次のファイルを追加してから、ゲームを起動し直してください：
+
+> Another antivirus program can do the same.
+= 他のウイルス対策ソフトが原因のこともあります。
+
+> Is the drive full, or is your Documents folder on a drive that is not connected?
+= ドライブの空きがないか、「ドキュメント」フォルダーが接続されていないドライブにありませんか？
+
+> Windows error
+= Windows エラー

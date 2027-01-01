@@ -13,6 +13,7 @@ src\dsr\config.cpp
 src\dsr\title.cpp
 src\dsr\alonerun.cpp
 src\shared\saveimport.cpp
+src\shared\savewrite.cpp
 src\shared\savewhole.cpp
 src\shared\importbox.cpp
 src\dsr\coop\arxan.cpp

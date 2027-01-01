@@ -1887,3 +1887,18 @@
 
 > This question comes back only when there is no Prepare to Co-op save ({}).
 = To pytanie wraca tylko wtedy, gdy nie ma zapisu Prepare to Co-op ({}).
+
+> Windows does not let the game save. Nothing you play now would be kept. The characters you have are safe.
+= Windows nie pozwala grze zapisywać. Nic z tego, co teraz zagrasz, nie zostałoby zachowane. Twoje obecne postacie są bezpieczne.
+
+> This is usually Windows' Controlled folder access. Open Windows Security, then Virus & threat protection, Ransomware protection, Allow an app through Controlled folder access. Add this file from the game's folder, then start the game again:
+= Zwykle jest to kontrolowany dostęp do folderów w systemie Windows (Controlled folder access). Otwórz Zabezpieczenia Windows, potem Ochrona przed wirusami i zagrożeniami, Ochrona przed oprogramowaniem wymuszającym okup, Zezwalaj aplikacji. Dodaj ten plik z folderu gry i uruchom grę ponownie:
+
+> Another antivirus program can do the same.
+= Inny program antywirusowy może robić to samo.
+
+> Is the drive full, or is your Documents folder on a drive that is not connected?
+= Czy dysk jest pełny albo folder Dokumenty jest na dysku, który nie jest podłączony?
+
+> Windows error
+= Błąd systemu Windows

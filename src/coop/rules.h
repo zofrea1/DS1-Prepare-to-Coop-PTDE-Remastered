@@ -79,6 +79,8 @@ void hold_event_runs(bool on);
 uint32_t take_held_runs();
 // A rest (ours or another player's) is about to reset the world's characters.
 void note_world_reset();
+// A rest, ours or another player's, that our world has still to be put back for (restflags.h).
+void note_rest_to_come();
 // A cutscene is about to move our player into another map (map id, the cutscene's point entity).
 void set_cutscene_listener(void (*fn)(int map, int point));
 // A trip of our own into another map began at home while our join is under way (once): the join is to be called off.

@@ -590,6 +590,7 @@ void heal_host_npcs() {
 void __stdcall before_rest(int object_id) {
     LOG_INFO("[coop] Rested at a bonfire (object %d)", object_id);
     rules::note_world_reset();
+    rules::note_rest_to_come();
     const auto& st = rules::state();
     if (st.active && st.guest && !st.invader && !st.leaving && !game::own_world()) heal_host_npcs();
     // The guest's sit timer never writes GameMan+0xB04, so a death kept using the bonfire from the join
@@ -4910,10 +4911,12 @@ void remote_rest(bool in_that_world) {
     // rest ("Mago Rdito is fighting a boss") until the host's next rest, with everyone at the bonfire.
     const bool under_corpse = local_dead() && g_active && !g_invader;
     if (under_corpse) {
+        rules::note_rest_to_come();
         LOG_INFO("[coop] Another player rested while we lie dead: our respawn's reload starts the world over (not reset "
                  "under our corpse)");
     } else if (read32(kWorldChrManVar, &wcm) && wcm && read32(wcm + kWorldReset, &state) && state == 0) {
         rules::note_world_reset();
+        rules::note_rest_to_come();
         *ptr<uint32_t>(wcm + kWorldReset) = 1;
         LOG_INFO("[coop] Another player rested: the world resets");
     }

@@ -16,6 +16,7 @@
 #include "log.h"
 #include "../../shared/foes.h"
 #include "../../shared/lostfight.h"
+#include "../../shared/restflags.h"
 #include "../../shared/ruinslift.h"
 #include "motion.h"
 #include "npcfight.h"
@@ -800,6 +801,10 @@ bool kick_prepare(bool dead) {
 
 int clear_visited_temporary_flags();  // the death reload's reset of the maps' xxxx5xxx flags (below)
 int clear_left_maps_flags();  // the same for our plain warp: only the maps no other co-op player's game runs (below)
+int put_off_the_moment(const char* why);  // the flags that a rest takes off at home, in the host's world (below)
+bool rest_waits_for_load();  // a friend rested, and this load comes before our own reset (below)
+bool of_the_old_world(int id, bool on);  // set between a rest and our reset (below)
+void told_of_the_moment(int id, bool on);  // another player's word of a flag, for the next clearing (below)
 constexpr int kDeathLatch = 4000;     // OnEvent_4000 starts a death only while it is off; a load at home clears it
 // The bosses whose fight began in this game since its last load (mark_awake); every load puts them back to sleep.
 std::set<int> g_awake_bosses;
@@ -820,6 +825,7 @@ bool g_trip_reload = false;   // this load follows the host's Homeward Bone or D
 
 namespace {
 void before_map_load() {
+    const bool rest_due = rest_waits_for_load();
     // A load that keeps the world (a death's reload in a session, the Death Knell's load) keeps its escaped lizards;
     // any other starts it over, as the game's own load brings every lizard back.
     if (!deadlist::keeps_world()) clear_escaped_lizards("our load starts the world over");
@@ -884,6 +890,7 @@ void before_map_load() {
                      "block(s)%s)", g_reset_reload ? "Reload after a lost boss fight" : "Death reload", n,
                      latch ? "; death flag 4000 cleared" : "");
         }
+        if (rest_due) put_off_the_moment("A friend's rest before this load");
     }
 }
 
@@ -1878,7 +1885,7 @@ void after_set_flag(uintptr_t efm, int id, uint32_t value) {
     if (g_old_value >= 0 && g_old_value != (on ? 1 : 0) && GetCurrentThreadId() == g_main_thread) {
         g_old_value = -1;
         note_flag_change(id);
-        if (!g_contested.count(id)) g_flag_listener(id, on);
+        if (!g_contested.count(id) && !of_the_old_world(id, on)) g_flag_listener(id, on);
     }
     // D57: 4047 ("leaving in progress") is not taken home either: Remastered's Gwyndolin and Four Kings events raise it
     // in the host's world (note_leaving_flag), and in our own world it would skip the game's leave handling.
@@ -2062,6 +2069,37 @@ bool install_set_flag() {
                                   0x20, 0x80, 0xB9, 0x24, 0x02, 0x00, 0x00, 0x00};
     g_set_flag_orig = detour(kSetFlag, k, sizeof(k), reinterpret_cast<void*>(&hk_set_flag));
     return hooked(g_set_flag_orig != nullptr, kSetFlag);
+}
+
+// ---------------------------------------------------------------- the flags of the moment at a rest (restflags.h)
+// The scripts' new beginning (0x7CB660) clears them first, in the own store alone.
+constexpr uintptr_t kClearMomentSite = 0x7CB68B;
+constexpr uintptr_t kClearMoment = 0x4F20B0;  // (EventFlagMan); PTDE 0xD38610 at 0xF9E457
+namespace {
+restflags::Told g_told;
+double told_clock() { return static_cast<double>(GetTickCount64()) / 1000.0; }
+void hk_clear_moment(uintptr_t efm) {
+    reinterpret_cast<void (*)(uintptr_t)>(va(kClearMoment))(efm);
+    if (g_state.active) put_off_the_moment("A rest");
+    g_told.drop();
+}
+}  // namespace
+
+void told_of_the_moment(int id, bool on) { g_told.heard(id, on); }
+bool of_the_old_world(int id, bool on) {
+    if (!g_told.old_world(id, told_clock())) return false;
+    static int lines = 0;
+    if (++lines <= 40) LOG_INFO("[coop] flag %d %s: not sent (somebody has rested, and it is gone here in a moment)", id, on ? "on" : "off");
+    return true;
+}
+bool rest_waits_for_load() {
+    const bool due = g_told.load(told_clock());
+    if (!g_state.guest) g_told.drop();  // (a load at home starts over what is the player's own)
+    return due;
+}
+
+bool install_clear_moment() {
+    return hooked(redirect_call(kClearMomentSite, kClearMoment, reinterpret_cast<const void*>(&hk_clear_moment)), kClearMomentSite);
 }
 
 // ---------------------------------------------------------------- guests loot like a player
@@ -5949,6 +5987,7 @@ int install_first_half() {
     failed += install_boss_rewards();
     failed += install_one("LockSession", install_lock_session());
     failed += install_one("event flag dual write", install_set_flag());
+    failed += install_one("event flags of the moment at a rest", install_clear_moment());
     {
         const int bad = install_loot();
         if (bad) LOG_ERROR("[coop] %d of 3 loot rule patches did not match this build", bad);
@@ -7311,6 +7350,57 @@ int detail::clear_left_maps_flags() {
     return cleared;
 }
 
+// What the game's clearing at a rest takes off in the own store (restflags.h), in the host's world we visit. Then what the one who
+// rested has told of the new world already is on again. Returns how many were on.
+int detail::put_off_the_moment(const char* why) {
+    const uintptr_t efm = game::event_flag_man();
+    uintptr_t active = 0;
+    if (!efm) return 0;
+    const bool visit = read_ptr(efm + kEfmActive, &active) && active == efm + kStoreVisited;  // (the host's own: the game has cleared it)
+    int on = 0;
+    for (int group : {0, 1}) {
+        if (!visit) break;
+        const uintptr_t list = efm + kStoreVisited + group * kStoreGroup;
+        uintptr_t areas = 0;
+        uint32_t count = 0;
+        if (!read_ptr(list, &areas) || !read32(list + kGroupCount, &count) || !areas || count > 64) continue;
+        for (uint32_t a = 0; a < count; ++a) {
+            for (int sub : {5, 6}) {
+                if (!restflags::sub_goes(group, sub)) continue;
+                uintptr_t block = 0;
+                uint32_t size = 0;
+                uint8_t bits[kBlockBytes];
+                const uintptr_t at = areas + a * kAreaStride + sub * kSubBlockSize;
+                if (!read_ptr(at, &block) || !read32(at + kSubBlockBytes, &size) || !block || size != kBlockBytes ||
+                    !copy_from_game(bits, block, kBlockBytes)) {
+                    continue;
+                }
+                int here = 0;
+                for (uint8_t b : bits) {
+                    for (; b; b &= static_cast<uint8_t>(b - 1)) ++here;
+                }
+                if (here && copy_to_game(block, nullptr, kBlockBytes)) on += here;
+            }
+        }
+    }
+    int again = 0;
+    for (int id : g_told.cleared(told_clock())) {
+        g_applying_remote = true;
+        ++g_flag_quiet;
+        game::set_flag(id, true);
+        --g_flag_quiet;
+        g_applying_remote = false;
+        ++again;
+    }
+    if (visit) {
+        LOG_INFO("[coop] %s: %d flag(s) of the moment put off in our copy of the host's world, as in the host's game%s", why, on,
+                 again ? (" (" + std::to_string(again) + " told since are on)").c_str() : "");
+    } else if (again) {
+        LOG_INFO("[coop] %s: %d flag(s) of the moment that the others told since are on again", why, again);
+    }
+    return on;
+}
+
 namespace {
 
 // Every WorldRes update (and on each of the view's asks): the block the view wants for itself is marked; a marked
@@ -7866,6 +7956,9 @@ bool cutscene_loading() { return g_cut_wait.active; }
 int world_map() { return world_map_now(); }
 bool cutscene_playing() { return !cutscenes_idle(); }
 void note_world_reset() { g_world_reset_at = GetTickCount64(); }
+void note_rest_to_come() {
+    if (g_state.active) g_told.rested(told_clock());
+}
 
 void set_bonfire_warp_listener(void (*fn)(int)) { g_bonfire_warp_fn = fn; }
 void set_separation_listener(void (*fn)(bool host)) { g_separation_fn = fn; }
@@ -7949,6 +8042,7 @@ bool flag_from_others(int id) { return shared_flag(id); }
 
 void apply_remote_flag(int id, bool on) {
     if (!shared_flag(id)) return;
+    detail::told_of_the_moment(id, on);
     if (game::flag(id) != on) note_flag_change(id);
     if (g_contested.count(id)) return;
     g_applying_remote = true;

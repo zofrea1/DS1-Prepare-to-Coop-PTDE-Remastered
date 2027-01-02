@@ -1882,6 +1882,9 @@
 > Windows error
 = Erro do Windows
 
+> No other open world can take you right now: back to the one you left
+= Nenhum outro mundo aberto pode receber você agora: de volta ao que você deixou
+
 > You opened an open world: anyone may join. Your progress is saved
 = Você abriu um mundo aberto: qualquer um pode entrar. Seu progresso é salvo
 

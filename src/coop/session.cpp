@@ -46,6 +46,7 @@
 #include "../shared/levelcap.h"
 #include "../shared/joinproof.h"
 #include "../shared/pullitems.h"
+#include "../shared/lanternorder.h"
 #include "../shared/worldwords.h"
 
 #define WIN32_LEAN_AND_MEAN
@@ -6829,6 +6830,48 @@ void finish_search(const wchar_t* fallback) {
     }
 }
 
+// Pilgrim's Lantern (the user, 2027-01-01): the worlds a join found, in the order they are tried (lanternorder.h).
+lanternorder::Left g_left;
+uint64_t world_name(uint64_t lobby) {  // its host: a world may go on in a new lobby
+    const uint64_t host = lobby_host(lobby);
+    return host ? host : lobby;
+}
+std::vector<uint64_t> worlds_to_join(const std::vector<uint64_t>& found) {
+    std::vector<lanternorder::World> worlds;
+    for (uint64_t l : found) {
+        lanternorder::World w;
+        w.lobby = l;
+        w.name = world_name(l);
+        w.levels = lobby_levels(l);
+        const WorldCounts c = lobby_counts(l);
+        if (c.known) {
+            w.players = c.players + c.held;
+            w.room = std::min(c.max, c.room);
+        }
+        worlds.push_back(w);
+    }
+    const int level = game::soul_level();
+    if (worlds.size() > 1) {
+        LOG_INFO("[coop] Worlds to join: %s", lanternorder::summary(worlds, level, g_left, now()).c_str());
+    }
+    std::vector<uint64_t> out;
+    for (const lanternorder::World& w : lanternorder::in_order(worlds, level, g_left, now())) out.push_back(w.lobby);
+    return out;
+}
+
+// The player leaves an open world as a co-op player: the Lantern looks for another one for a while.
+void open_world_left() {
+    if (g_role != Role::Guest || g_invade || g_protect || g_free.world || !g_lobby) return;
+    if (steam::lobby_data(g_lobby, "ptdesc_key") != password_key("")) return;
+    g_left.note(world_name(g_lobby), now());
+    LOG_INFO("[coop] An open world is left: for %.0f minutes the Lantern tries every other one first",
+             lanternorder::kLeftFor / 60);
+}
+
+void tell_back_to_left(uint64_t lobby) {
+    if (!g_invade && !g_protect && !g_friend_join && g_left.at(world_name(lobby), now()) >= 0) say(worldwords::kBackToLeft);
+}
+
 bool try_next_world(const char* why) {
     if (!can_try_another()) return false;
     LOG_INFO("[coop] %s's world: %s; trying another (%zu more found)", g_host ? steam::persona(g_host).c_str() : "?",
@@ -6841,7 +6884,9 @@ bool try_next_world(const char* why) {
     g_host_heard = 0;
     g_peers.clear();
     say(kMsgTryAnother);
-    join_world(g_invade ? pick_invade_world(g_worlds) : g_worlds.front());
+    const uint64_t next = g_invade ? pick_invade_world(g_worlds) : g_worlds.front();
+    tell_back_to_left(next);
+    join_world(next);
     return true;
 }
 
@@ -7183,7 +7228,9 @@ void issue_search() {
             }
             found.swap(open);
         } else {
+            if (!g_protect && !g_free.search) found = worlds_to_join(found);
             for (uint64_t l : found) note_world(l, l == found.front() ? "we knock here" : "found");
+            tell_back_to_left(found.front());
         }
         if (g_invade && g_forest) {
             // The Cat Covenant Ring: only a world whose host is in the forest.
@@ -16084,6 +16131,7 @@ void leave() {
         return;
     }
     if (g_step == Step::InWorld || g_step == Step::Loading) {
+        open_world_left();
         guest_go_home(kMsgReturnHome, "we left");
     } else {
         rules::state().leaving = true;

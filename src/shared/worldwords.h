@@ -22,6 +22,9 @@ constexpr const wchar_t* kOpenedPassword = TR(L"You opened a password world: pla
 constexpr const wchar_t* kOpenedPasswordFriends =
     TR(L"You opened a password world: your Steam friends and players with the password may join");
 
+// Said by the Pilgrim's Lantern (lanternorder.h).
+constexpr const wchar_t* kBackToLeft = TR(L"No other open world can take you right now: back to the one you left");
+
 inline const wchar_t* opened(Kind kind) {
     switch (kind) {
         case Kind::Free: return kOpenedFree;

@@ -1882,6 +1882,9 @@
 > Windows error
 = Windows エラー
 
+> No other open world can take you right now: back to the one you left
+= 現在、ほかに入れる公開世界がありません。先ほど離れた世界に戻ります
+
 > You opened an open world: anyone may join. Your progress is saved
 = 公開世界を開きました。誰でも参加できます。進行は保存されます
 

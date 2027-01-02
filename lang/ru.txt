@@ -1882,6 +1882,9 @@
 > Windows error
 = Ошибка Windows
 
+> No other open world can take you right now: back to the one you left
+= Другие открытые миры сейчас не могут вас принять: возвращение в тот, который вы покинули
+
 > You opened an open world: anyone may join. Your progress is saved
 = Вы создали открытый мир: войти может любой. Ваш прогресс сохраняется
 

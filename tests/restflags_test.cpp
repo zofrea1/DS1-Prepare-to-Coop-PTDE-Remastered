@@ -134,6 +134,10 @@ int main() {
         told.cleared(12);
         check(!told.old_world(kSprung, 12), "... and after the reset it is news again");
     }
+    check(rf::old_word(kSprung, false, 0.1), "told by who had not heard of the rest: of the old world, not taken");
+    check(!rf::old_word(kSprung, true, 0.1), "... by who had: of the new one");
+    check(!rf::old_word(kBoss, false, 0.1), "... and what lasts is taken from everybody");
+    check(!rf::old_word(kSprung, false, 3.5), "... and not for ever: who came after the rest names none");
     std::printf(g_failed ? "%d FAILED\n" : "all passed\n", g_failed);
     return g_failed ? 1 : 0;
 }

@@ -394,7 +394,8 @@ const char* overlay_first(const wchar_t* given) {
     constexpr wchar_t kOverlay[] = L"GameOverlayRenderer64.dll";
     constexpr wchar_t kRemastered[] = L"570940";
     if (GetModuleHandleW(kOverlay)) return "Steam had loaded it";
-    if (given[0] && std::wcscmp(given, kRemastered) != 0) return "not loaded yet, left to Steam: the game was started under another id";
+    // Steam has started the game (the launcher sets no id): it had its say. Without an overlay it is off for this game, or there is none (Proton).
+    if (given[0]) return "left to Steam, which started the game without it";
     constexpr wchar_t kActive[] = L"Software\\Valve\\Steam\\ActiveProcess";
     wchar_t path[MAX_PATH] = L"";
     DWORD size = sizeof(path), user = 0, user_size = sizeof(user);
@@ -423,7 +424,7 @@ const char* overlay_first(const wchar_t* given) {
     SetEnvironmentVariableW(L"SteamGameId", kRemastered);
     SetEnvironmentVariableW(L"SteamOverlayGameId", kRemastered);
     if (LoadLibraryW((steam + L"\\" + kOverlay).c_str())) return "loaded by us, before the game goes on as Spacewar";
-    SetEnvironmentVariableW(L"SteamGameId", given[0] ? given : nullptr);
+    SetEnvironmentVariableW(L"SteamGameId", nullptr);
     SetEnvironmentVariableW(L"SteamOverlayGameId", nullptr);
     return "left to Steam: it could not be loaded";
 }

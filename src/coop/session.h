@@ -97,6 +97,7 @@ struct PeerInfo {
     uint32_t respawn = 0;       // where that respawn is for their current death (session.cpp, kRespawnNone ...)
     uint8_t reset = 0;          // their world's reload after a lost boss fight (kResetNone ...), from kResetPhase
     uint32_t reset_rest = 0;    // the rest that phase answers (kRest's id)
+    uint32_t reset_rest_before = 0;  // the other rest that it has named last (two may rest at once)
     bool went_kept = false;     // their respawn went (respawn) with a reload that keeps the world's dead
     double went_over_at = 0;    // when a respawn of theirs last went with a reload that starts the world over
     // Their Death Knell's view is open since (0: it is not), and when it closed: its load is to begin with what we killed.

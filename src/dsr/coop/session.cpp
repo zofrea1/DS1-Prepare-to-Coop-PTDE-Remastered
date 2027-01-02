@@ -46,6 +46,7 @@
 #include "../../shared/joinproof.h"
 #include "../../shared/pullitems.h"
 #include "../../shared/lanternorder.h"
+#include "../../shared/restflags.h"
 #include "../../shared/worldwords.h"
 #include "crossplay.h"
 
@@ -2974,6 +2975,7 @@ double g_host_went_at = -100;
 uint8_t g_reset = kResetNone;  // our reload
 int g_rest_bonfire = 0;        // the bonfire object of our own rest as a guest, until it is sent (send_rest)
 uint32_t g_rest_id = 0;        // the last rest this game took (ours or another player's): kRest's value
+double g_rest_at = -1000;
 bool g_reset_hold = false;     // our respawn waits for teammates' reloads
 
 // Every other co-op player has fallen (and there is one). The dead stay dead in their reports until their
@@ -6807,7 +6809,8 @@ void finish_search(const wchar_t* fallback) {
 // Pilgrim's Lantern (the user, 2027-01-01): the worlds a join found, in the order they are tried (lanternorder.h).
 lanternorder::Left g_left;
 bool g_goes_round = false;  // all with room were left a moment ago, and they are several
-uint64_t world_name(uint64_t lobby) {  // its host: a world may go on in a new lobby
+uint64_t world_name(uint64_t lobby) {  // its host: a world may go on in a new lobby. 0: no open world, and none that is ever remembered
+    if (steam::lobby_data(lobby, "ptdesc_key") != password_key("")) return 0;
     const uint64_t host = lobby_host(lobby);
     return host ? host : lobby;
 }
@@ -6838,8 +6841,9 @@ std::vector<uint64_t> worlds_to_join(const std::vector<uint64_t>& found) {
 // The player leaves an open world as a co-op player: the Lantern looks for another one for a while.
 void open_world_left() {
     if (g_role != Role::Guest || g_invade || g_protect || g_free.world || !g_lobby) return;
-    if (steam::lobby_data(g_lobby, "ptdesc_key") != password_key("")) return;
-    g_left.note(world_name(g_lobby), now());
+    const uint64_t name = world_name(g_lobby);
+    if (!name) return;
+    g_left.note(name, now());
     LOG_INFO("[coop] An open world is left: for %.0f minutes the Lantern tries every other one first",
              lanternorder::kLeftFor / 60);
 }
@@ -13210,6 +13214,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
                 say(kMsgRestSends);
             }
             g_rest_id = m.value;
+            g_rest_at = now();
             // Not in the host's world yet, or no longer: the enemies around us are our own world's and stay as they are.
             world::remote_rest(g_role == Role::Host || rules::in_visited_store());
             break;
@@ -13219,7 +13224,7 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
             if (!as(&m) || g_invade || peer_is_invader(from)) return;
             PeerInfo* p = peer(from);
             p->reset = m.phase <= kResetReady ? m.phase : kResetNone;
-            p->reset_rest = m.rest;
+            if (p->reset_rest != m.rest) p->reset_rest_before = std::exchange(p->reset_rest, m.rest);
             break;
         }
         case kFlags: {
@@ -13263,6 +13268,17 @@ void on_message(uint64_t from, const uint8_t* data, uint32_t size) {
                                  n, steam::persona(from).c_str());
                     }
                     return;
+                }
+            }
+            // Of the world before a rest that the sender had not heard of (restflags.h): not taken, nor passed on.
+            if (const PeerInfo* p = find_peer(from)) {
+                const bool knew = p->reset_rest == g_rest_id || p->reset_rest_before == g_rest_id;
+                const auto old = std::stable_partition(m.f, m.f + n, [&](const auto& f) { return !restflags::old_word(f.id, knew, now() - g_rest_at); });
+                if (const int gone = static_cast<int>(m.f + n - old)) {
+                    LOG_INFO("[coop] %d flag(s) of the moment from %s not taken: of the world before the rest", gone, steam::persona(from).c_str());
+                    n -= gone;
+                    m.count = static_cast<uint16_t>(n);
+                    if (!n) return;
                 }
             }
             static int flag_lines = 0;
@@ -14177,6 +14193,7 @@ void send_rest() {
     static uint32_t n = 0;
     g_rest_id = static_cast<uint32_t>(GetTickCount64()) * 2654435761u ^ static_cast<uint32_t>(steam::self()) ^ ++n;
     if (!g_rest_id) g_rest_id = 1;
+    g_rest_at = now();
     Simple r{};
     fill_header(&r, kRest);
     r.value = g_rest_id;

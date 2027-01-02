@@ -30,6 +30,12 @@ constexpr bool goes(int id) {
     return sub_goes(id / 10000000, id / 1000 % 10);
 }
 
+// A flag that another player's game told before it had heard of the last rest is of the old world: gone there by now, and here in a moment or
+// already. It is not taken, or an ambush that was sprung as somebody rested would stand sprung in one game alone. Every game names a
+// rest as it hears of it, and messages keep their order, so `knew` (it has named that rest) tells. Not for ever: who came after the rest names none.
+constexpr double kOldWord = 3.0;
+constexpr bool old_word(int id, bool knew, double since_rest) { return !knew && since_rest < kOldWord && goes(id); }
+
 // What the others told of the new world before ours was put back.
 class Told {
 public:

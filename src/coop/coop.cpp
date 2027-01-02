@@ -119,6 +119,9 @@ void tell_if_it_cannot_save() {
         return;
     }
     LOG_ERROR("[coop] Saves: THE GAME CANNOT SAVE: %s", savewrite::why(may).c_str());
+    // In the player's language: the INI's, which is known by now, else the game's, which it chooses a moment after its start.
+    for (int i = 0; i < 200 && !lang_generation(); ++i) Sleep(50);
+    const LangPage own_text;  // (a Windows font: the INI's Language)
     MessageBoxW(nullptr, savewrite::message(may, L"DARKSOULS.exe").c_str(), L"Prepare to Co-op", MB_OK | MB_ICONWARNING | MB_SETFOREGROUND | MB_TOPMOST);
 }
 

@@ -1885,6 +1885,9 @@
 > No other open world can take you right now: back to the one you left
 = 目前没有其他公开世界能让您加入：返回您刚离开的世界
 
+> You have been to every open world with room: back to the one you left longest ago
+= 您已去过所有有空位的公开世界：返回您最早离开的世界
+
 > You opened an open world: anyone may join. Your progress is saved
 = 您开放了公开世界：任何人都能加入。您的进度会保存
 

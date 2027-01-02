@@ -16,6 +16,7 @@ It is inspired by Yui's **Seamless Co-op** for Dark Souls Remastered. Nothing of
 
 | Release | Includes |
 | --- | --- |
+| Prepare to Co-op Edition 4.0.0 | DS1 PTDE FPS Unlock 3.9.0; for Remastered, DS1 Remastered FPS Unlock 3.9.0 |
 | Prepare to Co-op Edition 3.9.0 | DS1 PTDE FPS Unlock 3.9.0; for Remastered, DS1 Remastered FPS Unlock 3.9.0 |
 | Prepare to Co-op Edition 3.8.0 | DS1 PTDE FPS Unlock 3.8.0; for Remastered, DS1 Remastered FPS Unlock 3.8.0 |
 | Prepare to Co-op Edition 3.7.0 | DS1 PTDE FPS Unlock 3.7.0; for Remastered, DS1 Remastered FPS Unlock 3.7.0 |
@@ -49,6 +50,17 @@ It is inspired by Yui's **Seamless Co-op** for Dark Souls Remastered. Nothing of
 | Prepare to Co-op Edition 1.2.0 | DS1 PTDE FPS Unlock 1.8.0 |
 | Prepare to Co-op Edition 1.1.0 | DS1 PTDE FPS Unlock 1.8.0 |
 | Prepare to Co-op Edition 1.0.0 | DS1 PTDE FPS Unlock 1.7.0 |
+
+## What's new in 4.0.0
+
+- **Remastered: the controller works when `PrepareToCoop-DSR.exe` starts the game.** Steam gave it the layout of another program.
+- **The Pilgrim's Lantern picks the best open world**: the one with the most players that has room and suits your level, and for ten minutes another one than the one you just left.
+- **The Hearth Bell tells you how many open worlds there are**, and how many players are in them, before it opens yours. A world says what kind it is when it opens.
+- **A rest puts the host's world back for everyone**: an ambush that had been sprung no longer stands awake for the guests. Everyone in the world needs 4.0.0.
+- **The game says when Windows keeps it from saving**, and what to do.
+- **Includes the DS1 FPS Unlock 3.9.0** for each game. Plays with 3.9.0, 3.8.0, 3.7.0, 3.6.0 and 3.5.0.
+
+The details are in the [4.0.0 release notes](release-notes/v4.0.0.md).
 
 ## What's new in 3.9.0
 
@@ -579,7 +591,7 @@ Each game leaves a few words with Steam for its own Steam friends (that it runs 
 - Every game in the free play world needs room for 64 players. From 3.3.0 the game always makes that room when it starts, whatever `FreePlay` and `MaxPlayers` say (up to 3.2.0 only with `FreePlay` on). `MaxPlayers` still limits your own worlds.
 - Invaders, groups of invaders and blades of the Darkmoon who come in from their own worlds are visitors, not in free play: their games save as in any invasion. They come in whatever their own "Who can join" or `FreePlay` says, as they invade worlds with a password (3.6.0; until then a free play host turned them away as a full world unless their game was set to Free play).
 - A rest at a bonfire brings the enemies back for everyone, as in any session, and a join waits while the host is in a boss fight.
-- `FreePlay = false`, the default since 3.9.0, leaves it off: with no password the Hearth Bell and the Pilgrim's Lantern then open and join the worlds of the other players without one (as before 3.1.0), an open world anyone can join under the usual rules, saved as usual. The Hearth Bell asks before it opens one, and the question says how many open worlds there are and how many players are in them: with one up, the Pilgrim's Lantern takes you there instead. The Pilgrim's Lantern takes you to the open world with the most players that has room for you and suits your level. For ten minutes after you leave an open world it takes you to another one first, so you can go through them one by one; if there is no other, you go back to the one you left. From 3.3.0 the Co-op settings page has this as one choice, "Who can join": Password, Open world (progress saved) or Free play (progress not saved). It applies at once; in free play it waits for the title screen. Leaving Password there keeps your password (`LastPassword` in the INI) and puts it back when you choose Password again.
+- `FreePlay = false`, the default since 3.9.0, leaves it off: with no password the Hearth Bell and the Pilgrim's Lantern then open and join the worlds of the other players without one (as before 3.1.0), an open world anyone can join under the usual rules, saved as usual. The Hearth Bell asks before it opens one, and the question says how many open worlds there are and how many players are in them: with one up, the Pilgrim's Lantern takes you there instead. The Pilgrim's Lantern takes you to the open world with the most players that has room for you and suits your level. For ten minutes after you leave an open world it takes you to another one first, so you can go through them one by one; when you have been to all of them, it goes round again from the one you left longest ago. From 3.3.0 the Co-op settings page has this as one choice, "Who can join": Password, Open world (progress saved) or Free play (progress not saved). It applies at once; in free play it waits for the title screen. Leaving Password there keeps your password (`LastPassword` in the INI) and puts it back when you choose Password again.
 
 **Across the two editions** (2.9.0). Prepare to Die Edition and Remastered players of 2.9.0 with the same password find and join each other's worlds, with either edition hosting, as co-operators and as invaders, and everything on this page works between them. Each game keeps its own engine, frame rate and settings; what one game sends is put into the other game's form on the way (the Remastered game does this). The host's settings decide for its world, whichever edition it is. Cross-play is always on; there is no setting to turn it off. The online extras cross too: messages, bloodstains, ghosts, curse statues, vagrants and the bells' tolls reach the other edition's games (a Prepare to Die Edition game linked with Remastered games only hands its vagrants on to them, also before Quit Game). Remastered added a bonfire in the Catacombs, at Vamos's forge, that Prepare to Die Edition lacks: a Prepare to Die Edition player brought there (joining a host who rested there, or following a warp, a Homeward Bone or the Tomb of the Giants' coffin cutscene there, as a guest or as the host) stands at its spot and respawns there after a death for as long as it is their last bonfire; going home after a join there finds their own last bonfire as usual. A Remastered guest of a Prepare to Die Edition host does not see it in the host's warp list. Known limits:
 

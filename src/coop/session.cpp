@@ -66,6 +66,7 @@
 #include <map>
 #include <set>
 #include <random>
+#include <utility>
 #include <vector>
 
 namespace coop::session {
@@ -6832,6 +6833,7 @@ void finish_search(const wchar_t* fallback) {
 
 // Pilgrim's Lantern (the user, 2027-01-01): the worlds a join found, in the order they are tried (lanternorder.h).
 lanternorder::Left g_left;
+bool g_goes_round = false;  // all with room were left a moment ago, and they are several
 uint64_t world_name(uint64_t lobby) {  // its host: a world may go on in a new lobby
     const uint64_t host = lobby_host(lobby);
     return host ? host : lobby;
@@ -6854,6 +6856,7 @@ std::vector<uint64_t> worlds_to_join(const std::vector<uint64_t>& found) {
     if (worlds.size() > 1) {
         LOG_INFO("[coop] Worlds to join: %s", lanternorder::summary(worlds, level, g_left, now()).c_str());
     }
+    g_goes_round = lanternorder::goes_round(worlds, level, g_left, now());
     std::vector<uint64_t> out;
     for (const lanternorder::World& w : lanternorder::in_order(worlds, level, g_left, now())) out.push_back(w.lobby);
     return out;
@@ -6869,7 +6872,8 @@ void open_world_left() {
 }
 
 void tell_back_to_left(uint64_t lobby) {
-    if (!g_invade && !g_protect && !g_friend_join && g_left.at(world_name(lobby), now()) >= 0) say(worldwords::kBackToLeft);
+    const bool first = std::exchange(g_goes_round, false);  // (the next one, when that one does not take us: not the first)
+    if (!g_invade && !g_protect && !g_friend_join && g_left.at(world_name(lobby), now()) >= 0) say(first ? worldwords::kBackToFirst : worldwords::kBackToLeft);
 }
 
 bool try_next_world(const char* why) {

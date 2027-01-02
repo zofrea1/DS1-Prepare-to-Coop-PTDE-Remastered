@@ -1885,6 +1885,9 @@
 > No other open world can take you right now: back to the one you left
 = Другие открытые миры сейчас не могут вас принять: возвращение в тот, который вы покинули
 
+> You have been to every open world with room: back to the one you left longest ago
+= Вы побывали во всех открытых мирах со свободным местом: возвращение в тот, что вы покинули раньше остальных
+
 > You opened an open world: anyone may join. Your progress is saved
 = Вы создали открытый мир: войти может любой. Ваш прогресс сохраняется
 

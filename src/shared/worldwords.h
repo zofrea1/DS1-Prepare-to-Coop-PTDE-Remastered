@@ -24,6 +24,7 @@ constexpr const wchar_t* kOpenedPasswordFriends =
 
 // Said by the Pilgrim's Lantern (lanternorder.h).
 constexpr const wchar_t* kBackToLeft = TR(L"No other open world can take you right now: back to the one you left");
+constexpr const wchar_t* kBackToFirst = TR(L"You have been to every open world with room: back to the one you left longest ago");
 
 inline const wchar_t* opened(Kind kind) {
     switch (kind) {

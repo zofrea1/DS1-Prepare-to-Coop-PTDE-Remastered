@@ -90,6 +90,17 @@ inline std::vector<World> in_order(std::vector<World> found, int own_level, cons
     return found;
 }
 
+// Whether every world with room is one that we have left, and there are several of them: the player goes round them.
+inline bool goes_round(const std::vector<World>& worlds, int own_level, const Left& left, double now) {
+    int ours = 0;
+    for (const World& w : worlds) {
+        const Place in = place(w, own_level, left.at(w.name, now));
+        if (in == Place::Near || in == Place::Far) return false;
+        ours += in == Place::Left;
+    }
+    return ours > 1;
+}
+
 // For the log.
 inline std::string summary(const std::vector<World>& worlds, int own_level, const Left& left, double now) {
     int n[5] = {};

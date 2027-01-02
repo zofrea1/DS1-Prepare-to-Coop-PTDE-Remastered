@@ -40,6 +40,11 @@ int main() {
     is("... and on", order(four, 50, left, 405), "2314");
     is("the only one there is", order({{1, 1, 2, 6, {50}}}, 50, left, 405), "1");
     is("after ten minutes it is one like the others", order(four, 50, left, 400 + kLeftFor + 1), "1234");
+    is("goes round: not with a world we have not been to, nor with one alone, nor with a full one beside it",
+       std::to_string(goes_round(four, 50, left, 205 + kLeftFor)) + std::to_string(goes_round(four, 50, left, 405)) +
+           std::to_string(goes_round({{1, 1, 2, 6, {50}}}, 50, left, 405)) + std::to_string(goes_round({{1, 1, 2, 6, {50}}, {2, 2, 6, 6, {50}}}, 50, left, 405)) +
+           std::to_string(goes_round(four, 50, none, 405)),
+       "01000");
     left.note(0, 500);
     is("a full one that we left is a full one", order({{2, 2, 6, 6, {50}}, {3, 3, 3, 6, {50}}}, 50, left, 405), "32");
     is("the level's range", std::to_string(level_gap(50, {75})) + " " + std::to_string(level_gap(50, {80})) + " " + std::to_string(level_gap(713, {184})) + " " +

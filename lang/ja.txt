@@ -1885,6 +1885,9 @@
 > No other open world can take you right now: back to the one you left
 = 現在、ほかに入れる公開世界がありません。先ほど離れた世界に戻ります
 
+> You have been to every open world with room: back to the one you left longest ago
+= 空きのある公開世界はすべて訪れました。最も前に離れた世界に戻ります
+
 > You opened an open world: anyone may join. Your progress is saved
 = 公開世界を開きました。誰でも参加できます。進行は保存されます
 

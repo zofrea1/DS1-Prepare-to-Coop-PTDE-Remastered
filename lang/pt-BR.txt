@@ -1885,6 +1885,9 @@
 > No other open world can take you right now: back to the one you left
 = Nenhum outro mundo aberto pode receber você agora: de volta ao que você deixou
 
+> You have been to every open world with room: back to the one you left longest ago
+= Você já esteve em todos os mundos abertos com vaga: de volta ao que você deixou há mais tempo
+
 > You opened an open world: anyone may join. Your progress is saved
 = Você abriu um mundo aberto: qualquer um pode entrar. Seu progresso é salvo
 

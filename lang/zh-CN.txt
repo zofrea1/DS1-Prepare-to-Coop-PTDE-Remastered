@@ -520,12 +520,6 @@
 > Pale soapstone bound in the Death Knell's cord and\nhung with feathers of the bell's tail.\n\nUse in a co-operative session to leave a sign\nwhere you stand. An ally who rings the Death Knell\nmay come to it, at the same cost as to your side.\nOne sign is kept; a new one replaces the last.\n\nThose who keep vigil are found by the bell, but a\nsign cannot choose who answers it.
 = 以丧钟的绳索缠绕的苍白蜡石，\n挂着钟尾的羽毛。\n\n在合作联机中使用，\n可在所站之处留下记号。\n敲响丧钟的同伴可前往该处，\n代价与前往您身边相同。\n只能保留一个记号，新的会取代旧的。\n\n守望之人会被钟声寻得，\n但记号无法选择回应它的人。
 
-> Open the free play world?\nNothing done there is saved.
-= 要开放自由游玩世界吗？\n在其中所做的一切都不会保存。
-
-> Open your world to everyone without a password?\nYour progress is saved as usual.
-= 要不设暗号，向所有人开放您的世界吗？\n您的进度将照常保存。
-
 > Prepare to Co-op items added to your inventory
 = Prepare to Co-op 的道具已加入物品栏
 
@@ -1012,18 +1006,6 @@
 > Your world is closed
 = 您的世界已关闭
 
-> Your world is open to co-operators and invaders: +50 item discovery for you and your party
-= 您的世界已对合作者与侵入者开放：您与队伍的寻宝能力 +50
-
-> Your world is open to co-operators and invaders
-= 您的世界已对合作者与侵入者开放
-
-> Your world is open to co-operators only. Allow invaders for +50 item discovery for you and your party
-= 您的世界仅对合作者开放。允许侵入者进入，您与队伍的寻宝能力即可 +50
-
-> Your world is open to co-operators only
-= 您的世界仅对合作者开放
-
 > This world is open to invaders: you have +50 item discovery here
 = 这个世界对侵入者开放：您在此处的寻宝能力 +50
 
@@ -1299,9 +1281,6 @@
 
 > The free play world is full. Use it again to open another
 = 自由游玩世界已满。再次使用即可另开一个
-
-> The free play world is open. Nothing done here is saved
-= 自由游玩世界已开放。在此所做的一切都不会保存
 
 > Free play: nothing done here is saved. The Vesper Crystal leaves
 = 自由游玩：在此所做的一切都不会保存。使用晚祷水晶可离开
@@ -1902,3 +1881,54 @@
 
 > Windows error
 = Windows 错误
+
+> You opened an open world: anyone may join. Your progress is saved
+= 您开放了公开世界：任何人都能加入。您的进度会保存
+
+> You opened the free play world: anyone may join. Nothing done here is saved
+= 您开放了自由游玩世界：任何人都能加入。在此所做的一切都不会保存
+
+> You opened a friends only world: your Steam friends may join
+= 您开放了仅限好友的世界：您的 Steam 好友可以加入
+
+> You opened a password world: players with the password may join
+= 您开放了暗号世界：知道暗号的玩家可以加入
+
+> You opened a password world: your Steam friends and players with the password may join
+= 您开放了暗号世界：您的 Steam 好友与知道暗号的玩家可以加入
+
+> Create an open world?\nAnyone may join, and your progress is saved.
+= 要创建公开世界吗？\n任何人都能加入，您的进度会保存。
+
+> No other open world is up right now.
+= 目前没有其他公开世界。
+
+> Create an open world? Anyone may join.
+= 要创建公开世界吗？任何人都能加入。
+
+> To join one instead, use the Pilgrim's Lantern.
+= 若想加入其中之一，请使用朝圣者提灯。
+
+> Create the free play world?\nAnyone may join, and nothing done there is saved.
+= 要创建自由游玩世界吗？\n任何人都能加入，在其中所做的一切都不会保存。
+
+> The free play world is full right now.
+= 自由游玩世界目前已满。
+
+> No free play world is open right now.
+= 目前没有开放的自由游玩世界。
+
+> Open worlds now: {}. Players in them: {}.
+= 目前公开世界：{} 个，其中玩家：{} 人。
+
+> Invaders may come too: +50 item discovery for you and your party
+= 侵入者也可能前来：您与队伍的寻宝能力 +50
+
+> Invaders may come too
+= 侵入者也可能前来
+
+> Invaders are kept out. Allow them for +50 item discovery for you and your party
+= 侵入者无法进入。允许侵入者进入，您与队伍的寻宝能力即可 +50
+
+> Invaders are kept out
+= 侵入者无法进入

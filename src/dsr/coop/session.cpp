@@ -45,6 +45,7 @@
 #include "../../shared/levelcap.h"
 #include "../../shared/joinproof.h"
 #include "../../shared/pullitems.h"
+#include "../../shared/worldwords.h"
 #include "crossplay.h"
 
 #define WIN32_LEAN_AND_MEAN
@@ -313,12 +314,12 @@ constexpr const wchar_t* kMsgWorldClosed = TR(L"Your world is closed. Guests ret
 // Our own close with nobody else in our world (the Vesper Crystal: the user, 2026-12-12, no word was said).
 constexpr const wchar_t* kMsgWorldClosedAlone = TR(L"Your world is closed");
 // What our world is open to, and the item discovery bonus for taking invaders (InvasionDiscoveryBonus, 3.1.0).
-constexpr const wchar_t* kMsgOpenBonus =
-    TR(L"Your world is open to co-operators and invaders: +50 item discovery for you and your party");
-constexpr const wchar_t* kMsgOpenInvaders = TR(L"Your world is open to co-operators and invaders");
+// (Said after the line that names the kind of world, worldwords.h, and alone when the host changes either.)
+constexpr const wchar_t* kMsgOpenBonus = TR(L"Invaders may come too: +50 item discovery for you and your party");
+constexpr const wchar_t* kMsgOpenInvaders = TR(L"Invaders may come too");
 constexpr const wchar_t* kMsgOpenOffer =
-    TR(L"Your world is open to co-operators only. Allow invaders for +50 item discovery for you and your party");
-constexpr const wchar_t* kMsgOpenCoop = TR(L"Your world is open to co-operators only");
+    TR(L"Invaders are kept out. Allow them for +50 item discovery for you and your party");
+constexpr const wchar_t* kMsgOpenCoop = TR(L"Invaders are kept out");
 constexpr const wchar_t* kMsgGuestBonus = TR(L"This world is open to invaders: you have +50 item discovery here");
 constexpr const wchar_t* kMsgGuestInvaders = TR(L"This world is open to invaders");
 constexpr const wchar_t* kMsgGuestOffer = TR(L"This world is closed to invaders: no item discovery bonus here");
@@ -1367,8 +1368,11 @@ const Importance kImportance[] = {
     {kMsgRestSoonInvader, 2},
     {kMsgRestOpenInvader, 2},
     {kMsgRestOpen, 2},
-    {kMsgOpenBonus, 2},
-    {kMsgOpenOffer, 2},
+    {worldwords::kOpenedOpen, 2},
+    {worldwords::kOpenedFree, 2},
+    {worldwords::kOpenedFriends, 2},
+    {worldwords::kOpenedPassword, 2},
+    {worldwords::kOpenedPasswordFriends, 2},
     {kMsgGuestBonus, 2},
     {kMsgGuestOffer, 2},
     {kMsgFreeInvaded, 2},
@@ -3091,7 +3095,6 @@ constexpr double kFreeTitleWait = 25.0;     // the title screen should have come
 constexpr const wchar_t* kMsgFreeSearch = TR(L"Looking for the free play world");
 constexpr const wchar_t* kMsgFreeNone = TR(L"No free play world is open. Use it again to open one");
 constexpr const wchar_t* kMsgFreeFull = TR(L"The free play world is full. Use it again to open another");
-constexpr const wchar_t* kMsgFreeOpened = TR(L"The free play world is open. Nothing done here is saved");
 constexpr const wchar_t* kMsgFreeArrived = TR(L"Free play: nothing done here is saved. The Vesper Crystal leaves");
 constexpr const wchar_t* kMsgFreeBetween = TR(L"The free play world closed. Looking for the next one");
 constexpr const wchar_t* kMsgFreeHeir = TR(L"The free play world is yours now. The others are on their way");
@@ -3126,6 +3129,7 @@ struct Free {
     uint32_t born = 0;       // host: our world's birth, as its lobby says
     double opened_at = 0;    // host: when we opened it (our clock)
     double offer_until = 0;  // the offer to open the world stands until then (the bells ask yes or no meanwhile)
+    bool offer_full = false;  // and the free play world there is has no room
     double retry_until = 0;  // a first join is tried again until then
     double next_try = 0;     // the next search of ours (a retry, or between worlds)
     double create_at = 0;    // between worlds: our turn to open the next world (0: not home since the world closed)
@@ -3347,6 +3351,14 @@ int discovery_bonus_now() {
     if (g_role == Role::Host && g_step == Step::Hosting) bonus = host_bonus();
     if (g_role == Role::Guest && !g_invade && g_step == Step::InWorld) bonus = g_host_bonus;
     return bonus == kBonusFree ? kBonusFreePoints : bonus == kBonusOn ? kBonusPoints : 0;
+}
+
+worldwords::Kind our_kind() {
+    return g_free.world                ? worldwords::Kind::Free
+           : g_cfg.friends_only        ? worldwords::Kind::Friends
+           : g_cfg.password.empty()    ? worldwords::Kind::Open
+           : g_cfg.friends_join        ? worldwords::Kind::PasswordFriends
+                                       : worldwords::Kind::Password;
 }
 
 // Host: what our world is open to and the bonus for it, said as it opens (`opened`) and again when either changes.
@@ -3593,6 +3605,7 @@ void free_none(bool full) {
     g_free.quiet = false;    // (and its line is shown, also when this was a quiet try again)
     finish(full ? kMsgFreeFull : kMsgFreeNone);
     g_free.offer_until = now() + kFreeOffer;
+    g_free.offer_full = full;
     items::set_free_confirm(true);
     tell_other_worlds();
 }
@@ -3959,6 +3972,51 @@ void tell_other_worlds() {
     });
 }
 
+// The open worlds, for the Hearth Bell's question (worldwords.h): counted anew every 45 s while it could be asked, by a search
+// that stands behind every other one. What is older than that by far is not told.
+struct OpenCount {
+    worldwords::Count count;
+    double at = -1000, asked = -1000;
+};
+OpenCount g_open_count;
+constexpr double kOpenCountEvery = 45.0, kOpenCountAgain = 2.0, kOpenCountKeeps = 150.0;
+
+void take_open_count(const std::vector<uint64_t>& found) {
+    const uint64_t me = steam::self();
+    worldwords::Count c;
+    c.known = true;
+    for (uint64_t l : found) {
+        int there = 0, room = 0;
+        // (same_version: also not the other edition's with CrossPlay off)
+        if (lobby_host(l) == 0 || lobby_host(l) == me || free_lobby(l) || !same_version(lobby_version(l)) ||
+            !lobby_fill(l, &there, &room)) {
+            continue;
+        }
+        ++c.worlds;
+        c.players += there;
+    }
+    g_open_count.count = c;
+    g_open_count.at = now();
+}
+
+// `asks`: the bells ask before they open a world.
+void questions_tick(bool asks) {
+    const double t = now();
+    if (asks && world_notice_place() && t - g_open_count.asked >= kOpenCountEvery) {
+        const bool sent = steam::find_lobbies_background({{"ptdesc_key", password_key("")}}, 50, &take_open_count);
+        g_open_count.asked = sent ? t : t - kOpenCountEvery + kOpenCountAgain;
+    }
+    static double made = -1000;
+    static bool asked = false;
+    if (asks == asked && t - made < 0.5) return;
+    made = t;
+    asked = asks;
+    worldwords::Count c = g_open_count.count;
+    c.known = c.known && t - g_open_count.at < kOpenCountKeeps;
+    items::set_questions(worldwords::kept(worldwords::ask_open(c)),
+                         worldwords::kept(worldwords::ask_free(c, g_free.offer_full)));
+}
+
 void free_notice_tick() {
     static unsigned told_for = ~0u;
     static double standing_since = 0;
@@ -3995,17 +4053,9 @@ void free_notice_tick() {
     };
     steam::find_lobbies_or_lost(filters, 50, [gen](std::vector<uint64_t> found) {
         if (gen != g_world_notice.gen) return;
-        const uint64_t me = steam::self();
-        for (uint64_t l : found) {
-            int there = 0, room = 0;
-            // (same_version: also not the other edition's with CrossPlay off)
-            if (lobby_host(l) == 0 || lobby_host(l) == me || free_lobby(l) || !same_version(lobby_version(l)) ||
-                !lobby_fill(l, &there, &room)) {
-                continue;
-            }
-            ++g_world_notice.open_worlds;
-            g_world_notice.open_players += there;
-        }
+        take_open_count(found);
+        g_world_notice.open_worlds = g_open_count.count.worlds;
+        g_world_notice.open_players = g_open_count.count.players;
         if (--g_world_notice.waiting == 0) world_notice_say();
     }, lost);
     if (!g_world_notice.free_asked) return;
@@ -4085,7 +4135,9 @@ void free_tick() {
     const double t = now();
     // The open world: no Password and no free play. Before the Hearth Bell opens the player's world to everyone
     // without a password, it asks, as it does for the free play world.
-    items::set_open_confirm(g_role == Role::None && !g_free.member && g_cfg.password.empty() && !free_on());
+    const bool asks_open = g_role == Role::None && !g_free.member && g_cfg.password.empty() && !free_on();
+    questions_tick(asks_open || g_free.offer_until > 0);
+    items::set_open_confirm(asks_open);
     if (g_free_disarm_at > 0 && t >= g_free_disarm_at) {
         g_free_disarm_at = 0;
         if (!g_free.member) freeplay::disarm("the title screen");
@@ -4335,14 +4387,17 @@ void host_open_lobby() {
             // invaders away from everyone else's worlds. An invader's search finds it half as often as another
             // world instead (kFreePlayShelter), and it has no invasion cooldown.
             apply_curse();
-            if (!g_free.told_open) host_tell_open(true);
             LOG_INFO("[coop] Free play: the free play world is open (born %u, key %s)", g_free.born,
                      free_key().c_str());
-            if (!g_free.told_open) say(g_free.heir ? kMsgFreeHeir : kMsgFreeOpened);
+            if (!g_free.told_open) {
+                say(g_free.heir ? kMsgFreeHeir : worldwords::opened(our_kind()));
+                host_tell_open(true);
+            }
             g_free.told_open = true;
             g_free.heir = false;
             g_free.reminded = now();
         } else if (!g_open_quiet) {
+            say(worldwords::opened(our_kind()));
             host_tell_open(true);
         }
         const bool quiet = g_open_quiet;

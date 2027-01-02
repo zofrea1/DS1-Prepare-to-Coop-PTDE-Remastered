@@ -520,12 +520,6 @@
 > Pale soapstone bound in the Death Knell's cord and\nhung with feathers of the bell's tail.\n\nUse in a co-operative session to leave a sign\nwhere you stand. An ally who rings the Death Knell\nmay come to it, at the same cost as to your side.\nOne sign is kept; a new one replaces the last.\n\nThose who keep vigil are found by the bell, but a\nsign cannot choose who answers it.
 = 죽음의 종의 끈으로 묶고\n종의 꼬리 깃털을 매단 창백한 납석.\n\n협력 세션에서 사용하면 서 있는 곳에\n사인을 남긴다. 죽음의 종을 울린\n동료는 당신의 곁으로 올 때와\n같은 대가로 그곳에 올 수 있다.\n사인은 하나만 유지되며,\n새 사인이 이전 것을 대신한다.\n\n불침번을 서는 자는 종이 찾아내지만,\n사인은 누가 응답할지 고를 수 없다.
 
-> Open the free play world?\nNothing done there is saved.
-= 자유 플레이 세계를 엽니까?\n그곳에서 한 일은 저장되지 않습니다
-
-> Open your world to everyone without a password?\nYour progress is saved as usual.
-= 암호 없이 모두에게 세계를 엽니까?\n진행 상황은 평소처럼 저장됩니다
-
 > Prepare to Co-op items added to your inventory
 = Prepare to Co-op 아이템이 소지품에 추가되었습니다
 
@@ -1012,18 +1006,6 @@
 > Your world is closed
 = 당신의 세계가 닫혔습니다
 
-> Your world is open to co-operators and invaders: +50 item discovery for you and your party
-= 당신의 세계가 협력자와 침입자에게 열렸습니다. 당신과 일행의 아이템 발견율 +50
-
-> Your world is open to co-operators and invaders
-= 당신의 세계가 협력자와 침입자에게 열렸습니다
-
-> Your world is open to co-operators only. Allow invaders for +50 item discovery for you and your party
-= 당신의 세계가 협력자에게만 열렸습니다. 침입자를 허용하면 당신과 일행의 아이템 발견율 +50
-
-> Your world is open to co-operators only
-= 당신의 세계가 협력자에게만 열렸습니다
-
 > This world is open to invaders: you have +50 item discovery here
 = 이 세계는 침입자에게 열려 있습니다. 이곳에서는 아이템 발견율 +50
 
@@ -1299,9 +1281,6 @@
 
 > The free play world is full. Use it again to open another
 = 자유 플레이 세계가 가득 찼습니다. 다시 사용하면 새로 엽니다
-
-> The free play world is open. Nothing done here is saved
-= 자유 플레이 세계가 열렸습니다. 이곳에서 한 일은 저장되지 않습니다
 
 > Free play: nothing done here is saved. The Vesper Crystal leaves
 = 자유 플레이: 이곳에서 한 일은 저장되지 않습니다. 저녁 기도의 수정으로 떠납니다
@@ -1902,3 +1881,54 @@
 
 > Windows error
 = Windows 오류
+
+> You opened an open world: anyone may join. Your progress is saved
+= 열린 세계를 열었습니다. 누구나 참가할 수 있습니다. 진행 상황은 저장됩니다
+
+> You opened the free play world: anyone may join. Nothing done here is saved
+= 자유 플레이 세계를 열었습니다. 누구나 참가할 수 있습니다. 이곳에서 한 일은 저장되지 않습니다
+
+> You opened a friends only world: your Steam friends may join
+= 친구 전용 세계를 열었습니다. Steam 친구가 참가할 수 있습니다
+
+> You opened a password world: players with the password may join
+= 암호 세계를 열었습니다. 암호를 아는 플레이어가 참가할 수 있습니다
+
+> You opened a password world: your Steam friends and players with the password may join
+= 암호 세계를 열었습니다. Steam 친구와 암호를 아는 플레이어가 참가할 수 있습니다
+
+> Create an open world?\nAnyone may join, and your progress is saved.
+= 열린 세계를 만드시겠습니까?\n누구나 참가할 수 있고 진행 상황은 저장됩니다
+
+> No other open world is up right now.
+= 현재 다른 열린 세계가 없습니다
+
+> Create an open world? Anyone may join.
+= 열린 세계를 만드시겠습니까? 누구나 참가할 수 있습니다
+
+> To join one instead, use the Pilgrim's Lantern.
+= 대신 참가하려면 순례자의 랜턴을 사용하십시오
+
+> Create the free play world?\nAnyone may join, and nothing done there is saved.
+= 자유 플레이 세계를 만드시겠습니까?\n누구나 참가할 수 있고 아무것도 저장되지 않습니다
+
+> The free play world is full right now.
+= 현재 자유 플레이 세계가 가득 찼습니다
+
+> No free play world is open right now.
+= 현재 열린 자유 플레이 세계가 없습니다
+
+> Open worlds now: {}. Players in them: {}.
+= 현재 열린 세계: {}개, 플레이어: {}명
+
+> Invaders may come too: +50 item discovery for you and your party
+= 침입자도 올 수 있습니다. 당신과 일행의 아이템 발견율 +50
+
+> Invaders may come too
+= 침입자도 올 수 있습니다
+
+> Invaders are kept out. Allow them for +50 item discovery for you and your party
+= 침입자는 들어올 수 없습니다. 허용하면 당신과 일행의 아이템 발견율 +50
+
+> Invaders are kept out
+= 침입자는 들어올 수 없습니다

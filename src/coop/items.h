@@ -110,11 +110,13 @@ int test_can_use(int32_t goods_id);
 // Text of the Parchment dialog.
 void set_dialog_text(const wchar_t* (*fn)());
 // Free play (3.1.0): while on, the Hearth Bell and the Pilgrim's Lantern ask yes or no before their use
-// (kFreeDialog: "Open the free play world?"), as the Parchment of Deliverance did. Game thread.
+// (kFreeDialog: "Create the free play world?"), as the Parchment of Deliverance did. Game thread.
 void set_free_confirm(bool on);
 // The open world (3.3.0; the user, 2026-12-09: "the same thing for the open world"): while on, the Hearth Bell
 // asks yes or no before it opens the player's world to everyone without a password (kOpenDialog). The free play
 // question comes first when both are on. Game thread.
 void set_open_confirm(bool on);
+// The two questions' words (src/shared/worldwords.h), in the game's language; each must stay valid. Before either is on.
+void set_questions(const wchar_t* open, const wchar_t* free);
 
 }  // namespace coop::items

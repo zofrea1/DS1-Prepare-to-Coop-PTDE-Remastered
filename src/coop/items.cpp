@@ -271,10 +271,13 @@ const wchar_t* item_text(uint32_t id, text::Fmg kind) {
     }
 }
 
+// What the bells ask (set_questions); the texts stay valid.
+std::atomic<const wchar_t*> g_ask_open{nullptr}, g_ask_free{nullptr};
+
 const wchar_t* dialog_text(uint32_t id) {
     if (const wchar_t* t = knell::text(id)) return t;
-    if (id == kFreeDialog) return tr(L"Open the free play world?\nNothing done there is saved.");
-    if (id == kOpenDialog) return tr(L"Open your world to everyone without a password?\nYour progress is saved as usual.");
+    if (id == kFreeDialog) return g_ask_free;
+    if (id == kOpenDialog) return g_ask_open;
     return (id == kParchmentDialog && g_dialog_fn) ? g_dialog_fn() : nullptr;
 }
 
@@ -1086,6 +1089,11 @@ void apply_confirm() {
         r[0x3F] = dialog ? 1 : 0;  // opmeMenuType: yes/no dialog first
         put32(r, 0x24, static_cast<int32_t>(dialog));
     }
+}
+
+void set_questions(const wchar_t* open, const wchar_t* free) {
+    g_ask_open = open;
+    g_ask_free = free;
 }
 
 void set_free_confirm(bool on) {

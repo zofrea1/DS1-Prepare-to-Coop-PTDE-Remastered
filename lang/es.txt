@@ -523,12 +523,6 @@
 > Pale soapstone bound in the Death Knell's cord and\nhung with feathers of the bell's tail.\n\nUse in a co-operative session to leave a sign\nwhere you stand. An ally who rings the Death Knell\nmay come to it, at the same cost as to your side.\nOne sign is kept; a new one replaces the last.\n\nThose who keep vigil are found by the bell, but a\nsign cannot choose who answers it.
 = Saponita pálida atada al cordel de la Campana de\ndifuntos y adornada con plumas de la cola de la\ncampana.\n\nÚsala en una sesión cooperativa para dejar una\nseñal donde te encuentras. El aliado que taña la\nCampana de difuntos podrá acudir a ella, al mismo\nprecio que a tu lado. Solo se conserva una señal;\nla nueva reemplaza a la anterior.\n\nA quienes guardan vigilia los encuentra la campana,\npero una señal no puede elegir quién responde.
 
-> Open the free play world?\nNothing done there is saved.
-= ¿Abrir el mundo de juego libre?\nNada de lo que se haga allí se guarda.
-
-> Open your world to everyone without a password?\nYour progress is saved as usual.
-= ¿Abrir tu mundo a todos, sin contraseña?\nTu progreso se guarda como siempre.
-
 > Prepare to Co-op items added to your inventory
 = Objetos de Prepare to Co-op añadidos a tu inventario
 
@@ -1015,18 +1009,6 @@
 > Your world is closed
 = Tu mundo está cerrado
 
-> Your world is open to co-operators and invaders: +50 item discovery for you and your party
-= Tu mundo está abierto a compañeros e invasores: +50 a Obj. obtenidos para ti y tu grupo
-
-> Your world is open to co-operators and invaders
-= Tu mundo está abierto a compañeros e invasores
-
-> Your world is open to co-operators only. Allow invaders for +50 item discovery for you and your party
-= Tu mundo está abierto solo a compañeros. Admite invasores para dar +50 a Obj. obtenidos a ti y a tu grupo
-
-> Your world is open to co-operators only
-= Tu mundo está abierto solo a compañeros
-
 > This world is open to invaders: you have +50 item discovery here
 = Este mundo está abierto a invasores: aquí tienes +50 a Obj. obtenidos
 
@@ -1302,9 +1284,6 @@
 
 > The free play world is full. Use it again to open another
 = El mundo de juego libre está lleno. Úsalo otra vez para abrir otro
-
-> The free play world is open. Nothing done here is saved
-= El mundo de juego libre está abierto. Nada de lo que se haga aquí se guarda
 
 > Free play: nothing done here is saved. The Vesper Crystal leaves
 = Juego libre: nada de lo que se haga aquí se guarda. Con el Cristal de vísperas se sale
@@ -1902,3 +1881,54 @@
 
 > Windows error
 = Error de Windows
+
+> You opened an open world: anyone may join. Your progress is saved
+= Has abierto un mundo abierto: cualquiera puede unirse. Tu progreso se guarda
+
+> You opened the free play world: anyone may join. Nothing done here is saved
+= Has abierto el mundo de juego libre: cualquiera puede unirse. Nada de lo que se haga aquí se guarda
+
+> You opened a friends only world: your Steam friends may join
+= Has abierto un mundo solo para amigos: pueden unirse tus amigos de Steam
+
+> You opened a password world: players with the password may join
+= Has abierto un mundo con contraseña: pueden unirse los jugadores que la tengan
+
+> You opened a password world: your Steam friends and players with the password may join
+= Has abierto un mundo con contraseña: pueden unirse tus amigos de Steam y los jugadores que la tengan
+
+> Create an open world?\nAnyone may join, and your progress is saved.
+= ¿Crear un mundo abierto?\nCualquiera puede unirse y tu progreso se guarda.
+
+> No other open world is up right now.
+= Ahora mismo no hay ningún otro mundo abierto.
+
+> Create an open world? Anyone may join.
+= ¿Crear un mundo abierto? Cualquiera puede unirse.
+
+> To join one instead, use the Pilgrim's Lantern.
+= Para unirte a uno, usa el Farol del peregrino.
+
+> Create the free play world?\nAnyone may join, and nothing done there is saved.
+= ¿Crear el mundo de juego libre?\nCualquiera puede unirse y no se guarda nada.
+
+> The free play world is full right now.
+= El mundo de juego libre está lleno ahora mismo.
+
+> No free play world is open right now.
+= Ahora mismo no hay ningún mundo de juego libre abierto.
+
+> Open worlds now: {}. Players in them: {}.
+= Mundos abiertos ahora: {}. Jugadores en ellos: {}.
+
+> Invaders may come too: +50 item discovery for you and your party
+= También pueden venir invasores: +50 a Obj. obtenidos para ti y tu grupo
+
+> Invaders may come too
+= También pueden venir invasores
+
+> Invaders are kept out. Allow them for +50 item discovery for you and your party
+= Los invasores no pueden entrar. Admítelos para dar +50 a Obj. obtenidos a ti y a tu grupo
+
+> Invaders are kept out
+= Los invasores no pueden entrar

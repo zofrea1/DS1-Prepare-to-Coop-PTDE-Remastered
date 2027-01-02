@@ -520,12 +520,6 @@
 > Pale soapstone bound in the Death Knell's cord and\nhung with feathers of the bell's tail.\n\nUse in a co-operative session to leave a sign\nwhere you stand. An ally who rings the Death Knell\nmay come to it, at the same cost as to your side.\nOne sign is kept; a new one replaces the last.\n\nThose who keep vigil are found by the bell, but a\nsign cannot choose who answers it.
 = 弔いの鐘の紐で縛られ、鐘の尾の\n羽根を下げた、淡い色のろう石\n\n協力セッションで使用すると\n今いる場所にサインを書く\n弔いの鐘を鳴らした仲間は\nあなたの傍らに来るのと同じ代償で\nそこに来ることができる\nサインは一つだけ残り\n新しいものが古いものに置き換わる\n\n通夜を守る者は鐘に見つけられる\nだが、サインは応える者を選べない
 
-> Open the free play world?\nNothing done there is saved.
-= フリープレイの世界を開きますか？\nそこでの行動は一切保存されません
-
-> Open your world to everyone without a password?\nYour progress is saved as usual.
-= 合言葉なしで、あなたの世界を全員に公開しますか？\n進行は通常どおり保存されます
-
 > Prepare to Co-op items added to your inventory
 = Prepare to Co-op のアイテムを所持品に追加しました
 
@@ -1012,18 +1006,6 @@
 > Your world is closed
 = あなたの世界を閉じました
 
-> Your world is open to co-operators and invaders: +50 item discovery for you and your party
-= あなたの世界は協力者と侵入者に開かれています。あなたと一行のアイテム発見力 +50
-
-> Your world is open to co-operators and invaders
-= あなたの世界は協力者と侵入者に開かれています
-
-> Your world is open to co-operators only. Allow invaders for +50 item discovery for you and your party
-= あなたの世界は協力者のみに開かれています。侵入者を許可すると、あなたと一行のアイテム発見力 +50
-
-> Your world is open to co-operators only
-= あなたの世界は協力者のみに開かれています
-
 > This world is open to invaders: you have +50 item discovery here
 = この世界は侵入者に開かれています。ここではアイテム発見力 +50
 
@@ -1299,9 +1281,6 @@
 
 > The free play world is full. Use it again to open another
 = フリープレイの世界は満員です。もう一度使うと、別の世界を開きます
-
-> The free play world is open. Nothing done here is saved
-= フリープレイの世界を開きました。ここでの行動は一切保存されません
 
 > Free play: nothing done here is saved. The Vesper Crystal leaves
 = フリープレイ：ここでの行動は一切保存されません。晩祷の水晶で退出します
@@ -1902,3 +1881,54 @@
 
 > Windows error
 = Windows エラー
+
+> You opened an open world: anyone may join. Your progress is saved
+= 公開世界を開きました。誰でも参加できます。進行は保存されます
+
+> You opened the free play world: anyone may join. Nothing done here is saved
+= フリープレイの世界を開きました。誰でも参加できます。ここでの行動は一切保存されません
+
+> You opened a friends only world: your Steam friends may join
+= フレンド限定の世界を開きました。Steam フレンドが参加できます
+
+> You opened a password world: players with the password may join
+= 合言葉の世界を開きました。合言葉を知るプレイヤーが参加できます
+
+> You opened a password world: your Steam friends and players with the password may join
+= 合言葉の世界を開きました。Steam フレンドと、合言葉を知るプレイヤーが参加できます
+
+> Create an open world?\nAnyone may join, and your progress is saved.
+= 公開世界を作りますか？\n誰でも参加でき、進行は保存されます
+
+> No other open world is up right now.
+= 現在、ほかに公開世界はありません
+
+> Create an open world? Anyone may join.
+= 公開世界を作りますか？誰でも参加できます
+
+> To join one instead, use the Pilgrim's Lantern.
+= 参加するには、巡礼のランタンを使ってください
+
+> Create the free play world?\nAnyone may join, and nothing done there is saved.
+= フリープレイの世界を作りますか？\n誰でも参加でき、そこでの行動は一切保存されません
+
+> The free play world is full right now.
+= 現在、フリープレイの世界は満員です
+
+> No free play world is open right now.
+= 現在、開いているフリープレイの世界はありません
+
+> Open worlds now: {}. Players in them: {}.
+= 現在の公開世界：{} 個、プレイヤー：{} 人
+
+> Invaders may come too: +50 item discovery for you and your party
+= 侵入者も来ることがあります。あなたと一行のアイテム発見力 +50
+
+> Invaders may come too
+= 侵入者も来ることがあります
+
+> Invaders are kept out. Allow them for +50 item discovery for you and your party
+= 侵入者は入れません。許可すると、あなたと一行のアイテム発見力 +50
+
+> Invaders are kept out
+= 侵入者は入れません

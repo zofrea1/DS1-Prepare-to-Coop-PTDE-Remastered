@@ -520,12 +520,6 @@
 > Pale soapstone bound in the Death Knell's cord and\nhung with feathers of the bell's tail.\n\nUse in a co-operative session to leave a sign\nwhere you stand. An ally who rings the Death Knell\nmay come to it, at the same cost as to your side.\nOne sign is kept; a new one replaces the last.\n\nThose who keep vigil are found by the bell, but a\nsign cannot choose who answers it.
 = Бледный мелок, обвязанный шнуром Погребального\nколокола и украшенный перьями с его хвоста.\n\nПримените в сеансе совместной игры, чтобы оставить\nзнак там, где стоите. Союзник, позвонивший\nв Погребальный колокол, может явиться к знаку\nза ту же плату, что и к вам самим. Хранится один\nзнак: новый заменяет прежний.\n\nТех, кто несет бдение, колокол находит, но знак\nне выбирает, кто на него откликнется.
 
-> Open the free play world?\nNothing done there is saved.
-= Открыть мир свободной игры?\nНичто из сделанного там не сохраняется.
-
-> Open your world to everyone without a password?\nYour progress is saved as usual.
-= Открыть ваш мир для всех без пароля?\nВаш прогресс сохраняется как обычно.
-
 > Prepare to Co-op items added to your inventory
 = Предметы Prepare to Co-op добавлены в инвентарь
 
@@ -1012,18 +1006,6 @@
 > Your world is closed
 = Ваш мир закрыт
 
-> Your world is open to co-operators and invaders: +50 item discovery for you and your party
-= Ваш мир открыт для союзников и захватчиков: +50 к поиску предметов вам и вашей группе
-
-> Your world is open to co-operators and invaders
-= Ваш мир открыт для союзников и захватчиков
-
-> Your world is open to co-operators only. Allow invaders for +50 item discovery for you and your party
-= Ваш мир открыт только для союзников. Впустите захватчиков: +50 к поиску предметов вам и группе
-
-> Your world is open to co-operators only
-= Ваш мир открыт только для союзников
-
 > This world is open to invaders: you have +50 item discovery here
 = Этот мир открыт для захватчиков: здесь у вас +50 к поиску предметов
 
@@ -1299,9 +1281,6 @@
 
 > The free play world is full. Use it again to open another
 = Мир свободной игры заполнен. Используйте предмет снова, чтобы открыть другой
-
-> The free play world is open. Nothing done here is saved
-= Мир свободной игры открыт. Ничто из сделанного здесь не сохраняется
 
 > Free play: nothing done here is saved. The Vesper Crystal leaves
 = Свободная игра: здесь ничто не сохраняется. Выход: Вечерний кристалл
@@ -1902,3 +1881,54 @@
 
 > Windows error
 = Ошибка Windows
+
+> You opened an open world: anyone may join. Your progress is saved
+= Вы создали открытый мир: войти может любой. Ваш прогресс сохраняется
+
+> You opened the free play world: anyone may join. Nothing done here is saved
+= Вы создали мир свободной игры: войти может любой. Ничто из сделанного здесь не сохраняется
+
+> You opened a friends only world: your Steam friends may join
+= Вы создали мир только для друзей: войти могут ваши друзья в Steam
+
+> You opened a password world: players with the password may join
+= Вы создали мир с паролем: войти могут игроки, знающие пароль
+
+> You opened a password world: your Steam friends and players with the password may join
+= Вы создали мир с паролем: войти могут ваши друзья в Steam и игроки, знающие пароль
+
+> Create an open world?\nAnyone may join, and your progress is saved.
+= Создать открытый мир?\nВойти может любой, а ваш прогресс сохраняется.
+
+> No other open world is up right now.
+= Других открытых миров сейчас нет.
+
+> Create an open world? Anyone may join.
+= Создать открытый мир? Войти может любой.
+
+> To join one instead, use the Pilgrim's Lantern.
+= Чтобы войти в один из них, используйте Фонарь паломника.
+
+> Create the free play world?\nAnyone may join, and nothing done there is saved.
+= Создать мир свободной игры?\nВойти может любой, ничего не сохраняется.
+
+> The free play world is full right now.
+= Мир свободной игры сейчас полон.
+
+> No free play world is open right now.
+= Открытого мира свободной игры сейчас нет.
+
+> Open worlds now: {}. Players in them: {}.
+= Открытых миров сейчас: {}. Игроков в них: {}.
+
+> Invaders may come too: +50 item discovery for you and your party
+= Захватчики тоже могут прийти: +50 к поиску предметов вам и вашей группе
+
+> Invaders may come too
+= Захватчики тоже могут прийти
+
+> Invaders are kept out. Allow them for +50 item discovery for you and your party
+= Захватчикам вход закрыт. Впустите их: +50 к поиску предметов вам и вашей группе
+
+> Invaders are kept out
+= Захватчикам вход закрыт

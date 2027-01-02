@@ -523,12 +523,6 @@
 > Pale soapstone bound in the Death Knell's cord and\nhung with feathers of the bell's tail.\n\nUse in a co-operative session to leave a sign\nwhere you stand. An ally who rings the Death Knell\nmay come to it, at the same cost as to your side.\nOne sign is kept; a new one replaces the last.\n\nThose who keep vigil are found by the bell, but a\nsign cannot choose who answers it.
 = Blasser Speckstein, mit der Schnur der Totenglocke\numwunden und mit Federn von ihrem Schweif behängt.\n\nHinterlässt in einer Koop-Spielsitzung ein Symbol,\nwo du stehst. Ein Verbündeter, der die Totenglocke\nläutet, kann dorthin kommen, zum selben Preis\nwie an deine Seite. Nur ein Symbol bleibt; ein\nneues ersetzt das letzte.\n\nWer Wacht hält, den findet die Glocke, doch ein\nSymbol kann nicht wählen, wer ihm antwortet.
 
-> Open the free play world?\nNothing done there is saved.
-= Die Welt des Freien Spiels öffnen?\nNichts, was dort geschieht, wird gespeichert.
-
-> Open your world to everyone without a password?\nYour progress is saved as usual.
-= Deine Welt für alle ohne Passwort öffnen?\nDein Fortschritt wird wie gewohnt gespeichert.
-
 > Prepare to Co-op items added to your inventory
 = Gegenstände von Prepare to Co-op ins Inventar gelegt
 
@@ -1015,18 +1009,6 @@
 > Your world is closed
 = Deine Welt ist geschlossen
 
-> Your world is open to co-operators and invaders: +50 item discovery for you and your party
-= Deine Welt ist offen für Mitstreiter und Eindringlinge: +50 Beutehäufigkeit für dich und deine Gruppe
-
-> Your world is open to co-operators and invaders
-= Deine Welt ist offen für Mitstreiter und Eindringlinge
-
-> Your world is open to co-operators only. Allow invaders for +50 item discovery for you and your party
-= Deine Welt ist nur für Mitstreiter offen. Lass Eindringlinge zu für +50 Beutehäufigkeit für dich und deine Gruppe
-
-> Your world is open to co-operators only
-= Deine Welt ist nur für Mitstreiter offen
-
 > This world is open to invaders: you have +50 item discovery here
 = Diese Welt ist für Eindringlinge offen: Du hast hier +50 Beutehäufigkeit
 
@@ -1302,9 +1284,6 @@
 
 > The free play world is full. Use it again to open another
 = Die Welt des Freien Spiels ist voll. Benutze sie erneut, um eine weitere zu öffnen
-
-> The free play world is open. Nothing done here is saved
-= Die Welt des Freien Spiels ist offen. Nichts, was hier geschieht, wird gespeichert
 
 > Free play: nothing done here is saved. The Vesper Crystal leaves
 = Freies Spiel: Nichts, was hier geschieht, wird gespeichert. Der Vesperkristall führt hinaus
@@ -1902,3 +1881,54 @@
 
 > Windows error
 = Windows-Fehler
+
+> You opened an open world: anyone may join. Your progress is saved
+= Du hast eine Offene Welt geöffnet: Jeder darf beitreten. Dein Fortschritt wird gespeichert
+
+> You opened the free play world: anyone may join. Nothing done here is saved
+= Du hast die Welt des Freien Spiels geöffnet: Jeder darf beitreten. Nichts, was hier geschieht, wird gespeichert
+
+> You opened a friends only world: your Steam friends may join
+= Du hast eine Welt nur für Freunde geöffnet: Deine Steam-Freunde dürfen beitreten
+
+> You opened a password world: players with the password may join
+= Du hast eine Welt mit Passwort geöffnet: Spieler mit dem Passwort dürfen beitreten
+
+> You opened a password world: your Steam friends and players with the password may join
+= Du hast eine Welt mit Passwort geöffnet: Deine Steam-Freunde und Spieler mit dem Passwort dürfen beitreten
+
+> Create an open world?\nAnyone may join, and your progress is saved.
+= Eine Offene Welt erstellen?\nJeder darf beitreten, dein Fortschritt wird gespeichert.
+
+> No other open world is up right now.
+= Derzeit gibt es keine andere Offene Welt.
+
+> Create an open world? Anyone may join.
+= Eine Offene Welt erstellen? Jeder darf beitreten.
+
+> To join one instead, use the Pilgrim's Lantern.
+= Um stattdessen einer beizutreten, benutze die Pilgerlaterne.
+
+> Create the free play world?\nAnyone may join, and nothing done there is saved.
+= Die Welt des Freien Spiels erstellen?\nJeder darf beitreten, nichts wird gespeichert.
+
+> The free play world is full right now.
+= Die Welt des Freien Spiels ist gerade voll.
+
+> No free play world is open right now.
+= Derzeit ist keine Welt des Freien Spiels offen.
+
+> Open worlds now: {}. Players in them: {}.
+= Offene Welten jetzt: {}. Spieler darin: {}.
+
+> Invaders may come too: +50 item discovery for you and your party
+= Auch Eindringlinge dürfen kommen: +50 Beutehäufigkeit für dich und deine Gruppe
+
+> Invaders may come too
+= Auch Eindringlinge dürfen kommen
+
+> Invaders are kept out. Allow them for +50 item discovery for you and your party
+= Eindringlinge bleiben draußen. Lass sie zu für +50 Beutehäufigkeit für dich und deine Gruppe
+
+> Invaders are kept out
+= Eindringlinge bleiben draußen
